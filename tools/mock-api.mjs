@@ -631,9 +631,9 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 
   return {
     state, server, account,
-    listen: (port = 0) => new Promise((resolve, reject) => {
+    listen: (port = 0, host = '127.0.0.1') => new Promise((resolve, reject) => {
       server.once('error', reject);
-      server.listen(port, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`));
+      server.listen(port, host, () => resolve(`http://127.0.0.1:${server.address().port}`));
     }),
     close: () => new Promise((resolve) => { server.close(resolve); server.closeAllConnections(); }),
   };
@@ -655,7 +655,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const data = at > 0 ? process.argv[at + 1] : null;
   const language = systemLocale(), say = (text, ...values) => core.translate(language, text, ...values);
   if (at > 0 && !existsSync(data ?? '')) { console.error(say('--donnees attend un dossier qui existe.')); process.exit(1); }
-  const url = await createMockApi({ data, empty: empty || data !== null, siteUrl: process.env.TICKWISE_SITE_URL }).listen(Number(process.env.PORT ?? 8000));
+  const url = await createMockApi({ data, empty: empty || data !== null, siteUrl: process.env.TICKWISE_SITE_URL }).listen(Number(process.env.PORT ?? 8000), process.env.HOST);
   console.log([
     say('API de test : {0}', url) + (data ? say(' (données de base : {0})', data) : empty ? say(' (sans données d’exemple)') : ''),
     say('Compte : {0} / {1}', ACCOUNT.email, ACCOUNT.password), say('Clé API : {0}', DEFAULT_KEY), say('Site branché dessus : {0}', `TICKWISE_API_URL=${url} pnpm dev`),

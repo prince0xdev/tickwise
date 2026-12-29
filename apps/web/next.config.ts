@@ -1,7 +1,10 @@
+import { join } from 'node:path';
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   transpilePackages: ['@tickwise/core'],
+  // Docker : un dossier autonome, sans le reste du dépôt.
+  ...(process.env.TICKWISE_STANDALONE && { output: 'standalone' as const, outputFileTracingRoot: join(import.meta.dirname, '../..') }),
   poweredByHeader: false,
   // Les consignes pour agents sont à la racine : Next.js n'en crée pas d'autres.
   agentRules: false,

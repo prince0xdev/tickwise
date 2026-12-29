@@ -145,6 +145,7 @@ function Account({ demo }: { demo: boolean }) {
       <Dropdown.Popover placement="bottom end">
         <Dropdown.Menu onAction={(key) => act(String(key))}>
           <Dropdown.Item id="/app/reglages" textValue={t('Réglages')}>{t('Réglages')}</Dropdown.Item>
+          <Dropdown.Item id="/app/reglages/applications" textValue={t('Applications')}>{t('Applications')}</Dropdown.Item>
           <Dropdown.Item id="/appareil" textValue={t('Connecter VS Code')}>{t('Connecter VS Code')}</Dropdown.Item>
           <Dropdown.Item id="langue" textValue={LANGUAGES[otherLocale()]}><span lang={otherLocale()}>{LANGUAGES[otherLocale()]}</span></Dropdown.Item>
           <Dropdown.Item id="sortir" textValue={t('Sortir')}>{demo ? t('Quitter la démonstration') : t('Se déconnecter')}</Dropdown.Item>

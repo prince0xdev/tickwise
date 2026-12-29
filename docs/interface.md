@@ -49,6 +49,12 @@ Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vide
 - Réglages : serveur, sites mesurés, ce qui part, derniers envois mot pour mot.
 - Mêmes couleurs que le site, composants HeroUI v3. Un point orange sur l'icône quand le site est mesuré.
 
+## Application installable
+
+- Le site s'installe sur téléphone et ordinateur. Raccourcis : Journal, Agents IA, Objectifs.
+- Réglages, Applications : la marche à suivre dépend de l'appareil. Aucune fenêtre ne s'ouvre toute seule.
+- Sans serveur, une page claire le dit et recharge dès le retour du réseau.
+
 ## Langues
 
 - Français et anglais. Le français est écrit dans le code, l'anglais dans `english.ts`.

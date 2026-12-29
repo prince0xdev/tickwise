@@ -1,5 +1,5 @@
 import { words } from '@tickwise/core';
-import { Bell, Blocks, BrainCircuit, CalendarClock, EyeOff, FileInput, Globe, KeyRound, UserRound, Webhook, Wand2, type LucideIcon } from 'lucide-react';
+import { Bell, Blocks, BrainCircuit, CalendarClock, EyeOff, FileInput, Globe, KeyRound, MonitorSmartphone, UserRound, Webhook, Wand2, type LucideIcon } from 'lucide-react';
 
 export interface SettingsItem { id: string; label: string; hint: string; icon: LucideIcon }
 export const SETTINGS_GROUPS: { title: string; items: SettingsItem[] }[] = words([
@@ -18,6 +18,7 @@ export const SETTINGS_GROUPS: { title: string; items: SettingsItem[] }[] = words
     { id: 'profil', label: 'Profil et badges', hint: 'Tout est privé tant que tu n’actives rien', icon: Globe },
   ] },
   { title: 'Outils', items: [
+    { id: 'applications', label: 'Applications', hint: 'Tickwise sur ton téléphone, dans ton éditeur et ton navigateur', icon: MonitorSmartphone },
     { id: 'integrations', label: 'Intégrations', hint: 'GitHub, GitLab, Slack et ton agenda', icon: Blocks },
     { id: 'assistant', label: 'Assistant et MCP', hint: 'Ton modèle, ta clé, et l’accès pour tes agents', icon: BrainCircuit },
     { id: 'developpeurs', label: 'Développeurs', hint: 'Webhooks signés et applications OAuth', icon: Webhook },

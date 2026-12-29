@@ -50,6 +50,16 @@ This builds the extension and installs it. In VS Code, press Ctrl+Shift+P (Cmd+S
 
 For the browser extension, run `pnpm demo:browser` and follow the steps it shows. It measures only the sites you choose.
 
+With Docker, nothing else to install:
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:3000> and sign in with the account shown there. The test server forgets everything when it stops: it is for trying Tickwise, not for real data. To run the website alone against your own API, build the image with `docker build -t tickwise-web .` and set `TICKWISE_API_URL`.
+
+On a phone or a computer, Tickwise also installs as an app: Settings, then Apps.
+
 ## What's inside
 
 | Folder | Content | Status |

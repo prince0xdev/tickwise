@@ -44,6 +44,16 @@ Cette commande construit l'extension et l'installe. Dans VS Code, fais Ctrl+Maj+
 
 Pour l'extension de navigateur, lance `pnpm demo:browser` et suis les étapes affichées. Elle ne mesure que les sites que tu choisis.
 
+Avec Docker, rien d'autre à installer :
+
+```bash
+docker compose up --build
+```
+
+Ouvre ensuite <http://localhost:3000> et connecte-toi avec le compte affiché. Le serveur de test oublie tout à l'arrêt : il sert à essayer Tickwise, pas à garder de vraies données. Pour lancer le site seul devant ta propre API, crée l'image avec `docker build -t tickwise-web .` et donne `TICKWISE_API_URL`.
+
+Sur téléphone ou ordinateur, Tickwise s'installe aussi comme une application : Réglages, puis Applications.
+
 ## Dans le dépôt
 
 | Dossier | Contenu | État |

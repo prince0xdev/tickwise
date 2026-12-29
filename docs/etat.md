@@ -12,6 +12,8 @@ Mis à jour le 29 décembre 2026.
 - **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code.
 
 - **`apps/browser`** : extension de navigateur. Sites choisis un par un, projet GitHub et GitLab, file gardée hors connexion, masquage, connexion par code, fenêtre et réglages en HeroUI. Essayée dans Chromium contre le serveur de test. Pas encore essayée dans Firefox, ni avec la vraie fenêtre d'accord du navigateur.
+- **Docker** : `Dockerfile` et `compose.yaml` lancent le site et le serveur de test. L'image du site marche aussi seule, avec `TICKWISE_API_URL`. Essayé, et vérifié par la CI. Quand l'API Laravel existera, elle remplace le service `api`, avec Postgres et Redis.
+- **Application installable** : manifeste, icônes et page hors ligne (`public/sw.js`), qui ne garde aucune donnée du compte. Rubrique Réglages, Applications. Pas encore essayée sur un vrai téléphone ; hors de `localhost`, il faut https.
 - **Français et anglais** : site, extension, factures, rapports, serveur de test et guide de `pnpm demo`. Le site suit le navigateur, puis le choix de la personne (cookie `tickwise_langue` et réglage `locale` du compte). L'extension suit la langue de VS Code.
 - **Dépôt open source** : licences AGPL-3.0 et MIT, guides en anglais et en français, modèles d'issue et de PR, vérifications automatiques.
 - **Branche `demo`** : `main` plus le dossier `data/`, des données de base modifiables. Voir `donnees-de-base.md`.
@@ -25,6 +27,7 @@ L'extension a été installée depuis son paquet dans code-server 4.151 (VS Code
 pnpm install
 pnpm dev                 # le site avec les données de démonstration
 pnpm demo                # le site branché sur le serveur de test
+docker compose up --build # la même chose dans Docker
 pnpm demo:vscode         # construit et installe l'extension
 pnpm demo:browser        # construit l'extension de navigateur
 pnpm dev:api             # le serveur de test seul, port 8000
@@ -50,6 +53,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 ## À régler avec le développeur du serveur
 
+- Docker : fournir l'image de l'API, puis remplacer le service `api` de `compose.yaml`.
 - L'extension de navigateur envoie des heartbeats `type: domain`, sans langage ni branche. Ne pas les montrer comme un langage inconnu. La page d'approbation reçoit `pour=navigateur`.
 - Langue : le site et l'extension envoient `Accept-Language` (`fr` ou `en`). Les messages d'erreur, factures et emails du serveur doivent suivre. Pour un email, c'est le réglage `locale` du compte.
 - Les noms masqués (`masqué.ts`, `Projet masqué`) restent en français dans les deux langues : ils partent au serveur et doivent rester identiques.

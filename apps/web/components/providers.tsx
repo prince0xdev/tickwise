@@ -6,6 +6,7 @@ import { I18nProvider, Toast } from '@heroui/react';
 import { RouterProvider } from 'react-aria-components';
 import { addEnglish, type Locale, localeTag, readLocaleFrom } from '@tickwise/core';
 import { ENGLISH } from '@/lib/english';
+import { useInstallOffer } from '@/lib/use-install';
 import { ApiSource, DemoSource, type Source } from '@/lib/source';
 
 const LocaleContext = createContext<Locale>('fr');
@@ -30,6 +31,7 @@ export function Providers({ language, ...props }: { language: Locale; demo: bool
 
 function Tools({ demo, children }: { demo: boolean; children: ReactNode }) {
   const router = useRouter();
+  useInstallOffer();
   const value = useMemo(() => ({ source: demo ? new DemoSource() : new ApiSource(), demo }), [demo]);
   return (
     <I18nProvider locale={localeTag()}><SourceContext value={value}>

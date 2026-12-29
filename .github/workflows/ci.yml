@@ -38,3 +38,15 @@ jobs:
           name: tickwise-browser
           path: apps/browser/dist
           if-no-files-found: error
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build --wait --wait-timeout 120
+      - name: Sign in through the website
+        run: |
+          curl -fsS -H 'Content-Type: application/json' -d '{"email":"demo@tickwise.test","password":"tickwise"}' http://localhost:3000/api/session
+      - run: docker compose logs
+        if: failure()
