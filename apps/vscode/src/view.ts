@@ -13,7 +13,7 @@ export function cleanLayout(value: unknown): Layout {
 }
 
 export type Status = 'setup' | 'loading' | 'ok' | 'offline' | 'error' | 'auth' | 'paused';
-export interface Snapshot { today: Today; goals: Goal[]; ai: AiSummary; sessions: AiSession[]; files: Breakdown; timezone: string; at: number }
+export interface Snapshot { today: Today; goals: Goal[]; ai: AiSummary; sessions: AiSession[]; files: Breakdown; branches?: Breakdown; timezone: string; at: number }
 export type Days = 7 | 30;
 export interface Report { days: Days; project: string | null; summary: Summary; timeline: Timeline; projects: Breakdown; languages: Breakdown }
 
@@ -28,9 +28,9 @@ export type ToHost =
   | { type: 'ready' }
   | { type: 'layout'; layout: Layout }
   | { type: 'report'; days: Days; project: string | null }
-  | { type: 'command'; command: 'connect' | 'resume' | 'goal' | 'open' | 'site' | 'linkAgent' | 'refresh' };
+  | { type: 'command'; command: 'connect' | 'resume' | 'goal' | 'open' | 'site' | 'project' | 'journal' | 'linkAgent' | 'refresh' };
 
-const COMMANDS = ['connect', 'resume', 'goal', 'open', 'site', 'linkAgent', 'refresh'];
+const COMMANDS = ['connect', 'resume', 'goal', 'open', 'site', 'project', 'journal', 'linkAgent', 'refresh'];
 /** La webview n'est pas de confiance : tout message inattendu est jeté. */
 export function parseMessage(value: unknown): ToHost | null {
   const message = value as { type?: unknown; layout?: unknown; days?: unknown; project?: unknown; command?: unknown } | null;
