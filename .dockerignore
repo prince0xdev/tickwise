@@ -1,0 +1,15 @@
+.git
+.github
+**/node_modules
+**/.next
+**/dist
+**/*.tsbuildinfo
+**/.env*
+**/*.vsix
+**/*.pem
+**/*.key
+docs
+**/test
+**/e2e
+**/playwright-report
+**/test-results

@@ -1,0 +1,23 @@
+{
+  "command.connect": "Se connecter",
+  "command.demo": "Essayer la démo",
+  "command.disconnect": "Se déconnecter",
+  "command.pause": "Mettre en pause",
+  "command.resume": "Reprendre",
+  "command.open": "Ouvrir l’onglet complet",
+  "command.site": "Ouvrir le site",
+  "command.assistant": "Demander à l’assistant",
+  "command.journal": "Ouvrir le journal du jour",
+  "command.project": "Voir le projet en cours sur le site",
+  "command.goal": "Créer un objectif",
+  "command.refresh": "Actualiser",
+  "command.log": "Voir les derniers envois",
+  "command.diagnostic": "Diagnostic",
+  "command.linkAgent": "Relier un agent",
+  "description": "Ton temps de code et celui de tes agents IA, à la même échelle. Open source, sur ton propre serveur.",
+  "virtual": "Seuls les fichiers sur disque sont mesurés.",
+  "view": "Mes chiffres",
+  "setting.serverUrl": "Adresse de ton serveur Tickwise. La commande « Tickwise : Se connecter » la remplit pour toi.",
+  "setting.machineName": "Nom envoyé pour cette machine. Vide : le nom du système.",
+  "setting.exclude": "Chemins jamais suivis sur ce poste, en plus de ceux du site. Un morceau de chemin ou une expression régulière."
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError } from '@tickwise/core';
+import { ApiError, t } from '@tickwise/core';
 import { useSource } from '@/components/providers';
 import type { Source } from './source';
 
@@ -20,8 +20,8 @@ export function useData<T>(key: string, load: (source: Source) => Promise<T>) {
       (data) => current && setState({ key: token, data }),
       (cause: unknown) => {
         if (!current) return;
-        if (cause instanceof ApiError && cause.status === 401) window.location.assign('/connexion');
-        setState({ key: token, error: cause instanceof Error ? cause : new Error('Erreur inconnue.') });
+        if (cause instanceof ApiError && cause.status === 401) window.location.assign(`/connexion?retour=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+        setState({ key: token, error: cause instanceof Error ? cause : new Error(t('Erreur inconnue.')) });
       },
     );
     return () => { current = false; };

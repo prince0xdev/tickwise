@@ -2396,6 +2396,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AssistantProvider'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
@@ -3853,6 +3855,23 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       security: []
   /api/v1/leaderboards/public/participation:
+    get:
+      tags:
+      - Classements
+      summary: Savoir si je participe au classement public
+      operationId: getLeaderboardsPublicParticipation
+      x-tickwise-version: v0.3
+      responses:
+        '200':
+          description: Réussi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Participation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
     put:
       tags:
       - Classements
@@ -5367,6 +5386,7 @@ paths:
       tags:
       - Factures
       summary: Télécharger le PDF
+      description: Les noms latins, grecs et cyrilliques s'affichent et se copient. Les autres caractères deviennent « ? ».
       operationId: getInvoicesByInvoiceIdPdf
       x-tickwise-version: v1.0
       parameters:

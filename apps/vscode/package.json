@@ -1,1 +1,260 @@
-{ "name": "tickwise", "version": "0.1.0", "private": true, "devDependencies": { "@tickwise/core": "workspace:*", "@types/node": "^22.0.0", "@types/vscode": "~1.100.0", "@vscode/vsce": "^4.1.1", "esbuild": "^0.28.2", "typescript": "^5.9.3", "vitest": "^4.1.12" } }
+{
+  "name": "tickwise",
+  "displayName": "Tickwise",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "prince0xdev",
+  "private": true,
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/prince0xdev/tickwise/issues"
+  },
+  "homepage": "https://github.com/prince0xdev/tickwise#readme",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#FBFAF7",
+    "theme": "light"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prince0xdev/tickwise.git",
+    "directory": "apps/vscode"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "temps",
+    "time tracking",
+    "statistiques",
+    "agents",
+    "ia"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "%virtual%"
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tickwise",
+          "title": "Tickwise",
+          "icon": "media/tickwise.svg"
+        }
+      ]
+    },
+    "views": {
+      "tickwise": [
+        {
+          "id": "tickwise.widgets",
+          "name": "%view%",
+          "type": "webview",
+          "icon": "media/tickwise.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "tickwise.connect",
+        "title": "%command.connect%",
+        "category": "Tickwise",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "tickwise.demo",
+        "title": "%command.demo%",
+        "category": "Tickwise",
+        "icon": "$(beaker)"
+      },
+      {
+        "command": "tickwise.disconnect",
+        "title": "%command.disconnect%",
+        "category": "Tickwise"
+      },
+      {
+        "command": "tickwise.pause",
+        "title": "%command.pause%",
+        "category": "Tickwise",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "tickwise.resume",
+        "title": "%command.resume%",
+        "category": "Tickwise",
+        "icon": "$(play)"
+      },
+      {
+        "command": "tickwise.open",
+        "title": "%command.open%",
+        "category": "Tickwise",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "tickwise.site",
+        "title": "%command.site%",
+        "category": "Tickwise",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "tickwise.assistant",
+        "title": "%command.assistant%",
+        "category": "Tickwise"
+      },
+      {
+        "command": "tickwise.journal",
+        "title": "%command.journal%",
+        "category": "Tickwise"
+      },
+      {
+        "command": "tickwise.project",
+        "title": "%command.project%",
+        "category": "Tickwise"
+      },
+      {
+        "command": "tickwise.goal",
+        "title": "%command.goal%",
+        "category": "Tickwise"
+      },
+      {
+        "command": "tickwise.refresh",
+        "title": "%command.refresh%",
+        "category": "Tickwise",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "tickwise.log",
+        "title": "%command.log%",
+        "category": "Tickwise"
+      },
+      {
+        "command": "tickwise.diagnostic",
+        "title": "%command.diagnostic%",
+        "category": "Tickwise"
+      },
+      {
+        "command": "tickwise.linkAgent",
+        "title": "%command.linkAgent%",
+        "category": "Tickwise"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "tickwise.pause",
+          "when": "view == tickwise.widgets && tickwise.connected && !tickwise.paused",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tickwise.resume",
+          "when": "view == tickwise.widgets && tickwise.connected && tickwise.paused",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tickwise.open",
+          "when": "view == tickwise.widgets && tickwise.connected",
+          "group": "navigation@2"
+        },
+        {
+          "command": "tickwise.refresh",
+          "when": "view == tickwise.widgets && tickwise.connected",
+          "group": "navigation@3"
+        },
+        {
+          "command": "tickwise.log",
+          "when": "view == tickwise.widgets",
+          "group": "2_plus@1"
+        },
+        {
+          "command": "tickwise.diagnostic",
+          "when": "view == tickwise.widgets",
+          "group": "2_plus@2"
+        },
+        {
+          "command": "tickwise.linkAgent",
+          "when": "view == tickwise.widgets",
+          "group": "2_plus@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "tickwise.pause",
+          "when": "tickwise.connected && !tickwise.paused"
+        },
+        {
+          "command": "tickwise.resume",
+          "when": "tickwise.paused"
+        },
+        {
+          "command": "tickwise.disconnect",
+          "when": "tickwise.connected"
+        },
+        {
+          "command": "tickwise.demo",
+          "when": "!tickwise.connected"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Tickwise",
+      "properties": {
+        "tickwise.serverUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "order": 1,
+          "description": "%setting.serverUrl%"
+        },
+        "tickwise.machineName": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "order": 2,
+          "description": "%setting.machineName%"
+        },
+        "tickwise.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "order": 3,
+          "description": "%setting.exclude%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "package": "node build.mjs --production && vsce package --no-dependencies --out dist/tickwise.vsix"
+  },
+  "devDependencies": {
+    "@tickwise/core": "workspace:*",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.100.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "smol-toml": "^1.9.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

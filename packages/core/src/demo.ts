@@ -1,8 +1,10 @@
 /** Données de démonstration cohérentes entre elles : chaque total est la somme de ce qui est affiché. */
+import { words, t } from './locale.ts';
 import { addDays } from './format.ts';
+import type { RuleSample } from './rules.ts';
 import type {
   AiCosts, AiSession, AiSummary, Branch, Breakdown, BreakdownItem, Consent, Dimension, Goal, GoalProgress, Interval, Privacy, Project, ProjectFile,
-  Settings, Summary, Team, TeamStats, AiBudget, Timeline, TimelinePoint, Today, Tokens, Totals,
+  Settings, Summary, Team, TeamDashboard, TeamStats, AiBudget, TimeSpan, Timeline, TimelinePoint, Today, Tokens, Totals,
 } from './types.ts';
 
 export const DEMO_TODAY = '2026-12-29';
@@ -18,20 +20,20 @@ const MONTH_AGENT = [96, 110, 131, 72, 0, 20, 124, 152, 118, 97, 81, 12, 0, 140,
 const USD_PER_AGENT_MINUTE = 0.028;
 
 const PROJECTS = [
-  { id: '0193f0a2-0000-7000-8000-000000000001', name: 'tickwise', branch: 'feat/ai-sessions', human: 0.52, agent: 0.57, color: '#FF5A1F', repo: 'studio/tickwise' },
-  { id: '0193f0a2-0000-7000-8000-000000000002', name: 'boutique-api', branch: 'main', human: 0.27, agent: 0.29, color: '#0F8AC4', repo: 'studio/boutique-api' },
-  { id: '0193f0a2-0000-7000-8000-000000000003', name: 'portfolio', branch: 'redesign', human: 0.14, agent: 0.14, color: '#F2B705', repo: null },
-  { id: '0193f0a2-0000-7000-8000-000000000004', name: 'dotfiles', branch: 'main', human: 0.07, agent: 0, color: '#8B8D83', repo: null },
+  { id: '0193f0a2-0000-7000-8000-000000000001', name: 'tickwise', branch: 'feat/ai-sessions', human: 0.52, agent: 0.57, color: '#6a5acd', repo: 'studio/tickwise' },
+  { id: '0193f0a2-0000-7000-8000-000000000002', name: 'boutique-api', branch: 'main', human: 0.27, agent: 0.29, color: '#1f9d6b', repo: 'studio/boutique-api' },
+  { id: '0193f0a2-0000-7000-8000-000000000003', name: 'portfolio', branch: 'redesign', human: 0.14, agent: 0.14, color: '#d99a00', repo: null },
+  { id: '0193f0a2-0000-7000-8000-000000000004', name: 'dotfiles', branch: 'main', human: 0.07, agent: 0, color: '#7a7c72', repo: null },
 ] as const;
 
-const SHARES: Record<Exclude<Dimension, 'project'>, [string, number, number][]> = {
+const SHARES: Record<Exclude<Dimension, 'project'>, [string, number, number][]> = words({
   language: [['TypeScript', 0.44, 0.52], ['PHP', 0.31, 0.3], ['SQL', 0.16, 0.12], ['Markdown', 0.09, 0.06]],
   editor: [['VS Code', 0.86, 0.4], ['Terminal', 0.14, 0.6]],
   machine: [['macbook-studio', 0.78, 0.9], ['pc-bureau', 0.22, 0.1]],
   branch: [['feat/ai-sessions', 0.46, 0.55], ['main', 0.4, 0.31], ['redesign', 0.14, 0.14]],
   file: [['src/widgets/today.ts', 0.38, 0.4], ['app/Http/HeartbeatController.php', 0.34, 0.38], ['README.md', 0.28, 0.22]],
-  category: [['Code', 0.68, 0.9], ['Débogage', 0.18, 0.06], ['Relecture', 0.14, 0.04]],
-};
+  category: [['coding', 0.68, 0.9], ['debugging', 0.18, 0.06], ['code_reviewing', 0.14, 0.04]],
+});
 
 /** Répartit un total entier sans perdre de seconde à l'arrondi. */
 export function splitTotal(total: number, shares: readonly number[]): number[] {
@@ -82,46 +84,117 @@ function tokensFor(cost: number): Tokens {
 export const demoSettings: Settings = { timezone: 'Africa/Porto-Novo', locale: 'fr', idle_timeout_minutes: 15, week_start: 'monday', currency: 'USD' };
 export const demoPrivacy: Privacy = { hide_file_names: false, hide_folder_names: false, hide_branch_names: false, hide_project_names: false, include: [], exclude: ['/node_modules/'] };
 
-export function demoTimeline(from: string, to: string, interval: Interval): Timeline {
+/** Étale les minutes d'un jour sur les quarts d'heure de la journée type, sans jamais dépasser 15 min par quart d'heure. */
+function spread(minutes: number, shape: readonly number[]): number[] {
+  const scaled = shape.map((value) => Math.min(15, Math.floor((value * minutes) / sum(shape))));
+  let rest = minutes - sum(scaled);
+  for (const only of [true, false]) for (let index = 4; index < scaled.length && rest > 0; index += 1) {
+    if (only && !shape[index]) continue;
+    const more = Math.min(15 - scaled[index]!, rest);
+    scaled[index]! += more; rest -= more;
+  }
+  return scaled;
+}
+
+/** Part d'un projet dans chaque total. Sans projet, tout compte. */
+const partOf = (projectId?: string) => {
+  if (!projectId) return { human: 1, agent: 1 };
+  return PROJECTS.find((project) => project.id === projectId) ?? { human: 0, agent: 0 };
+};
+
+/** Regroupe des jours par semaine (lundi) ou par mois, pour qu'une longue période reste lisible. */
+export function groupDays(points: readonly TimelinePoint[], interval: Interval): TimelinePoint[] {
+  if (interval !== 'week' && interval !== 'month') return [...points];
+  const groups: (TimelinePoint & { key: string })[] = [];
+  for (const point of points) {
+    const day = point.start.slice(0, 10);
+    const key = interval === 'month' ? day.slice(0, 7) : addDays(day, -((new Date(`${day}T12:00Z`).getUTCDay() + 6) % 7));
+    const open = groups.at(-1);
+    if (open?.key === key) { open.end = point.end; open.human_seconds += point.human_seconds; open.agent_seconds += point.agent_seconds; } else groups.push({ ...point, key });
+  }
+  return groups.map(({ key: _, ...point }) => point);
+}
+
+export function demoTimeline(from: string, to: string, interval: Interval, projectId?: string): Timeline {
+  const part = partOf(projectId);
   if (interval === '15m') {
     const start = Date.parse(`${to}T08:00:00${OFFSET}`);
-    const ratio = to === DEMO_TODAY ? 1 : 0;
+    const { human, agent } = minutesOn(to);
+    const mine = spread(human, DAY_HUMAN), theirs = spread(agent, DAY_AGENT);
     return {
       interval,
-      points: DAY_HUMAN.map((human, index): TimelinePoint => ({
+      points: mine.map((minutes, index): TimelinePoint => ({
         start: new Date(start + index * 900_000).toISOString(), end: new Date(start + (index + 1) * 900_000).toISOString(),
-        human_seconds: human * 60 * ratio, agent_seconds: (DAY_AGENT[index] ?? 0) * 60 * ratio,
+        human_seconds: Math.round(minutes * 60 * part.human), agent_seconds: Math.round((theirs[index] ?? 0) * 60 * part.agent),
       })),
     };
   }
-  return {
-    interval: 'day',
-    points: daysBetween(from, to).map((day) => {
-      const minutes = minutesOn(day);
-      return { start: `${day}T00:00:00${OFFSET}`, end: `${addDays(day, 1)}T00:00:00${OFFSET}`, human_seconds: minutes.human * 60, agent_seconds: minutes.agent * 60 };
-    }),
-  };
+  const days = daysBetween(from, to).map((day) => {
+    const minutes = minutesOn(day);
+    return { start: `${day}T00:00:00${OFFSET}`, end: `${addDays(day, 1)}T00:00:00${OFFSET}`, human_seconds: Math.round(minutes.human * 60 * part.human), agent_seconds: Math.round(minutes.agent * 60 * part.agent) };
+  });
+  return { interval: interval === 'hour' ? 'day' : interval, points: groupDays(days, interval) };
 }
 
-export function demoSummary(from: string, to: string): Summary {
+/** Le journal d'un jour : chaque bloc de travail, coupé quand le projet change. La somme est celle du jour. */
+export function demoDurations(day: string): TimeSpan[] {
+  const blocks: { start: number; seconds: number }[] = [];
+  for (const point of demoTimeline(day, day, '15m').points) {
+    if (!point.human_seconds) continue;
+    const last = blocks.at(-1), start = Date.parse(point.start);
+    if (last && start - (last.start + last.seconds * 1000) < 900_000 && point.human_seconds >= 600) last.seconds += point.human_seconds;
+    else blocks.push({ start: last ? Math.max(last.start + last.seconds * 1000, start) : start, seconds: point.human_seconds });
+  }
+  const left = demoBreakdown(day, day, 'project').items.map((item) => ({ name: item.label, seconds: item.human_seconds }));
+  const spans: TimeSpan[] = [];
+  for (const block of blocks) {
+    let { start, seconds } = block;
+    while (seconds > 0) {
+      const project = left.find((item) => item.seconds > 0);
+      if (!project) break;
+      const part = Math.min(seconds, project.seconds);
+      spans.push({ start: new Date(start).toISOString(), end: new Date(start + part * 1000).toISOString(), seconds: part, project: project.name, category: 'coding', source: 'human' });
+      project.seconds -= part; seconds -= part; start += part * 1000;
+    }
+  }
+  if (day === DEMO_TODAY) {
+    // Une session reste ouverte pendant que l'agent attend : son temps actif est plus court que sa durée.
+    const sessions = demoSessions().map((session) => ({ ...session, end: session.ended_at ?? new Date(DEMO_NOW).toISOString() }));
+    const open = sessions.map((session) => (Date.parse(session.end) - Date.parse(session.started_at)) / 1000);
+    const active = totalsFor(day, day).agent_seconds, all = open.reduce((sum, value) => sum + value, 0);
+    let left = active;
+    sessions.forEach((session, index) => {
+      const seconds = index === sessions.length - 1 ? left : Math.round((open[index]! / all) * (active / 60)) * 60;
+      left -= seconds;
+      spans.push({ start: session.started_at, end: session.end, seconds, project: session.project, category: 'ai_coding', source: 'agent' });
+    });
+  }
+  return spans.sort((a, b) => a.start.localeCompare(b.start));
+}
+
+export function demoSummary(from: string, to: string, projectId?: string): Summary {
   const days = daysBetween(from, to);
-  const totals = totalsFor(from, to);
+  const part = partOf(projectId);
+  const totals = scale(totalsFor(from, to), part.human, part.agent);
   const active = days.filter((day) => minutesOn(day).human > 0);
   const previousFrom = addDays(from, -days.length);
   return {
     from, to, totals, active_days: active.length,
     daily_average_seconds: active.length ? Math.round(totals.human_seconds / active.length) : 0,
     best_day: active.length ? active.reduce((best, day) => (minutesOn(day).human > minutesOn(best).human ? day : best)) : null,
-    previous: dayIndex(previousFrom) >= 0 ? totalsFor(previousFrom, addDays(from, -1)) : null,
+    previous: dayIndex(previousFrom) >= 0 ? scale(totalsFor(previousFrom, addDays(from, -1)), part.human, part.agent) : null,
   };
 }
 
-export function demoBreakdown(from: string, to: string, by: Dimension): Breakdown {
+export function demoBreakdown(from: string, to: string, by: Dimension, projectId?: string): Breakdown {
+  const part = partOf(projectId);
   const rows = by === 'project'
-    ? PROJECTS.map((project) => [project.id, project.name, project.human, project.agent] as const)
+    ? PROJECTS.filter((project) => !projectId || project.id === projectId).map((project) => [project.id, project.name, projectId ? 1 : project.human, projectId ? 1 : project.agent] as const)
+    : projectId && by === 'branch' ? demoBranches(projectId).map((branch, index, all) => [branch.name, branch.name, BRANCH_SHARES[all.length === 3 ? 'three' : 'two'][index] ?? 0, BRANCH_SHARES[all.length === 3 ? 'three' : 'two'][index] ?? 0] as const)
     : SHARES[by].map(([label, human, agent]) => [label, label, human, agent] as const);
-  return { by, items: items(rows, totalsFor(from, to)) };
+  return { by, items: items(rows, scale(totalsFor(from, to), part.human, part.agent)) };
 }
+const BRANCH_SHARES = { three: [0.6, 0.28, 0.12], two: [0.84, 0.16] };
 
 export function demoProjects(): Project[] {
   const totals = totalsFor(addDays(DEMO_TODAY, -29), DEMO_TODAY);
@@ -138,7 +211,7 @@ export function demoBranches(projectId: string): Branch[] {
   const branch = PROJECTS.find((candidate) => candidate.id === projectId)?.branch;
   if (!project || !branch) return [];
   const names = [...new Set([branch, 'main', 'fix/offline-queue'])];
-  const shares = names.length === 3 ? [0.6, 0.28, 0.12] : [0.84, 0.16];
+  const shares = BRANCH_SHARES[names.length === 3 ? 'three' : 'two'];
   const human = splitTotal(project.totals.human_seconds, shares);
   const agent = splitTotal(project.totals.agent_seconds, shares);
   return names.map((name, index) => ({ name, human_seconds: human[index] ?? 0, agent_seconds: agent[index] ?? 0, last_seen_at: project.last_seen_at }));
@@ -157,11 +230,11 @@ export function demoFiles(projectId: string): ProjectFile[] {
 const goal = (id: number, input: Pick<Goal, 'title' | 'metric' | 'direction' | 'target' | 'period'>, projects: string[] = []): Goal => ({
   id: `0193f0a2-0000-7000-8000-0000000001${String(id).padStart(2, '0')}`, active: true, project_ids: projects, languages: [], created_at: '2026-12-01T09:00:00Z', ...input,
 });
-export const demoGoals: Goal[] = [
+export const demoGoals: Goal[] = words([
   goal(1, { title: 'Coder 4 h par jour', metric: 'human_time', direction: 'at_least', target: 4 * 3600, period: 'day' }),
   goal(2, { title: 'Avancer tickwise 8 h par semaine', metric: 'human_time', direction: 'at_least', target: 8 * 3600, period: 'week' }, [PROJECTS[0].id]),
   goal(3, { title: 'Garder les agents sous 60 $ par mois', metric: 'ai_cost', direction: 'at_most', target: 60, period: 'month' }),
-];
+]);
 
 export function demoGoalProgress(target: Goal): GoalProgress {
   const weekday = (new Date(`${DEMO_TODAY}T12:00Z`).getUTCDay() + 6) % 7;
@@ -172,6 +245,8 @@ export function demoGoalProgress(target: Goal): GoalProgress {
     const chosen = PROJECTS.filter((project) => target.project_ids.includes(project.id));
     totals = scale(totals, sum(chosen.map((project) => project.human)), sum(chosen.map((project) => project.agent)));
   }
+  // Une session d'agent ne connaît pas ses langages : le filtre ne porte que sur ton temps.
+  if (target.languages.length) totals = scale(totals, sum(SHARES.language.filter(([label]) => target.languages.includes(label)).map(([, human]) => human)), 1);
   const value = target.metric === 'human_time' ? totals.human_seconds : target.metric === 'agent_time' ? totals.agent_seconds : totals.ai_cost_usd;
   const ratio = value / target.target;
   return { goal_id: target.id, period_start: start, period_end: end, value, target: target.target, ratio, met: target.direction === 'at_least' ? ratio >= 1 : ratio <= 1 };
@@ -195,13 +270,16 @@ export function demoToday(): Today {
   };
 }
 
-const TOOLS = [['claude_code', 'Claude Code', 0.62], ['codex', 'Codex', 0.27], ['cursor', 'Cursor', 0.11]] as const;
+const TOOLS = words([['claude_code', 'Claude Code', 0.62], ['codex', 'Codex', 0.27], ['cursor', 'Cursor', 0.11]] as const);
+// Noms neutres : la démonstration n'invente pas de tarif pour un vrai modèle.
+const MODELS = words([['modele-avance', 'Modèle avancé', 0.71], ['modele-rapide', 'Modèle rapide', 0.24], ['modele-local', 'Modèle local', 0.05]] as const);
 
 export function demoAiCosts(from: string, to: string, by: AiCosts['by']): AiCosts {
   const total = totalsFor(from, to).ai_cost_usd;
   const rows: readonly (readonly [string, string, number])[] =
     by === 'project' ? PROJECTS.map((project) => [project.id, project.name, project.agent] as const)
     : by === 'day' ? daysBetween(from, to).map((day) => [day, day, total ? totalsFor(day, day).ai_cost_usd / total : 0] as const)
+    : by === 'model' ? MODELS
     : TOOLS;
   const cents = splitTotal(Math.round(total * 100), rows.map((row) => row[2]));
   return {
@@ -235,7 +313,7 @@ export function demoAiSummary(from: string, to: string): AiSummary {
   };
 }
 
-export const demoTeam: Team = { id: '0193f0a2-0000-7000-8000-000000000301', name: 'Studio', slug: 'studio', role: 'owner', members: 4, created_at: '2026-11-02T09:00:00Z' };
+export const demoTeam: Team = words({ id: '0193f0a2-0000-7000-8000-000000000301', name: 'Studio', slug: 'studio', role: 'owner', members: 4, created_at: '2026-11-02T09:00:00Z' });
 export const demoConsent: Consent = {
   team_id: demoTeam.id, project_ids: [PROJECTS[0].id, PROJECTS[1].id], share_human_time: true, share_agent_time: true, share_ai_cost: false, updated_at: '2026-12-02T09:00:00Z',
 };
@@ -246,8 +324,42 @@ export function demoTeamStats(from: string, to: string): TeamStats {
   const totals = { ...mine, human_seconds: Math.round((mine.human_seconds * 3.2) / 60) * 60, agent_seconds: Math.round((mine.agent_seconds * 2.6) / 60) * 60 };
   return {
     totals,
-    members: items([['1', 'Toi', 0.31, 0.38], ['2', 'Camille', 0.28, 0.32], ['3', 'Noah', 0.24, 0.12], ['4', 'Inès', 0.17, 0.18]], totals),
+    members: items([['1', t('Toi'), 0.31, 0.38], ['2', 'Camille', 0.28, 0.32], ['3', 'Noah', 0.24, 0.12], ['4', 'Inès', 0.17, 0.18]], totals),
     projects: items([['1', 'boutique-api', 0.56, 0.5], ['2', 'tickwise', 0.44, 0.5]], totals),
     timeline: demoTimeline(from, to, 'day'),
+  };
+}
+
+/** Fichiers d'exemple, avec leur temps, pour montrer l'effet d'une règle. */
+export function demoSamples(): RuleSample[] {
+  return demoProjects().flatMap((project) => demoFiles(project.id).map((file, index) => ({
+    entity: index === 1 ? file.path.replace('.ts', '.test.ts') : file.path, project: project.name, branch: demoBranches(project.id)[index % 2]?.name ?? 'main', language: file.language,
+    category: 'coding', editor: 'VS Code', seconds: file.human_seconds, heartbeats: Math.round(file.human_seconds / 120),
+  })));
+}
+
+/** Signes d'activité d'exemple pour un export : un toutes les deux minutes de travail. */
+export function demoHeartbeats(from: string, to: string): Record<string, unknown>[] {
+  return daysBetween(from, to).filter((day) => minutesOn(day).human).flatMap((day) => demoDurations(day).filter((span) => span.source === 'human').flatMap((span) => (
+    Array.from({ length: Math.ceil(span.seconds / 120) }, (_, index) => ({ time: new Date(Date.parse(span.start) + index * 120_000).toISOString(), entity: 'src/widgets/today.ts', type: 'file', category: 'coding', project: span.project, language: 'TypeScript', editor: 'VS Code' })))));
+}
+
+/** Les chiffres d'exemple vus par un tableau : ses projets, ses membres, et des noms cachés s'il est anonyme. `names` donne les noms affichés des membres choisis. */
+export function demoDashboardStats(from: string, to: string, board: Pick<TeamDashboard, 'project_names' | 'member_ids' | 'anonymous'>, names: string[]): TeamStats {
+  const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const chosen = names.map(plain);
+  const all = demoTeamStats(from, to);
+  const projects = all.projects.filter((item) => !board.project_names.length || board.project_names.includes(item.label));
+  const members = all.members.filter((item) => !board.member_ids.length || chosen.includes(plain(item.label)));
+  const sum = (rows: BreakdownItem[], key: 'human_seconds' | 'agent_seconds') => rows.reduce((total, row) => total + row[key], 0);
+  const part = (key: 'human_seconds' | 'agent_seconds') => (sum(projects, key) / Math.max(1, sum(all.projects, key))) * (sum(members, key) / Math.max(1, sum(all.members, key)));
+  const human = part('human_seconds'), agent = part('agent_seconds');
+  const scale = <T extends { human_seconds: number; agent_seconds: number }>(row: T, h = human, a = agent): T => ({ ...row, human_seconds: Math.round(row.human_seconds * h), agent_seconds: Math.round(row.agent_seconds * a) });
+  // Chaque liste est ramenée au total du tableau, pour que tout s'additionne.
+  const fit = (rows: BreakdownItem[]) => rows.map((row) => scale(row, (human * all.totals.human_seconds) / Math.max(1, sum(rows, 'human_seconds')), (agent * all.totals.agent_seconds) / Math.max(1, sum(rows, 'agent_seconds'))));
+  return {
+    totals: { ...scale(all.totals), agent_wall_seconds: Math.round(all.totals.agent_wall_seconds * agent), ai_cost_usd: Math.round(all.totals.ai_cost_usd * agent * 100) / 100 },
+    timeline: { ...all.timeline, points: all.timeline.points.map((point) => scale(point)) },
+    projects: fit(projects), members: board.anonymous ? fit(members).map((member, index) => ({ ...member, key: `anonyme-${index}`, label: t('Membre {0}', index + 1) })) : fit(members),
   };
 }

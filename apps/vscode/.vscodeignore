@@ -1,0 +1,11 @@
+**
+!dist/extension.js
+!dist/webview.js
+!dist/webview.css
+!dist/THIRD_PARTY_NOTICES.txt
+!media/**
+!README.md
+!LICENSE
+!package.json
+!package.nls.json
+!package.nls.fr.json

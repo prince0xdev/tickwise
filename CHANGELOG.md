@@ -1,0 +1,32 @@
+# Changelog
+
+Notable changes, newest first. There is no release yet.
+
+## Unreleased
+
+- Plugin for Neovim 0.9 or later: coding time, lines typed or unknown, masking, offline queue, a window with your day and the time for your status line. It needs Node.js 20. `pnpm demo:neovim` builds it and explains how to load it. Linking agents and measuring builds are not part of it yet.
+- Invoices: Central European, Vietnamese, Greek and Cyrillic names now print correctly in the PDF and can be copied. The website says beforehand which characters it can't print, such as Japanese ones.
+- Fix: on a phone, the button at the bottom of long windows, such as "New invoice", was out of reach.
+- VS Code extension and JetBrains plugin: builds and tests count as building and running tests, at most 15 minutes each and only while the window is in front of you. Commands and output are never read.
+- Browser extension: menu pages of GitHub, Codeberg and Bitbucket no longer create fake projects. Thanks to @wakashegepromax.
+- Tests of the main screens in a real browser, on a desktop and a phone size: `pnpm test:e2e`. They also run on every pull request.
+- More test file names count as writing tests, in VS Code and JetBrains IDEs. Thanks to @rajatkolhapure.
+- Plugin for JetBrains IDEs (IntelliJ IDEA, PhpStorm, WebStorm, PyCharm… 2024.3 or later): the same measurements, masking, offline queue, widgets and agent linking as the VS Code extension. `pnpm demo:jetbrains` builds it and explains how to install it. It isn't on the JetBrains Marketplace yet.
+- Both extensions now ship the licenses of the libraries and fonts they include, in `THIRD_PARTY_NOTICES.txt`.
+- New pages: `PRIVACY.md` says what the software collects, and `docs/reviewing.md` how pull requests are checked. Contributors now agree to the Developer Certificate of Origin.
+- VS Code extension: link Codex, next to Claude Code, with "Tickwise: Link an agent". Only its measurements are sent. Its logs, which contain commands and their output, are never linked.
+- Fix: Claude Code was sending its measurements to the wrong address on the server. If you linked it before, run "Tickwise: Link an agent" again.
+- Docker: `docker compose up --build` starts the website and the test server. The website image also runs alone in front of your own API.
+- Installable app: the website installs on phones and computers, with a clear page when the server can't be reached. No account data is kept on the device. A new "Apps" settings page gathers the app and both extensions.
+- Fix: signing in now works on a local network without https.
+- Browser extension for Chrome, Edge, Brave and Opera: working time on the sites you choose, with no access to any other. The Firefox build has not been tried yet. `pnpm demo:browser` builds it.
+- English and French: the website, the VS Code extension, invoices, reports, the test server and the `pnpm demo` guide. The website follows the browser until you choose a language. The extension follows VS Code.
+- Website: every main screen, a 3D landing page and a phone layout, with sample data.
+- Website, next versions: day journal with meetings, free date analysis, API keys and machines, WakaTime import, export, correction rules, reports, public profile and badges, integrations, leaderboards, team roles and dashboards, invoices with PDF, webhooks and OAuth apps. All of it runs on sample data or the test server until the API exists.
+- Website: every control now comes from HeroUI v3, with French calendars and 24-hour times. A test keeps native controls out.
+- Test server: weekly goals follow the first day of the week, and goals can be filtered by language. Thanks to @rajatkolhapure.
+- VS Code extension: today's branches in the current project, and commands to open the project and the day journal.
+- VS Code extension: time tracking, offline queue, masking, status bar and six widgets.
+- Test server that follows the API contract, and `pnpm demo` to run it with the site.
+- `demo` branch with editable sample data.
+- Licenses, contribution guides and automatic checks.

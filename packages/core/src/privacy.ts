@@ -23,6 +23,10 @@ export function isTracked(path: string, privacy: Privacy): boolean {
 export function applyPrivacy(heartbeat: Heartbeat, privacy: Privacy): Heartbeat | null {
   if (!isTracked(heartbeat.entity, privacy)) return null;
 
+  // Un site n'a ni dossier ni extension de fichier : on cache son nom en entier.
+  const project = privacy.hide_project_names && heartbeat.project ? 'Projet masqué' : heartbeat.project;
+  if (heartbeat.type === 'domain') return { ...heartbeat, entity: privacy.hide_file_names ? 'masqué' : heartbeat.entity, project };
+
   const separator = Math.max(heartbeat.entity.lastIndexOf('/'), heartbeat.entity.lastIndexOf('\\'));
   const folder = heartbeat.entity.slice(0, separator + 1);
   const file = heartbeat.entity.slice(separator + 1);
@@ -36,6 +40,6 @@ export function applyPrivacy(heartbeat: Heartbeat, privacy: Privacy): Heartbeat 
     ...heartbeat,
     entity: visibleFolder + visibleFile,
     branch: privacy.hide_branch_names ? null : heartbeat.branch,
-    project: privacy.hide_project_names && heartbeat.project ? 'Projet masqué' : heartbeat.project,
+    project,
   };
 }

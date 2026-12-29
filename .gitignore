@@ -6,3 +6,9 @@ dist
 !.env.example
 *.tsbuildinfo
 next-env.d.ts
+.gradle
+.intellijPlatform
+.kotlin
+apps/jetbrains/build
+playwright-report
+test-results

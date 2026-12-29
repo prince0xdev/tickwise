@@ -1,0 +1,19 @@
+# docker compose up: the website and a test server, to try Tickwise.
+# The test server forgets everything when it stops. The real API is not ready yet.
+# Both ports answer on this computer only.
+services:
+  web:
+    build: { context: ., target: web }
+    environment:
+      TICKWISE_API_URL: http://api:8000
+      TICKWISE_DEMO_ACCOUNT: "demo@tickwise.test:tickwise"
+    ports: ["127.0.0.1:${SITE_PORT:-3000}:3000"]
+    depends_on: [api]
+    restart: unless-stopped
+  api:
+    build: { context: ., target: test-api }
+    environment:
+      TICKWISE_SITE_URL: "http://localhost:${SITE_PORT:-3000}"
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    init: true
+    restart: unless-stopped

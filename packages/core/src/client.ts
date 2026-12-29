@@ -1,3 +1,4 @@
+import { locale, t } from './locale.ts';
 import type {
   AiCosts, AiSession, AiSummary, Breakdown, Dimension, DeviceCode, ApiKey, Goal, GoalProgress, Heartbeat, HeartbeatBatchResult,
   Interval, Page, Problem, Summary, Timeline, Today,
@@ -27,6 +28,7 @@ export interface ClientOptions {
 
 export interface Period { from: string; to: string }
 type Query = Record<string, string | number | boolean | undefined>;
+export interface RequestOptions { query?: Query; body?: unknown; form?: FormData }
 
 /** Client de l'API Tickwise, utilisable dans Node, VS Code et le navigateur. */
 export class TickwiseClient {
@@ -36,12 +38,12 @@ export class TickwiseClient {
     this.#options = options;
   }
 
-  async request<T>(method: string, path: string, options: { query?: Query; body?: unknown } = {}): Promise<T> {
+  async request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
     const { baseUrl, apiKey, timeoutMs = 10_000 } = this.#options;
     const url = new URL(`${baseUrl.replace(/\/+$/, '')}/api/v1${path}`);
     for (const [key, value] of Object.entries(options.query ?? {})) if (value !== undefined) url.searchParams.set(key, String(value));
 
-    const headers: Record<string, string> = { Accept: 'application/json' };
+    const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': locale() };
     const key = await apiKey?.();
     if (key) headers['X-API-Key'] = key;
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -49,8 +51,9 @@ export class TickwiseClient {
     const response = await (this.#options.fetch ?? fetch)(url, {
       method,
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
-      signal: AbortSignal.timeout(timeoutMs),
+      // Le navigateur écrit lui-même l'en-tête d'un formulaire. Un gros fichier a droit à plus de temps.
+      body: options.form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
+      signal: AbortSignal.timeout(options.form ? 180_000 : timeoutMs),
     });
     if (!response.ok) throw await toApiError(response);
     return (response.status === 204 ? undefined : await response.json()) as T;
@@ -85,7 +88,7 @@ export async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(
     response.status,
     problem.code ?? `http_${response.status}`,
-    problem.detail ?? problem.title ?? `L’API a répondu ${response.status}.`,
+    problem.detail ?? problem.title ?? t('L’API a répondu {0}.', response.status),
     Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
   );
 }

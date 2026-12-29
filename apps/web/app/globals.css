@@ -3,13 +3,13 @@
 
 /* L'orange est toujours le travail humain. Le bleu est toujours celui des agents. */
 :root, [data-theme="light"] {
-  --background: #f7f5ee;
-  --foreground: #0e0f0c;
+  --background: #fbfaf7;
+  --foreground: #14150f;
   --surface: #ffffff;
-  --surface-secondary: #f1eee4;
+  --surface-secondary: #f5f3ec;
   --overlay: #ffffff;
-  --muted: #5f6158;
-  --default: #ebe8dd;
+  --muted: #62645a;
+  --default: #f0eee6;
   --accent: #ff5a1f;
   --accent-foreground: #0e0f0c;
   --accent-soft-foreground: #8a2a05;
@@ -17,22 +17,29 @@
   --warning: #f2b705;
   --danger: #c92a2a;
   --danger-foreground: #ffffff;
-  --border: #d9d5c8;
-  --separator: #dedacd;
-  --focus: #0e0f0c;
+  --border: #e6e3d9;
+  --separator: #ece9e0;
+  --focus: #14150f;
   --field-background: #ffffff;
   --field-placeholder: #6b6d64;
   --field-border-width: 1px;
-  --field-border: #b9b6aa;
-  --radius: 0.25rem;
+  --field-border: #cfccc0;
+  --radius: 0.75rem;
   --surface-shadow: none;
   --field-shadow: none;
+  --backdrop: rgb(60 56 44 / 0.28);
   --tooltip-delay: 300ms;
 
   --human: #ff5a1f;
   --agent: #0f8ac4;
-  --glacier: #c9f0ff;
-  --peach: #ffe4d8;
+  --glacier: #dcf3fd;
+  --peach: #ffe9df;
+  --frame: #f0ede4;
+  --card-shadow: 0 1px 2px rgb(20 21 15 / 0.04), 0 8px 24px -16px rgb(20 21 15 / 0.12);
+
+  /* Marge commune à toutes les sections, même celles qui vont de bord à bord. */
+  --edge: clamp(1.25rem, 4vw, 4rem);
+  --gutter: max(var(--edge), calc((100vw - 88rem) / 2 + var(--edge)));
 }
 
 @theme inline {
@@ -42,9 +49,11 @@
   --color-agent: var(--agent);
   --color-glacier: var(--glacier);
   --color-peach: var(--peach);
+  --color-frame: var(--frame);
 }
 
 @layer base {
+  p { text-wrap: pretty; }
   html { scroll-behavior: smooth; }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-weight: 800; letter-spacing: -0.025em; line-height: 1.05; text-wrap: balance; }
@@ -52,19 +61,74 @@
 }
 
 @layer components {
-  .page { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
-  .figure { font-weight: 800; letter-spacing: -0.055em; line-height: 0.82; white-space: nowrap; }
-  .mono { font-family: var(--font-mono); }
+  .page { width: 100%; padding-inline: var(--gutter); }
+  .mono { font-family: var(--font-mono); word-spacing: -0.38em; }
   .title { font-size: clamp(1.75rem, 3.2vw, 2.75rem); }
-  .button { font-weight: 600; font-size: 0.9375rem; }
+  .button { font-weight: 600; font-size: 0.9375rem; min-height: 2.5rem; border-radius: 0.75rem; }
+  .button--outline { background: var(--surface); }
+  .toggle-button { font-size: 0.875rem; font-weight: 600; min-height: 2.25rem; }
+  .toggle-button[data-selected="true"] { background: var(--foreground); color: #fff; }
+  .tabs__tab { min-height: 2.125rem; font-size: 0.9375rem; font-weight: 600; }
+  .tabs__list-container { background: var(--default); border-radius: 0.75rem; }
+  .input, .select__trigger, .number-field__group { min-height: 2.75rem; }
+  .input, .select__value, .number-field__input { font-size: 1rem; }
+  .bare-field .input:focus, .bare-field .input[data-focus-visible] { outline: none; box-shadow: none; border-color: transparent; }
+  .label { font-size: 0.9375rem; }
+  .input, .select__trigger, .number-field__group, .search-field__group { border-radius: 0.75rem; }
+  .checkbox__control, .checkbox__control::before { border-radius: 0.3125rem; }
+  .toggle-button-group { border-radius: 0.75rem; }
+  .toggle-button-group .toggle-button.toggle-button { border-radius: 0.75rem; }
+  .toggle-button-group .toggle-button.toggle-button::before { display: none; }
+  @media (width < 64rem) { .tabs__list-container { background: #e3dfd3; border-radius: 1rem; } .tabs__tab { min-height: 2.5rem; } }
+  .tabs__tab, .tabs__indicator { border-radius: 0.75rem; }
+  .switch.toggle { width: 100%; --switch-control-bg: #a5a69c; }
+  .toggle .switch__content { cursor: pointer; }
+
+  /* Jauge avec un repère tous les dixièmes. */
+  .meter .meter__track.gauge { height: 0.75rem; border-radius: 1rem; background-color: var(--default); }
+  .meter .meter__track.gauge .meter__fill { border-radius: 1rem; }
+  .meter .meter__track.gauge::after {
+    content: ""; position: absolute; inset: 0.25rem 0;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgb(20 21 15 / 0.28) calc(10% - 1px) 10%);
+  }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 1.5rem; box-shadow: var(--card-shadow); padding: 1.5rem; gap: 0; }
+  @media (width >= 64rem) { .panel { border-radius: 1.125rem; } }
+  /* Sur mobile, les cartes arrivent au fil du défilement. */
+  @media (width < 64rem) { @supports (animation-timeline: view()) { .panel.arrive { animation: arrive-scroll linear backwards; animation-timeline: view(); animation-range: entry 0% entry 9rem; } } }
+  .arrive { animation: arrive 480ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+  .reveal { animation: reveal 900ms cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+  .pulse { animation: pulse 2s ease-in-out infinite; }
+
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--foreground); outline-offset: 3px; }
 
   .tick { transform-origin: bottom; animation: rise 620ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards; animation-delay: calc(var(--i) * 9ms); }
   .tape { transform-origin: left; animation: stretch 700ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
   .unknown { background: repeating-linear-gradient(135deg, #8b8d83 0 2px, transparent 2px 7px); }
+  /* Réunions : ni ton code, ni celui des agents. Un gris rayé à part. */
+  .meeting { background: repeating-linear-gradient(90deg, #6f7168 0 3px, #8b8d83 3px 6px); }
+  .date-input-group { min-height: 2.75rem; border-radius: 0.75rem; }
+  .date-input-group__input { font-size: 1rem; }
+  .accordion__body { font-size: 1rem; }
+
+  /* Tableau posé dans une carte : pas de second cadre. */
+  .plain-table .table__content { width: 100%; font-size: 0.9375rem; text-align: left; }
+  .plain-table .table__column.table__column { background: transparent; border-radius: 0; padding: 0 0 0.625rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .plain-table .table__column::after { display: none; }
+  .plain-table .table__row .table__cell { padding-inline: 0; padding-block: 0.875rem; font-size: 0.9375rem; background: transparent; border: 0; }
+  .plain-table .table__row { border: 0; }
+  .plain-table .table__row:not(:last-child) .table__cell { border-bottom: 1px solid var(--border); }
+  /* Sur mobile, une ligne devient un bloc : le trait passe des cellules à la ligne. */
+  @media (width < 40rem) { .plain-table .table__row.table__row .table__cell { padding-block: 0; border: 0; } .plain-table .table__row:not(:last-child) { border-bottom: 1px solid var(--border); } }
+  @media (width < 48rem) { .plain-table.stack-md .table__row.table__row .table__cell { padding-block: 0; border: 0; } .plain-table.stack-md .table__row:not(:last-child) { border-bottom: 1px solid var(--border); } }
   .ruler-marks { background-image: repeating-linear-gradient(90deg, #0e0f0c 0 1.5px, transparent 1.5px calc(100% / 48)); }
 }
 
 @keyframes rise { from { transform: scaleY(0); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+@keyframes arrive-scroll { from { opacity: 0; transform: translateY(2.5rem) scale(0.96); } }
+@keyframes reveal { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px 0 -4px 0); } }
+@keyframes pulse { 50% { opacity: 0.35; } }
 @keyframes stretch { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {

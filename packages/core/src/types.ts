@@ -110,3 +110,87 @@ export interface ApiKey {
 }
 export interface Page<T> { data: T[]; next_cursor: string | null }
 export interface Problem { type: string; title: string; status: number; detail?: string; code: string; request_id: string }
+
+/* Compte, clés et machines */
+export interface User { id: string; username: string; email: string; name: string | null; avatar_url: string | null; email_verified: boolean; created_at: string }
+export interface Machine { id: string; name: string; os: string; editor: string | null; last_seen_at: string }
+export interface Meta { version: string; min_extension_version: string; public_instance: boolean; registration_open: boolean }
+export type DurationSource = 'human' | 'agent' | 'external';
+export interface TimeSpan { start: string; end: string; seconds: number; project: string | null; category: Category; source: DurationSource }
+
+/* Import, export et tâches longues */
+export interface Job {
+  id: string; kind: 'import' | 'export' | 'rules_apply' | 'recompute'; status: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
+  progress: number; error?: string | null; created_at: string; finished_at: string | null;
+}
+export interface ExportInput { format: 'json' | 'csv'; scope: 'heartbeats' | 'daily'; from?: string; to?: string }
+export interface Export {
+  id: string; format: 'json' | 'csv'; scope: 'heartbeats' | 'daily'; status: 'queued' | 'running' | 'ready' | 'failed' | 'expired';
+  download_url: string | null; expires_at: string | null; created_at: string;
+}
+export interface ModelPrice {
+  id: string; model: string; input_per_million_usd: number; output_per_million_usd: number; cache_read_per_million_usd: number | null;
+  cache_write_per_million_usd: number | null; effective_from: string; effective_to: string | null;
+}
+
+/* Assistant */
+export interface AssistantProvider { provider: 'anthropic' | 'openai' | 'compatible'; model: string; base_url: string | null; key_hint: string | null }
+export interface DailySummary { date: string; markdown: string; evidence: Evidence[] }
+export interface Conversation { id: string; title: string; created_at: string; updated_at: string }
+export interface ConversationDetail { conversation: Conversation; messages: Message[] }
+
+/* Règles et durées externes */
+export type RuleField = 'entity' | 'project' | 'branch' | 'language' | 'category' | 'editor';
+export type RuleTarget = 'project' | 'language' | 'category' | 'branch';
+export interface RuleInput {
+  field: RuleField; operator: 'equals' | 'contains' | 'starts_with' | 'regex'; value: string; action: 'set' | 'exclude';
+  target_field?: RuleTarget | null; target_value?: string | null; position?: number; enabled?: boolean;
+}
+export interface Rule extends Required<RuleInput> { id: string }
+export interface RulePreview { matched_heartbeats: number; seconds_affected: number; samples: { entity: string; before: string | null; after: string | null }[] }
+export interface ExternalDurationInput { external_id: string; source: string; category: Category; start: string; end: string; title?: string | null; project?: string | null }
+export interface ExternalDuration extends Required<ExternalDurationInput> { id: string }
+
+/* Intégrations */
+export type IntegrationProvider = 'github' | 'gitlab' | 'slack' | 'google_calendar' | 'microsoft_calendar';
+export interface Integration {
+  id: string; provider: IntegrationProvider; account: string; status: 'connected' | 'expired' | 'error'; scopes: string[]; settings: Record<string, unknown>; connected_at: string;
+}
+export interface Commit { sha: string; message: string; author: string; committed_at: string; branch: string | null; human_seconds: number; agent_seconds: number }
+export interface PullRequest { number: number; title: string; state: 'open' | 'closed' | 'merged'; url: string; human_seconds: number; agent_seconds: number; commits: number }
+
+/* Rapports et partage public */
+export interface ReportSettings { daily: boolean; weekly: boolean; monthly: boolean; hour: number }
+export type ReportFrequency = 'daily' | 'weekly' | 'monthly';
+export interface ReportPreview { subject: string; html: string; text: string }
+export interface ProfileSettings { enabled: boolean; bio: string | null; show_total_time: boolean; show_languages: boolean; show_projects: boolean; show_ai: boolean }
+export interface PublicProfile {
+  username: string; name: string | null; avatar_url: string | null; bio: string | null; total_seconds: number | null;
+  languages: BreakdownItem[] | null; projects: BreakdownItem[] | null; ai: Totals | null;
+}
+export type EmbedKind = 'badge' | 'languages' | 'activity' | 'projects';
+export type EmbedRange = 'last_7_days' | 'last_30_days' | 'all_time';
+export interface EmbedInput { kind: EmbedKind; range: EmbedRange; project_id?: string | null }
+export interface Embed extends Required<EmbedInput> { id: string; token: string; url: string; created_at: string }
+export interface Leaderboard { id: string; name: string; owner_id: string; metric: 'human_time' | 'agent_time'; members: number; created_at: string }
+export interface RankEntry { rank: number; username: string; avatar_url: string | null; seconds: number; languages: string[] }
+
+/* Équipes, factures et outils pour développeurs */
+export type Role = Team['role'];
+export interface Member { user_id: string; username: string; role: Role; consent_status: 'pending' | 'granted' | 'revoked'; joined_at: string }
+export interface TeamInvite { id: string; email: string; role: Exclude<Role, 'owner'>; expires_at: string }
+export interface InvoiceLine { description: string; project_id: string | null; hours: number; rate: string; amount: string }
+export interface InvoiceInput {
+  client_name: string; client_address?: string | null; currency: string; from: string; to: string; project_ids: string[]; hourly_rate: string;
+  tax_rate?: number; due_at?: string | null;
+}
+/** Les montants sont des chaînes décimales, pour ne jamais perdre un centime. */
+export interface Invoice {
+  id: string; number: string | null; status: 'draft' | 'issued' | 'paid' | 'void'; client_name: string; client_address: string | null; currency: string;
+  from: string; to: string; lines: InvoiceLine[]; tax_rate: number; subtotal: string; tax: string; total: string; issued_at: string | null; due_at: string | null;
+}
+export type WebhookEvent = 'goal.met' | 'ai_budget.threshold_reached' | 'report.ready' | 'export.ready' | 'import.completed' | 'team.member_joined' | 'ai_session.ended';
+export interface Webhook { id: string; url: string; events: WebhookEvent[]; team_id: string | null; enabled: boolean; created_at: string }
+export interface Delivery { id: string; event: WebhookEvent; status: 'pending' | 'delivered' | 'failed'; response_code: number | null; attempts: number; created_at: string }
+export interface OauthApp { id: string; name: string; client_id: string; redirect_uris: string[]; confidential: boolean; created_at: string }
+export interface Grant { id: string; app_name: string; scopes: string[]; created_at: string; last_used_at: string | null }
