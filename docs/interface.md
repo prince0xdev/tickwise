@@ -4,7 +4,8 @@ Demande de l'utilisateur : un vrai tableau de bord, et une page d'accueil très 
 
 ## Le tableau de bord
 
-- **Cadre** : barre latérale beige avec icônes et noms, barre du haut fixe, feuille claire arrondie, cartes blanches. Sur mobile : menu tiroir et barre de cinq icônes en bas.
+- **Cadre** : barre latérale beige avec icônes et noms, barre du haut fixe, feuille claire arrondie, cartes blanches. 
+- **Mobile** : la barre du haut et le titre forment un aplat beige arrondi. Le premier chiffre s'affiche en très grand, les autres en lignes aérées. L'accueil s'ouvre sur la couronne 3D de ta vraie journée, qui tourne au doigt. Barre flottante en bas : quatre écrans et le menu.
 - **La règle graduée** reste la signature : axe du graphique d'activité, cadran de 24 heures, jauges, page active dans le menu.
 - **Orange = toi, bleu = agents**, partout. Les langages ont leur propre palette.
 - **Graphiques** : survol, flèches du clavier, légende et valeurs lisibles sans survol.
@@ -49,6 +50,8 @@ Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vide
 - **Attribution** : une insertion de plusieurs lignes d'un coup est « inconnue ».
 - **Connexion** : code à approuver sur le web, ou clé collée. Clé dans `SecretStorage`.
 - **Barre d'état** : temps du jour, détail au survol, état à jour, hors ligne ou erreur.
+- **La couronne** : le widget « Aujourd'hui » dessine la journée en relief, en SVG et aux couleurs du thème. Aucune bibliothèque 3D dans l'extension.
+- **Aéré** : dans le panneau, les widgets sont séparés par un trait, sans boîte. Leurs commandes sortent au survol ou au clavier. Dans l'onglet complet, ce sont des cartes.
 - **Six widgets** à réordonner (souris et clavier) et masquer : aujourd'hui, projet en cours, agents IA, objectifs, rythme, langages et fichiers.
 - **Commandes** : connexion, pause, ouvrir l'onglet complet, objectif, diagnostic, voir les derniers envois, relier Claude Code.
 - Couleurs du thème VS Code actif, webview avec CSP stricte et nonce, aucune notification par défaut, activation sous 100 ms.

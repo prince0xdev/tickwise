@@ -22,7 +22,14 @@ The owner wants a real product dashboard and a truly professional landing page. 
 - Build with `PageHeader`, `Panel`, `Stat` and `Loaded` from `components/ui.tsx`, and with `components/charts.tsx`. Controls are HeroUI v3 components.
 - Every chart has one axis, a legend for two or more series, a hover layer, keyboard access and text values that stay readable without hovering.
 - Every screen has loading, empty and error states. An empty state gives the next step.
-- Phone layout: drawer menu, five-icon bottom bar, no horizontal scroll at 360 px.
+- Never break words or truncate a file name on a phone. No horizontal scroll at 360 px.
+
+## Phone layout
+
+- Airy first. One very large figure per screen, then roomy rows. Use `KeyFigures`; never squeeze four small cards side by side.
+- The top bar and `PageHeader` form one beige block with a rounded bottom. The floating bottom bar holds four screens and the menu.
+- The home day view opens on `DayHero`: the 3D crown drawn from the user's real day. It turns with a horizontal drag and comes back on its own. Its fallback is `DayDial`, with the same data. Never show the demo image inside the app.
+- Tables become stacked blocks: name, figure, then the double bar.
 
 ## Landing page (`/`)
 
@@ -33,6 +40,8 @@ The owner wants a real product dashboard and a truly professional landing page. 
 
 ## VS Code widgets
 
+- The "Aujourd'hui" widget is the hero: the day as a crown in plain SVG (`src/webview/crown.ts`, tested geometry). No 3D library in the extension.
+- In the side panel, widgets are separated by a line, not boxed. Controls appear on hover and on keyboard focus.
 - Colours come only from `--vscode-*` variables. Check a light, a dark and a high contrast theme.
 - Strict CSP, a nonce, no inline style or script, no remote resource. Build nodes with `h()`, never `innerHTML`.
 - No notification unless the user started the action.
