@@ -38,7 +38,7 @@ pnpm demo
 
 The terminal shows everything you need: the address, the account and the next steps. Open <http://localhost:3000/connexion> and click "Enter with the demo account". The account is `demo@tickwise.test` with the password `tickwise`; no other account works here.
 
-The `demo` branch is `main` plus a `data/` folder: two months of sample activity in plain JSON files. Change a line, restart, and the charts follow. The format is described in [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
+The `demo` branch is `main` plus a `data/` folder: two months of sample activity in plain JSON files. Change a line, restart, and the charts follow. The format is described in [docs/sample-data.md](docs/sample-data.md) ([French](docs/donnees-de-base.md)).
 
 To try the VS Code extension, keep `pnpm demo` running and open a second terminal:
 
