@@ -9,7 +9,7 @@ Mis à jour le 29 décembre 2026.
 - **`apps/web`** : tous les écrans de `interface.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test.
 - **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
 - **`tools/mock-api.mjs`** : serveur de test qui suit le contrat, avec pannes simulées. `pnpm dev:api` le lance.
-- **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code.
+- **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code et de Codex.
 
 - **`apps/browser`** : extension de navigateur. Sites choisis un par un, projet GitHub et GitLab, file gardée hors connexion, masquage, connexion par code, fenêtre et réglages en HeroUI. Essayée dans Chromium contre le serveur de test. Pas encore essayée dans Firefox, ni avec la vraie fenêtre d'accord du navigateur.
 - **Docker** : `Dockerfile` et `compose.yaml` lancent le site et le serveur de test. L'image du site marche aussi seule, avec `TICKWISE_API_URL`. Essayé, et vérifié par la CI. Quand l'API Laravel existera, elle remplace le service `api`, avec Postgres et Redis.
@@ -49,10 +49,13 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 - Licences : AGPL-3.0 pour le site, l'API et le reste du dépôt ; MIT pour `apps/vscode`, `apps/browser` et `packages/*`.
 - L'extension attend les réglages de masquage du compte avant tout envoi. Une clé collée doit donc avoir la portée `account:read`.
 - Elle n'attribue jamais une ligne à l'IA. Un collage, une réécriture par un agent ou une mise en forme comptent comme « inconnu ».
-- Relier Claude Code écrit la clé Tickwise en clair dans son fichier de réglages, avec des droits limités à l'utilisateur. L'extension le dit avant.
+- Codex : ne relier que `metrics_exporter`. Ses journaux (`exporter`) contiennent les commandes, leur résultat et l'email du compte, même avec `log_user_prompt = false`. Vérifié avec Codex 0.180 et un faux modèle, en ligne de commande et dans le mode que lance son extension VS Code. Pas encore essayé avec un vrai compte.
+- Relier un agent écrit la clé Tickwise en clair dans le fichier de réglages de cet agent, avec des droits limités à l'utilisateur. L'extension le dit avant.
 
 ## À régler avec le développeur du serveur
 
+- Codex : `readCodexUsage` (`packages/core/src/codex.ts`) montre comment lire ses mesures, avec un export réel dans `packages/core/test/fixtures`. Il envoie chaque mesure deux fois (`codex.turn.token_usage` et sa version `v2`) : n'en lire qu'une. Il ne donne ni session ni projet. Le coût reste à calculer avec les tarifs datés.
+- OpenTelemetry : les deux agents envoient à `/api/v1/otlp/v1/…`, comme dans le contrat. Sur `/logs`, ne jamais garder de texte de prompt, de commande ou de résultat, même si un client en envoie.
 - Docker : fournir l'image de l'API, puis remplacer le service `api` de `compose.yaml`.
 - L'extension de navigateur envoie des heartbeats `type: domain`, sans langage ni branche. Ne pas les montrer comme un langage inconnu. La page d'approbation reçoit `pour=navigateur`.
 - Langue : le site et l'extension envoient `Accept-Language` (`fr` ou `en`). Les messages d'erreur, factures et emails du serveur doivent suivre. Pour un email, c'est le réglage `locale` du compte.

@@ -89,7 +89,7 @@ function project({ today: day, branches }: Snapshot): Child[] {
 }
 
 function agents({ today: day, ai, sessions, timezone }: Snapshot): Child[] {
-  if (!sessions.length && !day.totals.agent_seconds) return [quiet(t('Aucun agent aujourd’hui.')), h('button', { class: 'secondary', click: send('linkAgent') }, t('Relier Claude Code'))];
+  if (!sessions.length && !day.totals.agent_seconds) return [quiet(t('Aucun agent aujourd’hui.')), h('button', { class: 'secondary', click: send('linkAgent') }, t('Relier un agent'))];
   const tokens = Object.values(ai.tokens).reduce((sum, count) => sum + count, 0);
   const active = sessions.filter((session) => session.status === 'active');
   return [

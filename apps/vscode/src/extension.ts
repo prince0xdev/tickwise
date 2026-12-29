@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import {
   addDays, addEnglish, ApiError, approvalUrl, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, type GoalInput, isInsecure, localeTag, maskEntry, normalizeServer, pickLocale, type Privacy, readLocaleFrom, Sender, type SentBatch, type Settings, t, TickwiseClient, totalSeconds, words,
 } from '@tickwise/core';
-import { inspect, link, readSettings, settingsPath, unlink } from './claude-settings.ts';
+import { AGENTS } from './agents.ts';
 import { ENGLISH } from './english.ts';
 import { findGit, relativeEntity, type GitInfo } from './git.ts';
 import { LineCounter } from './lines.ts';
@@ -462,24 +462,20 @@ class App implements vscode.Disposable {
   async #linkAgent(): Promise<void> {
     const server = this.#server, key = this.#key;
     if (!server || !key) { await this.#connect(); return; }
-    const path = settingsPath();
-    const state = inspect(await readSettings(path).catch((error) => { throw new Error(t('{0} est illisible, rien n’a été changé. {1}', path, messageOf(error))); }), server);
+    const choice = await vscode.window.showQuickPick(AGENTS.map((agent) => ({ label: agent.name, detail: agent.path(), agent })), { title: t('Relier un agent'), placeHolder: t('Quel agent veux-tu mesurer ?') });
+    if (!choice) return;
+    const { name, path: find, look, link, unlink, sends } = choice.agent, path = find();
+    const state = await look(path, server).catch((error) => { throw new Error(t('{0} est illisible, rien n’a été changé. {1}', path, messageOf(error))); });
     if (state.linked) {
-      const choice = await vscode.window.showInformationMessage(t('Claude Code est déjà relié à Tickwise.'), { modal: true, detail: t('Réglages : {0}', path) }, t('Mettre à jour la clé'), t('Délier'));
-      if (choice === t('Délier')) { await unlink(path); void vscode.window.showInformationMessage(t('Claude Code n’envoie plus rien à Tickwise. Relance tes sessions ouvertes.')); }
-      if (choice !== t('Mettre à jour la clé')) return;
+      const next = await vscode.window.showInformationMessage(t('{0} est déjà relié à Tickwise.', name), { modal: true, detail: t('Réglages : {0}', path) }, t('Mettre à jour la clé'), t('Délier'));
+      if (next === t('Délier')) { await unlink(path); void vscode.window.showInformationMessage(t('{0} n’envoie plus rien à Tickwise. Relance tes sessions ouvertes.', name)); }
+      if (next !== t('Mettre à jour la clé')) return;
     } else {
-      const detail = [
-        t('Tickwise va ajouter l’export OpenTelemetry dans {0}.', path),
-        t('Claude Code enverra ses sessions, ses tokens et ses coûts à {0}. Ni prompt, ni réponse, ni code.', server),
-        t('Ta clé Tickwise sera écrite dans ce fichier, lisible par toi seul.'),
-        state.otherEndpoint ? t('Attention : cet export part aujourd’hui vers {0}. Il sera remplacé.', state.otherEndpoint) : '',
-        state.sendsContent.length ? t('Attention : {0} est actif dans ce fichier. Du contenu partirait aussi. Retire-le avant de continuer.', state.sendsContent.join(', ')) : '',
-      ].filter(Boolean).join('\n\n');
-      if (await vscode.window.showInformationMessage(t('Relier Claude Code à Tickwise ?'), { modal: true, detail }, t('Relier')) !== t('Relier')) return;
+      const detail = [t('Tickwise va ajouter l’export OpenTelemetry dans {0}.', path), sends(server), t('Ta clé Tickwise sera écrite dans ce fichier, lisible par toi seul.'), ...state.warnings].join('\n\n');
+      if (await vscode.window.showInformationMessage(t('Relier {0} à Tickwise ?', name), { modal: true, detail }, t('Relier')) !== t('Relier')) return;
     }
     await link(path, server, key);
-    void vscode.window.showInformationMessage(t('Claude Code est relié. Tes prochaines sessions apparaîtront dans Tickwise.'));
+    void vscode.window.showInformationMessage(t('{0} est relié. Relance tes sessions ouvertes pour les mesurer.', name));
   }
 }
 

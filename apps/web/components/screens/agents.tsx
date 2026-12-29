@@ -143,7 +143,7 @@ function Sessions({ list }: { list: AiSession[] }) {
           const { left, width } = placeOnDay(session.started_at, session.ended_at ?? now, start, end);
           return (
             <li key={session.id} className="grid gap-2 lg:grid-cols-[13rem_1fr] lg:items-center lg:gap-8">
-              <div><h3 className="text-base">{TOOL_NAMES[session.tool]}{session.status === 'active' && <span className="ml-2 rounded-full bg-glacier px-2 py-0.5 text-sm font-semibold tracking-normal">{t('en cours')}</span>}</h3><p className="truncate text-sm text-muted">{session.project ?? t('Projet masqué')}{session.branch && <>, <span className="mono text-[0.9em]">{session.branch}</span></>}</p></div>
+              <div><h3 className="text-base">{TOOL_NAMES[session.tool]}{session.status === 'active' && <span className="ml-2 rounded-full bg-glacier px-2 py-0.5 text-sm font-semibold tracking-normal">{t('en cours')}</span>}</h3><p className="truncate text-sm text-muted">{session.project ?? t('Sans projet')}{session.branch && <>, <span className="mono text-[0.9em]">{session.branch}</span></>}</p></div>
               <div>
                 <div aria-hidden="true" className="relative h-7 rounded-lg bg-default"><span className="tape absolute inset-y-0 rounded-lg bg-agent" style={{ left: `${left}%`, width: `${width}%`, '--i': index } as CSSProperties} /></div>
                 <p className="mt-1.5 flex flex-wrap gap-x-5 text-sm text-muted"><span>{formatClock(session.started_at, zone)}{session.ended_at ? t(' à {0}', formatClock(session.ended_at, zone)) : t(', toujours active')}</span><span><span>{formatUsd(session.cost_usd)}</span>{t(' estimés')}</span><span><span>{session.lines_changed}</span>{t(' lignes')}</span></p>

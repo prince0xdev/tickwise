@@ -106,7 +106,7 @@ function Blocks({ spans }: { spans: TimeSpan[] }) {
       {long.slice(0, all ? undefined : 8).map((span, index) => (
         <li key={index} className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
           <span className="grid w-2.5 shrink-0 place-items-center"><Mark who={span.source === 'agent' ? 'agent' : 'human'} /></span>
-          <div className="min-w-0 flex-1"><p className="font-semibold [overflow-wrap:anywhere]">{span.project ?? t('Projet masqué')}</p><p className="text-sm text-muted">{t('{0} à {1}', formatClock(span.start, zone), formatClock(span.end, zone))}, {CATEGORY_NAMES[span.category].toLowerCase()}</p></div>
+          <div className="min-w-0 flex-1"><p className="font-semibold [overflow-wrap:anywhere]">{span.project ?? t('Sans projet')}</p><p className="text-sm text-muted">{t('{0} à {1}', formatClock(span.start, zone), formatClock(span.end, zone))}, {CATEGORY_NAMES[span.category].toLowerCase()}</p></div>
           <strong className="whitespace-nowrap">{formatDuration(span.seconds)}</strong>
         </li>
       ))}

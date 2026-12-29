@@ -1,7 +1,7 @@
 import { t } from '@tickwise/core';
-import { mkdir, readFile, realpath, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
+import { readText, writePrivate } from './private-file.ts';
 
 /** Réglages utilisateur de Claude Code. Ceux d'un dépôt sont ignorés pour l'export OpenTelemetry. */
 export const settingsPath = (env: NodeJS.ProcessEnv = process.env) => join(env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'settings.json');
@@ -12,8 +12,8 @@ export function telemetryEnv(server: string, key: string): Record<string, string
     OTEL_METRICS_EXPORTER: 'otlp',
     OTEL_LOGS_EXPORTER: 'otlp',
     OTEL_EXPORTER_OTLP_PROTOCOL: 'http/json',
-    OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: `${server}/otlp/v1/metrics`,
-    OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: `${server}/otlp/v1/logs`,
+    OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: `${server}/api/v1/otlp/v1/metrics`,
+    OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: `${server}/api/v1/otlp/v1/logs`,
     OTEL_EXPORTER_OTLP_HEADERS: `X-API-Key=${key}`,
     OTEL_METRICS_INCLUDE_ACCOUNT_UUID: 'false',
   };
@@ -26,11 +26,7 @@ type Settings = Record<string, unknown> & { env?: Record<string, string> };
 export interface LinkState { linked: boolean; otherEndpoint: string | null; sendsContent: string[] }
 
 export async function readSettings(path: string): Promise<Settings> {
-  let text: string;
-  try { text = await readFile(path, 'utf8'); } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
-    throw error;
-  }
+  const text = await readText(path);
   if (!text.trim()) return {};
   const value: unknown = JSON.parse(text);
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(t('Le fichier de réglages n’est pas un objet JSON.'));
@@ -57,10 +53,4 @@ export async function unlink(path: string): Promise<void> {
   await write(path, Object.keys(env).length ? { ...rest, env } : rest);
 }
 
-/** Écrit à côté puis renomme : le fichier n'est jamais à moitié écrit. Il contient une clé, donc 0600. */
-async function write(path: string, settings: Settings): Promise<void> {
-  await mkdir(dirname(path), { recursive: true });
-  const target = await realpath(path).catch(() => path);
-  await writeFile(`${target}.tickwise.tmp`, `${JSON.stringify(settings, null, 2)}\n`, { mode: 0o600 });
-  await rename(`${target}.tickwise.tmp`, target);
-}
+const write = (path: string, settings: Settings) => writePrivate(path, `${JSON.stringify(settings, null, 2)}\n`);
