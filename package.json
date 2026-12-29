@@ -20,6 +20,7 @@
     "build:jetbrains": "node tools/build-jetbrains.mjs",
     "build": "pnpm -r build",
     "test": "pnpm -r test && node --test tools/*.test.mjs",
+    "test:e2e": "pnpm --filter @tickwise/web build && pnpm --filter @tickwise/web test:e2e",
     "typecheck": "pnpm -r typecheck",
     "package:vscode": "pnpm --filter tickwise package"
   },

@@ -4,6 +4,8 @@ Notable changes, newest first. There is no release yet.
 
 ## Unreleased
 
+- Tests of the main screens in a real browser, on a desktop and a phone size: `pnpm test:e2e`. They also run on every pull request.
+- More test file names count as writing tests, in VS Code and JetBrains IDEs. Thanks to @rajatkolhapure.
 - Plugin for JetBrains IDEs (IntelliJ IDEA, PhpStorm, WebStorm, PyCharm… 2024.3 or later): the same measurements, masking, offline queue, widgets and agent linking as the VS Code extension. `pnpm demo:jetbrains` builds it and explains how to install it. It isn't on the JetBrains Marketplace yet.
 - Both extensions now ship the licenses of the libraries and fonts they include, in `THIRD_PARTY_NOTICES.txt`.
 - New pages: `PRIVACY.md` says what the software collects, and `docs/reviewing.md` how pull requests are checked. Contributors now agree to the Developer Certificate of Origin.
