@@ -4,6 +4,8 @@ Notable changes, newest first. There is no release yet.
 
 ## Unreleased
 
+- VS Code extension: build and test tasks count as building and running tests, at most 15 minutes each and only while the window is in front of you. Commands and output are never read.
+- Browser extension: menu pages of GitHub, Codeberg and Bitbucket no longer create fake projects. Thanks to @wakashegepromax.
 - Tests of the main screens in a real browser, on a desktop and a phone size: `pnpm test:e2e`. They also run on every pull request.
 - More test file names count as writing tests, in VS Code and JetBrains IDEs. Thanks to @rajatkolhapure.
 - Plugin for JetBrains IDEs (IntelliJ IDEA, PhpStorm, WebStorm, PyCharm… 2024.3 or later): the same measurements, masking, offline queue, widgets and agent linking as the VS Code extension. `pnpm demo:jetbrains` builds it and explains how to install it. It isn't on the JetBrains Marketplace yet.
