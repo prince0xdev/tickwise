@@ -1,5 +1,6 @@
 import { formatCompact, formatDay, formatDuration, formatPercent, formatUsd, formatClock, speakDuration, type AiSession, type TimelinePoint } from '@tickwise/core';
 import { WIDGETS, type Days, type Layout, type Snapshot, type Status, type ToHost, type ViewState, type WidgetId } from '../view.ts';
+import { BOX, hand, pegs, RING, TICKS } from './crown.ts';
 
 declare function acquireVsCodeApi(): { postMessage(message: ToHost): void };
 const host = acquireVsCodeApi();
@@ -10,6 +11,7 @@ const full = document.body.classList.contains('full');
 const NAMES: Record<WidgetId, string> = { today: 'Aujourd’hui', project: 'Projet en cours', agents: 'Agents IA', goals: 'Objectifs', rhythm: 'Rythme', languages: 'Langages et fichiers' };
 const TOOLS: Record<AiSession['tool'], string> = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor', copilot: 'Copilot', other: 'Autre agent' };
 let state: ViewState | null = null;
+let arrived = false;
 let dragged: WidgetId | null = null;
 let chosen: { days: Days; project: string | null } = { days: 7, project: null };
 
@@ -34,13 +36,39 @@ const quiet = (...children: Child[]) => h('p', { class: 'quiet' }, ...children);
 
 /* Widgets */
 
-function today({ today: day }: Snapshot, extra: number): Child[] {
+/** Comme `h`, pour les dessins. */
+function g(tag: string, props: Record<string, string | number | undefined> = {}, ...children: Child[]): SVGElement {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(props)) if (value !== undefined) node.setAttribute(name, String(value));
+  node.append(...children.filter((child): child is Node | string => Boolean(child)));
+  return node;
+}
+const localHour = (time: string | number, timeZone: string) => {
+  const [hour, minute] = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(time)).split(':').map(Number);
+  return hour! + minute! / 60;
+};
+
+/** La journée en couronne, avec ton temps au centre. */
+function crown(day: Snapshot['today'], timezone: string, total: number, now: number): SVGElement {
+  const bars = day.hours.map((point) => ({ ...point, hour: localHour(point.start, timezone) }));
+  const spoken = `${speakDuration(total)} de code aujourd’hui, ${speakDuration(day.totals.agent_seconds)} d’agents`;
+  const [cx, cy] = RING.center;
+  // L'aiguille ne passe jamais avant une activité déjà comptée, même si l'horloge du poste retarde.
+  const latest = Math.max(now, ...day.hours.filter((point) => point.human_seconds || point.agent_seconds).map((point) => Date.parse(point.end)));
+  return g('svg', { class: 'crown', viewBox: `0 0 ${BOX.width} ${BOX.height}`, role: 'img', 'aria-label': spoken },
+    g('path', { class: 'shadow', d: RING.face, 'fill-rule': 'evenodd', transform: `translate(0 ${RING.drop})` }),
+    g('path', { class: 'edge deep', d: RING.inside }), g('path', { class: 'edge', d: RING.front }), g('path', { class: 'face', d: RING.face, 'fill-rule': 'evenodd' }),
+    ...TICKS.map((line) => g('line', { class: 'tick', ...line })),
+    g('line', { class: 'hand', ...hand(localHour(latest, timezone)) }),
+    g('text', { class: 'total', x: cx, y: cy }, formatDuration(total)), g('text', { class: 'unit', x: cx, y: cy + 15 }, 'de code'),
+    ...pegs(bars).map(({ who, hour, ...line }) => { const peg = g('line', { class: `peg ${who}`, ...line }); peg.style.setProperty('--i', String(Math.round((hour % 24) * 4) % 96)); return peg; }));
+}
+
+function today({ today: day, timezone }: Snapshot, extra: number): Child[] {
   const total = day.totals.human_seconds + extra, gap = total - day.average_human_seconds;
-  const top = Math.max(total, day.average_human_seconds, 1);
   return [
-    h('p', { class: 'big' }, formatDuration(total)),
-    day.average_human_seconds > 0 && size(size(h('div', { class: 'scale', role: 'img', 'aria-label': `${speakDuration(total)} aujourd’hui, moyenne de ${speakDuration(day.average_human_seconds)}` }), '--size', total / top), '--mark', day.average_human_seconds / top),
-    quiet(day.average_human_seconds > 0 ? `${formatDuration(Math.abs(gap))} de ${gap >= 0 ? 'plus' : 'moins'} que ta moyenne sur 7 jours` : 'Ta moyenne arrive après quelques jours.'),
+    crown(day, timezone, total, state?.now ?? Date.now()), legend(),
+    quiet(day.average_human_seconds > 0 ? `${formatDuration(Math.abs(gap))} de ${gap >= 0 ? 'plus' : 'moins'} que ta moyenne` : 'Ta moyenne arrive après quelques jours.'),
   ];
 }
 
@@ -108,16 +136,15 @@ function rhythm({ today: day, timezone }: Snapshot): Child[] {
   const from = Math.max(0, Math.min(...busy, 8)), to = Math.min(23, Math.max(...busy, from + 9));
   const points = Array.from({ length: to - from + 1 }, (_, index) => hours.get(from + index) ?? { start: '', end: '', human_seconds: 0, agent_seconds: 0 });
   const best = busy.reduce((a, b) => (hours.get(b)!.human_seconds > hours.get(a)!.human_seconds ? b : a));
-  return [legend(), columns(points, (point) => `${from + points.indexOf(point)} h`, `Ton heure la plus dense : ${best} h`, [`${from} h`, `${to + 1} h`])];
+  return [columns(points, (point) => `${from + points.indexOf(point)} h`, `Ton heure la plus dense : ${best} h`, [`${from} h`, `${to + 1} h`])];
 }
 
 function languages({ today: day, files }: Snapshot): Child[] {
   if (!day.languages.length) return [quiet('Rien à montrer pour l’instant.')];
   const top = day.languages[0]!.human_seconds || 1;
   return [
-    h('ul', { class: 'rows' }, ...day.languages.slice(0, 4).map((item) => row(item.label, formatDuration(item.human_seconds), item.human_seconds / top))),
-    files.items.length > 0 && h('h3', {}, 'Fichiers'),
-    h('ul', { class: 'rows' }, ...files.items.slice(0, 4).map((item) => row(item.label, formatDuration(item.human_seconds)))),
+    h('div', { class: 'half' }, h('ul', { class: 'rows' }, ...day.languages.slice(0, 4).map((item) => row(item.label, formatDuration(item.human_seconds), item.human_seconds / top)))),
+    files.items.length > 0 && h('div', { class: 'half' }, h('h3', {}, 'Fichiers'), h('ul', { class: 'rows' }, ...files.items.slice(0, 4).map((item) => row(item.label, formatDuration(item.human_seconds))))),
   ];
 }
 
@@ -225,6 +252,7 @@ function render(): void {
     snapshot && layout.hidden.length > 0 && h('div', { class: 'hidden-list' }, quiet('Masqués'), ...WIDGETS.filter((id) => layout.hidden.includes(id)).map((id) => h('button', { class: 'chip', 'aria-label': `Afficher ${NAMES[id]}`, click: () => save({ ...layout, hidden: without(layout.hidden, id) }, `${NAMES[id]} affiché`) }, h('span', { class: 'i-plus', 'aria-hidden': 'true' }), NAMES[id]))),
     full && snapshot && report(),
   ].filter((node): node is HTMLElement => Boolean(node)));
+  if (snapshot && !arrived) { arrived = true; document.body.classList.add('enter'); setTimeout(() => document.body.classList.remove('enter'), 2200); }
   // Une mise à jour ne doit pas faire perdre sa place au clavier.
   if (label) [...document.querySelectorAll<HTMLElement>(focused ? `#${focused} [aria-label]` : '[aria-label]')].find((node) => node.getAttribute('aria-label') === label)?.focus();
 }
