@@ -58,6 +58,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 ## À régler avec le développeur du serveur
 
+- Factures en PDF : les noms latins, grecs et cyrilliques doivent s'afficher et se copier. Le site annonce les autres caractères d'après `unprintable` (`packages/core/src/pdf-font.ts`) : garder la même liste. Les polices Arimo (licence OFL) sont dans `packages/core/fonts`.
 - Codex : `readCodexUsage` (`packages/core/src/codex.ts`) montre comment lire ses mesures, avec un export réel dans `packages/core/test/fixtures`. Il envoie chaque mesure deux fois (`codex.turn.token_usage` et sa version `v2`) : n'en lire qu'une. Il ne donne ni session ni projet. Le coût reste à calculer avec les tarifs datés.
 - OpenTelemetry : les deux agents envoient à `/api/v1/otlp/v1/…`, comme dans le contrat. Sur `/logs`, ne jamais garder de texte de prompt, de commande ou de résultat, même si un client en envoie.
 - Docker : fournir l'image de l'API, puis remplacer le service `api` de `compose.yaml`.

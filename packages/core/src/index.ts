@@ -9,6 +9,7 @@ export * from './server.ts';
 export * from './demo.ts';
 export * from './rules.ts';
 export * from './invoice.ts';
+export { type InvoiceFonts, unprintable } from './pdf-font.ts';
 export * from './share.ts';
 export * from './account.ts';
 export * from './codex.ts';
