@@ -1,0 +1,46 @@
+<idea-plugin>
+  <idea-version since-build="243" />
+  <version>0.1.0</version>
+  <id>io.github.prince0xdev.tickwise</id>
+  <name>Tickwise</name>
+  <vendor url="https://github.com/prince0xdev/tickwise">prince0xdev</vendor>
+  <description><![CDATA[<p>Your coding time and your AI agents' work, on the same scale. Open source, on your own server.</p>
+    <ul>
+      <li>Today's time in the status bar, and six widgets in your theme's colours.</li>
+      <li>Your code, prompts and keystrokes never leave your computer. Names are masked before sending.</li>
+      <li>Nothing is lost offline.</li>
+    </ul>
+    <p>Tickwise needs a server. Independent project, not affiliated with JetBrains.</p>]]></description>
+  <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <postStartupActivity implementation="io.github.prince0xdev.tickwise.ide.Startup" />
+    <toolWindow id="Tickwise" anchor="right" icon="/icons/tickwise.svg" factoryClass="io.github.prince0xdev.tickwise.ide.Widgets" />
+    <statusBarWidgetFactory id="Tickwise" implementation="io.github.prince0xdev.tickwise.ide.BarFactory" order="first" />
+    <fileEditorProvider implementation="io.github.prince0xdev.tickwise.ide.FullProvider" />
+    <applicationConfigurable parentId="tools" id="io.github.prince0xdev.tickwise" displayName="Tickwise" instance="io.github.prince0xdev.tickwise.ide.SettingsPage" />
+    <notificationGroup id="Tickwise" displayType="BALLOON" />
+  </extensions>
+  <projectListeners>
+    <listener class="io.github.prince0xdev.tickwise.ide.TabListener" topic="com.intellij.openapi.fileEditor.FileEditorManagerListener" />
+    <listener class="io.github.prince0xdev.tickwise.ide.BuildListener" topic="com.intellij.task.ProjectTaskListener" />
+    <listener class="io.github.prince0xdev.tickwise.ide.TestListener" topic="com.intellij.execution.testframework.sm.runner.SMTRunnerEventsListener" />
+  </projectListeners>
+  <actions>
+    <group id="Tickwise.Menu" text="Tickwise" popup="true" icon="/icons/tickwise.svg">
+      <add-to-group group-id="ToolsMenu" anchor="last" />
+      <action id="Tickwise.Connect" class="io.github.prince0xdev.tickwise.ide.ConnectAction" text="Sign In" description="Connect Tickwise to your server" />
+      <action id="Tickwise.Demo" class="io.github.prince0xdev.tickwise.ide.DemoAction" text="Try the Demo" description="Connect to the server started by pnpm demo" />
+      <action id="Tickwise.Open" class="io.github.prince0xdev.tickwise.ide.OpenAction" text="Open the Full View" description="Open Tickwise in a tab" />
+      <action id="Tickwise.Site" class="io.github.prince0xdev.tickwise.ide.SiteAction" text="Open the Website" description="Open the Tickwise website" />
+      <action id="Tickwise.Link" class="io.github.prince0xdev.tickwise.ide.LinkAction" text="Link an Agent" description="Measure Claude Code or Codex" />
+      <separator />
+      <action id="Tickwise.Pause" class="io.github.prince0xdev.tickwise.ide.PauseAction" text="Pause" description="Stop measuring" />
+      <action id="Tickwise.Resume" class="io.github.prince0xdev.tickwise.ide.ResumeAction" text="Resume" description="Start measuring again" />
+      <action id="Tickwise.Refresh" class="io.github.prince0xdev.tickwise.ide.RefreshAction" text="Refresh" description="Send and read now" />
+      <separator />
+      <action id="Tickwise.Log" class="io.github.prince0xdev.tickwise.ide.LogAction" text="Show Recent Uploads" description="See exactly what was sent" />
+      <action id="Tickwise.Diagnostic" class="io.github.prince0xdev.tickwise.ide.DiagnosticAction" text="Diagnostics" description="Check the connection" />
+      <action id="Tickwise.Disconnect" class="io.github.prince0xdev.tickwise.ide.DisconnectAction" text="Sign Out" description="Erase the key from this computer" />
+    </group>
+  </actions>
+</idea-plugin>

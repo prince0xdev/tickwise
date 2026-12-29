@@ -1,0 +1,6 @@
+{"reason":"Push all on [com.intellij.openapi.roots.impl.JavaLanguageLevelPusher@22b5fdd0]","startTime":"2026-12-29T18:09:05.580360728Z[Etc/UTC]","duration":32384518,"isCancelled":false}
+{"reason":"Push on VFS changes","startTime":"2026-12-29T18:10:10.557187822Z[Etc/UTC]","duration":1326868,"isCancelled":false}
+{"reason":"Push on VFS changes","startTime":"2026-12-29T18:10:44.303579048Z[Etc/UTC]","duration":368880,"isCancelled":false}
+{"reason":"Push all on [com.intellij.openapi.roots.impl.JavaLanguageLevelPusher@5e5068a0]","startTime":"2026-12-29T18:11:15.877203314Z[Etc/UTC]","duration":34690732,"isCancelled":false}
+{"reason":"Push all on [com.intellij.openapi.roots.impl.JavaLanguageLevelPusher@a38c924]","startTime":"2026-12-29T18:12:13.786758658Z[Etc/UTC]","duration":24186351,"isCancelled":false}
+{"reason":"Push on VFS changes","startTime":"2026-12-29T18:13:20.957853631Z[Etc/UTC]","duration":1470538,"isCancelled":false}

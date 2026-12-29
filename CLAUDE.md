@@ -15,7 +15,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 
 - `pnpm install`
 - `pnpm -r test` et `pnpm -r typecheck`
-- `pnpm demo` : site et serveur de test ensemble. `pnpm dev:api` : serveur de test seul. `pnpm package:vscode` : paquet de l'extension. `pnpm demo:browser` : extension de navigateur. `pnpm demo:jetbrains` : plugin JetBrains. `docker compose up --build` : site et serveur de test dans Docker.
+- `pnpm demo` : site et serveur de test ensemble. `pnpm dev:api` : serveur de test seul. `pnpm package:vscode` : paquet de l'extension. `pnpm demo:browser` : extension de navigateur. `pnpm demo:jetbrains` : plugin JetBrains. `pnpm demo:neovim` : plugin Neovim. `docker compose up --build` : site et serveur de test dans Docker.
 - `pnpm dev` : le site, avec des données de démonstration si `TICKWISE_API_URL` est vide
 
 ## Architecture
@@ -25,6 +25,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 - `apps/vscode` : extension TypeScript.
 - `apps/browser` : extension de navigateur (Manifest V3, HeroUI v3). Aucun accès à un site sans l'accord de la personne, aucun script dans les pages, jamais l'adresse complète.
 - `apps/jetbrains` : plugin Kotlin (Gradle, Java 21). `core` ne dépend pas de l'IDE et suit les mêmes règles que `packages/core` et `apps/vscode` : change les deux ensemble. Sa page de widgets vient de `apps/vscode`.
+- `apps/neovim` : plugin Lua, avec un petit programme Node (`src/`) qui réutilise les règles de `apps/vscode/src` et de `packages/core`. Le Lua remplace chaque caractère par un « x » avant de transmettre un changement.
 - `apps/api` : Laravel, pas commencé. Laravel porte les règles métier et l'authentification. Supabase fournit Postgres et le stockage.
 - `demo` est la branche des données de base (`data/`). Elle suit `main` par fusion et n'y revient jamais. Voir `docs/donnees-de-base.md`.
 - Le navigateur n'appelle jamais l'API directement. Il passe par `/api/proxy`, qui ajoute le jeton d'un cookie HttpOnly.
@@ -37,7 +38,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 - Le site est **clair**. Pas de mode sombre.
 - Ne jamais envoyer ni stocker le contenu du code, les prompts ou les frappes. Le masquage se fait sur le poste, avant l'envoi.
 - Une ligne dont l'auteur n'est pas sûr est « inconnue », jamais attribuée à l'IA au hasard.
-- Tout texte visible passe par `t('…')` ou `words({…})`, en français dans le code, avec son anglais dans `english.ts` (`packages/core/src`, `apps/web/lib`, `apps/vscode/src`, `apps/browser/src`, `tools/english.mjs`, `English.kt` dans `apps/jetbrains`). `apps/web/test/english.test.ts` refuse les oublis.
+- Tout texte visible passe par `t('…')` ou `words({…})`, en français dans le code, avec son anglais dans `english.ts` (`packages/core/src`, `apps/web/lib`, `apps/vscode/src`, `apps/browser/src`, `apps/neovim/src`, `tools/english.mjs`, `English.kt` dans `apps/jetbrains`, `text.lua` dans `apps/neovim`). `apps/web/test/english.test.ts` refuse les oublis.
 - Un coût IA est une estimation, et l'interface le dit.
 - Interface originale : ne copie aucun écran, texte ou logo de WakaTime. Cite la marque seulement pour dire « compatible ».
 - Tout changement de comportement a un test. Une route qui change est d'abord modifiée dans le contrat.

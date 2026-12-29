@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.prince0xdev.tickwise.core.MeasureTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-29T21:48:00.698Z" hostname="vm" time="0.026">
+  <properties/>
+  <testcase name="calcule le temps comme le serveur" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.007"/>
+  <testcase name="devine la categorie et le langage" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.001"/>
+  <testcase name="classe en inconnu un collage, une grosse insertion et une reecriture externe" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.002"/>
+  <testcase name="rend les chemins relatifs, Windows compris" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.001"/>
+  <testcase name="ignore l annulation, accepte les curseurs multiples, pas une mise en forme" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.0"/>
+  <testcase name="part au changement de fichier, a l enregistrement ou apres 2 minutes" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.002"/>
+  <testcase name="une exclusion illisible bloque au lieu de laisser passer" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.001"/>
+  <testcase name="masque avant l envoi" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.001"/>
+  <testcase name="compte une seule fois une ligne tapee" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.001"/>
+  <testcase name="lit la branche d un depot et d un worktree" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.003"/>
+  <testcase name="n envoie ni chemin complet ni ligne attribuee a l IA" classname="io.github.prince0xdev.tickwise.core.MeasureTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -52,6 +52,10 @@ For a JetBrains IDE, run `pnpm demo:jetbrains` (it needs Java 21) and follow the
 
 ![Tickwise inside IntelliJ IDEA: the full tab and the side panel](apps/web/public/images/jetbrains-en.webp)
 
+For Neovim, run `pnpm demo:neovim`. See [its guide](apps/neovim/README.md).
+
+![Tickwise inside Neovim: the day in a small window](apps/web/public/images/neovim-en.webp)
+
 For the browser extension, run `pnpm demo:browser` and follow the steps it shows. It measures only the sites you choose.
 
 With Docker, nothing else to install:
@@ -72,6 +76,7 @@ On a phone or a computer, Tickwise also installs as an app: Settings, then Apps.
 | `apps/vscode` | VS Code extension | Done, tested against the test server |
 | `apps/browser` | Browser extension, HeroUI | Done for Chrome and its cousins, Firefox not tried yet |
 | `apps/jetbrains` | Plugin for IntelliJ IDEA, PhpStorm, WebStorm, PyCharm… | Done, tested against the test server |
+| `apps/neovim` | Neovim plugin, Lua and Node.js | Done, tested against the test server |
 | `apps/api` | Laravel API | Not written yet |
 | `packages/core` | Time calculation, masking, API client | Tested |
 | `packages/contract` | OpenAPI 3.1 contract | Reference for every part |
@@ -92,7 +97,7 @@ Bug reports, ideas and pull requests are welcome, in English or French. No serve
 ## License
 
 - The website, the API and everything not listed below: [AGPL-3.0](LICENSE). If you host a modified version, you must share its source code.
-- `apps/vscode`, `apps/browser`, `apps/jetbrains`, `packages/core` and `packages/contract`: [MIT](packages/core/LICENSE).
+- `apps/vscode`, `apps/browser`, `apps/jetbrains`, `apps/neovim`, `packages/core` and `packages/contract`: [MIT](packages/core/LICENSE).
 - The fonts in `apps/web/app/fonts` and `packages/core/fonts`: SIL Open Font License 1.1, with their texts next to them.
 
 Tickwise comes without any warranty, as its licenses say. They cover the code. They don't give the right to present a modified version as the official Tickwise. The name is a working title and may change.
