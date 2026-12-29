@@ -16,8 +16,8 @@ import { pathToFileURL } from 'node:url';
 import * as core from '../packages/core/src/index.ts';
 import { loadSeed, localTime, stableId } from './seed.mjs';
 
-const ACCOUNT = { email: 'demo@tickwise.test', password: 'tickwise' };
-const DEFAULT_KEY = 'tw_test_demo';
+export const ACCOUNT = { email: 'demo@tickwise.test', password: 'tickwise' };
+export const DEFAULT_KEY = 'tw_test_demo';
 const MAX_BODY = 5 * 1024 * 1024;
 const DAY = 86_400_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

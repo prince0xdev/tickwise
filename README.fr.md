@@ -30,11 +30,17 @@ pnpm install
 pnpm demo
 ```
 
-Ouvre <http://localhost:3000/connexion> et connecte-toi avec `demo@tickwise.test` et `tickwise`.
+Le terminal affiche tout ce qu'il faut : l'adresse, le compte et la suite. Ouvre <http://localhost:3000/connexion> et clique sur « Entrer avec le compte de démo ». Le compte est `demo@tickwise.test`, mot de passe `tickwise` ; aucun autre ne marche ici.
 
 La branche `demo`, c'est `main` plus un dossier `data/` : deux mois d'activité d'exemple dans de simples fichiers JSON. Change une ligne, relance, et les graphiques suivent. Le format est décrit dans [docs/donnees-de-base.md](docs/donnees-de-base.md).
 
-Pour essayer l'extension, lance `pnpm package:vscode`, installe `apps/vscode/dist/tickwise.vsix` dans VS Code, puis lance « Tickwise : Se connecter » avec l'adresse `http://127.0.0.1:8000`.
+Pour essayer l'extension VS Code, garde `pnpm demo` lancé et ouvre un deuxième terminal :
+
+```bash
+pnpm demo:vscode
+```
+
+Cette commande construit l'extension et l'installe. Dans VS Code, fais Ctrl+Maj+P (Cmd+Maj+P sur Mac) et lance « Tickwise : Essayer la démo ». Pour un autre éditeur, ajoute le nom de sa commande, par exemple `pnpm demo:vscode cursor`.
 
 ## Dans le dépôt
 

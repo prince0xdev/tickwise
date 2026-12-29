@@ -19,6 +19,7 @@ pnpm dev
 | --- | --- |
 | `pnpm dev` | The site with built-in sample data, no server needed |
 | `pnpm demo` | The site connected to the test server |
+| `pnpm demo:vscode` | Builds the extension and installs it in your editor |
 | `pnpm dev:api` | The test server alone, on port 8000 |
 | `pnpm test` | All the tests |
 | `pnpm typecheck` | Type checking |

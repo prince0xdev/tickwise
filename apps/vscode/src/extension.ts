@@ -16,6 +16,8 @@ import { categoryOf, Tracker, type Activity } from './tracker.ts';
 import { cleanLayout, parseMessage, type Report, type Snapshot, type Status, type ToHost, type ViewState } from './view.ts';
 import { page } from './webview/page.ts';
 
+/** Serveur de test de `pnpm demo`. Il n'écoute que sur ce poste, donc sa clé est publique. */
+const DEMO = { server: 'http://127.0.0.1:8000', key: 'tw_test_demo' };
 const TICK = 30_000, REFRESH = 60_000, PRIVACY_AGE = 5 * 60_000, KEPT_BATCHES = 30;
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -302,7 +304,7 @@ class App implements vscode.Disposable {
     });
     this.#disposables.push(
       vscode.workspace.registerTextDocumentContentProvider('tickwise', reportProvider),
-      command('connect', () => this.#connect()), command('disconnect', () => this.#disconnect()),
+      command('connect', () => this.#connect()), command('demo', () => this.#connectDemo()), command('disconnect', () => this.#disconnect()),
       command('pause', () => this.#setPaused(true)), command('resume', () => this.#setPaused(false)),
       command('open', () => this.#open()), command('site', () => this.#openSite('/app')), command('assistant', () => this.#openSite('/app/assistant')),
       command('goal', () => this.#createGoal()), command('refresh', () => this.#cycle(true)),
@@ -330,6 +332,18 @@ class App implements vscode.Disposable {
       ? (await vscode.window.showInputBox({ title: 'Clé API', prompt: 'Elle commence par tw_', password: true, ignoreFocusOut: true }))?.trim()
       : await this.#approve(server);
     if (!key) return;
+    await this.#use(server, key);
+  }
+
+  /** Relie l'extension au serveur de test que `pnpm demo` lance sur ce poste. */
+  async #connectDemo(): Promise<void> {
+    const device = await new TickwiseClient({ baseUrl: DEMO.server }).startDevice('VS Code', hostname()).catch(() => null);
+    if (!device) throw new Error('le serveur de démonstration ne répond pas. Lance « pnpm demo » dans le dossier du projet, puis réessaie.');
+    await this.#context.globalState.update(`site:${DEMO.server}`, new URL(device.verification_uri).origin);
+    await this.#use(DEMO.server, DEMO.key);
+  }
+
+  async #use(server: string, key: string): Promise<void> {
     await new TickwiseClient({ baseUrl: server, apiKey: () => key }).today(); // Une clé refusée n'est jamais enregistrée.
     await this.#config.update('serverUrl', server, vscode.ConfigurationTarget.Global);
     await this.#context.secrets.store(`apiKey:${server}`, key);

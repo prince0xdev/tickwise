@@ -18,18 +18,19 @@ function Split({ children }: { children: ReactNode }) {
   );
 }
 
-export function Login({ next }: { next: string }) {
+interface Account { email: string; password: string }
+
+export function Login({ next, account }: { next: string; account: Account | null }) {
   const { demo } = useSource();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const open = async (credentials: Account) => {
     if (busy) return;
     setBusy(true); setError('');
     try {
-      const response = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+      const response = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(credentials) });
       if (!response.ok) throw await toApiError(response);
       window.location.assign(next);
     } catch (cause) {
@@ -43,11 +44,17 @@ export function Login({ next }: { next: string }) {
       {demo ? (
         <div className="mt-6 grid gap-6 text-lg"><p>Cette instance montre des données de démonstration. Aucun compte n’est nécessaire.</p><LinkButton href="/app" size="lg" className="justify-self-start">Entrer dans la démonstration</LinkButton></div>
       ) : (
-        <form onSubmit={submit} className="mt-10 grid gap-5">
+        <form onSubmit={(event: FormEvent) => { event.preventDefault(); void open({ email, password }); }} className="mt-10 grid gap-5">
+          {account && (
+            <section aria-label="Compte de démonstration" className="mb-3 grid gap-4 rounded-2xl bg-glacier p-5">
+              <div><p className="font-bold">Tu es sur le serveur de test</p><p className="mt-1">Seul ce compte marche ici : <span className="mono">{account.email}</span>, mot de passe <span className="mono">{account.password}</span>.</p></div>
+              <Button size="lg" fullWidth isDisabled={busy} onPress={() => { setEmail(account.email); setPassword(account.password); void open(account); }}>Entrer avec le compte de démo</Button>
+            </section>
+          )}
           <TextField type="email" name="email" value={email} onChange={setEmail} isRequired fullWidth autoComplete="email"><Label>Email</Label><Input /></TextField>
           <TextField type="password" name="password" value={password} onChange={setPassword} isRequired fullWidth autoComplete="current-password"><Label>Mot de passe</Label><Input /></TextField>
           {error && <p role="alert" className="rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
-          <Button type="submit" size="lg" fullWidth isDisabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</Button>
+          <Button type="submit" variant={account ? 'outline' : 'primary'} size="lg" fullWidth isDisabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</Button>
         </form>
       )}
     </Split>

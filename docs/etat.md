@@ -22,6 +22,7 @@ L'extension a été installée depuis son paquet dans code-server 4.151 (VS Code
 pnpm install
 pnpm dev                 # le site avec les données de démonstration
 pnpm demo                # le site branché sur le serveur de test
+pnpm demo:vscode         # construit et installe l'extension
 pnpm dev:api             # le serveur de test seul, port 8000
 pnpm package:vscode      # crée apps/vscode/dist/tickwise.vsix
 ```
