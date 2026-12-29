@@ -10,7 +10,7 @@ import { useData } from '@/lib/use-data';
 import { useJob } from '@/lib/use-job';
 import { DateInput } from '../../dates';
 import { Choice, RowItem, Rows, Tag, useConfirm } from '../../forms';
-import { useSource } from '../../providers';
+import { useSource, useToday } from '../../providers';
 import { attempt, LinkButton, Loaded, Panel } from '../../ui';
 
 const SCOPES = words({ daily: 'Le total de chaque jour', heartbeats: 'Chaque signe d’activité' } as const);
@@ -95,9 +95,11 @@ function Exports() {
 
 function Erase() {
   const { source, demo } = useSource();
-  const today = source.currentDate();
-  const [from, setFrom] = useState(today);
-  const [to, setTo] = useState(today);
+  const today = useToday();
+  // Until a date is chosen, both follow today, which can change just after the first display.
+  const [chosenFrom, setFrom] = useState<string | null>(null);
+  const [chosenTo, setTo] = useState<string | null>(null);
+  const from = chosenFrom ?? today, to = chosenTo ?? today;
   const { ask, dialog } = useConfirm();
   const long = (date: string) => formatDay(date, { day: 'numeric', month: 'long', year: 'numeric' });
   return (

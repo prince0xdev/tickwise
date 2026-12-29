@@ -7,20 +7,19 @@ import { type AiCosts, type AiSession, type Attribution, DEMO_NOW, formatClock, 
 import { useData } from '@/lib/use-data';
 import { usePeriod } from '@/lib/use-period';
 import { placeOnDay } from '@/lib/view';
-import { useSource } from '../providers';
+import { useSource, useToday } from '../providers';
 import { useTimeZone } from '../shell';
 import { Empty, KeyFigures, LinkButton, Loaded, LoadError, Mark, PageHeader, Panel, PeriodPicker, TOOL_NAMES } from '../ui';
 
 type By = Exclude<AiCosts['by'], 'day'>;
 
 export function Agents() {
-  const { source } = useSource();
   const choice = usePeriod('semaine');
   const { period } = choice;
   const [by, setBy] = useState<By>('model');
   const state = useData(`ai-${period.from}-${period.to}`, (api) => api.aiSummary(period));
   const costs = useData(`ai-costs-${period.from}-${period.to}-${by}`, (api) => api.aiCosts(period, by));
-  const day = source.currentDate();
+  const day = useToday();
   const sessions = useData(`ai-sessions-${day}`, (api) => api.sessions({ from: day, to: day }));
 
   return (

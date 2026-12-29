@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { addDays, type Interval, type Period, words } from '@tickwise/core';
-import { useSource } from '@/components/providers';
+import { useToday } from '@/components/providers';
 
 export const PERIODS = words({ jour: { label: 'Aujourd’hui', days: 1 }, semaine: { label: '7 jours', days: 7 }, mois: { label: '30 jours', days: 30 } } as const);
 export type PeriodKey = keyof typeof PERIODS;
@@ -29,12 +29,11 @@ export function intervalFor({ from, to }: Period): Interval {
 
 /** La période vit dans l'URL : une vue se partage et se retrouve par son lien. */
 export function usePeriod(fallback: PeriodKey = 'jour') {
-  const { source } = useSource();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const raw = params.get('periode');
-  const today = source.currentDate();
+  const today = useToday();
   const dates = readDates(params.get('du'), params.get('au'), today);
   const known: PeriodKey = raw && raw in PERIODS ? (raw as PeriodKey) : fallback;
   const key: PeriodChoice = dates ? 'dates' : known;
