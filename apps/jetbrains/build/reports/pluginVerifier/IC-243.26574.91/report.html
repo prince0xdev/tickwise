@@ -1,0 +1,465 @@
+<html>
+  <head>
+    <title>Verification result IC-243.26574.91</title>
+    <meta charset="UTF-8"/>
+    <script src="https://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.9.1.min.js" type="text/javascript">
+    </script>
+    <script src="https://code.jquery.com/ui/1.9.2/jquery-ui.min.js" type="text/javascript">
+    </script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.9.2/themes/base/jquery-ui.css" type="text/css"/>
+    <style type="text/css">
+.shortDescription {
+    padding: 2px;
+}
+
+.updates div div:nth-child(odd) {
+    background: #eee;
+}
+
+.uMarker, .pMarker {
+    white-space: pre;
+    font-weight: bold;
+}
+
+.updateOk .uMarker {
+    background: #0f0;
+    color: #0f0;
+}
+
+.updateHasProblems .uMarker {
+    background: #f00;
+    color: #f00;
+}
+
+.warnings .uMarker {
+    background: #ffeb00;
+    color: #ffeb00;
+}
+
+.missingDeps .uMarker {
+    background: #7fd8ff;
+    color: #7fd8ff;
+}
+
+.badPlugin .uMarker {
+    background: #5f3103;
+    color: #5f3103;
+}
+
+.notFound .uMarker {
+    background: #e5c2ef;
+    color: #e5c2ef;
+}
+
+.failedToDownload .uMarker {
+    background: #ffa87a;
+    color: #ffa87a;
+}
+
+.excluded .uMarker {
+    background: #888 !important;
+}
+
+.problematicOnly .excluded, .problematicOnly .updateOk, .problematicOnly .pluginOk {
+    display: none;
+}
+
+.pluginOk .pMarker {
+    background: #0f0;
+    color: #0f0;
+}
+
+.pluginHasProblems .pMarker {
+    background: #f00;
+    color: #f00;
+}
+
+.warnings .pMarker {
+    background: #ffeb00;
+    color: #ffeb00;
+}
+
+.missingDeps .pMarker {
+    background: #7fd8ff;
+    color: #7fd8ff;
+}
+
+.badPlugin .pMarker {
+    background: #5f3103;
+    color: #5f3103;
+}
+
+.notFound .pMarker {
+    background: #e5c2ef;
+    color: #e5c2ef;
+}
+
+.failedToDownload .pMarker {
+    background: #ffa87a;
+    color: #ffa87a;
+}
+
+.shortDescription a {
+    color: #2B587A !important;
+}
+
+.longDescription {
+    display: none;
+    margin-left: 100px;
+    padding: 2px;
+}
+    </style>
+  </head>
+  <body>
+    <h2>IC-243.26574.91</h2>
+    <div class="plugin pluginOk">
+      <h3><span class="pMarker">    </span>io.github.prince0xdev.tickwise</h3>
+      <div>
+        <div class="update updateOk">
+          <h3><span class="uMarker">    </span>0.1.0<small>io.github.prince0xdev.tickwise:0.1.0</small><small>Compatible</small></h3>
+          <div>
+            <div class="shortDescription">
+              Dependencies used on verification <a href="#" class="detailsLink">details</a>
+              <div class="longDescription">
+                <pre>
+io.github.prince0xdev.tickwise:0.1.0
++--- com.intellij:243.26574.91 (aliased com.intellij.modules.platform intellij.platform.debugger.impl.frontend intellij.ide.startup.importSettings intellij.platform.coverage.agent com.intellij.modules.java-capable com.intellij.modules.structuralsearch intellij.libraries.ktor.client.cio intellij.platform.diagnostic.freezeAnalyzer com.intellij.modules.idea.community intellij.platform.rpc.backend intellij.platform.navbar.backend intellij.platform.navbar.frontend intellij.platform.execution.dashboard intellij.platform.jewel.markdown.extensions.gfmAlerts intellij.platform.vcs.dvcs.impl intellij.idea.customization.base intellij.platform.collaborationTools com.intellij.modules.xdebugger intellij.platform.vcs.impl intellij.platform.tips intellij.platform.clouds intellij.platform.coverage intellij.platform.compose intellij.platform.diagnostic.freezes com.intellij.modules.jsp.base intellij.kotlin.onboarding-promoter com.intellij.modules.all intellij.platform.jewel.markdown.extensions.gfmTables intellij.platform.jewel.ideLafBridge intellij.settingsSync.core intellij.platform.frontend intellij.platform.inline.completion com.intellij.modules.xml intellij.platform.lvcs.impl intellij.platform.registry.cloud intellij.platform.ide.newUiOnboarding intellij.libraries.compose.foundation.desktop intellij.platform.kernel.backend intellij.platform.images.backend.svg com.intellij.modules.externalSystem intellij.platform.project.backend com.intellij.modules.idea intellij.platform.jewel.ui intellij.platform.jewel.foundation com.intellij.modules.python-core-capable intellij.platform.progress.backend intellij.platform.execution.serviceView intellij.libraries.skiko intellij.smart.update intellij.platform.ide.newUsersOnboarding intellij.platform.images.copyright intellij.platform.jewel.markdown.core intellij.platform.navbar intellij.platform.navbar.monolith intellij.platform.jewel.markdown.ideLafBridgeStyling com.intellij.modules.python-in-non-pycharm-ide-capable intellij.xml.xmlbeans com.intellij.modules.vcs com.intellij.modules.remoteServers intellij.libraries.microba intellij.libraries.ktor.client com.intellij.modules.lang intellij.platform.smRunner.vcs intellij.platform.debugger.impl.backend intellij.platform.vcs.log.impl com.intellij.modules.coverage intellij.platform.jewel.markdown.extensions.gfmStrikethrough intellij.platform.settings.local)
+|    ◆--- com.intellij:243.26574.91/intellij.ide.startup.importSettings [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.idea.customization.base [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.kotlin.onboarding-promoter [declared as a content module]
+|    |    +--- org.jetbrains.kotlin:243.26574.91
+|    |    |    +--- com.intellij:243.26574.91 (*)
+|    |    |    +--- com.intellij.java:243.26574.91 (aliased intellij.java.terminal com.intellij.java.frontback.impl intellij.java.unscramble intellij.java.vcs intellij.jvm.analysis.impl intellij.java.compiler.charts intellij.java.performancePlugin com.intellij.modules.java intellij.java.structuralSearch com.intellij.java.frontback.psi.impl intellij.java.featuresTrainer)
+|    |    |    |    ◆--- com.intellij.java:243.26574.91/intellij.java.compiler.charts [declared as a content module]
+|    |    |    |    ◆--- com.intellij.java:243.26574.91/intellij.java.featuresTrainer [declared as a content module]
+|    |    |    |    |    \--- training:243.26574.91
+|    |    |    |    |         ◆--- training:243.26574.91/intellij.featuresTrainer.onboarding [declared as a content module]
+|    |    |    |    |         |    +--- intellij.platform.ide.newUiOnboarding:243.26574.91 [product module]
+|    |    |    |    |         |    |    \--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |    \--- intellij.platform.ide.newUsersOnboarding:243.26574.91 [product module]
+|    |    |    |    |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         \--- intellij.platform.ide.newUiOnboarding:243.26574.91 (*) [product module]
+|    |    |    |    |         ◆--- training:243.26574.91/intellij.vcs.git.featuresTrainer [declared as a content module]
+|    |    |    |    |         |    \--- Git4Idea:243.26574.91
+|    |    |    |    |         |         ◆--- Git4Idea:243.26574.91/intellij.vcs.git.coverage [declared as a content module]
+|    |    |    |    |         |         |    \--- intellij.platform.coverage:243.26574.91 [product module]
+|    |    |    |    |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         \--- intellij.platform.coverage.agent:243.26574.91 [product module]
+|    |    |    |    |         |         |              \--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         ◆--- Git4Idea:243.26574.91/intellij.vcs.git/newUiOnboarding [declared as a content module]
+|    |    |    |    |         |         |    \--- intellij.platform.ide.newUiOnboarding:243.26574.91 (*) [product module]
+|    |    |    |    |         |         ◆--- Git4Idea:243.26574.91/intellij.vcs.git/terminal [declared as a content module]
+|    |    |    |    |         |         |    \--- org.jetbrains.plugins.terminal:243.26574.91
+|    |    |    |    |         |         |         ◆--- org.jetbrains.plugins.terminal:243.26574.91/intellij.terminal.sh [declared as a content module]
+|    |    |    |    |         |         |         |    \--- com.jetbrains.sh:243.26574.91
+|    |    |    |    |         |         |         |         ◆--- com.jetbrains.sh:243.26574.91/intellij.sh.copyright [declared as a content module]
+|    |    |    |    |         |         |         |         |    \--- com.intellij.copyright:243.26574.91
+|    |    |    |    |         |         |         |         |         ◆--- com.intellij.copyright:243.26574.91/intellij.copyright.vcs [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    \--- intellij.platform.vcs.impl:243.26574.91 (aliased intellij.platform.vcs.impl com.intellij.modules.vcs) [product module]
+|    |    |    |    |         |         |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         \--- intellij.libraries.microba:243.26574.91 (aliased intellij.libraries.microba) [product module]
+|    |    |    |    |         |         |         |         |         |              \--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         +--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         |         |         |         \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.xml]
+|    |    |    |    |         |         |         |         ◆--- com.jetbrains.sh:243.26574.91/intellij.sh.markdown [declared as a content module]
+|    |    |    |    |         |         |         |         |    \--- org.intellij.plugins.markdown:243.26574.91
+|    |    |    |    |         |         |         |         |         ◆--- org.intellij.plugins.markdown:243.26574.91/intellij.markdown.compose.preview [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    +--- intellij.platform.compose:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |    |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    |    +--- intellij.platform.jewel.foundation:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |    |    |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    |    |    +--- intellij.libraries.compose.foundation.desktop:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |    |    |    |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    |    |    |    \--- intellij.libraries.skiko:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |    |    |    |         \--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    |    |    \--- intellij.libraries.skiko:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |    |    +--- intellij.platform.jewel.ideLafBridge:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |    |    |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    |    |    +--- intellij.libraries.skiko:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |    |    |    +--- intellij.platform.jewel.foundation:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |    |    |    \--- intellij.platform.jewel.ui:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |    |    |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    |    |         +--- intellij.libraries.compose.foundation.desktop:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |    |    |         \--- intellij.platform.jewel.foundation:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |    |    \--- intellij.platform.jewel.ui:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |    \--- intellij.platform.jewel.markdown.ideLafBridgeStyling:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         +--- intellij.platform.jewel.foundation:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         +--- intellij.platform.jewel.ideLafBridge:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         +--- intellij.platform.jewel.markdown.core:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |         |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |    +--- intellij.platform.jewel.foundation:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         |    \--- intellij.platform.jewel.ui:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         +--- intellij.platform.jewel.markdown.extensions.gfmAlerts:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |         |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |    +--- intellij.platform.jewel.foundation:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         |    +--- intellij.platform.jewel.markdown.core:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         |    \--- intellij.platform.jewel.ui:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         +--- intellij.platform.jewel.markdown.extensions.gfmTables:243.26574.91 [product module]
+|    |    |    |    |         |         |         |         |         |         |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |    +--- intellij.platform.jewel.foundation:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         |    +--- intellij.platform.jewel.markdown.core:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         |    \--- intellij.platform.jewel.ui:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         \--- intellij.platform.jewel.ui:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         ◆--- org.intellij.plugins.markdown:243.26574.91/intellij.markdown.fenceInjection [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    \--- org.intellij.intelliLang:243.26574.91
+|    |    |    |    |         |         |         |         |         |         +--- (failed) XPathView (optional): Unavailable
+|    |    |    |    |         |         |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         +--- com.intellij.java:243.26574.91 (*) [declaring module com.intellij.modules.java]
+|    |    |    |    |         |         |         |         |         |         \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.xml]
+|    |    |    |    |         |         |         |         |         ◆--- org.intellij.plugins.markdown:243.26574.91/intellij.markdown.frontmatter [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    +--- com.intellij.modules.json:243.26574.91
+|    |    |    |    |         |         |         |         |         |    |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         |         |         |         |    \--- org.intellij.intelliLang:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         ◆--- org.intellij.plugins.markdown:243.26574.91/intellij.markdown.frontmatter.toml [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    +--- org.intellij.intelliLang:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    \--- org.toml.lang:243.26574.91
+|    |    |    |    |         |         |         |         |         |         ◆--- org.toml.lang:243.26574.91/intellij.toml.grazie [declared as a content module]
+|    |    |    |    |         |         |         |         |         |         |    \--- tanvd.grazi:243.26574.91
+|    |    |    |    |         |         |         |         |         |         |         ◆--- tanvd.grazi:243.26574.91/intellij.grazie.java [declared as a content module]
+|    |    |    |    |         |         |         |         |         |         |         |    \--- com.intellij.java:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |         ◆--- tanvd.grazi:243.26574.91/intellij.grazie.json [declared as a content module]
+|    |    |    |    |         |         |         |         |         |         |         |    \--- com.intellij.modules.json:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |         ◆--- tanvd.grazi:243.26574.91/intellij.grazie.markdown [declared as a content module]
+|    |    |    |    |         |         |         |         |         |         |         |    \--- org.intellij.plugins.markdown:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |         ◆--- tanvd.grazi:243.26574.91/intellij.grazie.properties [declared as a content module]
+|    |    |    |    |         |         |         |         |         |         |         |    \--- com.intellij.properties:243.26574.91
+|    |    |    |    |         |         |         |         |         |         |         |         ◆--- com.intellij.properties:243.26574.91/intellij.properties/copyright [declared as a content module]
+|    |    |    |    |         |         |         |         |         |         |         |         |    \--- com.intellij.copyright:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |         |         \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.xml]
+|    |    |    |    |         |         |         |         |         |         |         ◆--- tanvd.grazi:243.26574.91/intellij.grazie.xml [declared as a content module]
+|    |    |    |    |         |         |         |         |         |         |         |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.xml]
+|    |    |    |    |         |         |         |         |         |         |         ◆--- tanvd.grazi:243.26574.91/intellij.grazie.yaml [declared as a content module]
+|    |    |    |    |         |         |         |         |         |         |         |    \--- org.jetbrains.plugins.yaml:243.26574.91
+|    |    |    |    |         |         |         |         |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |         |         +--- com.intellij.modules.json:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |         |         \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         |         |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         |         \--- intellij.platform.vcs.impl:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |         |         |         |         ◆--- org.toml.lang:243.26574.91/intellij.toml.json [declared as a content module]
+|    |    |    |    |         |         |         |         |         |         |    \--- com.intellij.modules.json:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |         \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         |         |         |         ◆--- org.intellij.plugins.markdown:243.26574.91/intellij.markdown.frontmatter.yaml [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    +--- org.intellij.intelliLang:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    \--- org.jetbrains.plugins.yaml:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         ◆--- org.intellij.plugins.markdown:243.26574.91/intellij.markdown.images [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    +--- com.intellij.platform.images:243.26574.91
+|    |    |    |    |         |         |         |         |         |    |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         |    |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         |         |         |         |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.xml]
+|    |    |    |    |         |         |         |         |         ◆--- org.intellij.plugins.markdown:243.26574.91/intellij.markdown.model [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.xml]
+|    |    |    |    |         |         |         |         |         ◆--- org.intellij.plugins.markdown:243.26574.91/intellij.markdown.spellchecker [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         |         |         |         ◆--- org.intellij.plugins.markdown:243.26574.91/intellij.markdown.xml [declared as a content module]
+|    |    |    |    |         |         |         |         |         |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.xml]
+|    |    |    |    |         |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         |         \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         |         |         ◆--- com.jetbrains.sh:243.26574.91/intellij.sh.python [declared as a content module]
+|    |    |    |    |         |         |         |         ◆--- com.jetbrains.sh:243.26574.91/intellij.sh.terminal [declared as a content module]
+|    |    |    |    |         |         |         |         |    \--- org.jetbrains.plugins.terminal:243.26574.91 (*)
+|    |    |    |    |         |         |         |         +--- (failed) com.intellij.modules.python (optional): Unavailable
+|    |    |    |    |         |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         |         \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         |         ◆--- org.jetbrains.plugins.terminal:243.26574.91/intellij.terminal/cloud [declared as a content module]
+|    |    |    |    |         |         |         |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.remoteServers]
+|    |    |    |    |         |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |         \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         +--- com.jetbrains.performancePlugin:243.26574.91
+|    |    |    |    |         |         |    ◆--- com.jetbrains.performancePlugin:243.26574.91/intellij.performanceTesting.remoteDriver [declared as a content module]
+|    |    |    |    |         |         |    ◆--- com.jetbrains.performancePlugin:243.26574.91/intellij.performanceTesting.vcs [declared as a content module]
+|    |    |    |    |         |         |    |    +--- intellij.platform.vcs.impl:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |    |    \--- intellij.platform.vcs.log.impl:243.26574.91 (aliased intellij.platform.vcs.log.impl) [product module]
+|    |    |    |    |         |         |    |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |    |         \--- intellij.platform.vcs.impl:243.26574.91 (*) [product module]
+|    |    |    |    |         |         |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |         |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         |         +--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.vcs]
+|    |    |    |    |         |         \--- intellij.platform.collaborationTools:243.26574.91 (aliased intellij.platform.collaborationTools) [product module]
+|    |    |    |    |         |              +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |              +--- intellij.platform.vcs.dvcs.impl:243.26574.91 (aliased intellij.platform.vcs.dvcs.impl) [product module]
+|    |    |    |    |         |              |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |              |    \--- intellij.platform.vcs.log.impl:243.26574.91 (*) [product module]
+|    |    |    |    |         |              \--- intellij.platform.vcs.log.impl:243.26574.91 (*) [product module]
+|    |    |    |    |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         +--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    |         +--- intellij.platform.lvcs.impl:243.26574.91 (aliased intellij.platform.lvcs.impl) [product module]
+|    |    |    |    |         |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         |    \--- intellij.platform.vcs.impl:243.26574.91 (*) [product module]
+|    |    |    |    |         \--- intellij.platform.tips:243.26574.91 (aliased intellij.platform.tips) [product module]
+|    |    |    |    |              \--- com.intellij:243.26574.91 (*)
+|    |    |    |    ◆--- com.intellij.java:243.26574.91/intellij.java.performancePlugin [declared as a content module]
+|    |    |    |    |    +--- com.jetbrains.performancePlugin:243.26574.91 (*)
+|    |    |    |    |    \--- intellij.performanceTesting.vcs:243.26574.91 (aliased intellij.performanceTesting.vcs) [product module]
+|    |    |    |    |         +--- com.intellij:243.26574.91 (*)
+|    |    |    |    |         +--- intellij.platform.vcs.impl:243.26574.91 (*) [product module]
+|    |    |    |    |         \--- intellij.platform.vcs.log.impl:243.26574.91 (*) [product module]
+|    |    |    |    ◆--- com.intellij.java:243.26574.91/intellij.java.structuralSearch [declared as a content module]
+|    |    |    |    |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.structuralsearch]
+|    |    |    |    ◆--- com.intellij.java:243.26574.91/intellij.java.terminal [declared as a content module]
+|    |    |    |    |    \--- org.jetbrains.plugins.terminal:243.26574.91 (*)
+|    |    |    |    ◆--- com.intellij.java:243.26574.91/intellij.java.unscramble [declared as a content module]
+|    |    |    |    |    \--- intellij.platform.vcs.impl:243.26574.91 (*) [product module]
+|    |    |    |    ◆--- com.intellij.java:243.26574.91/intellij.java.vcs [declared as a content module]
+|    |    |    |    |    \--- intellij.platform.vcs.impl:243.26574.91 (*) [product module]
+|    |    |    |    ◆--- com.intellij.java:243.26574.91/intellij.jvm.analysis.impl [declared as a content module]
+|    |    |    |    +--- com.intellij:243.26574.91 (*)
+|    |    |    |    +--- com.intellij.copyright:243.26574.91 (*)
+|    |    |    |    +--- com.intellij.platform.images:243.26574.91 (*)
+|    |    |    |    +--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.idea.community]
+|    |    |    |    +--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.java-capable]
+|    |    |    |    +--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.lang]
+|    |    |    |    +--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.remoteServers]
+|    |    |    |    +--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.vcs]
+|    |    |    |    +--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.xdebugger]
+|    |    |    |    \--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.xml]
+|    |    |    \--- intellij.platform.collaborationTools:243.26574.91 (*) [product module]
+|    |    +--- intellij.java.featuresTrainer:243.26574.91 (aliased intellij.java.featuresTrainer) [product module]
+|    |    |    +--- com.intellij:243.26574.91 (*)
+|    |    |    \--- training:243.26574.91 (*)
+|    |    \--- kotlin.features-trainer:243.26574.91 (aliased kotlin.features-trainer) [product module]
+|    |         +--- com.intellij:243.26574.91 (*)
+|    |         +--- training:243.26574.91 (*)
+|    |         \--- intellij.java.featuresTrainer:243.26574.91 (*) [product module]
+|    ◆--- com.intellij:243.26574.91/intellij.libraries.compose.foundation.desktop [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.libraries.skiko [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.libraries.ktor.client [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.libraries.ktor.client.cio [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.libraries.ktor.client [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.libraries.microba [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.libraries.skiko [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.clouds [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.execution.dashboard [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.collaborationTools [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.vcs.dvcs.impl [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.vcs.log.impl [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.compose [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.foundation [content module declared in com.intellij:243.26574.91]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.ideLafBridge [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.jewel.ui [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.coverage [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.coverage.agent [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.coverage.agent [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.debugger.impl.backend [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.kernel.backend [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.debugger.impl.frontend [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.frontend [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.diagnostic.freezeAnalyzer [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.diagnostic.freezes [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.diagnostic.freezeAnalyzer [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.execution.dashboard [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.execution.serviceView [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.execution.serviceView [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.navbar.frontend [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.frontend [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.ide.newUiOnboarding [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.ide.newUsersOnboarding [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.ide.newUiOnboarding [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.images.backend.svg [declared as a content module]
+|    |    \--- com.intellij.platform.images:243.26574.91 (*)
+|    ◆--- com.intellij:243.26574.91/intellij.platform.images.copyright [declared as a content module]
+|    |    +--- com.intellij.copyright:243.26574.91 (*)
+|    |    \--- com.intellij.platform.images:243.26574.91 (*)
+|    ◆--- com.intellij:243.26574.91/intellij.platform.inline.completion [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.jewel.foundation [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.libraries.compose.foundation.desktop [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.libraries.skiko (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.jewel.ideLafBridge [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.libraries.skiko (*) [content module declared in com.intellij:243.26574.91]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.foundation (*) [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.jewel.ui (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.core [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.foundation (*) [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.jewel.ui (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.extensions.gfmAlerts [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.foundation (*) [content module declared in com.intellij:243.26574.91]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.core [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.jewel.ui (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.extensions.gfmStrikethrough [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.foundation (*) [content module declared in com.intellij:243.26574.91]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.core (*) [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.jewel.ui (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.extensions.gfmTables [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.foundation (*) [content module declared in com.intellij:243.26574.91]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.core (*) [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.jewel.ui (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.ideLafBridgeStyling [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.foundation (*) [content module declared in com.intellij:243.26574.91]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.ideLafBridge (*) [content module declared in com.intellij:243.26574.91]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.core (*) [content module declared in com.intellij:243.26574.91]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.extensions.gfmAlerts [content module declared in com.intellij:243.26574.91]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.jewel.markdown.extensions.gfmTables [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.jewel.ui (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.jewel.ui [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.libraries.compose.foundation.desktop (*) [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.jewel.foundation (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.kernel.backend [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.rpc.backend [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.lvcs.impl [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.vcs.impl [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.navbar [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.navbar.backend [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.navbar [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.navbar.frontend [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.navbar (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.navbar.monolith [declared as a content module]
+|    |    +--- com.intellij:243.26574.91/intellij.platform.navbar.backend [content module declared in com.intellij:243.26574.91]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.navbar.frontend (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.progress.backend [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.project.backend [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.registry.cloud [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.rpc.backend [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.settings.local [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.smRunner.vcs [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.vcs.impl (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.tips [declared as a content module]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.vcs.dvcs.impl [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.vcs.log.impl (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.vcs.impl [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.libraries.microba [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.platform.vcs.log.impl [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.vcs.impl (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.settingsSync.core [declared as a content module]
+|    |    \--- Git4Idea:243.26574.91 (*)
+|    ◆--- com.intellij:243.26574.91/intellij.smart.update [declared as a content module]
+|    |    \--- com.intellij:243.26574.91/intellij.platform.vcs.impl (*) [content module declared in com.intellij:243.26574.91]
+|    ◆--- com.intellij:243.26574.91/intellij.xml.xmlbeans [declared as a content module]
+|    +--- (failed) com.intellij.platform.experimental.backend (optional): Unavailable
+|    \--- (failed) com.intellij.platform.experimental.frontend (optional): Unavailable
+\--- com.intellij:243.26574.91 (*) [declaring module com.intellij.modules.platform]                </pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+//$( "#tabs" ).tabs();
+$(".plugin").accordion({active: false, collapsible: true, heightStyle: 'content'});
+$(".update").accordion({active: false, collapsible: true, heightStyle: 'content'});
+
+$(".detailsLink").click(function () {
+    var longDiv = $(this).parent().find(".longDescription");
+
+    if (longDiv.css('display') !== 'block') {
+        longDiv.css('display', 'block')
+    } else {
+        longDiv.css('display', 'none')
+    }
+
+    return false
+});
+
+$(".updateHasProblems .uMarker").attr('title', "Problems found");
+$(".excluded .uMarker").attr('title', "Excluded");
+
+$(".pluginHasProblem .pMarker").attr('title', "Problems found");
+$(".pluginOk .pMarker").attr('title', "Excluded");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,2 @@
+Deprecated method com.intellij.openapi.fileEditor.FileEditorManager.openFile(com.intellij.openapi.vfs.VirtualFile arg0, boolean arg1) : com.intellij.openapi.fileEditor.FileEditor[] is invoked in io.github.prince0xdev.tickwise.ide.Commands.run(String, Project) : void
+Deprecated method com.intellij.openapi.fileEditor.FileEditorManager.openFile(com.intellij.openapi.vfs.VirtualFile arg0, boolean arg1) : com.intellij.openapi.fileEditor.FileEditor[] is invoked in io.github.prince0xdev.tickwise.ide.Commands.show$lambda$0$0(Project, String, String) : Unit
