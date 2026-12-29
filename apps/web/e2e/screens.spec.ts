@@ -30,6 +30,27 @@ test('shows the day on the dashboard', async ({ page }) => {
   await expectNoSideScroll(page);
 });
 
+// The server runs in UTC. At any hour, at least one of these two places is on another day.
+for (const timezoneId of ['Etc/GMT+12', 'Pacific/Kiritimati']) {
+  test.describe(`far from the server, in ${timezoneId}`, () => {
+    test.use({ timezoneId });
+
+    test('shows the date of the person, not of the server', async ({ page }) => {
+      // Five full page loads: allow for a slow computer.
+      test.slow();
+      await signIn(page);
+      for (const path of ['/app/agents', '/app/journal', '/app/factures', '/app/reglages/donnees', '/app']) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        // Errors of the first display are reported before the requests end.
+        await page.waitForLoadState('networkidle');
+      }
+      const day = await page.evaluate(() => new Date().getDate());
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(new RegExp(`\\b${day}\\b`));
+    });
+  });
+}
+
 test('opens a project from the list', async ({ page }) => {
   await signIn(page);
   await page.goto('/app/projets');

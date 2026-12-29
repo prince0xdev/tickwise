@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={language} data-theme="light" className={`light ${schibsted.variable} ${commit.variable}`}>
       <body>
-        <Providers language={language} demo={isDemo()}>{children}</Providers>
+        <Providers language={language} demo={isDemo()} serverDay={new Intl.DateTimeFormat('en-CA').format(new Date())}>{children}</Providers>
       </body>
     </html>
   );

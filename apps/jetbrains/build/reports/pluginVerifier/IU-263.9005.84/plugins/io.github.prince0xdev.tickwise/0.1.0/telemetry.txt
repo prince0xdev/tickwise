@@ -1,0 +1,9 @@
+Plugin ID: io.github.prince0xdev.tickwise
+Plugin Version: 0.1.0
+Descriptor parsed in: 384 ms
+Descriptor parsed (raw ms): 384
+Plugin size (bytes): 694964
+Verified classes in plugin artifact: 100
+Verification time: 10 s 552 ms
+Verification time (raw ms): 10552
+

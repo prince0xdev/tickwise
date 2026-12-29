@@ -1,0 +1,40 @@
+<application>
+  <component name="ActionsLocalSummary">
+    <e n="EditorEnter">
+      <i c="2" l="1798568000464" />
+    </e>
+    <e n="EditorEscape">
+      <i c="1" l="1798567840517" />
+    </e>
+    <e n="EditorRight">
+      <i c="1" l="1798567966877" />
+    </e>
+    <e n="EditorTextEnd">
+      <i c="2" l="1798567999896" />
+    </e>
+    <e n="EditorUp">
+      <i c="1" l="1798567966042" />
+    </e>
+    <e n="SaveAll">
+      <i c="2" l="1798568000640" />
+    </e>
+    <e n="Tree-selectChild">
+      <i c="1" l="1798567841157" />
+    </e>
+    <e n="Tree-selectNext">
+      <i c="1" l="1798567841641" />
+    </e>
+    <e n="com.intellij.notification.NotificationAction$Simple">
+      <i c="2" l="1798567791433" />
+    </e>
+    <e n="com.intellij.openapi.fileEditor.impl.tabActions.CloseTab">
+      <i c="1" l="1798567778406" />
+    </e>
+    <e n="com.intellij.openapi.wm.impl.SquareAnActionButton">
+      <i c="2" l="1798567996531" />
+    </e>
+    <e n="com.intellij.openapi.wm.impl.customFrameDecorations.header.toolbar.MainMenuButton$ShowMenuAction">
+      <i c="3" l="1798567977548" />
+    </e>
+  </component>
+</application>

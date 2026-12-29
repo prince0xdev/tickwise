@@ -23,7 +23,7 @@ An agent you link sends its own data. We set it up without its prompts and code,
 
 - **Mask** file, folder, branch and project names. Masking happens on your machine, before sending.
 - **Exclude** folders, or pause at any time.
-- **See** exactly what was sent: "Tickwise: Show recent uploads" in the editor.
+- **See** exactly what was sent: "Tickwise: Show recent uploads" in the editor, or `:Tickwise log` in Neovim.
 - **Unlink** an agent or disconnect at any time.
 
 Without a network, activity waits on your computer until it can be sent.

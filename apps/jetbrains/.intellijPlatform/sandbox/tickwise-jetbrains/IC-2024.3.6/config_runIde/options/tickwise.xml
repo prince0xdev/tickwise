@@ -1,0 +1,10 @@
+<application>
+  <component name="Tickwise">
+    <option name="server" value="http://127.0.0.1:8000" />
+    <option name="sites">
+      <map>
+        <entry key="http://127.0.0.1:8000" value="http://localhost:3000" />
+      </map>
+    </option>
+  </component>
+</application>

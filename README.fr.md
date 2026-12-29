@@ -44,6 +44,8 @@ Cette commande construit l'extension et l'installe. Dans VS Code, fais Ctrl+Maj+
 
 Pour un IDE JetBrains, lance `pnpm demo:jetbrains` (il faut Java 21) et suis les étapes affichées.
 
+Pour Neovim, lance `pnpm demo:neovim`. Voir [son guide](apps/neovim/README.md).
+
 Pour l'extension de navigateur, lance `pnpm demo:browser` et suis les étapes affichées. Elle ne mesure que les sites que tu choisis.
 
 Avec Docker, rien d'autre à installer :
@@ -64,6 +66,7 @@ Sur téléphone ou ordinateur, Tickwise s'installe aussi comme une application :
 | `apps/vscode` | Extension VS Code | Faite, testée contre le serveur de test |
 | `apps/browser` | Extension de navigateur, HeroUI | Faite pour Chrome et ses cousins, Firefox pas encore essayé |
 | `apps/jetbrains` | Plugin pour IntelliJ IDEA, PhpStorm, WebStorm, PyCharm… | Fait, testé contre le serveur de test |
+| `apps/neovim` | Plugin Neovim, Lua et Node.js | Fait, testé avec le serveur de test |
 | `apps/api` | API Laravel | Pas encore codée |
 | `packages/core` | Calcul du temps, masquage, client API | Testé |
 | `packages/contract` | Contrat OpenAPI 3.1 | Fait foi pour tout le reste |
@@ -84,7 +87,7 @@ Les bugs, les idées et les pull requests sont les bienvenus, en français ou en
 ## Licence
 
 - Le site, l'API et tout ce qui n'est pas cité plus bas : [AGPL-3.0](LICENSE). Si tu héberges une version modifiée, tu dois partager son code.
-- `apps/vscode`, `apps/browser`, `apps/jetbrains`, `packages/core` et `packages/contract` : [MIT](packages/core/LICENSE).
+- `apps/vscode`, `apps/browser`, `apps/jetbrains`, `apps/neovim`, `packages/core` et `packages/contract` : [MIT](packages/core/LICENSE).
 - Les polices de `apps/web/app/fonts` et `packages/core/fonts` : SIL Open Font License 1.1, avec leur texte à côté.
 
 Tickwise est fourni sans aucune garantie, comme le disent ses licences. Elles couvrent le code. Elles ne donnent pas le droit de présenter une version modifiée comme le Tickwise officiel. Le nom est provisoire et peut changer.

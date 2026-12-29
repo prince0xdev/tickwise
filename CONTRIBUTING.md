@@ -37,6 +37,7 @@ pnpm dev
 | `pnpm build` | Builds the site and the extension |
 | `pnpm package:vscode` | Creates `apps/vscode/dist/tickwise.vsix` |
 | `pnpm demo:jetbrains` | Builds the JetBrains plugin and explains how to install it. Needs Java 21 |
+| `pnpm demo:neovim` | Builds the Neovim plugin and explains how to load it |
 | `pnpm demo:browser` | Builds the browser extension and explains how to load it |
 
 ## Which branch?
@@ -52,7 +53,7 @@ pnpm dev
 4. Run `pnpm typecheck`, `pnpm test` and `pnpm build`.
 5. Open the pull request, with screenshots if the interface changes. Write `Fixes #12` with the issue's number, so it closes by itself.
 
-To run the tests of one part only: `pnpm --filter tickwise test` (VS Code), `pnpm --filter @tickwise/browser test`, `pnpm --filter @tickwise/web test`, `pnpm --filter @tickwise/core test`, or `node --test tools/*.test.mjs` for the test server.
+To run the tests of one part only: `pnpm --filter tickwise test` (VS Code), `pnpm --filter @tickwise/browser test`, `pnpm --filter @tickwise/neovim test` (part of it is skipped if Neovim isn't installed), `pnpm --filter @tickwise/web test`, `pnpm --filter @tickwise/core test`, or `node --test tools/*.test.mjs` for the test server.
 
 The screen tests need a browser once: `pnpm --filter @tickwise/web exec playwright install chromium`. To use one you already have, set `CHROMIUM_PATH`. They live in `apps/web/e2e`, find elements by role and name, and fail on any browser error or page wider than the screen. Run them when you change a screen: the checks on GitHub do too.
 
@@ -75,7 +76,7 @@ The Laravel API goes in `apps/api`. The contract is the reference, and `tools/mo
 
 ## Legal
 
-- **You keep your copyright.** Your contribution is published under the license of the folder it touches: MIT for `apps/vscode`, `apps/browser`, `apps/jetbrains`, `packages/core` and `packages/contract`, AGPL-3.0 for the rest.
+- **You keep your copyright.** Your contribution is published under the license of the folder it touches: MIT for `apps/vscode`, `apps/browser`, `apps/jetbrains`, `apps/neovim`, `packages/core` and `packages/contract`, AGPL-3.0 for the rest.
 - **You certify its origin.** By opening a pull request, you agree to the [Developer Certificate of Origin](DCO): you wrote this work, or you have the right to give it under that license. If your employer owns what you write, get their agreement first.
 - **Say where the rest comes from.** Name any code, image, font or text that isn't yours, with its source and license. Nothing without a clear license.
 - **You answer for every line**, whatever tools you used. You must be able to explain it.
