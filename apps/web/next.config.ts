@@ -5,6 +5,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Les consignes pour agents sont à la racine : Next.js n'en crée pas d'autres.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [{
       source: '/:path*',
