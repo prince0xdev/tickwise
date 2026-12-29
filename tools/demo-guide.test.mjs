@@ -21,3 +21,8 @@ test('l’extension connaît la même adresse et la même clé', () => {
   const source = readFileSync(new URL('../apps/vscode/src/extension.ts', import.meta.url), 'utf8');
   assert.ok(source.includes(`{ server: 'http://127.0.0.1:8000', key: '${DEFAULT_KEY}' }`));
 });
+
+test('le guide existe aussi en anglais', () => {
+  const text = demoGuide({ language: 'en', siteUrl: 'http://localhost:3000', apiUrl: 'http://127.0.0.1:8000', account: ACCOUNT, key: DEFAULT_KEY, data: null });
+  for (const part of ['http://localhost:3000/connexion', ACCOUNT.email, ACCOUNT.password, DEFAULT_KEY, 'pnpm demo:vscode', 'Try the demo']) assert.ok(text.includes(part), part);
+});

@@ -1,0 +1,23 @@
+{
+  "command.connect": "Sign in",
+  "command.demo": "Try the demo",
+  "command.disconnect": "Sign out",
+  "command.pause": "Pause",
+  "command.resume": "Resume",
+  "command.open": "Open the full view",
+  "command.site": "Open the website",
+  "command.assistant": "Ask the assistant",
+  "command.journal": "Open today’s journal",
+  "command.project": "View the current project on the website",
+  "command.goal": "Create a goal",
+  "command.refresh": "Refresh",
+  "command.log": "Show recent uploads",
+  "command.diagnostic": "Diagnostics",
+  "command.linkAgent": "Link Claude Code",
+  "description": "Your coding time and your AI agents’ time, on the same scale. Open source, on your own server.",
+  "virtual": "Only files on disk are measured.",
+  "view": "My numbers",
+  "setting.serverUrl": "Address of your Tickwise server. The command “Tickwise: Sign in” fills it in for you.",
+  "setting.machineName": "Name sent for this machine. Empty: the system’s name.",
+  "setting.exclude": "Paths never tracked on this computer, on top of those set on the website. Part of a path or a regular expression."
+}

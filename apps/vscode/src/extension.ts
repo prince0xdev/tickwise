@@ -3,10 +3,10 @@ import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
 import * as vscode from 'vscode';
 import {
-  addDays, ApiError, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, TickwiseClient, totalSeconds,
-  type GoalInput, type Privacy, type Settings,
+  addDays, addEnglish, ApiError, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, type GoalInput, localeTag, pickLocale, type Privacy, readLocaleFrom, type Settings, t, TickwiseClient, totalSeconds, words,
 } from '@tickwise/core';
 import { inspect, link, readSettings, settingsPath, unlink } from './claude-settings.ts';
+import { ENGLISH } from './english.ts';
 import { findGit, relativeEntity, type GitInfo } from './git.ts';
 import { LineCounter } from './lines.ts';
 import { Queue } from './queue.ts';
@@ -21,6 +21,8 @@ const DEMO = { server: 'http://127.0.0.1:8000', key: 'tw_test_demo' };
 const TICK = 30_000, REFRESH = 60_000, PRIVACY_AGE = 5 * 60_000, KEPT_BATCHES = 30;
 
 export function activate(context: vscode.ExtensionContext): void {
+  addEnglish(ENGLISH);
+  readLocaleFrom(() => pickLocale(vscode.env.language));
   const app = new App(context);
   context.subscriptions.push(app);
 }
@@ -57,7 +59,7 @@ class App implements vscode.Disposable {
     });
 
     this.#bar = vscode.window.createStatusBarItem('tickwise.today', vscode.StatusBarAlignment.Left, 0);
-    this.#bar.name = 'Tickwise : temps du jour';
+    this.#bar.name = t('Tickwise : temps du jour');
     this.#snapshot = context.globalState.get<Snapshot>(`snapshot:${this.#server}`) ?? null;
     this.#ready = this.#loadKey();
     this.#render();
@@ -83,7 +85,7 @@ class App implements vscode.Disposable {
 
   #client(): TickwiseClient {
     const server = this.#server, key = this.#key;
-    if (!server || !key) throw new ApiError(401, 'not_connected', 'Connecte d’abord Tickwise à ton serveur.');
+    if (!server || !key) throw new ApiError(401, 'not_connected', t('Connecte d’abord Tickwise à ton serveur.'));
     return new TickwiseClient({ baseUrl: server, apiKey: () => key });
   }
 
@@ -261,11 +263,11 @@ class App implements vscode.Disposable {
     const state = this.#state(), { status, snapshot } = state;
     const time = formatDuration((snapshot?.today.totals.human_seconds ?? 0) + state.extraSeconds);
     const icon = { setup: 'plug', loading: 'watch', ok: 'watch', offline: 'cloud-offline', error: 'warning', auth: 'key', paused: 'debug-pause' }[status];
-    const text = { setup: 'Connecter Tickwise', loading: 'Tickwise', ok: time, offline: time, error: time, auth: 'Reconnecter Tickwise', paused: `${time} en pause` }[status];
+    const text = { setup: t('Connecter Tickwise'), loading: 'Tickwise', ok: time, offline: time, error: time, auth: t('Reconnecter Tickwise'), paused: t('{0} en pause', time) }[status];
     this.#bar.text = `$(${icon}) ${text}`;
     this.#bar.command = status === 'setup' || status === 'auth' ? 'tickwise.connect' : 'tickwise.widgets.focus';
     this.#bar.backgroundColor = status === 'auth' ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
-    this.#bar.accessibilityInformation = { label: `Tickwise, ${LABELS[status]}, ${text}` };
+    this.#bar.accessibilityInformation = { label: t('Tickwise, {0}, {1}', LABELS[status], text) };
     this.#bar.tooltip = this.#tooltip(state, time);
     void vscode.commands.executeCommand('setContext', 'tickwise.paused', status === 'paused');
     void vscode.commands.executeCommand('setContext', 'tickwise.connected', status !== 'setup');
@@ -274,13 +276,13 @@ class App implements vscode.Disposable {
 
   #tooltip({ status, message, pending, snapshot }: ViewState, time: string): vscode.MarkdownString {
     const text = new vscode.MarkdownString();
-    if (status !== 'setup') text.appendMarkdown(`**${time} de code aujourd’hui**\n\n`);
+    if (status !== 'setup') text.appendMarkdown(t('**{0} de code aujourd’hui**\n\n', time));
     if (snapshot) {
-      for (const project of snapshot.today.projects.slice(0, 4)) text.appendText(`${project.label} : ${formatDuration(project.human_seconds)}`).appendMarkdown('\n\n');
-      text.appendText(`Agents : ${formatDuration(snapshot.today.totals.agent_seconds)}, ${formatUsd(snapshot.today.totals.ai_cost_usd)} estimés`).appendMarkdown('\n\n');
+      for (const project of snapshot.today.projects.slice(0, 4)) text.appendText(t('{0} : {1}', project.label, formatDuration(project.human_seconds))).appendMarkdown('\n\n');
+      text.appendText(t('Agents : {0}, {1} estimés', formatDuration(snapshot.today.totals.agent_seconds), formatUsd(snapshot.today.totals.ai_cost_usd))).appendMarkdown('\n\n');
     }
     text.appendText(LABELS[status] + (message && status !== 'ok' && status !== 'paused' ? `. ${message}` : ''));
-    if (pending) text.appendMarkdown('\n\n').appendText(`${pending} envoi${pending > 1 ? 's' : ''} en attente sur ce poste`);
+    if (pending) text.appendMarkdown('\n\n').appendText(t('{0} envoi{1} en attente sur ce poste', pending, pending > 1 ? 's' : ''));
     return text;
   }
 
@@ -305,7 +307,7 @@ class App implements vscode.Disposable {
 
   #register(): void {
     const command = (name: string, action: () => unknown) => vscode.commands.registerCommand(`tickwise.${name}`, async () => {
-      try { await action(); } catch (error) { void vscode.window.showErrorMessage(`Tickwise : ${messageOf(error)}`); }
+      try { await action(); } catch (error) { void vscode.window.showErrorMessage(t('Tickwise : {0}', messageOf(error))); }
     });
     this.#disposables.push(
       vscode.workspace.registerTextDocumentContentProvider('tickwise', reportProvider),
@@ -323,19 +325,19 @@ class App implements vscode.Disposable {
 
   async #connect(): Promise<void> {
     const typed = await vscode.window.showInputBox({
-      title: 'Connecter Tickwise', prompt: 'Adresse de ton serveur Tickwise', placeHolder: 'https://tickwise.example.com', value: this.#server, ignoreFocusOut: true,
-      validateInput: (value) => (normalizeServer(value) ? null : 'Écris une adresse web, par exemple https://tickwise.example.com.'),
+      title: t('Connecter Tickwise'), prompt: t('Adresse de ton serveur Tickwise'), placeHolder: 'https://tickwise.example.com', value: this.#server, ignoreFocusOut: true,
+      validateInput: (value) => (normalizeServer(value) ? null : t('Écris une adresse web, par exemple https://tickwise.example.com.')),
     });
     const server = typed && normalizeServer(typed);
     if (!server) return;
-    if (isInsecure(server) && await vscode.window.showWarningMessage('Cette adresse n’est pas chiffrée.', { modal: true, detail: 'Ta clé et tes statistiques passeront en clair sur le réseau. Préfère une adresse en https.' }, 'Continuer quand même') !== 'Continuer quand même') return;
+    if (isInsecure(server) && await vscode.window.showWarningMessage(t('Cette adresse n’est pas chiffrée.'), { modal: true, detail: t('Ta clé et tes statistiques passeront en clair sur le réseau. Préfère une adresse en https.') }, t('Continuer quand même')) !== t('Continuer quand même')) return;
     const way = await vscode.window.showQuickPick([
-      { label: '$(globe) Approuver sur le site', detail: 'Le navigateur s’ouvre, tu vérifies un code.', id: 'device' },
-      { label: '$(key) Coller une clé API', detail: 'La clé est gardée dans le coffre de VS Code.', id: 'key' },
-    ], { title: 'Comment te connecter ?', ignoreFocusOut: true });
+      { label: t('$(globe) Approuver sur le site'), detail: t('Le navigateur s’ouvre, tu vérifies un code.'), id: 'device' },
+      { label: t('$(key) Coller une clé API'), detail: t('La clé est gardée dans le coffre de VS Code.'), id: 'key' },
+    ], { title: t('Comment te connecter ?'), ignoreFocusOut: true });
     if (!way) return;
     const key = way.id === 'key'
-      ? (await vscode.window.showInputBox({ title: 'Clé API', prompt: 'Elle commence par tw_', password: true, ignoreFocusOut: true }))?.trim()
+      ? (await vscode.window.showInputBox({ title: t('Clé API'), prompt: t('Elle commence par tw_'), password: true, ignoreFocusOut: true }))?.trim()
       : await this.#approve(server);
     if (!key) return;
     await this.#use(server, key);
@@ -344,7 +346,7 @@ class App implements vscode.Disposable {
   /** Relie l'extension au serveur de test que `pnpm demo` lance sur ce poste. */
   async #connectDemo(): Promise<void> {
     const device = await new TickwiseClient({ baseUrl: DEMO.server }).startDevice('VS Code', hostname()).catch(() => null);
-    if (!device) throw new Error('le serveur de démonstration ne répond pas. Lance « pnpm demo » dans le dossier du projet, puis réessaie.');
+    if (!device) throw new Error(t('le serveur de démonstration ne répond pas. Lance « pnpm demo » dans le dossier du projet, puis réessaie.'));
     await this.#context.globalState.update(`site:${DEMO.server}`, new URL(device.verification_uri).origin);
     await this.#use(DEMO.server, DEMO.key);
   }
@@ -354,7 +356,7 @@ class App implements vscode.Disposable {
     await this.#config.update('serverUrl', server, vscode.ConfigurationTarget.Global);
     await this.#context.secrets.store(`apiKey:${server}`, key);
     await this.#reconnect();
-    void vscode.window.setStatusBarMessage('$(check) Tickwise est connecté', 5_000);
+    void vscode.window.setStatusBarMessage(t('$(check) Tickwise est connecté'), 5_000);
   }
 
   #approve(server: string): Thenable<string | undefined> {
@@ -363,7 +365,7 @@ class App implements vscode.Disposable {
       const device = await client.startDevice('VS Code', this.#config.get<string>('machineName')?.trim() || hostname());
       const url = approvalUrl(device.verification_uri, device.user_code);
       await this.#context.globalState.update(`site:${server}`, new URL(url).origin);
-      progress.report({ message: `vérifie le code ${device.user_code} dans ton navigateur` });
+      progress.report({ message: t('vérifie le code {0} dans ton navigateur', device.user_code) });
       await vscode.env.openExternal(vscode.Uri.parse(url, true));
       const end = Date.now() + device.expires_in * 1000;
       let wait = Math.max(1, device.interval) * 1000;
@@ -376,13 +378,13 @@ class App implements vscode.Disposable {
           else if (error.status !== 428) throw error;
         }
       }
-      if (!cancel.isCancellationRequested) throw new Error('Le code a expiré. Relance la connexion.');
+      if (!cancel.isCancellationRequested) throw new Error(t('Le code a expiré. Relance la connexion.'));
       return undefined;
     });
   }
 
   async #disconnect(): Promise<void> {
-    if (await vscode.window.showWarningMessage('Déconnecter Tickwise ?', { modal: true, detail: 'La clé est effacée de ce poste. Tu peux aussi la révoquer sur le site.' }, 'Déconnecter') !== 'Déconnecter') return;
+    if (await vscode.window.showWarningMessage(t('Déconnecter Tickwise ?'), { modal: true, detail: t('La clé est effacée de ce poste. Tu peux aussi la révoquer sur le site.') }, t('Déconnecter')) !== t('Déconnecter')) return;
     await this.#context.globalState.update(`snapshot:${this.#server}`, undefined);
     await this.#context.secrets.delete(this.#secret);
     await this.#reconnect();
@@ -410,21 +412,21 @@ class App implements vscode.Disposable {
   async #createGoal(): Promise<void> {
     const client = this.#client();
     const metric = await vscode.window.showQuickPick([
-      { label: 'Mon temps de code', id: 'human_time', direction: 'at_least' }, { label: 'Le temps de mes agents', id: 'agent_time', direction: 'at_most' }, { label: 'Le coût de mes agents', id: 'ai_cost', direction: 'at_most' },
-    ] as const, { title: 'Nouvel objectif : que veux-tu mesurer ?' });
+      { label: t('Mon temps de code'), id: 'human_time', direction: 'at_least' }, { label: t('Le temps de mes agents'), id: 'agent_time', direction: 'at_most' }, { label: t('Le coût de mes agents'), id: 'ai_cost', direction: 'at_most' },
+    ] as const, { title: t('Nouvel objectif : que veux-tu mesurer ?') });
     if (!metric) return;
-    const period = await vscode.window.showQuickPick([{ label: 'Par jour', id: 'day' }, { label: 'Par semaine', id: 'week' }, { label: 'Par mois', id: 'month' }] as const, { title: 'Sur quelle période ?' });
+    const period = await vscode.window.showQuickPick([{ label: t('Par jour'), id: 'day' }, { label: t('Par semaine'), id: 'week' }, { label: t('Par mois'), id: 'month' }] as const, { title: t('Sur quelle période ?') });
     if (!period) return;
     const cost = metric.id === 'ai_cost';
     const read = (value: string) => Number(value.trim().replace(',', '.'));
     const typed = await vscode.window.showInputBox({
-      title: metric.direction === 'at_least' ? 'Combien au moins ?' : 'Combien au plus ?', prompt: cost ? 'Montant en dollars' : 'Durée en heures', value: cost ? '20' : '10',
-      validateInput: (value) => (read(value) > 0 ? null : 'Écris un nombre plus grand que zéro.'),
+      title: metric.direction === 'at_least' ? t('Combien au moins ?') : t('Combien au plus ?'), prompt: cost ? t('Montant en dollars') : t('Durée en heures'), value: cost ? '20' : '10',
+      validateInput: (value) => (read(value) > 0 ? null : t('Écris un nombre plus grand que zéro.')),
     });
     if (typed === undefined) return;
     const amount = read(typed);
     const goal: GoalInput = {
-      title: `${metric.label} : ${metric.direction === 'at_least' ? 'au moins' : 'au plus'} ${amount.toLocaleString('fr-FR')} ${cost ? '$' : 'h'} ${period.label.toLowerCase()}`,
+      title: `${t('{0} : {1}', metric.label, metric.direction === 'at_least' ? t('au moins') : t('au plus'))} ${amount.toLocaleString(localeTag())} ${cost ? '$' : 'h'} ${period.label.toLowerCase()}`,
       metric: metric.id, direction: metric.direction, period: period.id, target: cost ? amount : Math.round(amount * 3600), project_ids: [],
     };
     await client.request('POST', '/goals', { body: goal });
@@ -434,28 +436,28 @@ class App implements vscode.Disposable {
   async #showLog(): Promise<void> {
     const batches = this.#context.globalState.get<SentBatch[]>('sent') ?? [];
     const waiting = this.#privacy ? this.#queue.first(20).flatMap((entry) => maskEntry(entry, this.#privacy!.value) ?? []) : [];
-    await showDocument('Derniers envois.jsonc', [
-      '// Tout ce que Tickwise a envoyé récemment depuis ce poste, mot pour mot.',
-      '// Ni code, ni prompt, ni frappe. Les noms masqués le sont déjà ici.', '',
+    await showDocument(t('Derniers envois.jsonc'), [
+      t('// Tout ce que Tickwise a envoyé récemment depuis ce poste, mot pour mot.'),
+      t('// Ni code, ni prompt, ni frappe. Les noms masqués le sont déjà ici.'), '',
       JSON.stringify({ en_attente: { nombre: this.#queue.size, apercu: waiting }, envois: batches }, null, 2),
     ].join('\n'));
   }
 
   async #diagnose(): Promise<void> {
     const state = this.#state();
-    const check = async (action: () => Promise<unknown>) => { const start = Date.now(); try { await action(); return `oui, en ${Date.now() - start} ms`; } catch (error) { return `non : ${messageOf(error)}`; } };
+    const check = async (action: () => Promise<unknown>) => { const start = Date.now(); try { await action(); return t('oui, en {0} ms', Date.now() - start); } catch (error) { return t('non : {0}', messageOf(error)); } };
     const server = this.#server;
     const [reachable, accepted] = server
-      ? await Promise.all([check(() => new TickwiseClient({ baseUrl: server }).request('GET', '/health')), this.#key ? check(() => this.#client().today()) : Promise.resolve('non : aucune clé')])
-      : ['non : aucune adresse', 'non'];
+      ? await Promise.all([check(() => new TickwiseClient({ baseUrl: server }).request('GET', '/health')), this.#key ? check(() => this.#client().today()) : Promise.resolve(t('non : aucune clé'))])
+      : [t('non : aucune adresse'), t('non')];
     await showDocument('Diagnostic.md', [
-      '# Diagnostic Tickwise', '',
-      `- Extension : ${this.#context.extension.packageJSON.version}`, `- VS Code : ${vscode.version}`, `- État : ${LABELS[state.status]}`,
-      `- Serveur : ${server || 'aucun'}`, `- Serveur joignable : ${reachable}`, `- Clé acceptée : ${accepted}`,
-      `- Envois en attente : ${state.pending}`, `- Dernière erreur : ${state.message || 'aucune'}`,
-      `- Prochain essai : ${this.#sender.retryAt > Date.now() ? `dans ${Math.ceil((this.#sender.retryAt - Date.now()) / 1000)} s` : 'dès que possible'}`,
-      `- Dernière lecture : ${this.#snapshot ? new Date(this.#snapshot.at).toLocaleString('fr-FR') : 'jamais'}`, '',
-      'Ce rapport ne contient pas ta clé. Relis-le avant de le partager : il contient l’adresse de ton serveur.',
+      t('# Diagnostic Tickwise'), '',
+      t('- Extension : {0}', this.#context.extension.packageJSON.version), t('- VS Code : {0}', vscode.version), t('- État : {0}', LABELS[state.status]),
+      t('- Serveur : {0}', server || t('aucun')), t('- Serveur joignable : {0}', reachable), t('- Clé acceptée : {0}', accepted),
+      t('- Envois en attente : {0}', state.pending), t('- Dernière erreur : {0}', state.message || t('aucune')),
+      t('- Prochain essai : {0}', this.#sender.retryAt > Date.now() ? t('dans {0} s', Math.ceil((this.#sender.retryAt - Date.now()) / 1000)) : t('dès que possible')),
+      t('- Dernière lecture : {0}', this.#snapshot ? new Date(this.#snapshot.at).toLocaleString(localeTag()) : t('jamais')), '',
+      t('Ce rapport ne contient pas ta clé. Relis-le avant de le partager : il contient l’adresse de ton serveur.'),
     ].join('\n'));
   }
 
@@ -463,37 +465,37 @@ class App implements vscode.Disposable {
     const server = this.#server, key = this.#key;
     if (!server || !key) { await this.#connect(); return; }
     const path = settingsPath();
-    const state = inspect(await readSettings(path).catch((error) => { throw new Error(`${path} est illisible, rien n’a été changé. ${messageOf(error)}`); }), server);
+    const state = inspect(await readSettings(path).catch((error) => { throw new Error(t('{0} est illisible, rien n’a été changé. {1}', path, messageOf(error))); }), server);
     if (state.linked) {
-      const choice = await vscode.window.showInformationMessage('Claude Code est déjà relié à Tickwise.', { modal: true, detail: `Réglages : ${path}` }, 'Mettre à jour la clé', 'Délier');
-      if (choice === 'Délier') { await unlink(path); void vscode.window.showInformationMessage('Claude Code n’envoie plus rien à Tickwise. Relance tes sessions ouvertes.'); }
-      if (choice !== 'Mettre à jour la clé') return;
+      const choice = await vscode.window.showInformationMessage(t('Claude Code est déjà relié à Tickwise.'), { modal: true, detail: t('Réglages : {0}', path) }, t('Mettre à jour la clé'), t('Délier'));
+      if (choice === t('Délier')) { await unlink(path); void vscode.window.showInformationMessage(t('Claude Code n’envoie plus rien à Tickwise. Relance tes sessions ouvertes.')); }
+      if (choice !== t('Mettre à jour la clé')) return;
     } else {
       const detail = [
-        `Tickwise va ajouter l’export OpenTelemetry dans ${path}.`,
-        `Claude Code enverra ses sessions, ses tokens et ses coûts à ${server}. Ni prompt, ni réponse, ni code.`,
-        'Ta clé Tickwise sera écrite dans ce fichier, lisible par toi seul.',
-        state.otherEndpoint ? `Attention : cet export part aujourd’hui vers ${state.otherEndpoint}. Il sera remplacé.` : '',
-        state.sendsContent.length ? `Attention : ${state.sendsContent.join(', ')} est actif dans ce fichier. Du contenu partirait aussi. Retire-le avant de continuer.` : '',
+        t('Tickwise va ajouter l’export OpenTelemetry dans {0}.', path),
+        t('Claude Code enverra ses sessions, ses tokens et ses coûts à {0}. Ni prompt, ni réponse, ni code.', server),
+        t('Ta clé Tickwise sera écrite dans ce fichier, lisible par toi seul.'),
+        state.otherEndpoint ? t('Attention : cet export part aujourd’hui vers {0}. Il sera remplacé.', state.otherEndpoint) : '',
+        state.sendsContent.length ? t('Attention : {0} est actif dans ce fichier. Du contenu partirait aussi. Retire-le avant de continuer.', state.sendsContent.join(', ')) : '',
       ].filter(Boolean).join('\n\n');
-      if (await vscode.window.showInformationMessage('Relier Claude Code à Tickwise ?', { modal: true, detail }, 'Relier') !== 'Relier') return;
+      if (await vscode.window.showInformationMessage(t('Relier Claude Code à Tickwise ?'), { modal: true, detail }, t('Relier')) !== t('Relier')) return;
     }
     await link(path, server, key);
-    void vscode.window.showInformationMessage('Claude Code est relié. Tes prochaines sessions apparaîtront dans Tickwise.');
+    void vscode.window.showInformationMessage(t('Claude Code est relié. Tes prochaines sessions apparaîtront dans Tickwise.'));
   }
 }
 
-const LABELS: Record<Status, string> = {
+const LABELS: Record<Status, string> = words({
   setup: 'pas encore connecté', loading: 'première lecture en cours', ok: 'à jour', offline: 'hors ligne, rien n’est perdu',
   error: 'le serveur a répondu une erreur', auth: 'la clé est refusée', paused: 'en pause',
-};
-const messageOf = (error: unknown) => (error instanceof Error ? (error.message === 'fetch failed' || error.name === 'TimeoutError' ? 'Le serveur est injoignable.' : error.message) : String(error));
+});
+const messageOf = (error: unknown) => (error instanceof Error ? (error.message === 'fetch failed' || error.name === 'TimeoutError' ? t('Le serveur est injoignable.') : error.message) : String(error));
 const trackable = (document: vscode.TextDocument) => ['file', 'vscode-remote'].includes(document.uri.scheme);
 
-const NAMES: Record<string, string> = {
+const NAMES: Record<string, string> = words({
   typescript: 'TypeScript', typescriptreact: 'TypeScript', javascript: 'JavaScript', javascriptreact: 'JavaScript', php: 'PHP', python: 'Python', css: 'CSS', scss: 'SCSS',
   html: 'HTML', json: 'JSON', jsonc: 'JSON', yaml: 'YAML', markdown: 'Markdown', sql: 'SQL', csharp: 'C#', cpp: 'C++', go: 'Go', rust: 'Rust', shellscript: 'Shell', blade: 'Blade', vue: 'Vue', plaintext: 'Texte',
-};
+});
 const languageName = (id: string) => NAMES[id] ?? id.charAt(0).toUpperCase() + id.slice(1);
 
 /** Documents en lecture seule : les fermer ne demande jamais d'enregistrer. */

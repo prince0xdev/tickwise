@@ -1,3 +1,25 @@
+# Tickwise for VS Code
+
+Tickwise measures your coding time and your AI agents' time. Today's time sits in the status bar. Six widgets show the rest, in your theme's colors. The extension speaks English and French, following VS Code.
+
+## Get started
+
+1. Run "Tickwise: Sign in".
+2. Enter your server's address.
+3. Check the code in your browser, then approve.
+
+To measure Claude Code, run "Tickwise: Link Claude Code".
+
+## What leaves your computer
+
+Durations, file names relative to the project, the project, branch, language, machine and line counts. Never your code, prompts or keystrokes.
+
+Your masking settings are applied here, before sending. "Tickwise: Show recent uploads" shows exactly what was sent.
+
+Without a network, everything is kept on disk and sent later.
+
+---
+
 # Tickwise pour VS Code
 
 Tickwise mesure ton temps de code et celui de tes agents IA. Le temps du jour est dans la barre d'état. Six widgets montrent le reste, dans les couleurs de ton thème.

@@ -1,13 +1,13 @@
-import { applyPrivacy, formatClock, formatDay, formatDuration, formatUsd, type Goal, type GoalMetric, type GoalProgress, type Heartbeat, type Interval, type Privacy, type TimelinePoint } from '@tickwise/core';
+import { applyPrivacy, formatClock, formatDay, formatDuration, formatHour, formatPercent, formatUsd, type Goal, type GoalMetric, type GoalProgress, type Heartbeat, type Interval, type Privacy, t, type TimelinePoint } from '@tickwise/core';
 
 export const formatMetric = (metric: GoalMetric, value: number) => (metric === 'ai_cost' ? formatUsd(value) : formatDuration(value));
 
 /** Phrase courte sous un objectif : ce qui reste, ou ce qui dépasse. */
 export function goalStatus(goal: Pick<Goal, 'metric' | 'direction'>, progress: GoalProgress | null): string {
-  if (!progress) return 'Pas encore de mesure sur cette période.';
+  if (!progress) return t('Pas encore de mesure sur cette période.');
   const gap = formatMetric(goal.metric, Math.abs(progress.target - progress.value));
-  if (goal.direction === 'at_least') return progress.value >= progress.target ? 'Objectif atteint' : `Encore ${gap}`;
-  return progress.value > progress.target ? `Dépassé de ${gap}` : `Il reste ${gap}`;
+  if (goal.direction === 'at_least') return progress.value >= progress.target ? t('Objectif atteint') : t('Encore {0}', gap);
+  return progress.value > progress.target ? t('Dépassé de {0}', gap) : t('Il reste {0}', gap);
 }
 
 /** Hauteurs entre 0 et 1, sur une échelle commune à toi et aux agents. */
@@ -18,8 +18,8 @@ export function tickHeights(points: readonly TimelinePoint[]): { human: number; 
 
 export function pointLabel(point: TimelinePoint, interval: Interval, timeZone: string): string {
   if (interval === 'day') return formatDay(point.start);
-  if (interval === 'week') return `Semaine du ${formatDay(point.start, { day: 'numeric', month: 'long' })}`;
-  return `${formatClock(point.start, timeZone)} à ${formatClock(point.end, timeZone)}`;
+  if (interval === 'week') return t('Semaine du {0}', formatDay(point.start, { day: 'numeric', month: 'long' }));
+  return t('{0} à {1}', formatClock(point.start, timeZone), formatClock(point.end, timeZone));
 }
 
 /** Texte posé sur la bande : une heure ronde, ou un jour. Vide si la graduation ne porte rien. */
@@ -28,8 +28,8 @@ export function bandLabel(point: TimelinePoint, index: number, count: number, in
     if (count > 10 && index % Math.ceil(count / 8) !== 0) return '';
     return formatDay(point.start, count > 10 || interval === 'week' ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric' });
   }
-  const [hour, minute] = formatClock(point.start, timeZone).split('\u00a0h\u00a0');
-  return minute === '00' && Number(hour) % 2 === 0 ? `${hour}\u00a0h` : '';
+  const [hour, minute] = formatClock(point.start, timeZone).split(/\D+/);
+  return minute === '00' && Number(hour) % 2 === 0 ? formatHour(Number(hour)) : '';
 }
 
 /** Place une session sur la journée, en pourcentage de la fenêtre affichée. */
@@ -75,7 +75,7 @@ export function axisTop(points: readonly TimelinePoint[], interval: Interval): n
 
 /** Heure locale avec décimales, de 0 à 24, pour poser un instant sur un cadran. */
 export function hourOfDay(iso: string, timeZone: string): number {
-  const [hour, minute] = formatClock(iso, timeZone).split('\u00a0h\u00a0');
+  const [hour, minute] = formatClock(iso, timeZone).split(/\D+/);
   return Number(hour) + Number(minute) / 60;
 }
 
@@ -84,7 +84,7 @@ export function change(current: number, previous: number | null | undefined): { 
   if (!previous) return null;
   const ratio = current / previous - 1;
   const percent = Math.round(Math.abs(ratio) * 100);
-  return { ratio, text: percent === 0 ? 'stable' : `${ratio > 0 ? '+' : '−'}${percent}\u00a0%` };
+  return { ratio, text: percent === 0 ? 'stable' : `${ratio > 0 ? '+' : '−'}${formatPercent(percent / 100)}` };
 }
 
 /** Regroupe les quarts d'heure par heure locale, pour rester lisible sur un petit écran. */

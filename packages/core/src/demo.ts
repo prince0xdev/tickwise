@@ -1,4 +1,5 @@
 /** Données de démonstration cohérentes entre elles : chaque total est la somme de ce qui est affiché. */
+import { words, t } from './locale.ts';
 import { addDays } from './format.ts';
 import type { RuleSample } from './rules.ts';
 import type {
@@ -25,14 +26,14 @@ const PROJECTS = [
   { id: '0193f0a2-0000-7000-8000-000000000004', name: 'dotfiles', branch: 'main', human: 0.07, agent: 0, color: '#7a7c72', repo: null },
 ] as const;
 
-const SHARES: Record<Exclude<Dimension, 'project'>, [string, number, number][]> = {
+const SHARES: Record<Exclude<Dimension, 'project'>, [string, number, number][]> = words({
   language: [['TypeScript', 0.44, 0.52], ['PHP', 0.31, 0.3], ['SQL', 0.16, 0.12], ['Markdown', 0.09, 0.06]],
   editor: [['VS Code', 0.86, 0.4], ['Terminal', 0.14, 0.6]],
   machine: [['macbook-studio', 0.78, 0.9], ['pc-bureau', 0.22, 0.1]],
   branch: [['feat/ai-sessions', 0.46, 0.55], ['main', 0.4, 0.31], ['redesign', 0.14, 0.14]],
   file: [['src/widgets/today.ts', 0.38, 0.4], ['app/Http/HeartbeatController.php', 0.34, 0.38], ['README.md', 0.28, 0.22]],
   category: [['coding', 0.68, 0.9], ['debugging', 0.18, 0.06], ['code_reviewing', 0.14, 0.04]],
-};
+});
 
 /** Répartit un total entier sans perdre de seconde à l'arrondi. */
 export function splitTotal(total: number, shares: readonly number[]): number[] {
@@ -229,11 +230,11 @@ export function demoFiles(projectId: string): ProjectFile[] {
 const goal = (id: number, input: Pick<Goal, 'title' | 'metric' | 'direction' | 'target' | 'period'>, projects: string[] = []): Goal => ({
   id: `0193f0a2-0000-7000-8000-0000000001${String(id).padStart(2, '0')}`, active: true, project_ids: projects, languages: [], created_at: '2026-12-01T09:00:00Z', ...input,
 });
-export const demoGoals: Goal[] = [
+export const demoGoals: Goal[] = words([
   goal(1, { title: 'Coder 4 h par jour', metric: 'human_time', direction: 'at_least', target: 4 * 3600, period: 'day' }),
   goal(2, { title: 'Avancer tickwise 8 h par semaine', metric: 'human_time', direction: 'at_least', target: 8 * 3600, period: 'week' }, [PROJECTS[0].id]),
   goal(3, { title: 'Garder les agents sous 60 $ par mois', metric: 'ai_cost', direction: 'at_most', target: 60, period: 'month' }),
-];
+]);
 
 export function demoGoalProgress(target: Goal): GoalProgress {
   const weekday = (new Date(`${DEMO_TODAY}T12:00Z`).getUTCDay() + 6) % 7;
@@ -269,9 +270,9 @@ export function demoToday(): Today {
   };
 }
 
-const TOOLS = [['claude_code', 'Claude Code', 0.62], ['codex', 'Codex', 0.27], ['cursor', 'Cursor', 0.11]] as const;
+const TOOLS = words([['claude_code', 'Claude Code', 0.62], ['codex', 'Codex', 0.27], ['cursor', 'Cursor', 0.11]] as const);
 // Noms neutres : la démonstration n'invente pas de tarif pour un vrai modèle.
-const MODELS = [['modele-avance', 'Modèle avancé', 0.71], ['modele-rapide', 'Modèle rapide', 0.24], ['modele-local', 'Modèle local', 0.05]] as const;
+const MODELS = words([['modele-avance', 'Modèle avancé', 0.71], ['modele-rapide', 'Modèle rapide', 0.24], ['modele-local', 'Modèle local', 0.05]] as const);
 
 export function demoAiCosts(from: string, to: string, by: AiCosts['by']): AiCosts {
   const total = totalsFor(from, to).ai_cost_usd;
@@ -312,7 +313,7 @@ export function demoAiSummary(from: string, to: string): AiSummary {
   };
 }
 
-export const demoTeam: Team = { id: '0193f0a2-0000-7000-8000-000000000301', name: 'Studio', slug: 'studio', role: 'owner', members: 4, created_at: '2026-11-02T09:00:00Z' };
+export const demoTeam: Team = words({ id: '0193f0a2-0000-7000-8000-000000000301', name: 'Studio', slug: 'studio', role: 'owner', members: 4, created_at: '2026-11-02T09:00:00Z' });
 export const demoConsent: Consent = {
   team_id: demoTeam.id, project_ids: [PROJECTS[0].id, PROJECTS[1].id], share_human_time: true, share_agent_time: true, share_ai_cost: false, updated_at: '2026-12-02T09:00:00Z',
 };
@@ -323,7 +324,7 @@ export function demoTeamStats(from: string, to: string): TeamStats {
   const totals = { ...mine, human_seconds: Math.round((mine.human_seconds * 3.2) / 60) * 60, agent_seconds: Math.round((mine.agent_seconds * 2.6) / 60) * 60 };
   return {
     totals,
-    members: items([['1', 'Toi', 0.31, 0.38], ['2', 'Camille', 0.28, 0.32], ['3', 'Noah', 0.24, 0.12], ['4', 'Inès', 0.17, 0.18]], totals),
+    members: items([['1', t('Toi'), 0.31, 0.38], ['2', 'Camille', 0.28, 0.32], ['3', 'Noah', 0.24, 0.12], ['4', 'Inès', 0.17, 0.18]], totals),
     projects: items([['1', 'boutique-api', 0.56, 0.5], ['2', 'tickwise', 0.44, 0.5]], totals),
     timeline: demoTimeline(from, to, 'day'),
   };
@@ -359,6 +360,6 @@ export function demoDashboardStats(from: string, to: string, board: Pick<TeamDas
   return {
     totals: { ...scale(all.totals), agent_wall_seconds: Math.round(all.totals.agent_wall_seconds * agent), ai_cost_usd: Math.round(all.totals.ai_cost_usd * agent * 100) / 100 },
     timeline: { ...all.timeline, points: all.timeline.points.map((point) => scale(point)) },
-    projects: fit(projects), members: board.anonymous ? fit(members).map((member, index) => ({ ...member, key: `anonyme-${index}`, label: `Membre ${index + 1}` })) : fit(members),
+    projects: fit(projects), members: board.anonymous ? fit(members).map((member, index) => ({ ...member, key: `anonyme-${index}`, label: t('Membre {0}', index + 1) })) : fit(members),
   };
 }

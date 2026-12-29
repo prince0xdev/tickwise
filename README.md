@@ -10,7 +10,7 @@
 
 <p align="center">English | <a href="README.fr.md">Français</a></p>
 
-![The Tickwise dashboard: coding time, agent time and estimated cost for the day](apps/web/public/images/apercu.webp)
+![The Tickwise dashboard: coding time, agent time and estimated cost for the day](apps/web/public/images/overview.webp)
 
 > [!IMPORTANT]
 > Tickwise is under construction. The site and the VS Code extension work today with sample data. The server that stores real data is not written yet, so you can't track your own time for now. The interface is in French; an English version is planned.
@@ -23,7 +23,7 @@
 - **Private by design.** Your code, prompts and keystrokes never leave your machine. File, branch and project names can be masked before anything is sent.
 - **In your editor.** Today's time sits in the VS Code status bar, with six widgets in your theme's colours.
 
-![Tickwise inside VS Code: the side panel and the full tab](apps/web/public/images/vscode.webp)
+![Tickwise inside VS Code: the side panel and the full tab](apps/web/public/images/vscode-en.webp)
 
 ## Try it
 
@@ -46,7 +46,7 @@ To try the VS Code extension, keep `pnpm demo` running and open a second termina
 pnpm demo:vscode
 ```
 
-This builds the extension and installs it. In VS Code, press Ctrl+Shift+P (Cmd+Shift+P on Mac) and run "Tickwise: Essayer la démo". For another editor, add its command name, for example `pnpm demo:vscode cursor`.
+This builds the extension and installs it. In VS Code, press Ctrl+Shift+P (Cmd+Shift+P on Mac) and run "Tickwise: Try the demo". For another editor, add its command name, for example `pnpm demo:vscode cursor`.
 
 ## What's inside
 

@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Button, Form, Input, Label, TextField } from '@heroui/react';
-import { ApiError, toApiError, type Meta } from '@tickwise/core';
+import { ApiError, type Meta, t, toApiError } from '@tickwise/core';
+import { LanguageButton } from '../language';
 import { useSource } from '../providers';
 import { LinkButton, Logo } from '../ui';
 
@@ -11,7 +12,7 @@ import { LinkButton, Logo } from '../ui';
 export function Split({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-dvh bg-white p-2 sm:p-3 lg:grid-cols-[1fr_1.05fr]">
-      <div className="flex flex-col px-4 py-6 sm:px-10"><Link href="/" aria-label="Tickwise, présentation" className="self-start"><Logo /></Link><div className="arrive mx-auto my-auto w-full max-w-md py-12">{children}</div></div>
+      <div className="flex flex-col px-4 py-6 sm:px-10"><div className="flex items-center justify-between"><Link href="/" aria-label={t('Tickwise, présentation')} ><Logo /></Link><LanguageButton /></div><div className="arrive mx-auto my-auto w-full max-w-md py-12">{children}</div></div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <div className="hidden overflow-hidden rounded-[1.75rem] bg-peach lg:block"><img src="/images/serveur.webp" alt="" width={1152} height={864} className="size-full object-cover" /></div>
     </main>
@@ -48,28 +49,28 @@ export function Login({ next, account }: { next: string; account: Account | null
       if (!response.ok) throw await toApiError(response);
       window.location.assign(next);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Le site est injoignable. Vérifie ta connexion.');
+      setError(cause instanceof ApiError ? cause.message : t('Le site est injoignable. Vérifie ta connexion.'));
       setBusy(false);
     }
   };
   return (
     <Split>
-      <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">Connexion</h1>
+      <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{t('Connexion')}</h1>
       {demo ? (
-        <div className="mt-6 grid gap-6 text-lg"><p>Cette instance montre des données de démonstration. Aucun compte n’est nécessaire.</p><LinkButton href="/app" size="lg" className="justify-self-start">Entrer dans la démonstration</LinkButton></div>
+        <div className="mt-6 grid gap-6 text-lg"><p>{t('Cette instance montre des données de démonstration. Aucun compte n’est nécessaire.')}</p><LinkButton href="/app" size="lg" className="justify-self-start">{t('Entrer dans la démonstration')}</LinkButton></div>
       ) : (
         <Form onSubmit={(event: FormEvent) => { event.preventDefault(); void open({ email, password }); }} className="mt-10 grid gap-5">
           {account && (
-            <section aria-label="Compte de démonstration" className="mb-3 grid gap-4 rounded-2xl bg-glacier p-5">
-              <div><p className="font-bold">Tu es sur le serveur de test</p><p className="mt-1">Seul ce compte marche ici : <span className="mono">{account.email}</span>, mot de passe <span className="mono">{account.password}</span>.</p></div>
-              <Button size="lg" fullWidth isDisabled={busy} onPress={() => { setEmail(account.email); setPassword(account.password); void open(account); }}>Entrer avec le compte de démo</Button>
+            <section aria-label={t('Compte de démonstration')} className="mb-3 grid gap-4 rounded-2xl bg-glacier p-5">
+              <div><p className="font-bold">{t('Tu es sur le serveur de test')}</p><p className="mt-1">{t('Seul ce compte marche ici : ')}<span className="mono">{account.email}</span>{t(', mot de passe ')}<span className="mono">{account.password}</span>.</p></div>
+              <Button size="lg" fullWidth isDisabled={busy} onPress={() => { setEmail(account.email); setPassword(account.password); void open(account); }}>{t('Entrer avec le compte de démo')}</Button>
             </section>
           )}
-          <TextField type="email" name="email" value={email} onChange={setEmail} isRequired fullWidth autoComplete="email"><Label>Email</Label><Input /></TextField>
-          <TextField type="password" name="password" value={password} onChange={setPassword} isRequired fullWidth autoComplete="current-password"><Label>Mot de passe</Label><Input /></TextField>
+          <TextField type="email" name="email" value={email} onChange={setEmail} isRequired fullWidth autoComplete="email"><Label>{t('Email')}</Label><Input /></TextField>
+          <TextField type="password" name="password" value={password} onChange={setPassword} isRequired fullWidth autoComplete="current-password"><Label>{t('Mot de passe')}</Label><Input /></TextField>
           {error && <p role="alert" className="rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
-          <Button type="submit" variant={account ? 'outline' : 'primary'} size="lg" fullWidth isDisabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</Button>
-          <p className="flex flex-wrap justify-between gap-x-6 gap-y-2"><Link href="/mot-de-passe" className="underline underline-offset-4">Mot de passe oublié</Link>{registration && <Link href="/inscription" className="font-semibold underline underline-offset-4">Créer un compte</Link>}</p>
+          <Button type="submit" variant={account ? 'outline' : 'primary'} size="lg" fullWidth isDisabled={busy}>{busy ? t('Connexion…') : t('Se connecter')}</Button>
+          <p className="flex flex-wrap justify-between gap-x-6 gap-y-2"><Link href="/mot-de-passe" className="underline underline-offset-4">{t('Mot de passe oublié')}</Link>{registration && <Link href="/inscription" className="font-semibold underline underline-offset-4">{t('Créer un compte')}</Link>}</p>
         </Form>
       )}
     </Split>
@@ -90,22 +91,22 @@ export function Device({ code: initial }: { code: string }) {
       setResult(approve ? 'approved' : 'denied');
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) return window.location.assign(`/connexion?retour=${encodeURIComponent(`/appareil?code=${encodeURIComponent(code.trim())}`)}`);
-      setError(cause instanceof ApiError && (cause.status === 422 || cause.status === 404) ? 'Ce code est inconnu ou a expiré. Relance la connexion dans VS Code.' : cause instanceof Error ? cause.message : 'Réessaie dans un instant.');
+      setError(cause instanceof ApiError && (cause.status === 422 || cause.status === 404) ? t('Ce code est inconnu ou a expiré. Relance la connexion dans VS Code.') : cause instanceof Error ? cause.message : t('Réessaie dans un instant.'));
     }
     setBusy(false);
   };
   return (
     <Split>
       {result ? (
-        <div role="status"><h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{result === 'approved' ? 'VS Code est connecté' : 'Connexion refusée'}</h1><p className="mb-8 mt-6 text-lg">{result === 'approved' ? 'Tu peux fermer cette page et revenir à ton code.' : 'Aucune clé n’a été créée.'}{demo && ' En démonstration, rien n’est vraiment connecté.'}</p><LinkButton href="/app" variant="outline">Aller à l’accueil</LinkButton></div>
+        <div role="status"><h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{result === 'approved' ? t('VS Code est connecté') : t('Connexion refusée')}</h1><p className="mb-8 mt-6 text-lg">{result === 'approved' ? t('Tu peux fermer cette page et revenir à ton code.') : t('Aucune clé n’a été créée.')}{demo && t(' En démonstration, rien n’est vraiment connecté.')}</p><LinkButton href="/app" variant="outline">{t('Aller à l’accueil')}</LinkButton></div>
       ) : (
         <Form onSubmit={(event) => { event.preventDefault(); void answer(true); }}>
-          <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">Connecter VS Code</h1>
-          <p className="mb-8 mt-6 text-lg">Dans VS Code, lance « Tickwise : Se connecter ». Vérifie que le code affiché est bien le même ici.</p>
-          <TextField value={code} onChange={setCode} isRequired fullWidth autoComplete="off"><Label>Code affiché par VS Code</Label><Input placeholder="ABCD-1234" spellCheck={false} className="mono h-16 text-center text-2xl font-bold uppercase tracking-widest sm:text-3xl" /></TextField>
+          <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{t('Connecter VS Code')}</h1>
+          <p className="mb-8 mt-6 text-lg">{t('Dans VS Code, lance « Tickwise : Se connecter ». Vérifie que le code affiché est bien le même ici.')}</p>
+          <TextField value={code} onChange={setCode} isRequired fullWidth autoComplete="off"><Label>{t('Code affiché par VS Code')}</Label><Input placeholder="ABCD-1234" spellCheck={false} className="mono h-16 text-center text-2xl font-bold uppercase tracking-widest sm:text-3xl" /></TextField>
           {error && <p role="alert" className="mt-4 rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
-          <p className="mt-4 text-muted">Cet éditeur pourra envoyer ton activité et lire tes statistiques. N’approuve pas un code que tu n’as pas demandé.</p>
-          <div className="mt-6 flex flex-wrap gap-3"><Button type="submit" size="lg" isDisabled={!code.trim() || busy}>Approuver</Button><Button variant="outline" size="lg" isDisabled={!code.trim() || busy} onPress={() => answer(false)}>Refuser</Button></div>
+          <p className="mt-4 text-muted">{t('Cet éditeur pourra envoyer ton activité et lire tes statistiques. N’approuve pas un code que tu n’as pas demandé.')}</p>
+          <div className="mt-6 flex flex-wrap gap-3"><Button type="submit" size="lg" isDisabled={!code.trim() || busy}>{t('Approuver')}</Button><Button variant="outline" size="lg" isDisabled={!code.trim() || busy} onPress={() => answer(false)}>{t('Refuser')}</Button></div>
         </Form>
       )}
     </Split>

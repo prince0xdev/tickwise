@@ -1,7 +1,8 @@
+import { words } from '@tickwise/core';
 import { Bell, Blocks, BrainCircuit, CalendarClock, EyeOff, FileInput, Globe, KeyRound, UserRound, Webhook, Wand2, type LucideIcon } from 'lucide-react';
 
 export interface SettingsItem { id: string; label: string; hint: string; icon: LucideIcon }
-export const SETTINGS_GROUPS: { title: string; items: SettingsItem[] }[] = [
+export const SETTINGS_GROUPS: { title: string; items: SettingsItem[] }[] = words([
   { title: 'Suivi', items: [
     { id: 'vie-privee', label: 'Vie privée', hint: 'Ce qui part de ta machine, et ce qui n’en part jamais', icon: EyeOff },
     { id: 'temps', label: 'Temps', hint: 'Pauses, fuseau horaire et début de semaine', icon: CalendarClock },
@@ -21,5 +22,5 @@ export const SETTINGS_GROUPS: { title: string; items: SettingsItem[] }[] = [
     { id: 'assistant', label: 'Assistant et MCP', hint: 'Ton modèle, ta clé, et l’accès pour tes agents', icon: BrainCircuit },
     { id: 'developpeurs', label: 'Développeurs', hint: 'Webhooks signés et applications OAuth', icon: Webhook },
   ] },
-];
+]);
 export const SETTINGS: SettingsItem[] = SETTINGS_GROUPS.flatMap((group) => group.items);

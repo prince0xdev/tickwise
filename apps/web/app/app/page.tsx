@@ -1,4 +1,5 @@
 import { Home } from '@/components/screens/home';
+import { titled } from '@/lib/server/locale';
 
-export const metadata = { title: 'Accueil' };
+export const generateMetadata = titled('Accueil');
 export default function Page() { return <Home />; }

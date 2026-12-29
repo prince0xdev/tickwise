@@ -43,6 +43,13 @@ Composants : `PageHeader`, `Panel`, `Stat`, `Loaded` dans `components/ui.tsx`, e
 
 Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vides donnent l'étape suivante. Les données de démonstration sont signalées.
 
+## Langues
+
+- Français et anglais. Le français est écrit dans le code, l'anglais dans `english.ts`.
+- La langue se change sur l'accueil public, la connexion, le menu du compte et la page Compte. Son nom est toujours écrit dans sa propre langue.
+- Les captures de l'accueil existent dans les deux langues : `apercu*` et `vscode*` en français, `overview*` et `vscode*-en` en anglais.
+- Formats : `4 h 32`, `16 h 31`, `45 %` en français ; `4h 32m`, `16:31`, `45%` en anglais. Toujours par les fonctions de `packages/core/src/format.ts`.
+
 ## HeroUI v3 (3.2.9)
 
 - Aucun composant natif : boutons, champs, dates, listes, tableaux et formulaires viennent de HeroUI. `apps/web/test/heroui.test.ts` le vérifie. Seul le choix d'un fichier passe par React Aria, la base de HeroUI, qui n'a pas ce composant.

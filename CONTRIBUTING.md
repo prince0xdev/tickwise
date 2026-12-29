@@ -45,6 +45,7 @@ pnpm dev
 - Never send or store code, prompts or keystrokes. Masking happens on the user's machine, before sending.
 - A line whose author isn't certain is "unknown", never credited to AI by default.
 - An API route changes in `packages/contract/openapi.yaml` first, then in the code.
+- Every visible text exists in French and English. Write the French in `t('…')`, or `words({…})` for a constant, then add the English to the nearest `english.ts`. A test lists what is missing.
 - The interface is original. Don't copy another product's screens, text or logo.
 - Commits are authored by people. Don't add an AI tool as author or co-author.
 - Never commit a password, key or `.env` file.
