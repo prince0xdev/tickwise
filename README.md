@@ -38,7 +38,7 @@ pnpm demo
 
 Open <http://localhost:3000/connexion> and sign in with `demo@tickwise.test` and `tickwise`.
 
-The `demo` branch is `main` plus a `data/` folder: a month of sample activity in plain JSON files. Change a line, restart, and the charts follow. The format is described in [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
+The `demo` branch is `main` plus a `data/` folder: two months of sample activity in plain JSON files. Change a line, restart, and the charts follow. The format is described in [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
 
 To try the extension, run `pnpm package:vscode`, install `apps/vscode/dist/tickwise.vsix` in VS Code, then run "Tickwise: Se connecter" with the address `http://127.0.0.1:8000`.
 

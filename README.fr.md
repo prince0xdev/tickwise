@@ -32,7 +32,7 @@ pnpm demo
 
 Ouvre <http://localhost:3000/connexion> et connecte-toi avec `demo@tickwise.test` et `tickwise`.
 
-La branche `demo`, c'est `main` plus un dossier `data/` : un mois d'activité d'exemple dans de simples fichiers JSON. Change une ligne, relance, et les graphiques suivent. Le format est décrit dans [docs/donnees-de-base.md](docs/donnees-de-base.md).
+La branche `demo`, c'est `main` plus un dossier `data/` : deux mois d'activité d'exemple dans de simples fichiers JSON. Change une ligne, relance, et les graphiques suivent. Le format est décrit dans [docs/donnees-de-base.md](docs/donnees-de-base.md).
 
 Pour essayer l'extension, lance `pnpm package:vscode`, installe `apps/vscode/dist/tickwise.vsix` dans VS Code, puis lance « Tickwise : Se connecter » avec l'adresse `http://127.0.0.1:8000`.
 
