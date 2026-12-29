@@ -1,0 +1,103 @@
+package io.github.prince0xdev.tickwise.core
+
+import com.google.gson.JsonParser
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.nio.file.Files
+import java.nio.file.Path
+
+class LinkTest {
+    @get:Rule val folder = TemporaryFolder()
+    private val server = "https://x.fr"
+    private val config = "# mes réglages\nmodel = \"gpt-5.5\" # rapide\n\n[mcp_servers.docs]\ncommand = \"docs\"\n"
+    private var before = false
+    @Before fun french() { before = Texts.english; Texts.english = false }
+    @After fun restore() { Texts.english = before }
+
+    @Test fun `relie Claude Code, garde le reste du fichier, puis delie`() {
+        val path = folder.root.toPath().resolve(".claude/settings.json"); val text = "{\"model\":\"x\",\"n\":12345678901234567890,\"env\":{\"MON_OPTION\":\"1\"},\"hooks\":{\"Stop\":[]}}"
+        Files.createDirectories(path.parent); Files.writeString(path, text)
+        val agent = ClaudeCode(path)
+        agent.link(server, "tw_cle")
+        val env = JsonParser.parseString(Files.readString(path)).asJsonObject["env"].asJsonObject
+        assertEquals("https://x.fr/api/v1/otlp/v1/metrics", env["OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"].asString)
+        assertEquals("1", env["MON_OPTION"].asString)
+        assertFalse(env.keySet().any { it.startsWith("OTEL_LOG_") })
+        assertTrue(agent.look(server).linked && !agent.look("https://autre").linked)
+        agent.unlink()
+        assertEquals(JsonParser.parseString(text), JsonParser.parseString(Files.readString(path)))
+    }
+
+    @Test fun `ne touche pas un fichier illisible`() {
+        val path = folder.root.toPath().resolve("settings.json")
+        for (broken in listOf("{ cassé", "[]", "{} encore", "{\"a\":1} // note")) {
+            Files.writeString(path, broken)
+            assertThrows(broken, Exception::class.java) { ClaudeCode(path).link(server, "k") }
+            assertEquals(broken, Files.readString(path))
+        }
+    }
+
+    @Test fun `signale un autre export et l envoi de contenu`() {
+        val path = folder.root.toPath().resolve("settings.json")
+        Files.writeString(path, "{\"env\":{\"OTEL_EXPORTER_OTLP_ENDPOINT\":\"https://autre\",\"OTEL_LOG_USER_PROMPTS\":\"1\"}}")
+        val warnings = ClaudeCode(path).look(server).warnings
+        assertTrue(warnings[0].contains("https://autre") && warnings[1].contains("OTEL_LOG_USER_PROMPTS"))
+    }
+
+    @Test fun `ne relie que les mesures de Codex, jamais ses journaux`() {
+        val after = Codex.addExport(config, server, "tw_\"cle")
+        assertTrue(after.startsWith(config) && after.contains("metrics_exporter = { otlp-http = { endpoint = \"https://x.fr/api/v1/otlp/v1/metrics\", protocol = \"json\", headers = { \"X-API-Key\" = \"tw_\\\"cle\" } } }"))
+        assertFalse(Regex("(?m)^\\s*(exporter|trace_exporter|log_user_prompt)").containsMatchIn(after))
+        assertEquals(config, Codex.removeExport(after))
+        val windows = config.replace("\n", "\r\n")
+        assertEquals(windows, Codex.removeExport(Codex.addExport(windows, server, "k")))
+    }
+
+    @Test fun `complete une table otel et remplace son ancien bloc`() {
+        val own = "$config[otel]\nenvironment = \"dev\"\n\n[otel.resource_attributes]\nequipe = \"a\"\n"
+        val twice = Codex.addExport(Codex.addExport(own, "https://vieux.fr", "a"), server, "b")
+        assertEquals(1, Regex("metrics_exporter").findAll(twice).count())
+        assertEquals(own, Codex.removeExport(twice))
+        val path = folder.root.toPath().resolve("config.toml"); Files.writeString(path, twice)
+        assertTrue(Codex(path).look(server).linked && !Codex(path).look("https://autre").linked)
+    }
+
+    @Test fun `refuse plutot que d abimer`() {
+        for (text in listOf("[otel]\nmetrics_exporter = \"none\"\n", "otel = { environment = \"dev\" }\n", "cassé = \n", "note = \"\"\"\n[otel]\n\"\"\"\n")) assertThrows(text, Exception::class.java) { Codex.addExport(text, server, "k") }
+        assertThrows(Exception::class.java) { Codex.removeExport(Codex.addExport(config, server, "k") + "environment = \"dev\"\n") }
+    }
+
+    @Test fun `previent si les journaux de Codex partent vers Tickwise`() {
+        val path = folder.root.toPath().resolve("config.toml")
+        Files.writeString(path, "[otel]\nexporter = { otlp-http = { endpoint = \"https://x.fr/api/v1/otlp/v1/logs\" } }\n")
+        assertTrue(Codex(path).look(server).warnings.single().contains("journaux"))
+    }
+
+    @Test fun `la page n est pas de confiance`() {
+        assertNull(parseMessage("{\"type\":\"command\",\"command\":\"quit\"}"))
+        assertNull(parseMessage("n'importe quoi"))
+        assertEquals(PageMessage.Report(7, null), parseMessage("{\"type\":\"report\",\"days\":7,\"project\":\"../../x\"}"))
+        assertEquals(listOf("goals") + (WIDGETS - "goals"), cleanLayout(JsonParser.parseString("{\"order\":[\"goals\",\"goals\",\"pirate\"],\"hidden\":\"x\"}"))["order"].list().map { it.asString })
+    }
+
+    @Test fun `chaque phrase a son anglais, avec les memes trous`() {
+        val used = Files.walk(Path.of(System.getProperty("tickwise.sources", "src/main/kotlin"))).filter { it.toString().endsWith(".kt") }.toList()
+            .flatMap { file -> Regex("""\bt\("((?:[^"\\]|\\.)*)"""").findAll(Files.readString(file)).map { it.groupValues[1].replace("\\n", "\n").replace("\\\"", "\"") } }.toSet()
+        assertTrue(used.size > 10)
+        assertEquals(emptySet<String>() to emptySet<String>(), used - ENGLISH.keys to ENGLISH.keys - used)
+        fun holes(text: String) = Regex("""\{\d}""").findAll(text).map { it.value }.toSortedSet()
+        ENGLISH.forEach { (french, english) -> assertEquals(french, holes(french), holes(english)) }
+        Texts.english = true
+        assertEquals("1h\u00a005m", formatDuration(3900.0)); assertEquals("$3.50", formatUsd(3.5))
+        Texts.english = false
+        assertEquals("1\u00a0h\u00a005", formatDuration(3900.0)); assertTrue(formatUsd(3.5).startsWith("3,50"))
+    }
+}

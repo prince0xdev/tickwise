@@ -220,7 +220,7 @@ const BANNERS: Partial<Record<Status, { text: string; action?: [string, Extract<
 function welcome(): HTMLElement {
   return h('div', { class: 'welcome' },
     h('div', { class: 'mark', 'aria-hidden': 'true' }, ...['', '', 'tall', '', 'agent'].map((name) => h('span', { class: name }))),
-    h('h1', {}, t('Ton code et tes agents, à la même échelle')), h('p', {}, t('Relie VS Code à ton serveur Tickwise. Ton temps arrive ici en moins d’une minute.')),
+    h('h1', {}, t('Ton code et tes agents, à la même échelle')), h('p', {}, t('Relie {0} à ton serveur Tickwise. Ton temps arrive ici en moins d’une minute.', document.body.dataset.editor ?? 'VS Code')),
     h('button', { class: 'primary', click: send('connect') }, t('Se connecter')), quiet(t('Ni ton code, ni tes prompts, ni tes frappes ne partent de ce poste.')));
 }
 

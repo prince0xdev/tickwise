@@ -121,7 +121,7 @@ export const ENGLISH: Record<string, string> = {
   'En pause. Rien n’est mesuré.': 'Paused. Nothing is being measured.',
   'Reprendre': 'Resume',
   'Ton code et tes agents, à la même échelle': 'Your code and your agents, on the same scale',
-  'Relie VS Code à ton serveur Tickwise. Ton temps arrive ici en moins d’une minute.': 'Connect VS Code to your Tickwise server. Your time shows up here in under a minute.',
+  'Relie {0} à ton serveur Tickwise. Ton temps arrive ici en moins d’une minute.': 'Connect {0} to your Tickwise server. Your time shows up here in under a minute.',
   'Se connecter': 'Sign in',
   'Ni ton code, ni tes prompts, ni tes frappes ne partent de ce poste.': 'Your code, prompts and keystrokes never leave this computer.',
   'Projet': 'Project',

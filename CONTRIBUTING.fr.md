@@ -35,6 +35,7 @@ pnpm dev
 | `pnpm typecheck` | La vérification des types |
 | `pnpm build` | Construit le site et l'extension |
 | `pnpm package:vscode` | Crée `apps/vscode/dist/tickwise.vsix` |
+| `pnpm demo:jetbrains` | Construit le plugin JetBrains et explique comment l'installer. Il faut Java 21 |
 | `pnpm demo:browser` | Construit l'extension de navigateur et explique comment la charger |
 
 ## Quelle branche ?
@@ -69,8 +70,23 @@ Les règles d'interface sont dans [docs/interface.md](docs/interface.md).
 
 L'API Laravel va dans `apps/api`. Le contrat fait foi, et `tools/mock-api.mjs` montre le comportement que le site et l'extension attendent. Les fichiers JSON de la branche `demo` peuvent nourrir ses seeders : voir [docs/donnees-de-base.md](docs/donnees-de-base.md).
 
-## Licence de ton travail
+## Côté légal
 
-Ta contribution est publiée sous la licence du dossier qu'elle touche : MIT pour `apps/vscode`, `apps/browser`, `packages/core` et `packages/contract`, AGPL-3.0 pour le reste. Tu gardes tes droits d'auteur.
+- **Tu gardes tes droits d'auteur.** Ta contribution est publiée sous la licence du dossier qu'elle touche : MIT pour `apps/vscode`, `apps/browser`, `apps/jetbrains`, `packages/core` et `packages/contract`, AGPL-3.0 pour le reste.
+- **Tu certifies son origine.** En ouvrant une pull request, tu acceptes le [Developer Certificate of Origin](DCO) : tu as écrit ce travail, ou tu as le droit de le donner sous cette licence. Si ton employeur possède ce que tu écris, demande-lui d'abord son accord.
+- **Dis d'où vient le reste.** Cite le code, l'image, la police ou le texte qui n'est pas de toi, avec sa source et sa licence. Rien sans licence claire.
+- **Tu réponds de chaque ligne**, quels que soient tes outils. Tu dois pouvoir l'expliquer.
+- **Tout reste public.** Ton nom, ton email dans Git et tes messages restent visibles. GitHub peut te donner une [adresse privée](https://docs.github.com/fr/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
+
+## Ce qu'on refuse
+
+On ferme sans long débat, et on peut bloquer et signaler le compte :
+
+- du code qui cache ce qu'il fait, télécharge ou lance quelque chose sans l'expliquer, ou collecte des données ;
+- un nouveau paquet, un changement des vérifications, de la construction ou des scripts d'installation sans raison ;
+- les pull requests automatiques, en masse ou copiées, que personne ne sait expliquer ;
+- la pression pour fusionner vite, ou les demandes d'accès et de clés.
+
+Les mainteneurs lisent le code avant de le lancer et peuvent refuser une contribution. [docs/reviewing.md](docs/reviewing.md) montre ce qu'ils vérifient.
 
 Chaque participant suit le [code de conduite](CODE_OF_CONDUCT.md).

@@ -16,6 +16,8 @@
     "demo": "node tools/demo.mjs",
     "demo:vscode": "node tools/install-vscode.mjs",
     "demo:browser": "node tools/build-browser.mjs",
+    "demo:jetbrains": "node tools/build-jetbrains.mjs --guide",
+    "build:jetbrains": "node tools/build-jetbrains.mjs",
     "build": "pnpm -r build",
     "test": "pnpm -r test && node --test tools/*.test.mjs",
     "typecheck": "pnpm -r typecheck",

@@ -12,14 +12,40 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 
+# Actions are pinned to a commit: a tag can be moved, a commit can't.
 jobs:
+  # Refuses a pull request that adds a package with a known serious flaw.
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # The review needs the dependency graph (Settings, Advanced Security). Without it, warn instead of failing everyone.
+      - id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPARE: repos/${{ github.repository }}/dependency-graph/compare/${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}
+        run: |
+          if answer=$(gh api "$COMPARE" --silent 2>&1); then echo "on=true" >> "$GITHUB_OUTPUT"
+          elif echo "$answer" | grep -qE "HTTP (403|404)"; then echo "::warning::Dependencies were not reviewed: turn on the dependency graph in the repository settings."
+          else echo "$answer"; exit 1; fi
+      - if: steps.graph.outputs.on == 'true'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -28,22 +54,49 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm package:vscode
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: tickwise-vsix
           path: apps/vscode/dist/tickwise.vsix
           if-no-files-found: error
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: tickwise-browser
           path: apps/browser/dist
+          if-no-files-found: error
+
+  jetbrains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Java 21 est déjà sur la machine de GitHub. L'empreinte de Gradle est vérifiée par gradlew.
+      - run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+      - run: node build.mjs --production
+        working-directory: apps/vscode
+      - run: xvfb-run ./gradlew test buildPlugin verifyPlugin --console=plain
+        working-directory: apps/jetbrains
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: tickwise-jetbrains
+          path: apps/jetbrains/build/distributions/*.zip
           if-no-files-found: error
 
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - run: docker compose up -d --build --wait --wait-timeout 120
       - name: Sign in through the website
         run: |
