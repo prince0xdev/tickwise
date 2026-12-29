@@ -48,3 +48,41 @@ test('connecte un appareil après approbation sur le site', async () => {
   assert.equal(approved.status, 204);
   assert.match((await client.pollDevice(device.device_code)).api_key, /^tw_/);
 });
+
+test('filtre la progression des objectifs human_time par languages et project_ids', async () => {
+  const localApi = createMockApi({ empty: true, now: () => NOW });
+  const localUrl = await localApi.listen();
+  const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer tw_test_demo' };
+  const base = NOW / 1000 - 7200;
+  try {
+    await fetch(`${localUrl}/api/v1/heartbeats/batch`, {
+      method: 'POST', headers,
+      body: JSON.stringify({ heartbeats: [
+        { id: randomUUID(), entity: 'a.php', type: 'file', time: base, project: 'alpha', language: 'PHP' },
+        { id: randomUUID(), entity: 'a.php', type: 'file', time: base + 600, project: 'alpha', language: 'PHP' },
+        { id: randomUUID(), entity: 'b.ts', type: 'file', time: base + 2400, project: 'alpha', language: 'TypeScript' },
+        { id: randomUUID(), entity: 'b.ts', type: 'file', time: base + 3000, project: 'alpha', language: 'TypeScript' },
+        { id: randomUUID(), entity: 'c.php', type: 'file', time: base + 4800, project: 'beta', language: 'PHP' },
+        { id: randomUUID(), entity: 'c.php', type: 'file', time: base + 5400, project: 'beta', language: 'PHP' },
+      ] }),
+    });
+    const projects = (await (await fetch(`${localUrl}/api/v1/projects`, { headers })).json()).data;
+    const alphaId = projects.find((project) => project.name === 'alpha').id;
+
+    const phpGoal = await (await fetch(`${localUrl}/api/v1/goals`, {
+      method: 'POST', headers,
+      body: JSON.stringify({ title: 'PHP', metric: 'human_time', direction: 'at_least', target: 3600, period: 'day', languages: ['PHP'] }),
+    })).json();
+    const alphaPhpGoal = await (await fetch(`${localUrl}/api/v1/goals`, {
+      method: 'POST', headers,
+      body: JSON.stringify({ title: 'Alpha PHP', metric: 'human_time', direction: 'at_least', target: 3600, period: 'day', project_ids: [alphaId], languages: ['PHP'] }),
+    })).json();
+
+    const phpProg = (await (await fetch(`${localUrl}/api/v1/goals/${phpGoal.id}/progress`, { headers })).json()).data[0];
+    const alphaPhpProg = (await (await fetch(`${localUrl}/api/v1/goals/${alphaPhpGoal.id}/progress`, { headers })).json()).data[0];
+    assert.equal(phpProg.value, 1200);
+    assert.equal(alphaPhpProg.value, 600);
+  } finally {
+    await localApi.close();
+  }
+});

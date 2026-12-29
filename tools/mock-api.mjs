@@ -161,7 +161,19 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
     const start = periodStart(goal.period);
     const end = goal.period === 'day' ? today() : goal.period === 'week' ? core.addDays(start, 6) : core.addDays(core.addDays(start, 32).slice(0, 8) + '01', -1);
     let sums = totals(start, today());
-    if (goal.project_ids.length) {
+    const languages = goal.languages ?? [];
+    if (goal.metric === 'human_time' && languages.length) {
+      if (goal.project_ids.length) {
+        const beats = received(start, today()).filter((beat) =>
+          goal.project_ids.includes(projectId(beat.project ?? 'Inconnu')) &&
+          languages.includes(beat.language)
+        );
+        sums = { ...sums, human_seconds: secondsOf(beats) };
+      } else {
+        const chosen = breakdown(start, today(), 'language').filter((item) => languages.includes(item.label));
+        sums = { ...sums, human_seconds: chosen.reduce((sum, item) => sum + item.human_seconds, 0) };
+      }
+    } else if (goal.project_ids.length) {
       const chosen = breakdown(start, today(), 'project').filter((item) => goal.project_ids.includes(item.key));
       sums = { ...sums, human_seconds: chosen.reduce((sum, item) => sum + item.human_seconds, 0), agent_seconds: chosen.reduce((sum, item) => sum + item.agent_seconds, 0) };
     }
