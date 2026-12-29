@@ -1,0 +1,25 @@
+import 'server-only';
+
+export const SESSION_COOKIE = 'tickwise_session';
+
+export function apiUrl(): string | null {
+  const value = process.env.TICKWISE_API_URL?.trim();
+  return value ? value.replace(/\/+$/, '') : null;
+}
+
+/** Sans adresse d'API, le site montre des données de démonstration. */
+export function isDemo(): boolean {
+  return apiUrl() === null;
+}
+
+/** Refuse les écritures qui viennent d'un autre site. */
+export function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return request.headers.get('sec-fetch-site') !== 'cross-site';
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}

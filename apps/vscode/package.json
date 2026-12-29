@@ -1,0 +1,1 @@
+{ "name": "tickwise", "version": "0.1.0", "private": true, "devDependencies": { "@tickwise/core": "workspace:*", "@types/node": "^22.0.0", "@types/vscode": "~1.100.0", "@vscode/vsce": "^4.1.1", "esbuild": "^0.28.2", "typescript": "^5.9.3", "vitest": "^4.1.12" } }

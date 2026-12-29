@@ -1,0 +1,41 @@
+import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
+import type { ReactNode } from 'react';
+import { Providers } from '@/components/providers';
+import { isDemo } from '@/lib/server/config';
+import './globals.css';
+
+const schibsted = localFont({
+  variable: '--font-schibsted',
+  src: [
+    { path: './fonts/schibsted-grotesk-latin-400-normal.woff2', weight: '400' },
+    { path: './fonts/schibsted-grotesk-latin-500-normal.woff2', weight: '500' },
+    { path: './fonts/schibsted-grotesk-latin-600-normal.woff2', weight: '600' },
+    { path: './fonts/schibsted-grotesk-latin-700-normal.woff2', weight: '700' },
+    { path: './fonts/schibsted-grotesk-latin-800-normal.woff2', weight: '800' },
+    { path: './fonts/schibsted-grotesk-latin-900-normal.woff2', weight: '900' },
+  ],
+});
+const commit = localFont({
+  variable: '--font-commit',
+  src: [
+    { path: './fonts/commit-mono-latin-400-normal.woff2', weight: '400' },
+    { path: './fonts/commit-mono-latin-700-normal.woff2', weight: '700' },
+  ],
+});
+
+export const metadata: Metadata = {
+  title: { default: 'Tickwise', template: '%s | Tickwise' },
+  description: 'Le temps de code et le travail des agents IA, sur une seule règle. Open source et auto-hébergeable.',
+};
+export const viewport: Viewport = { themeColor: '#f7f5ee', colorScheme: 'light' };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="fr" data-theme="light" className={`light ${schibsted.variable} ${commit.variable}`}>
+      <body>
+        <Providers demo={isDemo()}>{children}</Providers>
+      </body>
+    </html>
+  );
+}

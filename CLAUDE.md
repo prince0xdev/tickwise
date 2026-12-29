@@ -1,0 +1,37 @@
+# Tickwise
+
+Tracker de code open source et auto-hébergeable. Il mesure le travail humain et celui des agents IA. Projet à deux développeurs.
+
+Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec des fautes : comprends l'intention et avance.
+
+## À lire selon la tâche
+
+- `docs/etat.md` : ce qui est fait et ce qui reste. **Commence par là et tiens-le à jour.**
+- `docs/interface.md` : direction du site et de l'extension.
+- `docs/cahier-des-charges.md` : fonctions par version, avec leurs critères de fin.
+- `packages/contract/openapi.yaml` : contrat API, 170 routes. Il fait foi. Cherche dedans, ne le lis pas en entier.
+
+## Commandes
+
+- `pnpm install`
+- `pnpm -r test` et `pnpm -r typecheck`
+- `pnpm dev` : le site, avec des données de démonstration si `TICKWISE_API_URL` est vide
+
+## Architecture
+
+- `packages/core` : types du contrat, calcul du temps, masquage, formats, client API, données de démo. Partagé par le site et l'extension.
+- `apps/web` : Next.js 16, React 19, Tailwind 4, HeroUI v3.
+- `apps/vscode` : extension TypeScript.
+- `apps/api` : Laravel, pas commencé. Laravel porte les règles métier et l'authentification. Supabase fournit Postgres et le stockage.
+- Le navigateur n'appelle jamais l'API directement. Il passe par `/api/proxy`, qui ajoute le jeton d'un cookie HttpOnly.
+
+## Règles
+
+- L'orange est toujours le travail humain. Le bleu est toujours celui des agents.
+- Le site est **clair**. Pas de mode sombre.
+- Ne jamais envoyer ni stocker le contenu du code, les prompts ou les frappes. Le masquage se fait sur le poste, avant l'envoi.
+- Une ligne dont l'auteur n'est pas sûr est « inconnue », jamais attribuée à l'IA au hasard.
+- Un coût IA est une estimation, et l'interface le dit.
+- Interface originale : ne copie aucun écran, texte ou logo de WakaTime. Cite la marque seulement pour dire « compatible ».
+- Tout changement de comportement a un test. Une route qui change est d'abord modifiée dans le contrat.
+- « Tickwise » est un nom de travail : une app iPhone de suivi du temps le porte déjà.

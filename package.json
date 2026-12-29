@@ -1,0 +1,14 @@
+{
+  "name": "tickwise",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter @tickwise/web dev",
+    "dev:api": "node tools/mock-api.mjs",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "package:vscode": "pnpm --filter tickwise package"
+  }
+}

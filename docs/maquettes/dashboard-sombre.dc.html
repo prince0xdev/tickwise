@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tickwise, accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap">
+<style>
+@font-face{font-family:"Commit Mono";font-weight:400;src:url(/_blob/9cb0bbd8f30033236008ec7928571144) format("woff2")}
+@font-face{font-family:"Commit Mono";font-weight:700;src:url(/_blob/71d16ac71fe31bfe6cf377781a91b53e) format("woff2")}
+body{margin:0;background:#0E0F0C}
+a{color:#F4F1E8;text-decoration:none}a:hover{color:#FF5A1F}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #8FE3FF;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.slot:hover{background:#23251F}
+</style>
+</helmet>
+<div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #F4F1E8; background: #0E0F0C; display: flex; flex-wrap: wrap; min-height: 100vh; font-size: 15px; line-height: 1.45">
+
+<nav aria-label="Navigation principale" style="flex: 1 1 208px; box-sizing: border-box; padding: 28px 20px; display: flex; flex-direction: column; gap: 28px; border-right: 1px solid #2C2E28">
+<a href="#accueil" aria-label="Tickwise, accueil" style="display: flex; align-items: center; gap: 10px; padding: 0 12px">
+<svg width="43" height="24" viewBox="0 0 204 114" aria-hidden="true"><path fill="#FF5A1F" d="M20 56h12v48H20zM56 56h12v48H56zM92 0h12v104H92zM128 56h12v48h-12zM0 104h204v10H0z"></path><path fill="#8FE3FF" d="M160 32h24v72h-24z"></path></svg>
+<span style="font-weight: 800; font-size: 21px; letter-spacing: -0.03em">tickwise</span>
+</a>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<a href="#accueil" aria-current="page" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; background: #F4F1E8; color: #0E0F0C; font-weight: 600">Accueil</a>
+<a href="#projets" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px">Projets</a>
+<a href="#agents" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px">Agents IA</a>
+<a href="#objectifs" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px">Objectifs</a>
+<a href="#langages" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px">Langages</a>
+</div>
+<div style="margin-top: auto; padding: 0 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #B4B6AC">
+<span style="color: #F4F1E8; font-weight: 600">VS Code connecté</span>
+<span>Dernier envoi il y a 40 s</span>
+<span>Noms de fichiers masqués</span>
+</div>
+</nav>
+
+<main id="accueil" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(20px, 3vw, 44px) 44px; display: flex; flex-direction: column; gap: 36px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600">{{period.date}}</span>
+<span style="font-size: 13px; color: #B4B6AC">Données de démonstration</span>
+</div>
+<div role="group" aria-label="Période" style="display: flex; border: 1px solid #55584E">
+<sc-for list="{{tabs}}" as="tab" hint-placeholder-count="3">
+<button type="button" onClick="{{tab.pick}}" aria-pressed="{{tab.on}}" style="min-height: 44px; padding: 0 18px; border: 0; background: {{tab.bg}}; color: {{tab.fg}}; font-weight: 600">{{tab.label}}</button>
+</sc-for>
+</div>
+</header>
+
+<section aria-label="Temps de code" style="display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-weight: 800; font-size: clamp(56px, 8vw, 112px); line-height: 0.9; letter-spacing: -0.045em">{{period.human}}</h1>
+<p style="margin: 0; font-size: 18px">{{period.sentence}}</p>
+</div>
+<dl style="margin: 0; display: flex; flex-wrap: wrap; gap: 16px 36px">
+<div style="display: flex; flex-direction: column; gap: 4px"><dt style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span aria-hidden="true" style="width: 6px; height: 16px; background: #FF5A1F"></span>Toi</dt><dd style="margin: 0; font-family: 'Commit Mono', monospace; font-size: 24px">{{period.human}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><dt style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span aria-hidden="true" style="width: 12px; height: 16px; background: #8FE3FF"></span>Agents</dt><dd style="margin: 0; font-family: 'Commit Mono', monospace; font-size: 24px">{{period.agent}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><dt style="font-size: 14px">Coût IA estimé</dt><dd style="margin: 0; font-family: 'Commit Mono', monospace; font-size: 24px">{{period.cost}}</dd></div>
+</dl>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div role="img" aria-label="{{period.chartLabel}}" style="display: flex; align-items: flex-end; height: 220px; border-bottom: 4px solid #FF5A1F">
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="48">
+<div class="slot" title="{{s.tip}}" style="flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: {{s.gap}}">
+<div style="width: {{s.wh}}; height: {{s.h}}; background: #FF5A1F"></div>
+<div style="width: {{s.wa}}; height: {{s.a}}; background: #8FE3FF"></div>
+</div>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; justify-content: space-between; font-family: 'Commit Mono', monospace; font-size: 13px; color: #B4B6AC">
+<sc-for list="{{axis}}" as="x" hint-placeholder-count="7"><span>{{x}}</span></sc-for>
+</div>
+<p style="margin: 4px 0 0; font-size: 13px; color: #B4B6AC">{{period.scale}}</p>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 40px 48px">
+<section id="projets" style="flex: 3 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em">Projets</h2>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 440px; text-align: left">
+<thead><tr>
+<th scope="col" style="width: 46%; padding: 0 12px 10px 0; border-bottom: 1px solid #55584E; font-size: 13px; font-weight: 500; color: #B4B6AC">Projet et branche</th>
+<th scope="col" style="width: 18%; padding: 0 12px 10px; border-bottom: 1px solid #55584E; font-size: 13px; font-weight: 500; color: #B4B6AC; text-align: right">Toi</th>
+<th scope="col" style="width: 18%; padding: 0 12px 10px; border-bottom: 1px solid #55584E; font-size: 13px; font-weight: 500; color: #B4B6AC; text-align: right">Agents</th>
+<th scope="col" style="width: 18%; padding: 0 0 10px 12px; border-bottom: 1px solid #55584E; font-size: 13px; font-weight: 500; color: #B4B6AC; text-align: right">Part</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{projects}}" as="p" hint-placeholder-count="4">
+<tr>
+<th scope="row" style="padding: 13px 12px 13px 0; border-bottom: 1px solid #2C2E28; font-weight: 600"><div>{{p.name}}</div><div style="font-family: 'Commit Mono', monospace; font-size: 13px; font-weight: 400; color: #B4B6AC">{{p.branch}}</div></th>
+<td style="padding: 13px 12px; border-bottom: 1px solid #2C2E28; font-family: 'Commit Mono', monospace; text-align: right; white-space: nowrap">{{p.human}}</td>
+<td style="padding: 13px 12px; border-bottom: 1px solid #2C2E28; font-family: 'Commit Mono', monospace; text-align: right; white-space: nowrap; color: #8FE3FF">{{p.agent}}</td>
+<td style="padding: 13px 0 13px 12px; border-bottom: 1px solid #2C2E28; font-family: 'Commit Mono', monospace; text-align: right">{{p.share}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="objectifs" style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em">Objectifs en cours</h2>
+<div style="display: flex; flex-direction: column; gap: 22px; border-top: 1px solid #55584E; padding-top: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 600">Coder 4 h aujourd’hui</span><span>Atteint</span></div><div aria-hidden="true" style="height: 10px; background: #2C2E28"><div style="width: 100%; height: 100%; background: #FF5A1F"></div></div><span style="font-size: 13px; color: #B4B6AC">4 h 32 sur 4 h</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 600">tickwise, 8 h cette semaine</span><span>64 %</span></div><div aria-hidden="true" style="height: 10px; background: #2C2E28"><div style="width: 64%; height: 100%; background: #FF5A1F"></div></div><span style="font-size: 13px; color: #B4B6AC">Encore 2 h 52 avant dimanche</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 600">Budget IA sur 30 jours</span><span>79 %</span></div><div aria-hidden="true" style="height: 10px; background: #2C2E28"><div style="width: 79%; height: 100%; background: #8FE3FF"></div></div><span style="font-size: 13px; color: #B4B6AC">118,40 $ sur 150 $</span></div>
+</div>
+</section>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 40px 48px">
+<section id="agents" style="flex: 3 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em">Agents IA</h2>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #55584E">
+<sc-for list="{{agents}}" as="g" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: minmax(96px, 1.1fr) minmax(0, 2fr) 76px 84px; align-items: center; gap: 14px; min-height: 48px; border-bottom: 1px solid #2C2E28">
+<span style="font-weight: 600">{{g.name}}</span>
+<div aria-hidden="true" style="height: 10px; background: #2C2E28"><div style="width: {{g.width}}; height: 100%; background: #8FE3FF"></div></div>
+<span style="font-family: 'Commit Mono', monospace; text-align: right; white-space: nowrap">{{g.time}}</span>
+<span style="font-family: 'Commit Mono', monospace; text-align: right; white-space: nowrap">{{g.cost}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: #B4B6AC">Coûts estimés à partir des tokens. Ce n’est pas une facture.</p>
+</section>
+
+<section id="langages" style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em">Langages</h2>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #55584E">
+<sc-for list="{{langs}}" as="l" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid #2C2E28"><span style="font-weight: 600">{{l.name}}</span><span style="display: flex; gap: 18px; font-family: 'Commit Mono', monospace"><span>{{l.time}}</span><span style="width: 44px; text-align: right; color: #B4B6AC">{{l.share}}</span></span></div>
+</sc-for>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["day","week","month"],"default":"day","section":"Période"},"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: null }; }
+  renderVals() {
+    const tab = this.state.tab || this.props.start || 'day';
+    const fmt = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+    const usd = (c) => (c / 100).toFixed(2).replace('.', ',') + ' $';
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    const split = (total, shares) => { const v = shares.map((s) => Math.round(total * s)); v[0] += total - sum(v); return v; };
+    const monthH = [262,241,305,198,0,74,284,316,251,229,187,42,0,291,334,276,248,205,0,88,262,310,368,305,288,60,96,270,321,272].slice(-30);
+    const monthA = [96,110,131,72,0,20,124,152,118,97,81,12,0,140,171,133,120,84,0,31,128,166,190,158,144,18,40,122,181,167].slice(-30);
+    const dayH = [0,0,0,11,12,15,15,14,15,13,9,0,4,12,15,15,11,0,0,0,0,0,3,10,14,15,12,8,0,0,6,13,15,9,6,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    const dayA = [0,0,0,0,0,4,9,12,6,0,0,0,0,8,15,13,5,2,0,0,0,0,0,0,6,14,15,11,7,0,0,5,12,13,8,2,0,0,0,0,0,0,0,0,0,0,0,0];
+    const dates = monthH.map((_, i) => { const d = new Date(Date.UTC(2026, 10, 30 + i)); return d.getUTCDate() + ' ' + ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getUTCMonth()]; });
+    const hour = (i) => { const m = 480 + i * 15; return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+    const sets = {
+      day: { date: 'Mardi 29 décembre', h: dayH, a: dayA, names: dayH.map((_, i) => hour(i)), axis: ['8 h','10 h','12 h','14 h','16 h','18 h','20 h'], cost: 468, scale: 'Une graduation toutes les 15 minutes. Survole une graduation pour voir le détail.' },
+      week: { date: 'Du 23 au 29 décembre', h: monthH.slice(-7), a: monthA.slice(-7), names: dates.slice(-7), axis: ['mer. 23','jeu. 24','ven. 25','sam. 26','dim. 27','lun. 28','mar. 29'], cost: 3120, scale: 'Une graduation par jour.' },
+      month: { date: 'Du 30 novembre au 29 décembre', h: monthH, a: monthA, names: dates, axis: ['30 nov.','6 déc.','12 déc.','18 déc.','24 déc.','29 déc.'], cost: 11840, scale: 'Une graduation par jour.' }
+    };
+    const d = sets[tab];
+    const H = sum(d.h), A = sum(d.a), top = Math.max(...d.h, ...d.a);
+    const avg = Math.round(sum(monthH.slice(-8, -1)) / 7);
+    const diff = H - avg;
+    const best = d.h.indexOf(Math.max(...d.h));
+    const sentence = tab === 'day'
+      ? 'de code aujourd’hui, ' + fmt(Math.abs(diff)) + (diff >= 0 ? ' de plus' : ' de moins') + ' que ta moyenne des 7 derniers jours.'
+      : 'de code, avec un pic de ' + fmt(d.h[best]) + ' le ' + d.names[best];
+    const wide = tab === 'day' ? ['5px', '5px', '2px'] : tab === 'week' ? ['24px', '48px', '8px'] : ['7px', '12px', '3px'];
+    const ps = [0.52, 0.27, 0.14, 0.07], as = [0.57, 0.29, 0.14, 0];
+    const ph = split(H, ps), pa = split(A, as);
+    const gs = [0.62, 0.27, 0.11], gt = split(A, gs), gc = split(d.cost, gs);
+    const ls = [0.44, 0.31, 0.16, 0.09], lt = split(H, ls);
+    return {
+      period: { date: d.date, human: fmt(H), agent: fmt(A), cost: usd(d.cost), sentence, scale: d.scale, chartLabel: 'Activité : ' + fmt(H) + ' pour toi, ' + fmt(A) + ' pour les agents' },
+      tabs: [['day', 'Aujourd’hui'], ['week', '7 jours'], ['month', '30 jours']].map(([id, label]) => ({ label, on: id === tab, bg: id === tab ? '#F4F1E8' : '#0E0F0C', fg: id === tab ? '#0E0F0C' : '#F4F1E8', pick: () => this.setState({ tab: id }) })),
+      slots: d.h.map((h, i) => ({ h: (h / top * 94) + '%', a: (d.a[i] / top * 94) + '%', wh: 'min(' + wide[0] + ', 28%)', wa: 'min(' + wide[1] + ', 44%)', gap: wide[2], tip: d.names[i] + ' : toi ' + fmt(h) + ', agents ' + fmt(d.a[i]) })),
+      axis: d.axis,
+      projects: [['tickwise', 'feat/ai-sessions'], ['boutique-api', 'main'], ['portfolio', 'redesign'], ['dotfiles', 'main']].map(([name, branch], i) => ({ name, branch, human: fmt(ph[i]), agent: fmt(pa[i]), share: Math.round(ps[i] * 100) + ' %' })),
+      agents: ['Claude Code', 'Codex', 'Cursor'].map((name, i) => ({ name, width: (gs[i] * 100) + '%', time: fmt(gt[i]), cost: usd(gc[i]) })),
+      langs: ['TypeScript', 'PHP', 'SQL', 'Markdown'].map((name, i) => ({ name, time: fmt(lt[i]), share: Math.round(ls[i] * 100) + ' %' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/* L'orange est toujours le travail humain. Le bleu est toujours celui des agents. */
+:root, [data-theme="light"] {
+  --background: #f7f5ee;
+  --foreground: #0e0f0c;
+  --surface: #ffffff;
+  --surface-secondary: #f1eee4;
+  --overlay: #ffffff;
+  --muted: #5f6158;
+  --default: #ebe8dd;
+  --accent: #ff5a1f;
+  --accent-foreground: #0e0f0c;
+  --accent-soft-foreground: #8a2a05;
+  --success: #2f9e5b;
+  --warning: #f2b705;
+  --danger: #c92a2a;
+  --danger-foreground: #ffffff;
+  --border: #d9d5c8;
+  --separator: #dedacd;
+  --focus: #0e0f0c;
+  --field-background: #ffffff;
+  --field-placeholder: #6b6d64;
+  --field-border-width: 1px;
+  --field-border: #b9b6aa;
+  --radius: 0.25rem;
+  --surface-shadow: none;
+  --field-shadow: none;
+  --tooltip-delay: 300ms;
+
+  --human: #ff5a1f;
+  --agent: #0f8ac4;
+  --glacier: #c9f0ff;
+  --peach: #ffe4d8;
+}
+
+@theme inline {
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --font-mono: var(--font-commit), ui-monospace, monospace;
+  --color-human: var(--human);
+  --color-agent: var(--agent);
+  --color-glacier: var(--glacier);
+  --color-peach: var(--peach);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.025em; line-height: 1.05; text-wrap: balance; }
+  ::selection { background: var(--human); color: #0e0f0c; }
+}
+
+@layer components {
+  .page { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+  .figure { font-weight: 800; letter-spacing: -0.055em; line-height: 0.82; white-space: nowrap; }
+  .mono { font-family: var(--font-mono); }
+  .title { font-size: clamp(1.75rem, 3.2vw, 2.75rem); }
+  .button { font-weight: 600; font-size: 0.9375rem; }
+
+  .tick { transform-origin: bottom; animation: rise 620ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards; animation-delay: calc(var(--i) * 9ms); }
+  .tape { transform-origin: left; animation: stretch 700ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+  .unknown { background: repeating-linear-gradient(135deg, #8b8d83 0 2px, transparent 2px 7px); }
+  .ruler-marks { background-image: repeating-linear-gradient(90deg, #0e0f0c 0 1.5px, transparent 1.5px calc(100% / 48)); }
+}
+
+@keyframes rise { from { transform: scaleY(0); } }
+@keyframes stretch { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
