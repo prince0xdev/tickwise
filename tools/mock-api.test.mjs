@@ -48,3 +48,43 @@ test('connecte un appareil après approbation sur le site', async () => {
   assert.equal(approved.status, 204);
   assert.match((await client.pollDevice(device.device_code)).api_key, /^tw_/);
 });
+
+test('respecte week_start (monday et sunday) pour les objectifs et le projet courant', async () => {
+  // 2027-02-10 est un mercredi : lundi = 2027-02-08, dimanche = 2027-02-07.
+  const localApi = createMockApi({ empty: true, now: () => NOW });
+  const localUrl = await localApi.listen();
+  const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer tw_test_demo' };
+  const sundayTime = Date.parse('2027-02-07T10:00:00Z') / 1000;
+  try {
+    await fetch(`${localUrl}/api/v1/heartbeats/batch`, {
+      method: 'POST', headers,
+      body: JSON.stringify({ heartbeats: [
+        { id: randomUUID(), entity: 'src/a.ts', type: 'file', time: sundayTime, project: 'essai', language: 'TypeScript' },
+        { id: randomUUID(), entity: 'src/a.ts', type: 'file', time: sundayTime + 600, project: 'essai', language: 'TypeScript' },
+        { id: randomUUID(), entity: 'src/a.ts', type: 'file', time: NOW / 1000 - 600, project: 'essai', language: 'TypeScript' },
+      ] }),
+    });
+    const goal = await (await fetch(`${localUrl}/api/v1/goals`, {
+      method: 'POST', headers,
+      body: JSON.stringify({ title: 'Hebdo', metric: 'human_time', direction: 'at_least', target: 3600, period: 'week' }),
+    })).json();
+
+    const mondayToday = await (await fetch(`${localUrl}/api/v1/stats/today`, { headers })).json();
+    const mondayProg = (await (await fetch(`${localUrl}/api/v1/goals/${goal.id}/progress`, { headers })).json()).data[0];
+    assert.equal(mondayProg.period_start, '2027-02-08');
+    assert.equal(mondayProg.value, 0);
+    assert.equal(mondayToday.current_project.week_seconds, 0);
+
+    await fetch(`${localUrl}/api/v1/me/settings`, {
+      method: 'PATCH', headers,
+      body: JSON.stringify({ week_start: 'sunday' }),
+    });
+    const sundayToday = await (await fetch(`${localUrl}/api/v1/stats/today`, { headers })).json();
+    const sundayProg = (await (await fetch(`${localUrl}/api/v1/goals/${goal.id}/progress`, { headers })).json()).data[0];
+    assert.equal(sundayProg.period_start, '2027-02-07');
+    assert.equal(sundayProg.value, 600);
+    assert.equal(sundayToday.current_project.week_seconds, 600);
+  } finally {
+    await localApi.close();
+  }
+});
