@@ -8,6 +8,7 @@ import {
 import { AGENTS } from './agents.ts';
 import { ENGLISH } from './english.ts';
 import { findGit, relativeEntity, type GitInfo } from './git.ts';
+import { languageName } from './languages.ts';
 import { LineCounter } from './lines.ts';
 import { Queue } from './queue.ts';
 import { kindOfTask, TaskWatch } from './tasks.ts';
@@ -513,12 +514,6 @@ const LABELS: Record<Status, string> = words({
 });
 const messageOf = (error: unknown) => (error instanceof Error ? (error.message === 'fetch failed' || error.name === 'TimeoutError' ? t('Le serveur est injoignable.') : error.message) : String(error));
 const trackable = (document: vscode.TextDocument) => ['file', 'vscode-remote'].includes(document.uri.scheme);
-
-const NAMES: Record<string, string> = words({
-  typescript: 'TypeScript', typescriptreact: 'TypeScript', javascript: 'JavaScript', javascriptreact: 'JavaScript', php: 'PHP', python: 'Python', css: 'CSS', scss: 'SCSS',
-  html: 'HTML', json: 'JSON', jsonc: 'JSON', yaml: 'YAML', markdown: 'Markdown', sql: 'SQL', csharp: 'C#', cpp: 'C++', go: 'Go', rust: 'Rust', shellscript: 'Shell', blade: 'Blade', vue: 'Vue', plaintext: 'Texte',
-});
-const languageName = (id: string) => NAMES[id] ?? id.charAt(0).toUpperCase() + id.slice(1);
 
 /** Documents en lecture seule : les fermer ne demande jamais d'enregistrer. */
 const reports = new Map<string, string>();

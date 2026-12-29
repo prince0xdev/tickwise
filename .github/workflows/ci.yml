@@ -51,6 +51,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      # The Neovim plugin is tested inside a real Neovim.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq neovim
       - run: pnpm test
       - run: pnpm build
       # The main screens in a real browser, on a desktop and a phone size.

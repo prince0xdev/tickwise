@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Button, Form, Input, Label, TextField } from '@heroui/react';
-import { ApiError, type Meta, t, toApiError } from '@tickwise/core';
+import { ApiError, type Meta, t, toApiError, words } from '@tickwise/core';
 import { LanguageButton } from '../language';
 import { useSource } from '../providers';
 import { LinkButton, Logo } from '../ui';
@@ -77,7 +77,28 @@ export function Login({ next, account }: { next: string; account: Account | null
   );
 }
 
-export function Device({ code: initial, browser }: { code: string; browser: boolean }) {
+/** What the person is connecting. Its extension names itself with `pour` in the address. */
+export type DeviceTool = 'vscode' | 'neovim' | 'navigateur';
+const DEVICES: Record<DeviceTool, { done: string; after: string; title: string; check: string; label: string; expired: string }> = words({
+  vscode: {
+    done: 'VS Code est connecté', after: 'Tu peux fermer cette page et revenir à ton code.', title: 'Connecter VS Code',
+    check: 'Dans VS Code, lance « Tickwise : Se connecter ». Vérifie que le code affiché est bien le même ici.', label: 'Code affiché par VS Code',
+    expired: 'Ce code est inconnu ou a expiré. Relance la connexion dans VS Code.',
+  },
+  neovim: {
+    done: 'Neovim est connecté', after: 'Tu peux fermer cette page et revenir à ton code.', title: 'Connecter Neovim',
+    check: 'Dans Neovim, lance « :Tickwise connect ». Vérifie que le code affiché est bien le même ici.', label: 'Code affiché par Neovim',
+    expired: 'Ce code est inconnu ou a expiré. Relance la connexion dans Neovim.',
+  },
+  navigateur: {
+    done: 'Ton navigateur est connecté', after: 'Tu peux fermer cette page. L’extension mesure les sites que tu as choisis.', title: 'Connecter ce navigateur',
+    check: 'Clique sur l’icône Tickwise de ton navigateur. Vérifie que le code affiché est bien le même ici.', label: 'Code affiché par l’extension',
+    expired: 'Ce code est inconnu ou a expiré. Relance la connexion depuis l’extension.',
+  },
+});
+
+export function Device({ code: initial, tool }: { code: string; tool: DeviceTool }) {
+  const device = DEVICES[tool], browser = tool === 'navigateur';
   const { source, demo } = useSource();
   const [code, setCode] = useState(initial);
   const [error, setError] = useState('');
@@ -90,20 +111,20 @@ export function Device({ code: initial, browser }: { code: string; browser: bool
       await source.approveDevice(code.trim().toUpperCase(), approve);
       setResult(approve ? 'approved' : 'denied');
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 401) return window.location.assign(`/connexion?retour=${encodeURIComponent(`/appareil?code=${encodeURIComponent(code.trim())}${browser ? '&pour=navigateur' : ''}`)}`);
-      setError(cause instanceof ApiError && (cause.status === 422 || cause.status === 404) ? t(browser ? 'Ce code est inconnu ou a expiré. Relance la connexion depuis l’extension.' : 'Ce code est inconnu ou a expiré. Relance la connexion dans VS Code.') : cause instanceof Error ? cause.message : t('Réessaie dans un instant.'));
+      if (cause instanceof ApiError && cause.status === 401) return window.location.assign(`/connexion?retour=${encodeURIComponent(`/appareil?code=${encodeURIComponent(code.trim())}${tool === 'vscode' ? '' : `&pour=${tool}`}`)}`);
+      setError(cause instanceof ApiError && (cause.status === 422 || cause.status === 404) ? device.expired : cause instanceof Error ? cause.message : t('Réessaie dans un instant.'));
     }
     setBusy(false);
   };
   return (
     <Split>
       {result ? (
-        <div role="status"><h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{result === 'approved' ? t(browser ? 'Ton navigateur est connecté' : 'VS Code est connecté') : t('Connexion refusée')}</h1><p className="mb-8 mt-6 text-lg">{result === 'approved' ? t(browser ? 'Tu peux fermer cette page. L’extension mesure les sites que tu as choisis.' : 'Tu peux fermer cette page et revenir à ton code.') : t('Aucune clé n’a été créée.')}{demo && t(' En démonstration, rien n’est vraiment connecté.')}</p><LinkButton href="/app" variant="outline">{t('Aller à l’accueil')}</LinkButton></div>
+        <div role="status"><h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{result === 'approved' ? device.done : t('Connexion refusée')}</h1><p className="mb-8 mt-6 text-lg">{result === 'approved' ? device.after : t('Aucune clé n’a été créée.')}{demo && t(' En démonstration, rien n’est vraiment connecté.')}</p><LinkButton href="/app" variant="outline">{t('Aller à l’accueil')}</LinkButton></div>
       ) : (
         <Form onSubmit={(event) => { event.preventDefault(); void answer(true); }}>
-          <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{t(browser ? 'Connecter ce navigateur' : 'Connecter VS Code')}</h1>
-          <p className="mb-8 mt-6 text-lg">{t(browser ? 'Clique sur l’icône Tickwise de ton navigateur. Vérifie que le code affiché est bien le même ici.' : 'Dans VS Code, lance « Tickwise : Se connecter ». Vérifie que le code affiché est bien le même ici.')}</p>
-          <TextField value={code} onChange={setCode} isRequired fullWidth autoComplete="off"><Label>{t(browser ? 'Code affiché par l’extension' : 'Code affiché par VS Code')}</Label><Input placeholder="ABCD-1234" spellCheck={false} className="mono h-16 text-center text-2xl font-bold uppercase tracking-widest sm:text-3xl" /></TextField>
+          <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{device.title}</h1>
+          <p className="mb-8 mt-6 text-lg">{device.check}</p>
+          <TextField value={code} onChange={setCode} isRequired fullWidth autoComplete="off"><Label>{device.label}</Label><Input placeholder="ABCD-1234" spellCheck={false} className="mono h-16 text-center text-2xl font-bold uppercase tracking-widest sm:text-3xl" /></TextField>
           {error && <p role="alert" className="mt-4 rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
           <p className="mt-4 text-muted">{t(browser ? 'Cette extension pourra envoyer ton activité et lire tes statistiques. N’approuve pas un code que tu n’as pas demandé.' : 'Cet éditeur pourra envoyer ton activité et lire tes statistiques. N’approuve pas un code que tu n’as pas demandé.')}</p>
           <div className="mt-6 flex flex-wrap gap-3"><Button type="submit" size="lg" isDisabled={!code.trim() || busy}>{t('Approuver')}</Button><Button variant="outline" size="lg" isDisabled={!code.trim() || busy} onPress={() => answer(false)}>{t('Refuser')}</Button></div>

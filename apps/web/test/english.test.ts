@@ -6,12 +6,14 @@ import { addEnglish, formatClock, formatDuration, pickLocale, readLocaleFrom, t,
 import { ENGLISH as CORE } from '../../../packages/core/src/english';
 import { ENGLISH as BROWSER } from '../../browser/src/english';
 import { ENGLISH as EDITOR } from '../../vscode/src/english';
+import { ENGLISH as NEOVIM } from '../../neovim/src/english';
 import { ENGLISH as SITE } from '../lib/english';
 
 const PARTS = [
   { name: 'code commun', folders: ['../../../packages/core/src'], own: CORE },
   { name: 'site', folders: ['../components', '../lib', '../app'], own: SITE },
   { name: 'extension de navigateur', folders: ['../../browser/src'], own: BROWSER },
+  { name: 'plugin Neovim', folders: ['../../neovim/src'], own: NEOVIM },
   { name: 'extension', folders: ['../../vscode/src'], own: EDITOR },
 ];
 /** Un texte de constante est à traduire s'il ressemble à du français, pas à un identifiant. */

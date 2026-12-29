@@ -13,6 +13,7 @@ Mis à jour le 29 décembre 2026.
 
 - **`apps/browser`** : extension de navigateur. Sites choisis un par un, projet GitHub et GitLab, file gardée hors connexion, masquage, connexion par code, fenêtre et réglages en HeroUI. Essayée dans Chromium contre le serveur de test. Pas encore essayée dans Firefox, ni avec la vraie fenêtre d'accord du navigateur.
 - **`apps/jetbrains`** : plugin pour les IDE JetBrains (2024.3 et plus). Mêmes règles, même masquage, mêmes widgets et mêmes agents que l'extension VS Code, réécrits en Kotlin. La page des widgets est celle de `apps/vscode`. Essayé dans IntelliJ IDEA 2024.3 sous Linux contre le serveur de test : connexion par clé, démo, frappe, envoi, widgets, vue complète, journal et diagnostic. Pas encore essayé sous Windows ni macOS, ni publié sur le JetBrains Marketplace.
+- **`apps/neovim`** : plugin pour Neovim 0.9 et plus, avec Node.js 20 ou plus récent. Activité, lignes, file durable, masquage, connexion par code ou par clé, fenêtre de la journée, journal des envois et temps pour la ligne d'état. Essayé sous Linux avec Neovim 0.9.5 et 0.11.5 contre le serveur de test. Pas encore essayé sous Windows ni macOS. Il ne relie pas les agents et ne mesure pas les compilations.
 - **Docker** : `Dockerfile` et `compose.yaml` lancent le site et le serveur de test. L'image du site marche aussi seule, avec `TICKWISE_API_URL`. Essayé, et vérifié par la CI. Quand l'API Laravel existera, elle remplace le service `api`, avec Postgres et Redis.
 - **Application installable** : manifeste, icônes et page hors ligne (`public/sw.js`), qui ne garde aucune donnée du compte. Rubrique Réglages, Applications. Pas encore essayée sur un vrai téléphone ; hors de `localhost`, il faut https.
 - **Français et anglais** : site, extension, factures, rapports, serveur de test et guide de `pnpm demo`. Le site suit le navigateur, puis le choix de la personne (cookie `tickwise_langue` et réglage `locale` du compte). L'extension suit la langue de VS Code.
@@ -32,6 +33,7 @@ docker compose up --build # la même chose dans Docker
 pnpm demo:vscode         # construit et installe l'extension
 pnpm demo:browser        # construit l'extension de navigateur
 pnpm demo:jetbrains      # construit le plugin JetBrains (Java 21)
+pnpm demo:neovim         # construit le plugin Neovim
 pnpm dev:api             # le serveur de test seul, port 8000
 pnpm package:vscode      # crée apps/vscode/dist/tickwise.vsix
 ```
@@ -48,8 +50,8 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 ## Bon à savoir
 
-- Licences : AGPL-3.0 pour le site, l'API et le reste du dépôt ; MIT pour `apps/vscode`, `apps/browser`, `apps/jetbrains` et `packages/*`.
-- Le calcul du temps, le masquage et le classement des lignes existent deux fois : en TypeScript (`packages/core`, `apps/vscode`) et en Kotlin (`apps/jetbrains`, dossier `core`). Une règle qui change doit changer des deux côtés, avec son test.
+- Licences : AGPL-3.0 pour le site, l'API et le reste du dépôt ; MIT pour `apps/vscode`, `apps/browser`, `apps/jetbrains`, `apps/neovim` et `packages/*`.
+- Le calcul du temps, le masquage et le classement des lignes existent deux fois : en TypeScript (`packages/core`, `apps/vscode`) et en Kotlin (`apps/jetbrains`, dossier `core`). Une règle qui change doit changer des deux côtés, avec son test. Neovim utilise directement les fichiers TypeScript de `apps/vscode/src` : ils ne doivent pas importer `vscode`.
 - L'extension attend les réglages de masquage du compte avant tout envoi. Une clé collée doit donc avoir la portée `account:read`.
 - Tâches de compilation et de tests (`apps/vscode/src/tasks.ts` et `Tasks.kt`) : 15 minutes au plus, fenêtre au premier plan. La frappe passe avant. VS Code les reconnaît par leur groupe, JetBrains par ses propres annonces.
 - Elle n'attribue jamais une ligne à l'IA. Un collage, une réécriture par un agent ou une mise en forme comptent comme « inconnu ».
@@ -62,7 +64,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 - Codex : `readCodexUsage` (`packages/core/src/codex.ts`) montre comment lire ses mesures, avec un export réel dans `packages/core/test/fixtures`. Il envoie chaque mesure deux fois (`codex.turn.token_usage` et sa version `v2`) : n'en lire qu'une. Il ne donne ni session ni projet. Le coût reste à calculer avec les tarifs datés.
 - OpenTelemetry : les deux agents envoient à `/api/v1/otlp/v1/…`, comme dans le contrat. Sur `/logs`, ne jamais garder de texte de prompt, de commande ou de résultat, même si un client en envoie.
 - Docker : fournir l'image de l'API, puis remplacer le service `api` de `compose.yaml`.
-- L'extension de navigateur envoie des heartbeats `type: domain`, sans langage ni branche. Ne pas les montrer comme un langage inconnu. La page d'approbation reçoit `pour=navigateur`.
+- L'extension de navigateur envoie des heartbeats `type: domain`, sans langage ni branche. Ne pas les montrer comme un langage inconnu. La page d'approbation reçoit `pour=navigateur` ou `pour=neovim`.
 - Langue : le site et l'extension envoient `Accept-Language` (`fr` ou `en`). Les messages d'erreur, factures et emails du serveur doivent suivre. Pour un email, c'est le réglage `locale` du compte.
 - Les noms masqués (`masqué.ts`, `Projet masqué`) restent en français dans les deux langues : ils partent au serveur et doivent rester identiques.
 - Connexion avec GitHub : le contrat ne dit pas comment le site reçoit la session au retour. Le bouton n'est donc pas proposé.
