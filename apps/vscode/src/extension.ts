@@ -10,6 +10,7 @@ import { ENGLISH } from './english.ts';
 import { findGit, relativeEntity, type GitInfo } from './git.ts';
 import { LineCounter } from './lines.ts';
 import { Queue } from './queue.ts';
+import { kindOfTask, TaskWatch } from './tasks.ts';
 import { categoryOf, Tracker, type Activity } from './tracker.ts';
 import { cleanLayout, parseMessage, type Report, type Snapshot, type Status, type ToHost, type ViewState } from './view.ts';
 import { page } from './webview/page.ts';
@@ -28,6 +29,7 @@ export function activate(context: vscode.ExtensionContext): void {
 class App implements vscode.Disposable {
   readonly #context: vscode.ExtensionContext;
   readonly #tracker = new Tracker();
+  readonly #tasks = new TaskWatch();
   readonly #lines = new LineCounter();
   readonly #queue: Queue;
   readonly #sender: Sender;
@@ -65,7 +67,7 @@ class App implements vscode.Disposable {
     this.#listen();
     this.#register();
     void this.#ready.then(() => this.#cycle(true));
-    const timer = setInterval(() => void this.#cycle(), TICK);
+    const timer = setInterval(() => { void this.#watchTasks(); void this.#cycle(); }, TICK);
     this.#disposables.push(this.#bar, { dispose: () => clearInterval(timer) });
   }
 
@@ -106,8 +108,13 @@ class App implements vscode.Disposable {
       workspace.onDidSaveTextDocument((document) => void this.#touch(document, true)),
       workspace.onDidChangeTextDocument((event) => this.#changed(event)),
       workspace.onDidChangeConfiguration((event) => { if (event.affectsConfiguration('tickwise')) void this.#reconnect(); }),
-      window.onDidChangeWindowState(({ focused }) => { if (focused) void this.#cycle(); }),
+      window.onDidChangeWindowState(({ focused }) => { void this.#watchTasks(); if (focused) void this.#cycle(); }),
       this.#context.secrets.onDidChange(() => void this.#reconnect()),
+      vscode.tasks.onDidStartTask(({ execution }) => {
+        const kind = kindOfTask(execution.task);
+        if (kind) { this.#tasks.start(execution, kind, Date.now() / 1000); void this.#watchTasks(); }
+      }),
+      vscode.tasks.onDidEndTask(({ execution }) => { this.#tasks.end(execution); void this.#watchTasks(); }),
     );
   }
 
@@ -140,19 +147,40 @@ class App implements vscode.Disposable {
     if (!this.#key || !editor || editor.document !== document || !vscode.window.state.focused || !trackable(document)) return;
     const path = document.uri.fsPath, time = Date.now() / 1000;
     if (!this.#tracker.isDue(path, isWrite, time) || this.#paused) return;
-    const line = editor.selection.active.line + 1, column = editor.selection.active.character + 1;
-    const git = await this.#gitOf(path);
+    const activity = await this.#activityOf(editor, isWrite);
     if (!this.#tracker.isDue(path, isWrite, time)) return;
+    this.#lastActivity = activity;
+    this.#tasks.worked(time);
+    this.#queue.add(this.#tracker.record(activity, this.#lines.take(path), time));
+    this.#render();
+  }
+
+  /** A build or a test counts for the file in front of the person. Its lines wait for the file's own heartbeat. */
+  async #watchTasks(): Promise<void> {
+    if (!this.#key) return;
+    const time = Date.now() / 1000, paused = this.#paused, step = this.#tasks.next(time, vscode.window.state.focused && !paused);
+    if (!step || paused) return;
+    const editor = vscode.window.activeTextEditor;
+    const activity = editor && trackable(editor.document) ? await this.#activityOf(editor, false) : this.#lastActivity;
+    if (!activity) return;
+    const category = step === 'done' ? activity.category : step;
+    this.#queue.add(this.#tracker.record({ ...activity, category, isWrite: false }, { human: 0, unknown: 0 }, time));
+    // Typing during a build must count at once, even in the same file.
+    this.#tracker.reset();
+    this.#render();
+  }
+
+  async #activityOf({ document, selection }: vscode.TextEditor, isWrite: boolean): Promise<Activity> {
+    const path = document.uri.fsPath, line = selection.active.line + 1, column = selection.active.character + 1;
+    const git = await this.#gitOf(path);
     const root = git?.root ?? vscode.workspace.getWorkspaceFolder(document.uri)?.uri.fsPath ?? null;
     const entity = relativeEntity(path, root);
     const machine = this.#config.get<string>('machineName')?.trim() || hostname();
-    this.#lastActivity = {
+    return {
       path, entity, project: root ? relativeEntity(root, null) : null, branch: git?.branch ?? null, language: languageName(document.languageId),
       category: categoryOf(entity, document.languageId, vscode.debug.activeDebugSession !== undefined),
       machine, editor: vscode.env.appName.includes('Visual Studio Code') ? 'VS Code' : vscode.env.appName, lines: document.lineCount, line, column, isWrite,
     };
-    this.#queue.add(this.#tracker.record(this.#lastActivity, this.#lines.take(path), time));
-    this.#render();
   }
 
   #gitOf(path: string): Promise<GitInfo | null> {

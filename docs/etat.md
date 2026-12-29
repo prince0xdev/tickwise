@@ -51,6 +51,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 - Licences : AGPL-3.0 pour le site, l'API et le reste du dépôt ; MIT pour `apps/vscode`, `apps/browser`, `apps/jetbrains` et `packages/*`.
 - Le calcul du temps, le masquage et le classement des lignes existent deux fois : en TypeScript (`packages/core`, `apps/vscode`) et en Kotlin (`apps/jetbrains`, dossier `core`). Une règle qui change doit changer des deux côtés, avec son test.
 - L'extension attend les réglages de masquage du compte avant tout envoi. Une clé collée doit donc avoir la portée `account:read`.
+- Tâches de compilation et de tests (`apps/vscode/src/tasks.ts`) : reconnues par leur groupe, 15 minutes au plus, fenêtre au premier plan. La frappe passe avant. Le plugin JetBrains ne les mesure pas encore.
 - Elle n'attribue jamais une ligne à l'IA. Un collage, une réécriture par un agent ou une mise en forme comptent comme « inconnu ».
 - Codex : ne relier que `metrics_exporter`. Ses journaux (`exporter`) contiennent les commandes, leur résultat et l'email du compte, même avec `log_user_prompt = false`. Vérifié avec Codex 0.180 et un faux modèle, en ligne de commande et dans le mode que lance son extension VS Code. Pas encore essayé avec un vrai compte.
 - Relier un agent écrit la clé Tickwise en clair dans le fichier de réglages de cet agent, avec des droits limités à l'utilisateur. L'extension le dit avant.
