@@ -10,7 +10,7 @@ import { placeOnDay, zonedTime } from '@/lib/view';
 import { DateInput, TimeInput } from '../dates';
 import { CopyButton, Field, FormDialog, RowItem, Rows, Tag, useConfirm } from '../forms';
 import { Markdown } from '../markdown';
-import { useSource } from '../providers';
+import { useSource, useToday } from '../providers';
 import { useTimeZone } from '../shell';
 import { attempt, Empty, KeyFigures, Loaded, Mark, PageHeader, Panel } from '../ui';
 
@@ -22,7 +22,7 @@ export function Journal() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const today = source.currentDate();
+  const today = useToday();
   const raw = params.get('jour') ?? '';
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw) && !Number.isNaN(Date.parse(raw)) && raw <= today ? raw : today;
   const go = (next: string) => router.replace(`${pathname}?jour=${next}`, { scroll: false });

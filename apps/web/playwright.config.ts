@@ -22,6 +22,6 @@ export default defineConfig({
   ],
   webServer: [
     { command: 'node ../../tools/mock-api.mjs', url: `${API}/api/v1/me`, env: { PORT: '8110', TICKWISE_SITE_URL: SITE } },
-    { command: 'pnpm exec next start --port 3110', url: `${SITE}/connexion`, env: { TICKWISE_API_URL: API, TICKWISE_DEMO_ACCOUNT: 'demo@tickwise.test:tickwise' } },
+    { command: 'pnpm exec next start --port 3110', url: `${SITE}/connexion`, env: { TZ: 'UTC', TICKWISE_API_URL: API, TICKWISE_DEMO_ACCOUNT: 'demo@tickwise.test:tickwise' } },
   ],
 });
