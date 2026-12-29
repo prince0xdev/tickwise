@@ -13,7 +13,7 @@
 ![The Tickwise dashboard: coding time, agent time and estimated cost for the day](apps/web/public/images/overview.webp)
 
 > [!IMPORTANT]
-> Tickwise is under construction. The site and the VS Code extension work today with sample data. The server that stores real data is not written yet, so you can't track your own time for now. The interface is in French; an English version is planned.
+> Tickwise is under construction. The site and the VS Code extension work today with sample data. The server that stores real data is not written yet, so you can't track your own time for now. The interface is in English and French.
 
 ## What it does
 
@@ -36,7 +36,7 @@ pnpm install
 pnpm demo
 ```
 
-The terminal shows everything you need: the address, the account and the next steps. Open <http://localhost:3000/connexion> and click "Entrer avec le compte de démo". The account is `demo@tickwise.test` with the password `tickwise`; no other account works here.
+The terminal shows everything you need: the address, the account and the next steps. Open <http://localhost:3000/connexion> and click "Enter with the demo account". The account is `demo@tickwise.test` with the password `tickwise`; no other account works here.
 
 The `demo` branch is `main` plus a `data/` folder: two months of sample activity in plain JSON files. Change a line, restart, and the charts follow. The format is described in [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
 
@@ -76,7 +76,13 @@ What comes next is in [docs/etat.md](docs/etat.md) (French).
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome, in English or French. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems [privately](SECURITY.md).
+Bug reports, ideas and pull requests are welcome, in English or French. No server or account is needed: `pnpm install`, then `pnpm dev`.
+
+- **First time here?** Pick a [good first issue](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Each one says where to look and when it is done.
+- **Want something bigger?** See [help wanted](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+- **Not a developer?** Some issues need [no code](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22no+code+needed%22): testing, writing, translating.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the rest. Thank you to [everyone who has contributed](https://github.com/prince0xdev/tickwise/graphs/contributors). Please report security problems [privately](SECURITY.md).
 
 ## License
 

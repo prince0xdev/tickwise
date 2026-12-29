@@ -4,6 +4,16 @@
 
 Merci d'être là. Tu peux écrire tes issues et tes pull requests en français ou en anglais.
 
+## Trouver quoi faire
+
+- Les [bonnes premières issues](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) sont petites. Elles disent où regarder, quoi changer et comment vérifier.
+- [On cherche de l'aide](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) sur des sujets plus gros. Décris ton plan en commentaire avant de commencer.
+- [Sans code](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22no+code+needed%22) : essayer, écrire, traduire.
+
+Laisse un commentaire sur l'issue que tu veux, pour éviter de faire le travail à deux. Si tu arrêtes, dis-le simplement : personne ne t'en voudra. Tu es bloqué ? Demande dans l'issue, ou ouvre une pull request en brouillon.
+
+Les issues sont en anglais, avec un court résumé en français.
+
 ## Installer
 
 Il faut Node.js 22 ou plus et pnpm 10.
@@ -38,7 +48,9 @@ pnpm dev
 2. Crée une branche qui dit le travail, par exemple `fix-offline-queue`.
 3. Ajoute un test si le comportement change.
 4. Lance `pnpm typecheck`, `pnpm test` et `pnpm build`.
-5. Ouvre la pull request, avec des captures si l'interface change.
+5. Ouvre la pull request, avec des captures si l'interface change. Écris `Fixes #12` avec le numéro de l'issue : elle se fermera toute seule.
+
+Pour lancer les tests d'une seule partie : `pnpm --filter tickwise test` (VS Code), `pnpm --filter @tickwise/browser test`, `pnpm --filter @tickwise/web test`, `pnpm --filter @tickwise/core test`, ou `node --test tools/*.test.mjs` pour le serveur de test.
 
 ## Les règles qui protègent le projet
 
