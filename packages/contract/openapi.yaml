@@ -5386,6 +5386,7 @@ paths:
       tags:
       - Factures
       summary: Télécharger le PDF
+      description: Les noms latins, grecs et cyrilliques s'affichent et se copient. Les autres caractères deviennent « ? ».
       operationId: getInvoicesByInvoiceIdPdf
       x-tickwise-version: v1.0
       parameters:

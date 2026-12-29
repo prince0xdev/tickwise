@@ -24,6 +24,8 @@
 
   <projectListeners>
     <listener class="io.github.prince0xdev.tickwise.ide.TabListener" topic="com.intellij.openapi.fileEditor.FileEditorManagerListener"/>
+    <listener class="io.github.prince0xdev.tickwise.ide.BuildListener" topic="com.intellij.task.ProjectTaskListener"/>
+    <listener class="io.github.prince0xdev.tickwise.ide.TestListener" topic="com.intellij.execution.testframework.sm.runner.SMTRunnerEventsListener"/>
   </projectListeners>
 
   <actions>

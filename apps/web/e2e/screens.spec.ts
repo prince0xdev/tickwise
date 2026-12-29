@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, expectNoSideScroll, signIn, test } from './test';
 
 test.describe('signed out', () => {
@@ -62,4 +63,25 @@ test('creates a goal and keeps it after a reload', async ({ page }, info) => {
   await page.reload();
   await expect(page.getByRole('main').getByText(title)).toBeVisible();
   await expectNoSideScroll(page);
+});
+
+test('prepares an invoice for a Polish client and downloads it', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/app/factures');
+  await page.getByRole('button', { name: 'New invoice' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New invoice' });
+  await dialog.getByLabel('Client').fill('Łukasz Żak 日');
+  await dialog.getByText('boutique-api').click();
+  await dialog.getByLabel('Hourly rate').fill('45');
+  await expect(dialog.getByRole('status')).toContainText('日');
+  await dialog.getByLabel('Client').fill('Łukasz Żak');
+  await expect(dialog.getByRole('status')).toBeHidden();
+  // On a phone this window is taller than the screen: its last button must stay within reach.
+  await dialog.getByRole('button', { name: 'Prepare the draft' }).click();
+  await expect(page.getByText('Łukasz Żak')).toBeVisible();
+  await expectNoSideScroll(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download the PDF' }).click();
+  const file = await readFile(await (await download).path(), 'latin1');
+  expect(file).toContain('/FontFile2');
 });

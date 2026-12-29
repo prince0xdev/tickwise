@@ -51,13 +51,14 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 - Licences : AGPL-3.0 pour le site, l'API et le reste du dépôt ; MIT pour `apps/vscode`, `apps/browser`, `apps/jetbrains` et `packages/*`.
 - Le calcul du temps, le masquage et le classement des lignes existent deux fois : en TypeScript (`packages/core`, `apps/vscode`) et en Kotlin (`apps/jetbrains`, dossier `core`). Une règle qui change doit changer des deux côtés, avec son test.
 - L'extension attend les réglages de masquage du compte avant tout envoi. Une clé collée doit donc avoir la portée `account:read`.
-- Tâches de compilation et de tests (`apps/vscode/src/tasks.ts`) : reconnues par leur groupe, 15 minutes au plus, fenêtre au premier plan. La frappe passe avant. Le plugin JetBrains ne les mesure pas encore.
+- Tâches de compilation et de tests (`apps/vscode/src/tasks.ts` et `Tasks.kt`) : 15 minutes au plus, fenêtre au premier plan. La frappe passe avant. VS Code les reconnaît par leur groupe, JetBrains par ses propres annonces.
 - Elle n'attribue jamais une ligne à l'IA. Un collage, une réécriture par un agent ou une mise en forme comptent comme « inconnu ».
 - Codex : ne relier que `metrics_exporter`. Ses journaux (`exporter`) contiennent les commandes, leur résultat et l'email du compte, même avec `log_user_prompt = false`. Vérifié avec Codex 0.180 et un faux modèle, en ligne de commande et dans le mode que lance son extension VS Code. Pas encore essayé avec un vrai compte.
 - Relier un agent écrit la clé Tickwise en clair dans le fichier de réglages de cet agent, avec des droits limités à l'utilisateur. L'extension le dit avant.
 
 ## À régler avec le développeur du serveur
 
+- Factures en PDF : les noms latins, grecs et cyrilliques doivent s'afficher et se copier. Le site annonce les autres caractères d'après `unprintable` (`packages/core/src/pdf-font.ts`) : garder la même liste. Les polices Arimo (licence OFL) sont dans `packages/core/fonts`.
 - Codex : `readCodexUsage` (`packages/core/src/codex.ts`) montre comment lire ses mesures, avec un export réel dans `packages/core/test/fixtures`. Il envoie chaque mesure deux fois (`codex.turn.token_usage` et sa version `v2`) : n'en lire qu'une. Il ne donne ni session ni projet. Le coût reste à calculer avec les tarifs datés.
 - OpenTelemetry : les deux agents envoient à `/api/v1/otlp/v1/…`, comme dans le contrat. Sur `/logs`, ne jamais garder de texte de prompt, de commande ou de résultat, même si un client en envoie.
 - Docker : fournir l'image de l'API, puis remplacer le service `api` de `compose.yaml`.

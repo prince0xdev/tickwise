@@ -82,7 +82,7 @@ function GoalForm({ close, onCreated }: { close: () => void; onCreated: () => vo
     setBusy(false);
   };
   return (
-    <Form onSubmit={submit}>
+    <Form onSubmit={submit} className="flex min-h-0 flex-col">
       <Modal.CloseTrigger aria-label={t('Fermer')} />
       <Modal.Header><Modal.Heading className="text-2xl">{t('Nouvel objectif')}</Modal.Heading></Modal.Header>
       <Modal.Body className="grid gap-5 py-4 sm:grid-cols-2">

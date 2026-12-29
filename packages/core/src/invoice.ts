@@ -1,5 +1,6 @@
 /** Calcul et mise en page d'une facture. Tout passe par des centimes entiers. */
 import { localeTag, words, t } from './locale.ts';
+import { cleanText, type InvoiceFonts, PdfFont, unprintable } from './pdf-font.ts';
 import type { Invoice, InvoiceLine } from './types.ts';
 
 const DECIMAL = /^\d+(\.\d{1,2})?$/;
@@ -27,28 +28,36 @@ export function formatMoney(value: string, currency: string): string {
 const WINDOWS_1252: Record<string, number> = { '€': 0x80, '’': 0x92, '‘': 0x91, '“': 0x93, '”': 0x94, '–': 0x96, '—': 0x97, '…': 0x85, 'œ': 0x9c, 'Œ': 0x8c };
 function encode(text: string): string {
   let out = '';
-  for (const char of text.replace(/[\u00a0\u202f]/g, ' ')) {
+  for (const char of cleanText(text)) {
     const code = WINDOWS_1252[char] ?? char.codePointAt(0)!;
     if (char === '(' || char === ')' || char === '\\') out += `\\${char}`;
-    else if (code < 32) out += ' ';
     else if (code < 127) out += char;
     else out += code < 256 ? `\\${code.toString(8).padStart(3, '0')}` : '?';
   }
   return out;
 }
 
+const isWestern = (text: string) => [...cleanText(text)].every((char) => { const code = char.codePointAt(0)!; return code < 256 || char in WINDOWS_1252; });
+const writtenBy = (invoice: Invoice, issuer: { name: string; email: string }) => [issuer.name, issuer.email, invoice.client_name, invoice.client_address ?? '', formatMoney('0', invoice.currency), ...invoice.lines.map((line) => line.description)].join(' ');
+
+/** Vrai si un nom sort de l'Europe de l'Ouest : il faut alors charger les polices avant d'écrire le PDF. */
+export const needsFonts = (invoice: Invoice, issuer: { name: string; email: string }) => !isWestern(writtenBy(invoice, issuer));
+/** Les caractères de cette facture que le PDF remplace par « ? ». */
+export const unprintableIn = (invoice: Invoice, issuer: { name: string; email: string }) => unprintable(writtenBy(invoice, issuer));
+
 /** Largeur approchée d'un chiffre Helvetica : assez précis pour aligner des montants à droite. */
 const widthOf = (text: string, size: number) => [...text].reduce((sum, char) => sum + (/[\d€$]/.test(char) ? 0.556 : /[\s.,:]/.test(char) ? 0.278 : /[A-Z]/.test(char) ? 0.68 : 0.5), 0) * size;
 const day = (value: string) => value.slice(0, 10).split('-').reverse().join('/');
 const STATUS = words({ draft: 'Brouillon', issued: 'Émise', paid: 'Payée', void: 'Annulée' });
 
-/** Écrit un vrai PDF, sans bibliothèque. Les longues factures continuent sur d'autres pages. */
-export function invoicePdf(invoice: Invoice, issuer: { name: string; email: string }): Uint8Array<ArrayBuffer> {
+/** Écrit un vrai PDF, sans bibliothèque. Les longues factures continuent sur d'autres pages. Sans `fonts`, seuls les caractères d'Europe de l'Ouest s'affichent. */
+export function invoicePdf(invoice: Invoice, issuer: { name: string; email: string }, fonts?: InvoiceFonts): Uint8Array<ArrayBuffer> {
+  const own = fonts && { F1: new PdfFont(fonts.regular, 'Arimo'), F2: new PdfFont(fonts.bold, 'Arimo-Bold') };
   const money = (value: string) => formatMoney(value, invoice.currency);
   const pages: string[] = [];
   let ops: string[] = [];
-  const text = (x: number, y: number, value: string, size = 10, bold = false) => ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${y} Td (${encode(value)}) Tj ET`);
-  const right = (x: number, y: number, value: string, size = 10, bold = false) => text(x - widthOf(value, size), y, value, size, bold);
+  const text = (x: number, y: number, value: string, size = 10, bold = false) => ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${y} Td ${own ? own[bold ? 'F2' : 'F1'].write(value) : `(${encode(value)})`} Tj ET`);
+  const right = (x: number, y: number, value: string, size = 10, bold = false) => text(x - (own ? own[bold ? 'F2' : 'F1'].width(value, size) : widthOf(value, size)), y, value, size, bold);
   const rule = (y: number, width = 0.6) => ops.push(`${width} w 0.8 G 56 ${y} m 539 ${y} l S`);
   const head = (y: number) => { text(56, y, t('Description'), 9, true); right(350, y, t('Heures'), 9, true); right(440, y, t('Taux'), 9, true); right(539, y, t('Montant'), 9, true); rule(y - 8, 1.2); };
 
@@ -69,7 +78,7 @@ export function invoicePdf(invoice: Invoice, issuer: { name: string; email: stri
   invoice.lines.forEach((line) => {
     if (y < 110) { pages.push(ops.join('\n')); ops = []; y = 780; head(y); }
     y -= 26;
-    const label = line.description.length > 48 ? `${line.description.slice(0, 47)}…` : line.description;
+    const label = [...line.description].length > 48 ? `${[...line.description].slice(0, 47).join('')}…` : line.description;
     text(56, y, label); right(350, y, line.hours.toLocaleString(localeTag(), { minimumFractionDigits: 2 })); right(440, y, money(line.rate)); right(539, y, money(line.amount));
     rule(y - 9);
   });
@@ -79,15 +88,16 @@ export function invoicePdf(invoice: Invoice, issuer: { name: string; email: stri
   right(440, y - 84, t('Total'), 14, true); right(539, y - 84, money(invoice.total), 14, true);
   pages.push(ops.join('\n'));
 
-  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${pages.map((_, index) => `${5 + index * 2} 0 R`).join(' ')}] /Count ${pages.length} >>`,
-    ...['Helvetica', 'Helvetica-Bold'].map((name) => `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`)];
+  const faces = own ? [...own.F1.objects(3), ...own.F2.objects(8)] : ['Helvetica', 'Helvetica-Bold'].map((name) => `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`);
+  const first = 3 + faces.length, second = own ? 8 : 4;
+  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${pages.map((_, index) => `${first + index * 2} 0 R`).join(' ')}] /Count ${pages.length} >>`, ...faces];
   for (const [index, page] of pages.entries()) objects.push(
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + index * 2} 0 R >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 ${second} 0 R >> >> /Contents ${first + 1 + index * 2} 0 R >>`,
     `<< /Length ${page.length} >>\nstream\n${page}\nendstream`);
   let file = '%PDF-1.4\n';
   const offsets = objects.map((object, index) => { const at = file.length; file += `${index + 1} 0 obj\n${object}\nendobj\n`; return at; });
   const table = file.length;
   file += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${table}\n%%EOF\n`;
-  // Tout est en ASCII : un caractère fait un octet, les positions du tableau sont justes.
-  return new TextEncoder().encode(file);
+  // Un caractère fait un octet, même dans les polices : les positions du tableau sont justes.
+  return Uint8Array.from(file, (char) => char.charCodeAt(0));
 }

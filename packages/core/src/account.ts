@@ -6,7 +6,8 @@
 import { words, t } from './locale.ts';
 import { ApiError, type Period } from './client.ts';
 import { addDays } from './format.ts';
-import { fromCents, invoiceLine, invoicePdf, invoiceTotals, isAmount, toCents } from './invoice.ts';
+import { fromCents, invoiceLine, invoicePdf, invoiceTotals, isAmount, needsFonts, toCents } from './invoice.ts';
+import type { InvoiceFonts } from './pdf-font.ts';
 import { nextPosition, previewRule, ruleProblem, type RuleSample } from './rules.ts';
 import { buildDailySummary, buildReport, embedSvg, type EmbedTheme } from './share.ts';
 import type {
@@ -35,11 +36,13 @@ export interface AccountHost {
   deletePeriod?(period: Period): number;
   /** Lignes d'un export « signes d'activité ». */
   heartbeats?(period: Period): Record<string, unknown>[];
+  /** Polices des factures, lues seulement si un nom en a besoin. */
+  fonts?(): Promise<InvoiceFonts>;
 }
 
 export interface AccountRequest { query?: URLSearchParams; body?: unknown; raw?: Uint8Array }
 /** `raw` : un fichier (PDF, image) au lieu d'un JSON. */
-export interface AccountReply { status: number; value?: unknown; raw?: { type: string; body: string | Uint8Array<ArrayBuffer>; name?: string } }
+export interface AccountReply { status: number; value?: unknown; raw?: { type: string; body: string | Uint8Array<ArrayBuffer> | Promise<Uint8Array<ArrayBuffer>>; name?: string } }
 type Body = Record<string, unknown>;
 interface Call { id: string; sub: string; query: URLSearchParams; body: Body; raw?: Uint8Array }
 type Handler = (call: Call) => unknown;
@@ -554,7 +557,9 @@ export class Account {
       }],
       ['GET', '/invoices/:id/pdf', ({ id }) => {
         const invoice = need(this.invoices.find((item) => item.id === id));
-        return new Reply({ status: 200, raw: { type: 'application/pdf', name: `facture-${invoice.number ?? 'brouillon'}.pdf`, body: invoicePdf(invoice, { name: this.user.name ?? this.user.username, email: this.user.email }) } });
+        const issuer = { name: this.user.name ?? this.user.username, email: this.user.email };
+        const body = host.fonts && needsFonts(invoice, issuer) ? host.fonts().then((fonts) => invoicePdf(invoice, issuer, fonts)) : invoicePdf(invoice, issuer);
+        return new Reply({ status: 200, raw: { type: 'application/pdf', name: `facture-${invoice.number ?? 'brouillon'}.pdf`, body } });
       }],
 
       /* v1.0 : webhooks et applications */
