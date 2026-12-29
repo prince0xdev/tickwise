@@ -13,7 +13,7 @@
   "command.refresh": "Actualiser",
   "command.log": "Voir les derniers envois",
   "command.diagnostic": "Diagnostic",
-  "command.linkAgent": "Relier Claude Code",
+  "command.linkAgent": "Relier un agent",
   "description": "Ton temps de code et celui de tes agents IA, à la même échelle. Open source, sur ton propre serveur.",
   "virtual": "Seuls les fichiers sur disque sont mesurés.",
   "view": "Mes chiffres",

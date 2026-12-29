@@ -261,7 +261,6 @@ export const ENGLISH: Record<string, string> = {
   'Agents aujourd’hui': 'Agents today',
   'Coûts et sessions': 'Costs and sessions',
   'en cours': 'running',
-  'Projet masqué': 'Hidden project',
   '{0} lignes': '{0} lines',
   'Aucune session d’agent aujourd’hui.{0}': 'No agent sessions today.{0}',
   '{0} sur la période.': '{0} over the period.',

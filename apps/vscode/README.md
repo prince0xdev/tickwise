@@ -8,7 +8,7 @@ Tickwise measures your coding time and your AI agents' time. Today's time sits i
 2. Enter your server's address.
 3. Check the code in your browser, then approve.
 
-To measure Claude Code, run "Tickwise: Link Claude Code".
+To measure Claude Code or Codex, run "Tickwise: Link an agent". For Codex, only numbers are sent: tokens, models, durations and a few technical measurements. Its logs are never linked, because they contain your commands and their output.
 
 ## What leaves your computer
 
@@ -30,7 +30,7 @@ Tickwise mesure ton temps de code et celui de tes agents IA. Le temps du jour es
 2. Donne l'adresse de ton serveur.
 3. Vérifie le code dans ton navigateur, puis approuve.
 
-Pour mesurer Claude Code, lance « Tickwise : Relier Claude Code ».
+Pour mesurer Claude Code ou Codex, lance « Tickwise : Relier un agent ». Pour Codex, seuls des nombres partent : tokens, modèles, durées et quelques mesures techniques. Ses journaux ne sont jamais reliés, car ils contiennent tes commandes et leur résultat.
 
 ## Ce qui part de ton poste
 

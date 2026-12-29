@@ -4,6 +4,8 @@ Notable changes, newest first. There is no release yet.
 
 ## Unreleased
 
+- VS Code extension: link Codex, next to Claude Code, with "Tickwise: Link an agent". Only its measurements are sent. Its logs, which contain commands and their output, are never linked.
+- Fix: Claude Code was sending its measurements to the wrong address on the server. If you linked it before, run "Tickwise: Link an agent" again.
 - Docker: `docker compose up --build` starts the website and the test server. The website image also runs alone in front of your own API.
 - Installable app: the website installs on phones and computers, with a clear page when the server can't be reached. No account data is kept on the device. A new "Apps" settings page gathers the app and both extensions.
 - Fix: signing in now works on a local network without https.

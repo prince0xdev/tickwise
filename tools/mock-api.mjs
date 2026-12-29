@@ -561,8 +561,13 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       return STREAMED;
     }],
 
-    ...['metrics', 'logs'].map((signal) => ['POST', `/otlp/v1/${signal}`, ({ body, raw, contentType }) => {
+    ...['metrics', 'logs'].map((signal) => ['POST', `/api/v1/otlp/v1/${signal}`, ({ body, raw, contentType }) => {
       state.otlp.push({ signal, body: contentType.includes('json') ? body : null, bytes: raw.length });
+      // Codex ne nomme pas ses sessions : chaque export qui contient du travail en devient une.
+      for (const { agent_seconds, ...usage } of signal === 'metrics' ? core.readCodexUsage(body) : []) {
+        const id = randomUUID();
+        state.aiSessions.set(id, { id, external_id: id, tool: 'codex', project: null, branch: null, status: 'ended', cost_usd: 0, lines_changed: 0, ...usage });
+      }
       return {};
     }]),
   ].map(([method, path, handler, access = 'any']) => ({

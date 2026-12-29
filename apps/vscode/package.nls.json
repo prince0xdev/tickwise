@@ -13,7 +13,7 @@
   "command.refresh": "Refresh",
   "command.log": "Show recent uploads",
   "command.diagnostic": "Diagnostics",
-  "command.linkAgent": "Link Claude Code",
+  "command.linkAgent": "Link an agent",
   "description": "Your coding time and your AI agents’ time, on the same scale. Open source, on your own server.",
   "virtual": "Only files on disk are measured.",
   "view": "My numbers",

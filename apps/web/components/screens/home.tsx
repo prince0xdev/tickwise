@@ -89,7 +89,7 @@ export function Home() {
                       {sessions.slice(0, 4).map((session) => (
                         <li key={session.id} className="flex items-center gap-3.5 py-3 first:pt-0 last:pb-0">
                           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-glacier"><Bot size={19} aria-hidden="true" /></span>
-                          <div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-x-2 font-semibold">{TOOL_NAMES[session.tool]}{session.status === 'active' && <span className="flex items-center gap-1.5 text-sm font-medium text-muted"><span aria-hidden="true" className="pulse size-2 rounded-full bg-agent" />{t('en cours')}</span>}</p><p className="truncate text-sm text-muted">{session.project ?? t('Projet masqué')}, {formatClock(session.started_at, zone)}{session.ended_at && t(' à {0}', formatClock(session.ended_at, zone))}</p></div>
+                          <div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-x-2 font-semibold">{TOOL_NAMES[session.tool]}{session.status === 'active' && <span className="flex items-center gap-1.5 text-sm font-medium text-muted"><span aria-hidden="true" className="pulse size-2 rounded-full bg-agent" />{t('en cours')}</span>}</p><p className="truncate text-sm text-muted">{session.project ?? t('Sans projet')}, {formatClock(session.started_at, zone)}{session.ended_at && t(' à {0}', formatClock(session.ended_at, zone))}</p></div>
                           <p className="text-right"><strong className="font-semibold">{formatUsd(session.cost_usd)}</strong><span className="block text-sm text-muted">{t('{0} lignes', session.lines_changed)}</span></p>
                         </li>
                       ))}

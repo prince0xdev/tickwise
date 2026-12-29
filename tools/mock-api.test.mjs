@@ -158,3 +158,15 @@ test('les objectifs d’exemple suivent la langue, pas ceux de la personne', asy
     assert.deepEqual([french.at(-1), english.at(-1)], [own.title, own.title]);
   } finally { await localApi.close(); }
 });
+
+test('montre le travail de Codex reçu par OpenTelemetry', async () => {
+  const [body] = JSON.parse(readFileSync(new URL('../packages/core/test/fixtures/codex-0.180-metrics.json', import.meta.url), 'utf8'));
+  const at = Date.now(), text = JSON.stringify(body).replaceAll(/"timeUnixNano":"\d+"/g, `"timeUnixNano":"${at}000000"`);
+  const local = createMockApi({ empty: true });
+  const base = await local.listen();
+  const response = await fetch(`${base}/api/v1/otlp/v1/metrics`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-Key': 'tw_test_demo' }, body: text });
+  assert.equal(response.status, 200);
+  const { data } = await (await fetch(`${base}/api/v1/ai/sessions`, { headers: { 'X-API-Key': 'tw_test_demo' } })).json();
+  assert.deepEqual(data.map((session) => [session.tool, session.model, session.project, session.tokens.output]), [['codex', 'gpt-5.5', null, 100]]);
+  await local.close();
+});
