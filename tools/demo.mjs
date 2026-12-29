@@ -23,10 +23,12 @@ console.log(`
   API       ${url}   (clé : tw_test_demo)
   Données   ${data ? 'dossier data/' : 'exemple intégré'}
 `);
-const site = spawn('pnpm', ['--filter', '@tickwise/web', 'dev', '--port', sitePort], {
-  stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, TICKWISE_API_URL: url },
+// Next.js est lancé sans passer par pnpm : l'arrêt atteint ainsi tous ses processus.
+const web = new URL('../apps/web/', import.meta.url);
+const site = spawn(process.execPath, [fileURLToPath(new URL('node_modules/next/dist/bin/next', web)), 'dev', '--port', sitePort], {
+  cwd: fileURLToPath(web), stdio: 'inherit', env: { ...process.env, TICKWISE_API_URL: url },
 });
-const stop = () => { site.kill(); api.close(); };
+const stop = () => { site.kill('SIGTERM'); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 site.on('exit', (code) => { api.close(); process.exitCode = code ?? 0; });
