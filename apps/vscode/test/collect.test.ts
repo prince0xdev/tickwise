@@ -59,7 +59,15 @@ describe('heartbeats', () => {
   it('devine la catégorie', () => {
     expect(categoryOf('src/a.ts', 'typescript', true)).toBe('debugging');
     expect(categoryOf('tests/Feature/LoginTest.php', 'php', false)).toBe('writing_tests');
+    expect(categoryOf('test_api.py', 'python', false)).toBe('writing_tests');
+    expect(categoryOf('pkg/conftest.py', 'python', false)).toBe('writing_tests');
+    expect(categoryOf('src/UserServiceTest.java', 'java', false)).toBe('writing_tests');
+    expect(categoryOf('src/FooTest.kt', 'kotlin', false)).toBe('writing_tests');
+    expect(categoryOf('src/UserTests.cs', 'csharp', false)).toBe('writing_tests');
+    expect(categoryOf('cypress/login.cy.ts', 'typescript', false)).toBe('writing_tests');
     expect(categoryOf('src/latest.ts', 'typescript', false)).toBe('coding');
+    expect(categoryOf('latest.php', 'php', false)).toBe('coding');
+    expect(categoryOf('contest.py', 'python', false)).toBe('coding');
     expect(categoryOf('README.md', 'markdown', false)).toBe('writing_docs');
   });
 });

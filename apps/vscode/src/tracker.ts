@@ -40,7 +40,7 @@ export class Tracker {
 
 export function categoryOf(entity: string, language: string, debugging: boolean): Category {
   if (debugging) return 'debugging';
-  if (/(^|\/)(tests?|spec|__tests__|e2e)\/|[._-](test|spec)\.[^/]+$|Test\.php$/.test(entity)) return 'writing_tests';
+  if (/(^|\/)(tests?|spec|__tests__|e2e)\/|[._-](test|spec|cy)\.[^/]+$|(^|\/)(test_[^/]+\.py|conftest\.py)$|Tests?\.(php|java|kt|cs)$/.test(entity)) return 'writing_tests';
   if (['markdown', 'restructuredtext', 'asciidoc', 'latex', 'mdx'].includes(language)) return 'writing_docs';
   return 'coding';
 }
