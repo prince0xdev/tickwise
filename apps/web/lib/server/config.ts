@@ -12,6 +12,12 @@ export function isDemo(): boolean {
   return apiUrl() === null;
 }
 
+/** Compte affiché sur la page de connexion. Seul `pnpm demo` le donne : ne jamais y mettre un vrai compte. */
+export function demoAccount(): { email: string; password: string } | null {
+  const [email, password] = process.env.TICKWISE_DEMO_ACCOUNT?.split(':') ?? [];
+  return email && password ? { email, password } : null;
+}
+
 /** Refuse les écritures qui viennent d'un autre site. */
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get('origin');

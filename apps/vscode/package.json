@@ -23,6 +23,7 @@
     "views": { "tickwise": [{ "id": "tickwise.widgets", "name": "Mes chiffres", "type": "webview", "icon": "media/tickwise.svg" }] },
     "commands": [
       { "command": "tickwise.connect", "title": "Se connecter", "category": "Tickwise", "icon": "$(plug)" },
+      { "command": "tickwise.demo", "title": "Essayer la démo", "category": "Tickwise", "icon": "$(beaker)" },
       { "command": "tickwise.disconnect", "title": "Se déconnecter", "category": "Tickwise" },
       { "command": "tickwise.pause", "title": "Mettre en pause", "category": "Tickwise", "icon": "$(debug-pause)" },
       { "command": "tickwise.resume", "title": "Reprendre", "category": "Tickwise", "icon": "$(play)" },
@@ -48,7 +49,8 @@
       "commandPalette": [
         { "command": "tickwise.pause", "when": "tickwise.connected && !tickwise.paused" },
         { "command": "tickwise.resume", "when": "tickwise.paused" },
-        { "command": "tickwise.disconnect", "when": "tickwise.connected" }
+        { "command": "tickwise.disconnect", "when": "tickwise.connected" },
+        { "command": "tickwise.demo", "when": "!tickwise.connected" }
       ]
     },
     "configuration": {
