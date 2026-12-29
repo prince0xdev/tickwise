@@ -30,7 +30,7 @@ export function Goals() {
       <PageHeader title="Objectifs" action={<Button onPress={() => setCreating(true)}><Plus size={18} aria-hidden="true" />Nouvel objectif</Button>}>Un temps à atteindre, ou un coût à ne pas dépasser</PageHeader>
       <Loaded state={state}>
         {(goals) => goals.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {goals.map((goal, index) => <Panel key={goal.id} index={index}><GoalCard goal={goal} action={<Button isIconOnly variant="ghost" size="sm" className="-mr-2 -mt-1 text-muted" onPress={() => setRemoving(goal)} aria-label={`Supprimer ${goal.title}`}><Trash2 size={17} aria-hidden="true" /></Button>} /></Panel>)}
             <button type="button" onClick={() => setCreating(true)} className="grid min-h-48 cursor-pointer place-content-center justify-items-center gap-2 rounded-[1.125rem] border-2 border-dashed border-border font-semibold text-muted transition-colors hover:border-human hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground"><Plus size={22} aria-hidden="true" />Ajouter un objectif</button>
           </div>

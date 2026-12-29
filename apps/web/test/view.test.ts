@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRIVACY, DEMO_TODAY, demoGoals, demoGoalProgress, demoTimeline } from '@tickwise/core';
-import { axisTop, change, hourOfDay, bandLabel, goalStatus, placeOnDay, previewPrivacy, safeReturn, tickHeights } from '../lib/view';
+import { groupByHour, axisTop, change, hourOfDay, bandLabel, goalStatus, placeOnDay, previewPrivacy, safeReturn, tickHeights } from '../lib/view';
 import { readEvents } from '../lib/source';
 
 describe('règle', () => {
@@ -42,6 +42,22 @@ describe('aperçu du masquage', () => {
     expect(lines.find((line) => line.key === 'branch')?.after).toBeNull();
   });
   it('dit quand rien ne part', () => expect(previewPrivacy({ ...DEFAULT_PRIVACY, exclude: ['acme'] })).toBeNull());
+});
+
+describe('activité par heure', () => {
+  const { points } = demoTimeline(DEMO_TODAY, DEMO_TODAY, '15m');
+  const sum = (list: { human_seconds: number; agent_seconds: number }[]) => list.reduce((all, point) => all + point.human_seconds + point.agent_seconds, 0);
+  it('garde le total et les bornes', () => {
+    const hours = groupByHour(points, 'Africa/Porto-Novo');
+    expect(hours.length).toBe(points.length / 4);
+    expect(sum(hours)).toBe(sum(points));
+    expect(hours.at(-1)!.end).toBe(points.at(-1)!.end);
+  });
+  it('suit l’heure locale d’un fuseau décalé de 30 minutes', () => {
+    const hours = groupByHour(points, 'Asia/Kolkata');
+    expect(hours.length).toBe(points.length / 4 + 1);
+    expect(sum(hours)).toBe(sum(points));
+  });
 });
 
 describe('retour après connexion', () => {

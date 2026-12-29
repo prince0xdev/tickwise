@@ -41,7 +41,7 @@ function PrivacySection({ initial }: { initial: Privacy }) {
   };
   const wrong = pattern !== '' && !valid(pattern);
   return (
-    <div className="grid items-start gap-4 lg:gap-5 xl:grid-cols-[1.2fr_1fr]">
+    <div className="grid items-start gap-5 xl:grid-cols-[1.2fr_1fr]">
         <Panel title="Masquer des noms" hint="Le masquage se fait sur ton poste, avant l’envoi. Le serveur ne reçoit jamais le vrai nom.">
           <div className="divide-y divide-border border-y border-border">
             <Toggle isSelected={privacy.hide_file_names} onChange={(value) => change({ hide_file_names: value })} hint="Seule l’extension du fichier reste. Le dossier part aussi.">Masquer les fichiers</Toggle>
@@ -103,7 +103,7 @@ function Account({ settings }: { settings: Settings }) {
     if (await attempt(async () => { const response = await fetch('/api/session', { method: 'DELETE' }); if (!response.ok) throw new Error('La déconnexion a échoué.'); })) router.push('/');
   };
   return (
-    <div className="grid items-start gap-4 lg:gap-5 xl:grid-cols-2">
+    <div className="grid items-start gap-5 xl:grid-cols-2">
       <Panel title="Fuseau horaire">
         <form onSubmit={(event) => { event.preventDefault(); if (known) void attempt(() => source.updateSettings({ timezone: zone }), 'Fuseau enregistré. Les heures seront à jour au prochain chargement.'); }}>
           <TextField value={zone} onChange={setZone} isInvalid={!known} fullWidth>

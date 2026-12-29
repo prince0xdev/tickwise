@@ -9,7 +9,7 @@ import { usePeriod } from '@/lib/use-period';
 import { placeOnDay } from '@/lib/view';
 import { useSource } from '../providers';
 import { useTimeZone } from '../shell';
-import { Empty, LinkButton, Loaded, LoadError, Mark, PageHeader, Panel, PeriodTabs, Stat, TOOL_NAMES } from '../ui';
+import { Empty, KeyFigures, LinkButton, Loaded, LoadError, Mark, PageHeader, Panel, PeriodTabs, TOOL_NAMES } from '../ui';
 
 type By = Exclude<AiCosts['by'], 'day'>;
 
@@ -27,14 +27,16 @@ export function Agents() {
       <PageHeader title="Agents IA" action={<PeriodTabs value={key} onChange={setKey} />}>Coûts, sessions et lignes écrites par tes agents</PageHeader>
       <Loaded state={state}>
         {({ totals, sessions: count, tokens, attribution }) => (
-          <div className="grid gap-4 lg:gap-5">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5 xl:grid-cols-4">
-              <Stat index={0} label="Coût estimé" icon={<Banknote size={18} aria-hidden="true" />} value={formatUsd(totals.ai_cost_usd)} note="avec les tokens et le tarif du jour, pas une facture" />
-              <Stat index={1} label="Temps d’agent" icon={<Bot size={18} aria-hidden="true" />} value={formatDuration(totals.agent_seconds)} note={`${formatDuration(totals.agent_wall_seconds)} au calendrier`} />
-              <Stat index={2} label="Sessions" icon={<Layers size={18} aria-hidden="true" />} value={String(count)} note={count ? `${formatDuration(totals.agent_seconds / count)} en moyenne` : undefined} />
-              <Stat index={3} label="Tokens" icon={<Binary size={18} aria-hidden="true" />} value={formatCompact(tokens.input + tokens.output + tokens.cache_read + tokens.cache_write)} note={`dont ${formatCompact(tokens.cache_read)} relus du cache`} />
+          <div className="grid gap-5">
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              <KeyFigures hero="agent" items={[
+                { label: 'Coût estimé', icon: <Banknote size={18} aria-hidden="true" />, value: formatUsd(totals.ai_cost_usd), note: 'avec les tokens et le tarif du jour, pas une facture' },
+                { label: 'Temps d’agent', icon: <Bot size={18} aria-hidden="true" />, value: formatDuration(totals.agent_seconds), note: `${formatDuration(totals.agent_wall_seconds)} au calendrier` },
+                { label: 'Sessions', icon: <Layers size={18} aria-hidden="true" />, value: String(count), note: count ? `${formatDuration(totals.agent_seconds / count)} en moyenne` : undefined },
+                { label: 'Tokens', icon: <Binary size={18} aria-hidden="true" />, value: formatCompact(tokens.input + tokens.output + tokens.cache_read + tokens.cache_write), note: `dont ${formatCompact(tokens.cache_read)} relus du cache` },
+              ]} />
             </div>
-            <div className="grid gap-4 lg:gap-5 xl:grid-cols-2">
+            <div className="grid gap-5 xl:grid-cols-2">
               <Panel index={4} title="Où part l’argent" action={
                 <ToggleButtonGroup aria-label="Répartir par" size="sm" selectionMode="single" disallowEmptySelection selectedKeys={[by]} onSelectionChange={(keys) => setBy([...keys][0] as By)}>
                   <ToggleButton id="model">Modèle</ToggleButton><ToggleButton id="project">Projet</ToggleButton><ToggleButton id="tool">Outil</ToggleButton>

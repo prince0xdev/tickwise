@@ -13,7 +13,7 @@ export function GoalLine({ goal }: { goal: GoalWithProgress }) {
   return (
     <article className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
       <Ring ratio={ratio} tone={metricTone(goal.metric)} label={`${goal.title} : ${formatPercent(ratio)}`} />
-      <div className="min-w-0"><h3 className="truncate text-base tracking-tight">{goal.title}</h3><p className={`text-[0.9375rem] ${over(goal) ? 'font-semibold text-danger' : 'text-muted'}`}>{goalStatus(goal, goal.progress)}</p></div>
+      <div className="min-w-0"><h3 className="text-base leading-snug tracking-tight sm:truncate">{goal.title}</h3><p className={`text-[0.9375rem] ${over(goal) ? 'font-semibold text-danger' : 'text-muted'}`}>{goalStatus(goal, goal.progress)}</p></div>
     </article>
   );
 }

@@ -41,16 +41,16 @@ export function Assistant() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-9rem)] max-w-3xl flex-col">
+    <div className="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-3xl flex-col max-lg:-mb-36 lg:min-h-[calc(100dvh-9rem)]">
       {turns.length > 0 && <h1 className="sr-only">Assistant</h1>}
       {!turns.length && (
-        <div className="my-auto py-10">
+        <div className="my-auto pb-6 sm:py-10">
           <div aria-hidden="true" className="flex h-14 w-32 items-end justify-between rounded-b-lg border-b-[12px] border-human px-3">{[20, 20, 40, 20, 30].map((height, index) => <span key={index} className={`tick rounded-t ${index === 4 ? 'w-3 bg-agent' : 'w-1.5 bg-human'}`} style={{ height, '--i': index * 6 } as React.CSSProperties} />)}</div>
           <h1 className="mt-7 text-[2rem] sm:text-[2.75rem]">Demande à tes chiffres</h1>
           <p className="mt-3 text-lg text-muted">Chaque réponse montre les chiffres qu’elle utilise.</p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-3">
             {QUESTIONS.map(({ text, icon: Icon }) => (
-              <button key={text} type="button" onClick={() => ask(text)} className="panel grid cursor-pointer content-between gap-6 text-left font-semibold leading-snug transition-[translate,border-color] hover:-translate-y-0.5 hover:border-human focus-visible:outline-2 focus-visible:outline-foreground"><Icon size={20} aria-hidden="true" />{text}</button>
+              <button key={text} type="button" onClick={() => ask(text)} className="panel grid cursor-pointer content-between gap-6 text-left max-sm:grid-cols-[auto_1fr] max-sm:items-center max-sm:gap-4 font-semibold leading-snug transition-[translate,border-color] hover:-translate-y-0.5 hover:border-human focus-visible:outline-2 focus-visible:outline-foreground"><Icon size={20} aria-hidden="true" />{text}</button>
             ))}
           </div>
         </div>
@@ -71,7 +71,7 @@ export function Assistant() {
         ))}
         <div ref={end} className="scroll-mb-48" />
       </div>
-      <form onSubmit={(event: FormEvent) => { event.preventDefault(); void ask(question); }} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-auto bg-background pb-4 pt-2 lg:bottom-0">
+      <form onSubmit={(event: FormEvent) => { event.preventDefault(); void ask(question); }} className="sticky bottom-0 mt-auto bg-background pb-[calc(5.25rem+max(1rem,env(safe-area-inset-bottom)))] pt-2 lg:pb-4">
         <div className="flex items-center gap-2 rounded-2xl border border-border bg-white p-2 shadow-[var(--card-shadow)] focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground">
           <TextField aria-label="Ta question" value={question} onChange={setQuestion} className="bare-field min-w-0 flex-1"><Input placeholder="Pose ta question" className="h-11 w-full min-w-0 border-0 bg-transparent px-3 text-base shadow-none outline-none" /></TextField>
           {busy ? <Button isIconOnly variant="outline" aria-label="Arrêter la réponse" className="size-11" onPress={() => abort.current?.abort()}><Square size={16} aria-hidden="true" /></Button> : <Button isIconOnly type="submit" aria-label="Envoyer la question" className="size-11" isDisabled={!question.trim()}><ArrowUp size={20} aria-hidden="true" /></Button>}

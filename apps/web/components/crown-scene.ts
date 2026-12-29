@@ -9,7 +9,7 @@ const angle = (hour: number) => (hour / 24) * Math.PI * 2;
 const ease = (value: number) => 1 - (1 - Math.min(1, Math.max(0, value))) ** 3;
 
 /** Dessine la couronne dans `box`. Renvoie la fonction qui libère tout. */
-export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: () => void): () => void {
+export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: () => void, close = false): () => void {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -95,13 +95,22 @@ export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: ()
   const pointer = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
   const move = (event: PointerEvent) => { pointer.x = event.clientX / innerWidth - 0.5; pointer.y = event.clientY / innerHeight - 0.5; };
   addEventListener('pointermove', move, { passive: true });
+  // Un glissement horizontal fait tourner la couronne. Elle revient seule ensuite.
+  let held: number | null = null, turned = 0;
+  const grab = (event: PointerEvent) => { held = event.clientX; box.setPointerCapture(event.pointerId); };
+  const drag = (event: PointerEvent) => { if (held === null) return; turned += (event.clientX - held) * 0.011; held = event.clientX; };
+  const drop = () => { held = null; };
+  box.addEventListener('pointerdown', grab);
+  box.addEventListener('pointermove', drag);
+  box.addEventListener('pointerup', drop);
+  box.addEventListener('pointercancel', drop);
   const resize = new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = box;
     if (!width || !height) return;
     renderer.setSize(width, height);
     camera.aspect = width / height;
-    const distance = 13.6 * Math.max(1, 1.12 / camera.aspect);
-    camera.position.set(0, distance * 0.56, distance * 0.83);
+    const distance = close ? 14.6 * Math.max(1, 1 / camera.aspect) : 13.6 * Math.max(1, 1.12 / camera.aspect);
+    camera.position.set(0, distance * (close ? 0.76 : 0.56), distance * (close ? 0.65 : 0.83));
     camera.lookAt(0, 0.35, 0);
     camera.updateProjectionMatrix();
   });
@@ -119,9 +128,10 @@ export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: ()
       agent.forEach((bar, index) => set(blocks, index, bar.hour + 0.125, AGENT, FLOOR, Math.max(0.001, bar.agent * 1.35 * ease((age - 0.7 - index * 0.045) / 0.9))));
       pegs.instanceMatrix.needsUpdate = blocks.instanceMatrix.needsUpdate = true;
     }
+    if (held === null) turned = Math.atan2(Math.sin(turned), Math.cos(turned)) * 0.965;
     tilt.x += (pointer.x - tilt.x) * 0.05;
     tilt.y += (pointer.y - tilt.y) * 0.05;
-    crown.rotation.set(tilt.y * 0.16, 2.95 + Math.sin(spin * 0.16) * 0.42 - (1 - ease(age / 2)) * 1.6 + tilt.x * 0.5, -tilt.x * 0.1);
+    crown.rotation.set(tilt.y * 0.16, 2.95 + Math.sin(spin * 0.16) * 0.42 - (1 - ease(age / 2)) * 1.6 + tilt.x * 0.5 + turned, -tilt.x * 0.1);
     crown.position.y = Math.sin(spin * 0.9) * 0.05;
     renderer.render(scene, camera);
     if (!shown) { shown = true; ready(); }
@@ -130,7 +140,7 @@ export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: ()
   seen.observe(box);
 
   return () => {
-    seen.disconnect(); resize.disconnect(); removeEventListener('pointermove', move); renderer.setAnimationLoop(null);
+    seen.disconnect(); resize.disconnect(); removeEventListener('pointermove', move); box.removeEventListener('pointerdown', grab); box.removeEventListener('pointermove', drag); box.removeEventListener('pointerup', drop); box.removeEventListener('pointercancel', drop); renderer.setAnimationLoop(null);
     scene.traverse((item) => { if (item instanceof THREE.Mesh) { item.geometry.dispose(); (item.material as THREE.Material).dispose(); } });
     room.dispose(); environment.dispose(); pmrem.dispose(); renderer.dispose(); renderer.domElement.remove();
   };

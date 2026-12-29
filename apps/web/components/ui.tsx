@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Button, buttonVariants, Card, Meter, Skeleton, Switch, Tabs, toast } from '@heroui/react';
 import { formatPercent, type AiTool, type GoalMetric } from '@tickwise/core';
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
+import { useCompact } from '@/lib/use-compact';
 import { PERIODS, type PeriodKey } from '@/lib/use-period';
 
 export function Logo({ className = 'h-7' }: { className?: string }) {
@@ -38,11 +39,11 @@ export function PeriodTabs({ value, onChange }: { value: PeriodKey; onChange: (k
   );
 }
 
-/** Titre d'un écran, avec ses réglages à droite. */
-export function PageHeader({ title, children, action }: { title: ReactNode; children?: ReactNode; action?: ReactNode }) {
+/** Titre d'un écran, avec ses réglages à droite. Sur mobile, il prolonge la barre du haut. */
+export function PageHeader({ title, children, action, back }: { title: ReactNode; children?: ReactNode; action?: ReactNode; back?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 lg:mb-8">
-      <div className="min-w-0"><h1 className="text-[1.75rem] [overflow-wrap:anywhere] sm:text-[2rem]">{title}</h1>{children && <p className="mt-2 text-muted">{children}</p>}</div>
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-6 max-lg:-mx-5 max-lg:-mt-8 max-lg:rounded-b-[2rem] max-lg:bg-frame max-lg:px-5 max-lg:pb-8 max-lg:pt-5 max-lg:sm:-mx-6 max-lg:sm:px-6 lg:mb-8">
+      <div className="min-w-0">{back}<h1 className="text-[2.375rem] tracking-[-0.035em] [overflow-wrap:anywhere] lg:text-[2rem] lg:tracking-[-0.025em]">{title}</h1>{children && <p className="mt-2 text-muted">{children}</p>}</div>
       {action}
     </div>
   );
@@ -60,7 +61,8 @@ export function Panel({ title, hint, action, children, className = '', index = 0
 export const MoreLink = (props: ComponentProps<typeof Link>) => <Link {...props} className="shrink-0 rounded-md text-[0.9375rem] font-semibold underline decoration-border decoration-2 underline-offset-4 hover:decoration-human" />;
 
 /** Un chiffre clé, sa variation et sa petite courbe. */
-export function Stat({ label, value, note, delta, icon, chart, index = 0 }: { label: string; value: string; note?: ReactNode; delta?: { ratio: number; text: string } | null; icon?: ReactNode; chart?: ReactNode; index?: number }) {
+export interface Figure { label: string; value: string; note?: ReactNode; delta?: { ratio: number; text: string } | null; icon?: ReactNode; chart?: ReactNode }
+export function Stat({ label, value, note, delta, icon, chart, index = 0 }: Figure & { index?: number }) {
   return (
     <Panel index={index} className="flex flex-col">
       <p className="flex items-center gap-2 text-[0.9375rem] font-medium">{icon}{label}</p>
@@ -68,6 +70,40 @@ export function Stat({ label, value, note, delta, icon, chart, index = 0 }: { la
       {note && <p className="mt-2 text-sm text-muted">{note}</p>}
       {chart && <div className="mt-auto pt-4">{chart}</div>}
     </Panel>
+  );
+}
+
+/**
+ * Les chiffres clés d'un écran. Une carte chacun sur ordinateur.
+ * Sur mobile : le premier en très grand sur un aplat, les autres en lignes aérées.
+ */
+export function KeyFigures({ items, hero }: { items: Figure[]; hero?: 'human' | 'agent' }) {
+  const compact = useCompact();
+  if (!compact) return <>{items.map((item, index) => <Stat key={item.label} index={index} {...item} />)}</>;
+  const first = hero ? items[0] : undefined;
+  const rows = first ? items.slice(1) : items;
+  return (
+    <>
+      {first && (
+        <section className={`arrive relative overflow-hidden rounded-[1.75rem] px-6 pb-10 pt-6 ${hero === 'human' ? 'bg-human' : 'bg-glacier'}`}>
+          <h2 className="text-base font-semibold tracking-normal">{first.label}</h2>
+          <p className="mt-3 whitespace-nowrap text-[clamp(3.25rem,17vw,4.25rem)] font-extrabold leading-none tracking-[-0.055em]">{first.value}</p>
+          <p className="mt-3 max-w-[30ch] text-[0.9375rem]">{first.delta && <strong>{first.delta.text} </strong>}{first.note}</p>
+          {first.chart && <div className="-mx-6 mt-6 [--human:var(--foreground)]">{first.chart}</div>}
+          <span aria-hidden="true" className="ruler-marks absolute inset-x-0 bottom-0 h-4" />
+        </section>
+      )}
+      <Panel index={1} className="!py-2">
+        <dl className="divide-y divide-border">
+          {rows.map((item) => (
+            <div key={item.label} className="flex items-center justify-between gap-5 py-5">
+              <div className="min-w-0"><dt className="font-semibold">{item.label}</dt>{item.note && <dd className="mt-1 text-sm text-muted">{item.note}</dd>}</div>
+              <dd className="shrink-0 text-right"><strong className="block text-[1.625rem] font-extrabold leading-none tracking-[-0.04em]">{item.value}</strong>{item.delta && <span className="mt-1.5 block text-sm text-muted">{item.delta.text}</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      </Panel>
+    </>
   );
 }
 

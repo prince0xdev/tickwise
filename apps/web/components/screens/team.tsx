@@ -8,7 +8,7 @@ import { useData } from '@/lib/use-data';
 import { usePeriod } from '@/lib/use-period';
 import { useSource } from '../providers';
 import { Spark, TimeTable } from '../charts';
-import { attempt, Empty, Gauge, Loaded, Mark, PageHeader, Panel, PeriodTabs, Stat, Toggle } from '../ui';
+import { attempt, Empty, Gauge, KeyFigures, Loaded, Mark, PageHeader, Panel, PeriodTabs, Toggle } from '../ui';
 
 export function TeamScreen() {
   const { key, period, setKey } = usePeriod('semaine');
@@ -24,10 +24,12 @@ export function TeamScreen() {
 function View({ view: { team, stats, budget, consent } }: { view: TeamView }) {
   const crossed = budget.alert_thresholds.filter((threshold) => budget.ratio * 100 >= threshold).at(-1);
   return (
-    <div className="grid gap-4 lg:gap-5">
-      <div className="grid gap-4 lg:gap-5 xl:grid-cols-[1fr_1fr_1.6fr]">
-        {stats && <><Stat index={0} label="Temps partagé" icon={<Mark who="human" />} value={formatDuration(stats.totals.human_seconds)} note="par toute l’équipe" chart={<Spark tone="human" values={stats.timeline.points.map((point) => point.human_seconds)} />} />
-        <Stat index={1} label="Temps de vos agents" icon={<Mark who="agent" />} value={formatDuration(stats.totals.agent_seconds)} note="toutes sessions comprises" chart={<Spark tone="agent" values={stats.timeline.points.map((point) => point.agent_seconds)} />} /></>}
+    <div className="grid gap-5">
+      <div className="grid gap-5 xl:grid-cols-[1fr_1fr_1.6fr]">
+        {stats && <KeyFigures hero="human" items={[
+          { label: 'Temps partagé', icon: <Mark who="human" />, value: formatDuration(stats.totals.human_seconds), note: 'par toute l’équipe', chart: <Spark tone="human" values={stats.timeline.points.map((point) => point.human_seconds)} /> },
+          { label: 'Temps de vos agents', icon: <Mark who="agent" />, value: formatDuration(stats.totals.agent_seconds), note: 'toutes sessions comprises', chart: <Spark tone="agent" values={stats.timeline.points.map((point) => point.agent_seconds)} /> },
+        ]} />}
         <Panel index={2} title="Budget IA du mois">
           <p className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4"><strong className="text-[2rem] font-extrabold leading-none tracking-[-0.035em]">{formatUsd(budget.spent_usd)}</strong><span className="text-muted">sur {formatUsd(budget.monthly_limit_usd)}, soit {formatPercent(budget.ratio)}</span></p>
           <Gauge label="Budget IA du mois" ratio={budget.ratio} tone="agent" marks={budget.alert_thresholds.filter((mark) => mark < 100)} />
@@ -35,12 +37,12 @@ function View({ view: { team, stats, budget, consent } }: { view: TeamView }) {
         </Panel>
       </div>
       {stats && (
-        <div className="grid items-start gap-4 lg:gap-5 xl:grid-cols-2">
+        <div className="grid items-start gap-5 xl:grid-cols-2">
           <Panel index={3} title="Projets partagés"><TimeTable first="Projet" human="Équipe" rows={stats.projects} /></Panel>
           <Panel index={4} title="Ce que chacun partage" hint="Par ordre alphabétique, sans score ni classement.">
             <ul className="divide-y divide-border">
               {[...stats.members].sort((a, b) => a.label.localeCompare(b.label, 'fr')).map((member) => (
-                <li key={member.key} className="flex items-center gap-3.5 py-3 first:pt-0 last:pb-0"><Avatar className="size-10"><Avatar.Fallback className="bg-default font-bold text-foreground">{member.label[0]}</Avatar.Fallback></Avatar><span className="flex-1 font-semibold">{member.label}</span><span className="flex items-center gap-2"><Mark who="human" />{formatDuration(member.human_seconds)}</span><span className="flex w-24 items-center justify-end gap-2"><Mark who="agent" />{formatDuration(member.agent_seconds)}</span></li>
+                <li key={member.key} className="flex items-center gap-3 py-4 first:pt-0 last:pb-0"><Avatar className="size-10"><Avatar.Fallback className="bg-default font-bold text-foreground">{member.label[0]}</Avatar.Fallback></Avatar><span className="flex-1 font-semibold">{member.label}</span><span className="flex w-20 items-center justify-end gap-2 whitespace-nowrap"><Mark who="human" />{formatDuration(member.human_seconds)}</span><span className="flex w-20 items-center justify-end gap-2 whitespace-nowrap sm:w-24"><Mark who="agent" />{formatDuration(member.agent_seconds)}</span></li>
               ))}
             </ul>
           </Panel>

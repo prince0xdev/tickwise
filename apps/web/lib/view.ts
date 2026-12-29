@@ -85,3 +85,16 @@ export function change(current: number, previous: number | null | undefined): { 
   const percent = Math.round(Math.abs(ratio) * 100);
   return { ratio, text: percent === 0 ? 'stable' : `${ratio > 0 ? '+' : '−'}${percent}\u00a0%` };
 }
+
+/** Regroupe les quarts d'heure par heure locale, pour rester lisible sur un petit écran. */
+export function groupByHour(points: readonly TimelinePoint[], timeZone: string): TimelinePoint[] {
+  const hours: TimelinePoint[] = [];
+  let last = -1;
+  for (const point of points) {
+    const hour = Math.floor(hourOfDay(point.start, timeZone));
+    const open = hours.at(-1);
+    if (open && hour === last) { open.end = point.end; open.human_seconds += point.human_seconds; open.agent_seconds += point.agent_seconds; } else hours.push({ ...point });
+    last = hour;
+  }
+  return hours;
+}
