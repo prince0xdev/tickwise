@@ -4,6 +4,16 @@ English | [Français](CONTRIBUTING.fr.md)
 
 Thanks for being here. You can write issues and pull requests in English or French.
 
+## Find something to do
+
+- [Good first issues](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small and say where to look, what to change and how to check it.
+- [Help wanted](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) covers bigger work. Describe your plan in a comment before you start.
+- [No code needed](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22no+code+needed%22): testing, writing and translating.
+
+Leave a comment on the issue you want, so two people don't do the same work. If you stop, say so: nobody minds. Stuck? Ask in the issue, or open a draft pull request and show where you are.
+
+Every issue is in English, with a short summary in French.
+
 ## Set up
 
 You need Node.js 22 or later and pnpm 10.
@@ -38,7 +48,9 @@ pnpm dev
 2. Create a branch named after the work, for example `fix-offline-queue`.
 3. Add a test when behaviour changes.
 4. Run `pnpm typecheck`, `pnpm test` and `pnpm build`.
-5. Open the pull request, with screenshots if the interface changes.
+5. Open the pull request, with screenshots if the interface changes. Write `Fixes #12` with the issue's number, so it closes by itself.
+
+To run the tests of one part only: `pnpm --filter tickwise test` (VS Code), `pnpm --filter @tickwise/browser test`, `pnpm --filter @tickwise/web test`, `pnpm --filter @tickwise/core test`, or `node --test tools/*.test.mjs` for the test server.
 
 ## Rules that protect the project
 

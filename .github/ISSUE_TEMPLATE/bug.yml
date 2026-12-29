@@ -9,7 +9,7 @@ body:
     id: part
     attributes:
       label: Where? / Où ?
-      options: [Website / Site, VS Code extension, Test server / Serveur de test, API contract / Contrat API, Documentation]
+      options: [Website / Site, VS Code extension, Browser extension / Extension de navigateur, Test server / Serveur de test, API contract / Contrat API, Documentation]
     validations: { required: true }
   - type: textarea
     id: steps

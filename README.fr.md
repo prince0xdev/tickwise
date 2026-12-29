@@ -70,7 +70,13 @@ La suite du travail est dans [docs/etat.md](docs/etat.md).
 
 ## Contribuer
 
-Les bugs, les idées et les pull requests sont les bienvenus, en français ou en anglais. Commence par [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md). Une faille de sécurité se signale [en privé](SECURITY.md).
+Les bugs, les idées et les pull requests sont les bienvenus, en français ou en anglais. Pas besoin de serveur ni de compte : `pnpm install`, puis `pnpm dev`.
+
+- **C'est ta première fois ?** Choisis une [bonne première issue](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Chacune dit où regarder et quand c'est fini.
+- **Tu veux plus gros ?** Regarde là où [on cherche de l'aide](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+- **Tu ne codes pas ?** Certaines issues se font [sans code](https://github.com/prince0xdev/tickwise/issues?q=is%3Aissue+is%3Aopen+label%3A%22no+code+needed%22) : essayer, écrire, traduire.
+
+[CONTRIBUTING.fr.md](CONTRIBUTING.fr.md) explique le reste. Merci à [toutes les personnes qui ont contribué](https://github.com/prince0xdev/tickwise/graphs/contributors). Une faille de sécurité se signale [en privé](SECURITY.md).
 
 ## Licence
 
