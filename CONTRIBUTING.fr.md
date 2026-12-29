@@ -37,6 +37,7 @@ pnpm dev
 | `pnpm build` | Construit le site et l'extension |
 | `pnpm package:vscode` | Crée `apps/vscode/dist/tickwise.vsix` |
 | `pnpm demo:jetbrains` | Construit le plugin JetBrains et explique comment l'installer. Il faut Java 21 |
+| `pnpm demo:neovim` | Construit le plugin Neovim et explique comment le charger |
 | `pnpm demo:browser` | Construit l'extension de navigateur et explique comment la charger |
 
 ## Quelle branche ?
@@ -52,7 +53,7 @@ pnpm dev
 4. Lance `pnpm typecheck`, `pnpm test` et `pnpm build`.
 5. Ouvre la pull request, avec des captures si l'interface change. Écris `Fixes #12` avec le numéro de l'issue : elle se fermera toute seule.
 
-Pour lancer les tests d'une seule partie : `pnpm --filter tickwise test` (VS Code), `pnpm --filter @tickwise/browser test`, `pnpm --filter @tickwise/web test`, `pnpm --filter @tickwise/core test`, ou `node --test tools/*.test.mjs` pour le serveur de test.
+Pour lancer les tests d'une seule partie : `pnpm --filter tickwise test` (VS Code), `pnpm --filter @tickwise/browser test`, `pnpm --filter @tickwise/neovim test` (une partie est sautée si Neovim n'est pas installé), `pnpm --filter @tickwise/web test`, `pnpm --filter @tickwise/core test`, ou `node --test tools/*.test.mjs` pour le serveur de test.
 
 Les tests des écrans demandent un navigateur, une seule fois : `pnpm --filter @tickwise/web exec playwright install chromium`. Pour utiliser le tien, donne son chemin dans `CHROMIUM_PATH`. Ils sont dans `apps/web/e2e`, trouvent les éléments par leur rôle et leur nom, et échouent à la moindre erreur du navigateur ou si la page dépasse de l'écran. Lance-les quand tu changes un écran : les contrôles de GitHub le font aussi.
 
@@ -75,7 +76,7 @@ L'API Laravel va dans `apps/api`. Le contrat fait foi, et `tools/mock-api.mjs` m
 
 ## Côté légal
 
-- **Tu gardes tes droits d'auteur.** Ta contribution est publiée sous la licence du dossier qu'elle touche : MIT pour `apps/vscode`, `apps/browser`, `apps/jetbrains`, `packages/core` et `packages/contract`, AGPL-3.0 pour le reste.
+- **Tu gardes tes droits d'auteur.** Ta contribution est publiée sous la licence du dossier qu'elle touche : MIT pour `apps/vscode`, `apps/browser`, `apps/jetbrains`, `apps/neovim`, `packages/core` et `packages/contract`, AGPL-3.0 pour le reste.
 - **Tu certifies son origine.** En ouvrant une pull request, tu acceptes le [Developer Certificate of Origin](DCO) : tu as écrit ce travail, ou tu as le droit de le donner sous cette licence. Si ton employeur possède ce que tu écris, demande-lui d'abord son accord.
 - **Dis d'où vient le reste.** Cite le code, l'image, la police ou le texte qui n'est pas de toi, avec sa source et sa licence. Rien sans licence claire.
 - **Tu réponds de chaque ligne**, quels que soient tes outils. Tu dois pouvoir l'expliquer.
