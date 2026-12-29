@@ -43,6 +43,12 @@ Composants : `PageHeader`, `Panel`, `Stat`, `Loaded` dans `components/ui.tsx`, e
 
 Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vides donnent l'étape suivante. Les données de démonstration sont signalées.
 
+## Extension de navigateur
+
+- Fenêtre de 360 px : le temps du jour, la journée sur une règle, puis un interrupteur pour le site affiché.
+- Réglages : serveur, sites mesurés, ce qui part, derniers envois mot pour mot.
+- Mêmes couleurs que le site, composants HeroUI v3. Un point orange sur l'icône quand le site est mesuré.
+
 ## Langues
 
 - Français et anglais. Le français est écrit dans le code, l'anglais dans `english.ts`.

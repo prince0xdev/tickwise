@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { inspect, link, readSettings, settingsPath, unlink } from '../src/claude-settings.ts';
-import { approvalUrl, isInsecure, normalizeServer } from '../src/server.ts';
+import { approvalUrl, isInsecure, normalizeServer } from '@tickwise/core';
 import { cleanLayout, parseMessage, WIDGETS } from '../src/view.ts';
 import { page } from '../src/webview/page.ts';
 

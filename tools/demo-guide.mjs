@@ -24,6 +24,10 @@ ${line}
     2. pnpm demo:vscode
     ${connect}
 
+  L'EXTENSION DE NAVIGATEUR
+    1. pnpm demo:browser, puis suis les étapes affichées
+    2. Clique sur l'icône Tickwise, puis « Essayer la démo »
+
   LE SERVEUR DE TEST
     Adresse        ${apiUrl}
     Clé API        ${key}
@@ -53,6 +57,10 @@ ${line}
     1. Keep this terminal open and open a second one
     2. pnpm demo:vscode
     ${connect}
+
+  THE BROWSER EXTENSION
+    1. pnpm demo:browser, then follow the steps it shows
+    2. Click the Tickwise icon, then "Try the demo"
 
   THE TEST SERVER
     Address        ${apiUrl}

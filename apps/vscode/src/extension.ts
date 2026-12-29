@@ -3,15 +3,13 @@ import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
 import * as vscode from 'vscode';
 import {
-  addDays, addEnglish, ApiError, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, type GoalInput, localeTag, pickLocale, type Privacy, readLocaleFrom, type Settings, t, TickwiseClient, totalSeconds, words,
+  addDays, addEnglish, ApiError, approvalUrl, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, type GoalInput, isInsecure, localeTag, maskEntry, normalizeServer, pickLocale, type Privacy, readLocaleFrom, Sender, type SentBatch, type Settings, t, TickwiseClient, totalSeconds, words,
 } from '@tickwise/core';
 import { inspect, link, readSettings, settingsPath, unlink } from './claude-settings.ts';
 import { ENGLISH } from './english.ts';
 import { findGit, relativeEntity, type GitInfo } from './git.ts';
 import { LineCounter } from './lines.ts';
 import { Queue } from './queue.ts';
-import { maskEntry, Sender, type SentBatch } from './sender.ts';
-import { approvalUrl, isInsecure, normalizeServer } from './server.ts';
 import { categoryOf, Tracker, type Activity } from './tracker.ts';
 import { cleanLayout, parseMessage, type Report, type Snapshot, type Status, type ToHost, type ViewState } from './view.ts';
 import { page } from './webview/page.ts';

@@ -79,8 +79,6 @@ export const ENGLISH: Record<string, string> = {
   'Blade': 'Blade',
   'Vue': 'Vue',
   'Texte': 'Text',
-  'L’adresse d’approbation du serveur est invalide.': 'The server’s approval address isn’t valid.',
-  'Le serveur n’a confirmé aucun envoi.': 'The server didn’t confirm any upload.',
   'Aujourd’hui': 'Today',
   'Projet en cours': 'Current project',
   'Agents IA': 'AI agents',

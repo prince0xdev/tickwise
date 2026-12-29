@@ -1043,4 +1043,11 @@ export const ENGLISH: Record<string, string> = {
   'et à': 'and',
   'ne partage rien': 'shares nothing',
   'contient': 'contains',
+  'Ce code est inconnu ou a expiré. Relance la connexion depuis l’extension.': 'This code is unknown or has expired. Start again from the extension.',
+  'Ton navigateur est connecté': 'Your browser is connected',
+  'Tu peux fermer cette page. L’extension mesure les sites que tu as choisis.': 'You can close this page. The extension measures the sites you chose.',
+  'Connecter ce navigateur': 'Connect this browser',
+  'Clique sur l’icône Tickwise de ton navigateur. Vérifie que le code affiché est bien le même ici.': 'Click the Tickwise icon in your browser. Check that the code shown is the same here.',
+  'Code affiché par l’extension': 'Code shown by the extension',
+  'Cette extension pourra envoyer ton activité et lire tes statistiques. N’approuve pas un code que tu n’as pas demandé.': 'This extension will be able to send your activity and read your statistics. Don’t approve a code you didn’t ask for.',
 };
