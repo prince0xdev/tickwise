@@ -1,100 +1,93 @@
 'use client';
 
-import Link from 'next/link';
-import { DEMO_NOW, formatDay, formatDuration, formatUsd } from '@tickwise/core';
+import { Banknote, Bot, CalendarCheck2, Timer } from 'lucide-react';
+import { addDays, DEMO_NOW, formatClock, formatDay, formatDuration, formatUsd } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
 import { usePeriod } from '@/lib/use-period';
-import { GoalRow } from '../goal';
+import { change } from '@/lib/view';
+import { ActivityChart, DayDial, Donut, Legend, MonthHeat, Spark, TimeTable } from '../charts';
+import { GoalLine } from '../goal';
 import { useSource } from '../providers';
-import { Ribbons, Strip } from '../ribbons';
-import { Ruler } from '../ruler';
 import { useTimeZone } from '../shell';
-import { Empty, LinkButton, Loaded, Mark, PeriodTabs } from '../ui';
+import { Empty, LinkButton, Loaded, MoreLink, PageHeader, Panel, PeriodTabs, Stat, TOOL_NAMES } from '../ui';
+
+const AGAINST = { jour: 'par rapport à hier', semaine: 'par rapport aux 7 jours d’avant', mois: '' } as const;
 
 export function Home() {
   const { demo } = useSource();
   const zone = useTimeZone();
   const { key, period, interval, setKey } = usePeriod();
   const state = useData(`home-${period.from}-${period.to}`, async (source) => {
-    const [summary, timeline, projects, languages, costs, goals, today] = await Promise.all([
+    const month = { from: addDays(period.to, -29), to: period.to };
+    const [summary, timeline, projects, languages, costs, goals, today, days, spent, sessions] = await Promise.all([
       source.summary(period), source.timeline(period, interval), source.breakdown(period, 'project'), source.breakdown(period, 'language'),
-      source.aiCosts(period, 'tool'), source.goals(), source.today(),
+      source.aiCosts(period, 'tool'), source.goals(), source.today(), source.timeline(month, 'day'), source.aiCosts(month, 'day'), source.sessions({ from: period.to, to: period.to }),
     ]);
-    return { key, interval, summary, timeline, projects: projects.items, languages: languages.items, costs, goals, today };
+    return { key, interval, summary, timeline, projects: projects.items, languages: languages.items, costs, goals, today, days: days.points, spent: spent.items, sessions };
   });
+  const long = { day: 'numeric', month: 'long' } as const;
 
   return (
     <>
-      <div className="page flex flex-wrap items-center justify-between gap-4 pt-10">
-        <h1 className="text-xl font-bold tracking-normal first-letter:uppercase sm:text-2xl">
-          {key === 'jour' ? formatDay(period.to) : `Du ${formatDay(period.from, { day: 'numeric', month: 'long' })} au ${formatDay(period.to, { day: 'numeric', month: 'long' })}`}
-        </h1>
-        <PeriodTabs value={key} onChange={setKey} />
-      </div>
+      <PageHeader title={key === 'jour' ? formatDay(period.to) : `${formatDay(period.from, long)} au ${formatDay(period.to, long)}`} action={<PeriodTabs value={key} onChange={setKey} />} />
       <Loaded state={state}>
-        {({ summary, timeline, projects, languages, costs, goals, today, ...shown }) => {
-          const { totals } = summary;
+        {({ summary, timeline, projects, languages, costs, goals, today, days, spent, sessions, ...shown }) => {
+          const { totals, previous } = summary;
           if (!totals.human_seconds && !totals.agent_seconds) {
             return (
-              <div className="page pb-24">
-                <Empty title={projects.length || today.projects.length ? 'Rien sur cette période.' : 'Ta règle est encore vide.'} action={<LinkButton href="/appareil">Connecter VS Code</LinkButton>}>
+              <Panel>
+                <Empty title={projects.length || today.projects.length ? 'Rien sur cette période.' : 'Ton tableau de bord est prêt.'} action={<LinkButton href="/appareil">Connecter VS Code</LinkButton>}>
                   Installe l’extension VS Code, connecte-la, puis ouvre un fichier. Ton temps apparaît ici en moins d’une minute.
                 </Empty>
-              </div>
+              </Panel>
             );
           }
-          const gap = totals.human_seconds - today.average_human_seconds;
+          const now = demo ? DEMO_NOW : new Date().toISOString();
+          const recent = days.slice(-14);
+          const against = previous ? AGAINST[shown.key] : undefined;
           return (
-            <div key={shown.key}>
-              <section aria-label="Temps de la période" className="page grid items-end gap-x-12 gap-y-6 pt-8 lg:grid-cols-[auto_1fr]">
-                <div>
-                  <p className={`figure ${formatDuration(totals.human_seconds).length > 6 ? 'text-[clamp(4.25rem,15vw,14rem)]' : 'text-[clamp(5rem,19vw,17rem)]'}`}>{formatDuration(totals.human_seconds)}</p>
-                  <p className="mt-5 max-w-[44ch] text-lg sm:text-xl">
-                    <Mark who="human" /> de code.{' '}
-                    {shown.key === 'jour'
-                      ? <>{formatDuration(Math.abs(gap))} {gap >= 0 ? 'de plus' : 'de moins'} que ta moyenne des 7 derniers jours.</>
-                      : <>En moyenne {formatDuration(summary.daily_average_seconds)} par jour actif{summary.best_day && <>, avec un pic le {formatDay(summary.best_day, { weekday: 'long', day: 'numeric', month: 'long' })}</>}.</>}
-                  </p>
-                </div>
-                <div className="lg:justify-self-end lg:text-right">
-                  <p className="figure text-[clamp(2.75rem,6.5vw,6rem)] text-agent">{formatDuration(totals.agent_seconds)}</p>
-                  <p className="mt-4 text-lg"><Mark who="agent" /> d’agents, pour environ <span className="mono font-bold">{formatUsd(totals.ai_cost_usd)}</span></p>
-                </div>
-              </section>
-
-              <div className="pt-2"><Ruler points={timeline.points} interval={shown.interval} timeZone={zone} now={shown.key === 'jour' ? (demo ? DEMO_NOW : new Date().toISOString()) : undefined} /></div>
-
-              <section aria-labelledby="projets" className="bg-white">
-                <div className="page py-16 lg:py-24">
-                  <div className="mb-10 flex items-baseline justify-between gap-6"><h2 id="projets" className="title">Projets</h2><Link href="/app/projets" className="font-semibold underline underline-offset-4">Tous les projets</Link></div>
-                  <Ribbons rows={projects.slice(0, 4)} href={(id) => `/app/projets/${id}`} />
-                </div>
-              </section>
-
-              <div className="grid lg:grid-cols-[1.25fr_1fr]">
-                <section aria-labelledby="objectifs" className="half-start bg-peach py-16 lg:py-20">
-                  <div className="mb-10 flex items-baseline justify-between gap-6"><h2 id="objectifs" className="title">Objectifs</h2><Link href="/app/objectifs" className="font-semibold underline underline-offset-4">Gérer</Link></div>
-                  {goals.length ? <div className="grid gap-10">{goals.slice(0, 3).map((goal) => <GoalRow key={goal.id} goal={goal} />)}</div> : <p className="text-lg">Aucun objectif. <Link href="/app/objectifs" className="font-semibold underline underline-offset-4">Fixe le premier</Link>.</p>}
-                </section>
-                <section aria-labelledby="agents" className="half-end bg-glacier py-16 lg:py-20">
-                  <div className="mb-10 flex items-baseline justify-between gap-6"><h2 id="agents" className="title">Agents</h2><Link href="/app/agents" className="font-semibold underline underline-offset-4">Détail</Link></div>
-                  <p className="figure text-[clamp(3.5rem,8vw,6.5rem)]">{formatUsd(costs.total_usd)}</p>
-                  <p className="mt-7">Estimation à partir des tokens, pas une facture.{today.active_ai_sessions > 0 && <strong> {today.active_ai_sessions} session{today.active_ai_sessions > 1 ? 's' : ''} en cours.</strong>}</p>
-                  <dl className="mt-10 grid gap-4">
-                    {costs.items.map((item, index) => (
-                      <div key={item.key} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
-                        <dt className="font-semibold">{item.label}</dt><dd className="mono">{formatUsd(item.cost_usd)}</dd>
-                        <span aria-hidden="true" className="tape col-span-2 h-3 bg-agent" style={{ width: `${costs.total_usd ? (item.cost_usd / costs.total_usd) * 100 : 0}%`, '--i': index } as React.CSSProperties} />
-                      </div>
-                    ))}
-                  </dl>
-                </section>
+            <div key={shown.key} className="grid gap-4 lg:gap-5">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5 xl:grid-cols-4">
+                <Stat index={0} label="Ton temps de code" icon={<Timer size={18} aria-hidden="true" />} value={formatDuration(totals.human_seconds)} delta={change(totals.human_seconds, previous?.human_seconds)} note={against ?? 'sur 30 jours'} chart={<Spark tone="human" values={recent.map((day) => day.human_seconds)} />} />
+                <Stat index={1} label="Temps des agents" icon={<Bot size={18} aria-hidden="true" />} value={formatDuration(totals.agent_seconds)} delta={change(totals.agent_seconds, previous?.agent_seconds)} note={against ?? `${formatDuration(totals.agent_wall_seconds)} au calendrier`} chart={<Spark tone="agent" values={recent.map((day) => day.agent_seconds)} />} />
+                <Stat index={2} label="Coût IA estimé" icon={<Banknote size={18} aria-hidden="true" />} value={formatUsd(totals.ai_cost_usd)} delta={change(totals.ai_cost_usd, previous?.ai_cost_usd)} note="calculé avec les tokens, pas une facture" chart={<Spark tone="agent" values={spent.slice(-14).map((item) => item.cost_usd)} />} />
+                {shown.key === 'jour'
+                  ? <Stat index={3} label="Ta moyenne sur 7 jours" icon={<CalendarCheck2 size={18} aria-hidden="true" />} value={formatDuration(today.average_human_seconds)} note={`${formatDuration(Math.abs(totals.human_seconds - today.average_human_seconds))} de ${totals.human_seconds >= today.average_human_seconds ? 'plus' : 'moins'} aujourd’hui`} chart={<Spark tone="human" values={days.slice(-7).map((day) => day.human_seconds)} />} />
+                  : <Stat index={3} label="Moyenne par jour actif" icon={<CalendarCheck2 size={18} aria-hidden="true" />} value={formatDuration(summary.daily_average_seconds)} note={`${summary.active_days} jours actifs${summary.best_day ? `, record le ${formatDay(summary.best_day, long)}` : ''}`} chart={<Spark tone="human" values={timeline.points.map((day) => day.human_seconds)} />} />}
               </div>
 
-              <section aria-labelledby="langages" className="page py-16 lg:py-24">
-                <h2 id="langages" className="title mb-10">Langages</h2>
-                <Strip rows={languages} />
-              </section>
+              <div className="grid gap-4 lg:gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
+                <Panel index={4} title="Activité" hint={shown.key === 'jour' ? 'Minutes de travail par quart d’heure' : 'Heures de travail par jour'} action={<Legend />}>
+                  <ActivityChart points={timeline.points} interval={shown.interval} timeZone={zone} now={shown.key === 'jour' ? now : undefined} />
+                </Panel>
+                {shown.key === 'jour'
+                  ? <Panel index={5} title="Ta journée sur 24 h"><DayDial points={timeline.points} timeZone={zone} now={now} value={formatDuration(totals.human_seconds)} /><p className="mt-4 text-center text-sm text-muted">L’aiguille marque {formatClock(now, zone)}. Minuit est en haut.</p></Panel>
+                  : <Panel index={5} title="30 derniers jours"><MonthHeat points={days} /></Panel>}
+              </div>
+
+              <div className="grid gap-4 lg:gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
+                <Panel index={6} title="Projets" action={<MoreLink href="/app/projets">Tous les projets</MoreLink>}><TimeTable first="Projet" rows={projects.slice(0, 5)} href={(id) => `/app/projets/${id}`} /></Panel>
+                <Panel index={7} title="Langages"><Donut rows={languages} unit="de code" /></Panel>
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+                <Panel index={8} title="Objectifs" action={<MoreLink href="/app/objectifs">Gérer</MoreLink>}>
+                  {goals.length ? <div className="divide-y divide-border">{goals.slice(0, 3).map((goal) => <GoalLine key={goal.id} goal={goal} />)}</div> : <Empty title="Aucun objectif." action={<LinkButton href="/app/objectifs" variant="outline">Fixer le premier</LinkButton>}>Vise un temps de code ou un coût à ne pas dépasser.</Empty>}
+                </Panel>
+                <Panel index={9} title="Agents aujourd’hui" action={<MoreLink href="/app/agents">Coûts et sessions</MoreLink>}>
+                  {sessions.length ? (
+                    <ul className="divide-y divide-border">
+                      {sessions.slice(0, 4).map((session) => (
+                        <li key={session.id} className="flex items-center gap-3.5 py-3 first:pt-0 last:pb-0">
+                          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-glacier"><Bot size={19} aria-hidden="true" /></span>
+                          <div className="min-w-0 flex-1"><p className="flex items-center gap-2 font-semibold">{TOOL_NAMES[session.tool]}{session.status === 'active' && <span className="flex items-center gap-1.5 text-sm font-medium text-muted"><span aria-hidden="true" className="pulse size-2 rounded-full bg-agent" />en cours</span>}</p><p className="truncate text-sm text-muted">{session.project ?? 'Projet masqué'}, {formatClock(session.started_at, zone)}{session.ended_at && ` à ${formatClock(session.ended_at, zone)}`}</p></div>
+                          <p className="text-right"><strong className="font-semibold">{formatUsd(session.cost_usd)}</strong><span className="block text-sm text-muted">{session.lines_changed} lignes</span></p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="text-muted">Aucune session d’agent aujourd’hui.{costs.total_usd > 0 && ` ${formatUsd(costs.total_usd)} sur la période.`}</p>}
+                </Panel>
+              </div>
             </div>
           );
         }}

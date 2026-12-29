@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Button, buttonVariants, Card, Meter, Skeleton, Switch, Tabs, toast } from '@heroui/react';
-import { formatPercent, type GoalMetric } from '@tickwise/core';
+import { formatPercent, type AiTool, type GoalMetric } from '@tickwise/core';
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import { PERIODS, type PeriodKey } from '@/lib/use-period';
 
@@ -15,6 +15,8 @@ type LinkButtonProps = ComponentProps<typeof Link> & { variant?: 'primary' | 'se
 export function LinkButton({ variant = 'primary', size = 'md', className = '', ...props }: LinkButtonProps) {
   return <Link {...props} className={`${buttonVariants({ variant, size })} ${className}`} />;
 }
+
+export const TOOL_NAMES: Record<AiTool, string> = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor', copilot: 'Copilot', other: 'Autre agent' };
 
 /** Repère de couleur : trait fin orange pour toi, curseur large bleu pour les agents, comme dans le logo. */
 export function Mark({ who }: { who: 'human' | 'agent' | 'unknown' }) {
@@ -62,7 +64,7 @@ export function Stat({ label, value, note, delta, icon, chart, index = 0 }: { la
   return (
     <Panel index={index} className="flex flex-col">
       <p className="flex items-center gap-2 text-[0.9375rem] font-medium">{icon}{label}</p>
-      <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1"><strong className="whitespace-nowrap text-[2rem] font-extrabold leading-none tracking-[-0.035em]">{value}</strong>{delta && <span className="rounded-full bg-default px-2 py-0.5 text-sm font-semibold tabular-nums">{delta.text}</span>}</p>
+      <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1"><strong className="whitespace-nowrap text-[1.625rem] font-extrabold leading-none tracking-[-0.035em] sm:text-[2rem]">{value}</strong>{delta && <span className="rounded-full bg-default px-2 py-0.5 text-sm font-semibold">{delta.text}</span>}</p>
       {note && <p className="mt-2 text-sm text-muted">{note}</p>}
       {chart && <div className="mt-auto pt-4">{chart}</div>}
     </Panel>

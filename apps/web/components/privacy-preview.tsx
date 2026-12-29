@@ -7,8 +7,8 @@ const NAMES: Record<string, string> = { entity: 'Fichier', project: 'Projet', br
 export function PrivacyPreview({ privacy }: { privacy: Privacy }) {
   const lines = previewPrivacy(privacy);
   return (
-    <div className="bg-white p-6 sm:p-8" aria-live="polite">
-      <h3 className="text-xl">Ce qui part de ta machine</h3>
+    <div className="panel" aria-live="polite">
+      <h3 className="text-lg">Ce qui part de ta machine</h3>
       {lines ? (
         <dl className="mt-5">
           {lines.map(({ key, before, after }) => (
@@ -16,7 +16,7 @@ export function PrivacyPreview({ privacy }: { privacy: Privacy }) {
               <dt className="text-muted">{NAMES[key]}</dt>
               <dd className="mono min-w-0 [overflow-wrap:anywhere]">
                 {after !== before && <span className="block text-muted line-through"><span className="sr-only">Avant masquage : </span>{before}</span>}
-                <span className={after !== before ? 'bg-peach box-decoration-clone px-1.5 py-0.5 font-bold' : ''}>{after ?? 'non envoyée'}</span>
+                <span className={after !== before ? 'rounded-md bg-peach box-decoration-clone px-1.5 py-0.5 font-bold' : ''}>{after ?? 'non envoyée'}</span>
               </dd>
             </div>
           ))}

@@ -43,7 +43,7 @@ export function ActivityChart({ points, interval, timeZone, now }: { points: Tim
 
   return (
     <div className="grid select-none grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2">
-      <div aria-hidden="true" className="relative h-60 text-right text-xs tabular-nums text-muted sm:h-72">
+      <div aria-hidden="true" className="relative h-60 text-right text-xs text-muted sm:h-72">
         {[1, 2 / 3, 1 / 3].map((level) => <span key={level} className="absolute right-0 -translate-y-1/2" style={{ top: `${(1 - level) * 100}%` }}>{interval === '15m' ? `${Math.round(15 * level)} min` : `${Math.round((top / 3600) * level * 10) / 10} h`.replace('.', ',')}</span>)}
       </div>
       <div
@@ -67,8 +67,8 @@ export function ActivityChart({ points, interval, timeZone, now }: { points: Tim
           {chosen !== null && (
             <div className="pointer-events-none absolute -top-3 z-10 w-max -translate-x-1/2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm shadow-lg" style={{ left: `clamp(5.5rem, ${center}%, calc(100% - 5.5rem))` }}>
               <p className="font-semibold first-letter:uppercase">{pointLabel(point, interval, timeZone)}</p>
-              <p className="mt-1 flex items-center gap-2"><Mark who="human" />Toi<span className="ml-auto pl-5 font-bold tabular-nums">{formatDuration(point.human_seconds)}</span></p>
-              <p className="flex items-center gap-2"><Mark who="agent" />Agents<span className="ml-auto pl-5 font-bold tabular-nums">{formatDuration(point.agent_seconds)}</span></p>
+              <p className="mt-1 flex items-center gap-2"><Mark who="human" />Toi<span className="ml-auto pl-5 font-bold">{formatDuration(point.human_seconds)}</span></p>
+              <p className="flex items-center gap-2"><Mark who="agent" />Agents<span className="ml-auto pl-5 font-bold">{formatDuration(point.agent_seconds)}</span></p>
             </div>
           )}
         </div>
@@ -79,7 +79,7 @@ export function ActivityChart({ points, interval, timeZone, now }: { points: Tim
             return (
               <div key={item.start} className="absolute inset-y-0" style={{ left: `${(position / count) * 100}%`, width: `${100 / count}%` }}>
                 {position > 0 && <span className={`absolute left-0 top-0 w-px bg-foreground ${label ? 'h-4' : 'h-2'}`} />}
-                {label && <span className={`absolute bottom-1 left-1.5 whitespace-nowrap text-[0.8125rem] font-bold ${crowded ? 'max-sm:hidden' : ''} ${count < 10 ? 'max-sm:left-1 max-sm:text-[0.6875rem]' : ''}`}>{label}</span>}
+                {label && <span className={`absolute bottom-1 left-1.5 whitespace-nowrap text-[0.8125rem] font-bold ${crowded ? 'max-sm:hidden' : ''} ${count < 10 ? '' : ''}`}>{count < 10 ? <>{label.split(' ')[0]}<span className="max-sm:hidden"> {label.split(' ').slice(1).join(' ')}</span></> : label}</span>}
               </div>
             );
           })}
@@ -131,7 +131,7 @@ export function MonthHeat({ points }: { points: TimelinePoint[] }) {
           return <li key={point.start} onPointerEnter={() => setHover(point)} className="arrive h-8 rounded-md transition-transform hover:scale-110" style={{ background: HEAT[level], ...step(index / 3) }}><span className="sr-only">{formatDay(point.start)} : {speakDuration(point.human_seconds)}</span></li>;
         })}
       </ul>
-      <p className="mt-4 flex items-baseline justify-between gap-3 text-sm"><span className="text-muted">{hover ? formatDay(shown.start) : `Le plus long, ${formatDay(shown.start, { weekday: 'short', day: 'numeric', month: 'short' })}`}</span><strong className="tabular-nums">{formatDuration(shown.human_seconds)}</strong></p>
+      <p className="mt-4 flex items-baseline justify-between gap-3 text-sm"><span className="text-muted">{hover ? formatDay(shown.start) : `Le plus long, ${formatDay(shown.start, { weekday: 'short', day: 'numeric', month: 'short' })}`}</span><strong className="">{formatDuration(shown.human_seconds)}</strong></p>
     </div>
   );
 }
@@ -150,9 +150,9 @@ export function Spark({ values, tone }: { values: number[]; tone: 'human' | 'age
   }).join('');
   const color = tone === 'human' ? 'var(--human)' : 'var(--agent)';
   return (
-    <svg aria-hidden="true" viewBox="0 0 100 30" preserveAspectRatio="none" className="block h-11 w-full overflow-visible">
+    <svg aria-hidden="true" viewBox="0 0 100 30" preserveAspectRatio="none" className="reveal block h-11 w-full overflow-visible">
       <defs><linearGradient id={id} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={color} stopOpacity="0.22" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
-      <path d={`${line}L100 30L0 30Z`} fill={`url(#${id})`} /><path d={line} pathLength={1} className="draw" fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+      <path d={`${line}L100 30L0 30Z`} fill={`url(#${id})`} /><path d={line} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
     </svg>
   );
 }
@@ -182,7 +182,7 @@ export function Donut({ rows, unit }: { rows: BreakdownItem[]; unit: string }) {
         <g transform="rotate(90 60 60)"><text x="60" y="61" textAnchor="middle" fontSize="15" fontWeight="800" letterSpacing="-0.4" fill="var(--foreground)">{focus ? formatPercent(focus.seconds / total) : formatDuration(total)}</text><text x="60" y="74" textAnchor="middle" fontSize="8.5" fill="var(--muted)">{focus ? focus.label : unit}</text></g>
       </svg>
       <dl className="grid gap-2.5 text-[0.9375rem]">
-        {slices.map((slice, index) => <div key={slice.label} onPointerEnter={() => setHover(index)} className="flex items-center gap-2.5"><span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: SLICES[index] }} /><dt className="truncate">{slice.label}</dt><dd className="ml-auto whitespace-nowrap tabular-nums"><strong className="font-semibold">{formatDuration(slice.seconds)}</strong><span className="ml-2 inline-block w-10 text-right text-muted">{formatPercent(slice.seconds / total)}</span></dd></div>)}
+        {slices.map((slice, index) => <div key={slice.label} onPointerEnter={() => setHover(index)} className="flex items-center gap-2.5"><span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: SLICES[index] }} /><dt className="truncate">{slice.label}</dt><dd className="ml-auto whitespace-nowrap"><strong className="font-semibold">{formatDuration(slice.seconds)}</strong><span className="ml-2 inline-block w-10 text-right text-muted">{formatPercent(slice.seconds / total)}</span></dd></div>)}
       </dl>
     </div>
   );
@@ -202,7 +202,7 @@ export function TimeTable({ rows, first, href, human = 'Toi', note }: { rows: Ro
             <th scope="row" className="truncate pr-3 font-semibold" title={row.label}>{href ? <Link href={href(row.key)} className="underline-offset-4 after:absolute after:inset-0 group-hover:underline">{row.label}</Link> : row.label}</th>
             <td aria-hidden="true" className="pr-8 max-sm:hidden"><span className="tape block h-2.5 rounded-full bg-human" style={{ width: `${(row.human_seconds / top) * 100}%`, ...step(index) }} /><span className="tape mt-1 block h-1.5 rounded-full bg-agent" style={{ width: `${(row.agent_seconds / top) * 100}%`, ...step(index + 1) }} /></td>
             {note && <td className="truncate text-muted max-md:hidden">{row.note}</td>}
-            <td className="whitespace-nowrap text-right font-semibold tabular-nums">{formatDuration(row.human_seconds)}</td><td className="whitespace-nowrap text-right tabular-nums text-muted">{formatDuration(row.agent_seconds)}</td>
+            <td className="whitespace-nowrap text-right font-semibold">{formatDuration(row.human_seconds)}</td><td className="whitespace-nowrap text-right text-muted">{formatDuration(row.agent_seconds)}</td>
           </tr>
         ))}
       </tbody>

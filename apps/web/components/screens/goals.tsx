@@ -2,12 +2,13 @@
 
 import { useState, type FormEvent } from 'react';
 import { AlertDialog, Button, Input, Label, ListBox, Modal, NumberField, Select, TextField } from '@heroui/react';
+import { Plus, Trash2 } from 'lucide-react';
 import type { GoalInput, GoalMetric } from '@tickwise/core';
 import type { GoalWithProgress } from '@/lib/source';
 import { useData } from '@/lib/use-data';
-import { GoalRow } from '../goal';
+import { GoalCard } from '../goal';
 import { useSource } from '../providers';
-import { attempt, Empty, Loaded } from '../ui';
+import { attempt, Empty, Loaded, PageHeader, Panel } from '../ui';
 
 const METRICS: Record<GoalMetric, string> = { human_time: 'Mon temps de code', agent_time: 'Temps des agents', ai_cost: 'Coût des agents' };
 const PERIODS: Record<GoalInput['period'], string> = { day: 'Par jour', week: 'Par semaine', month: 'Par mois' };
@@ -25,20 +26,16 @@ export function Goals() {
   };
 
   return (
-    <div>
-      <div className="page flex flex-wrap items-end justify-between gap-6 pb-10 pt-12 lg:pt-16">
-        <h1 className="text-[clamp(3.25rem,10vw,8rem)] tracking-[-0.05em]">Objectifs</h1>
-        <Button size="lg" className="bg-foreground text-background" onPress={() => setCreating(true)}>Nouvel objectif</Button>
-      </div>
-      <div className="page min-h-[60vh] bg-peach py-14 lg:py-20">
-        <Loaded state={state}>
-          {(goals) => goals.length ? (
-            <div className="grid gap-16">
-              {goals.map((goal) => <GoalRow key={goal.id} goal={goal} large action={<Button variant="ghost" onPress={() => setRemoving(goal)} aria-label={`Supprimer ${goal.title}`}>Supprimer</Button>} />)}
-            </div>
-          ) : <Empty title="Aucun objectif." action={<Button className="bg-foreground text-background" onPress={() => setCreating(true)}>Fixer le premier</Button>}>Vise un temps de code, un temps d’agent ou un coût à ne pas dépasser.</Empty>}
-        </Loaded>
-      </div>
+    <>
+      <PageHeader title="Objectifs" action={<Button onPress={() => setCreating(true)}><Plus size={18} aria-hidden="true" />Nouvel objectif</Button>}>Un temps à atteindre, ou un coût à ne pas dépasser</PageHeader>
+      <Loaded state={state}>
+        {(goals) => goals.length ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+            {goals.map((goal, index) => <Panel key={goal.id} index={index}><GoalCard goal={goal} action={<Button isIconOnly variant="ghost" size="sm" className="-mr-2 -mt-1 text-muted" onPress={() => setRemoving(goal)} aria-label={`Supprimer ${goal.title}`}><Trash2 size={17} aria-hidden="true" /></Button>} /></Panel>)}
+            <button type="button" onClick={() => setCreating(true)} className="grid min-h-48 cursor-pointer place-content-center justify-items-center gap-2 rounded-[1.125rem] border-2 border-dashed border-border font-semibold text-muted transition-colors hover:border-human hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground"><Plus size={22} aria-hidden="true" />Ajouter un objectif</button>
+          </div>
+        ) : <Panel><Empty title="Aucun objectif." action={<Button onPress={() => setCreating(true)}>Fixer le premier</Button>}>Vise un temps de code, un temps d’agent ou un coût à ne pas dépasser.</Empty></Panel>}
+      </Loaded>
       <Modal>
         <Modal.Backdrop isOpen={creating} onOpenChange={setCreating}>
           <Modal.Container size="md"><Modal.Dialog>{creating && <GoalForm close={() => setCreating(false)} onCreated={state.reload} />}</Modal.Dialog></Modal.Container>
@@ -55,7 +52,7 @@ export function Goals() {
           </AlertDialog.Container>
         </AlertDialog.Backdrop>
       </AlertDialog>
-    </div>
+    </>
   );
 }
 

@@ -1,27 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import { Checkbox, CheckboxGroup, Label } from '@heroui/react';
+import { Avatar, Checkbox, CheckboxGroup, Label } from '@heroui/react';
 import { formatDuration, formatPercent, formatUsd, type Consent } from '@tickwise/core';
 import type { TeamView } from '@/lib/source';
 import { useData } from '@/lib/use-data';
 import { usePeriod } from '@/lib/use-period';
 import { useSource } from '../providers';
-import { Ribbons } from '../ribbons';
-import { attempt, Empty, Gauge, Loaded, Mark, PeriodTabs, Toggle } from '../ui';
+import { Spark, TimeTable } from '../charts';
+import { attempt, Empty, Gauge, Loaded, Mark, PageHeader, Panel, PeriodTabs, Stat, Toggle } from '../ui';
 
 export function TeamScreen() {
   const { key, period, setKey } = usePeriod('semaine');
   const state = useData(`team-${period.from}-${period.to}`, (source) => source.team(period));
   return (
     <>
-      <div className="page flex flex-wrap items-end justify-between gap-6 pb-10 pt-12 lg:pt-16">
-        <h1 className="text-[clamp(3.25rem,10vw,8rem)] tracking-[-0.05em]">{state.data?.team.name ?? 'Équipe'}</h1>
-        <PeriodTabs value={key} onChange={setKey} />
-      </div>
-      <div className={state.data ? '' : 'page pb-20'}>
-        <Loaded state={state}>{(view) => view ? <View view={view} /> : <Empty title="Tu n’as pas encore d’équipe.">Une équipe partage le temps de certains projets et un budget IA. Tu choisis toujours ce que tu partages.</Empty>}</Loaded>
-      </div>
+      <PageHeader title={state.data?.team.name ?? 'Équipe'} action={<PeriodTabs value={key} onChange={setKey} />}>{state.data ? `${state.data.team.members} personnes. Chacun choisit ce qu’il partage.` : undefined}</PageHeader>
+      <Loaded state={state}>{(view) => view ? <View view={view} /> : <Panel><Empty title="Tu n’as pas encore d’équipe.">Une équipe partage le temps de certains projets et un budget IA. Tu choisis toujours ce que tu partages.</Empty></Panel>}</Loaded>
     </>
   );
 }
@@ -29,41 +24,30 @@ export function TeamScreen() {
 function View({ view: { team, stats, budget, consent } }: { view: TeamView }) {
   const crossed = budget.alert_thresholds.filter((threshold) => budget.ratio * 100 >= threshold).at(-1);
   return (
-    <>
-      {stats && (
-        <section aria-labelledby="temps" className="bg-white">
-          <div className="page grid gap-14 py-14 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:py-20">
-            <div>
-              <h2 id="temps" className="title">Temps partagé</h2>
-              <p className="figure mt-8 text-[clamp(4rem,9vw,8rem)]">{formatDuration(stats.totals.human_seconds)}</p>
-              <p className="mt-5 text-lg"><Mark who="human" /> à {team.members} personnes</p>
-              <p className="figure mt-8 text-5xl text-agent">{formatDuration(stats.totals.agent_seconds)}</p>
-              <p className="mt-4 text-lg"><Mark who="agent" /> pour vos agents</p>
-            </div>
-            <div><h3 className="mb-6 text-xl">Projets partagés</h3><Ribbons rows={stats.projects} human="équipe" /></div>
-          </div>
-          <div className="rule-top" />
-          <div className="page py-14 lg:py-20">
-            <h3 className="text-xl">Ce que chacun partage</h3>
-            <p className="mb-8 mt-2 max-w-[60ch] text-lg text-muted">Par ordre alphabétique. Tickwise ne donne aucun score ni classement individuel.</p>
-            <dl className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
-              {[...stats.members].sort((a, b) => a.label.localeCompare(b.label, 'fr')).map((member) => (
-                <div key={member.key} className="border-t-4 border-foreground py-4"><dt className="text-xl font-extrabold">{member.label}</dt><dd className="mono mt-2 grid gap-1"><span className="flex items-center gap-2"><Mark who="human" />{formatDuration(member.human_seconds)}</span><span className="flex items-center gap-2"><Mark who="agent" />{formatDuration(member.agent_seconds)}</span></dd></div>
-              ))}
-            </dl>
-          </div>
-        </section>
-      )}
-      <section aria-labelledby="budget" className="bg-glacier">
-        <div className="page py-14 lg:py-20">
-          <h2 id="budget" className="title">Budget IA du mois</h2>
-          <div className="mb-8 mt-8 flex flex-wrap items-end justify-between gap-6"><p className="figure text-[clamp(4rem,12vw,10rem)]">{formatUsd(budget.spent_usd)}</p><p className="text-lg">sur <span className="mono font-bold">{formatUsd(budget.monthly_limit_usd)}</span>, soit {formatPercent(budget.ratio)}</p></div>
+    <div className="grid gap-4 lg:gap-5">
+      <div className="grid gap-4 lg:gap-5 xl:grid-cols-[1fr_1fr_1.6fr]">
+        {stats && <><Stat index={0} label="Temps partagé" icon={<Mark who="human" />} value={formatDuration(stats.totals.human_seconds)} note="par toute l’équipe" chart={<Spark tone="human" values={stats.timeline.points.map((point) => point.human_seconds)} />} />
+        <Stat index={1} label="Temps de vos agents" icon={<Mark who="agent" />} value={formatDuration(stats.totals.agent_seconds)} note="toutes sessions comprises" chart={<Spark tone="agent" values={stats.timeline.points.map((point) => point.agent_seconds)} />} /></>}
+        <Panel index={2} title="Budget IA du mois">
+          <p className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4"><strong className="text-[2rem] font-extrabold leading-none tracking-[-0.035em]">{formatUsd(budget.spent_usd)}</strong><span className="text-muted">sur {formatUsd(budget.monthly_limit_usd)}, soit {formatPercent(budget.ratio)}</span></p>
           <Gauge label="Budget IA du mois" ratio={budget.ratio} tone="agent" marks={budget.alert_thresholds.filter((mark) => mark < 100)} />
-          <p className="mt-4">{crossed ? <strong>Le seuil de {crossed} % est dépassé.</strong> : `Une alerte part à ${budget.alert_thresholds.join(' % et à ')} %.`} Montants estimés à partir des tokens.</p>
+          <p className="mt-4 text-sm text-muted">{crossed ? <strong className="text-danger">Le seuil de {crossed} % est dépassé.</strong> : `Une alerte part à ${budget.alert_thresholds.join(' % et à ')} %.`} Montants estimés à partir des tokens.</p>
+        </Panel>
+      </div>
+      {stats && (
+        <div className="grid items-start gap-4 lg:gap-5 xl:grid-cols-2">
+          <Panel index={3} title="Projets partagés"><TimeTable first="Projet" human="Équipe" rows={stats.projects} /></Panel>
+          <Panel index={4} title="Ce que chacun partage" hint="Par ordre alphabétique, sans score ni classement.">
+            <ul className="divide-y divide-border">
+              {[...stats.members].sort((a, b) => a.label.localeCompare(b.label, 'fr')).map((member) => (
+                <li key={member.key} className="flex items-center gap-3.5 py-3 first:pt-0 last:pb-0"><Avatar className="size-10"><Avatar.Fallback className="bg-default font-bold text-foreground">{member.label[0]}</Avatar.Fallback></Avatar><span className="flex-1 font-semibold">{member.label}</span><span className="flex items-center gap-2"><Mark who="human" />{formatDuration(member.human_seconds)}</span><span className="flex w-24 items-center justify-end gap-2"><Mark who="agent" />{formatDuration(member.agent_seconds)}</span></li>
+              ))}
+            </ul>
+          </Panel>
         </div>
-      </section>
+      )}
       <Sharing teamId={team.id} initial={consent} />
-    </>
+    </div>
   );
 }
 
@@ -78,10 +62,9 @@ function Sharing({ teamId, initial }: { teamId: string; initial: Consent }) {
     if (!await attempt(() => source.updateConsent(teamId, next))) setConsent(before);
   };
   return (
-    <section aria-labelledby="partage" className="page grid gap-12 py-14 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:py-20">
-      <div><h2 id="partage" className="title">Ce que je partage</h2><p className="mt-4 max-w-[44ch] text-lg text-muted">Rien n’est visible sans ton accord. Tu peux changer d’avis à tout moment.</p></div>
-      <div className="grid gap-10">
-        <div className="divide-y divide-border border-y border-border">
+    <Panel index={5} title="Ce que je partage" hint="Rien n’est visible sans ton accord. Tu peux changer d’avis à tout moment.">
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+        <div className="divide-y divide-border">
           <Toggle isSelected={consent.share_human_time} onChange={(value) => change({ share_human_time: value })}>Mon temps de code</Toggle>
           <Toggle isSelected={consent.share_agent_time} onChange={(value) => change({ share_agent_time: value })}>Le temps de mes agents</Toggle>
           <Toggle isSelected={consent.share_ai_cost} onChange={(value) => change({ share_ai_cost: value })}>Le coût de mes agents</Toggle>
@@ -89,12 +72,12 @@ function Sharing({ teamId, initial }: { teamId: string; initial: Consent }) {
         <Loaded state={projects}>
           {(list) => (
             <CheckboxGroup value={consent.project_ids} onChange={(ids) => change({ project_ids: ids })} className="grid gap-1">
-              <Label className="mb-2 text-lg font-bold">Sur ces projets seulement</Label>
+              <Label className="mb-1 font-semibold">Sur ces projets seulement</Label>
               {list.map((project) => <Checkbox key={project.id} value={project.id} className="m-0 py-2"><Checkbox.Content className="text-base"><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>{project.name}</Checkbox.Content></Checkbox>)}
             </CheckboxGroup>
           )}
         </Loaded>
       </div>
-    </section>
+    </Panel>
   );
 }

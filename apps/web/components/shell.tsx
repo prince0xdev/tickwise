@@ -97,7 +97,7 @@ function Sidebar({ pathname, projects }: { pathname: string; projects: { key: st
                 return (
                   <li key={item.href}>
                     <Link href={item.href} aria-current={current ? 'page' : undefined} className={`group relative flex h-10 items-center gap-3 rounded-xl px-3 text-[0.9375rem] transition-colors ${current ? 'bg-white font-bold shadow-[var(--card-shadow)]' : 'font-medium text-foreground/80 hover:bg-white/60'}`}>
-                      <span aria-hidden="true" className={`absolute left-0 w-[3px] rounded-full bg-human transition-[height] duration-300 ${current ? 'h-5' : 'h-0 group-hover:h-2'}`} />
+                      <span aria-hidden="true" className={`absolute left-1 w-[3px] rounded-full bg-human transition-[height] duration-300 ${current ? 'h-5' : 'h-0 group-hover:h-2'}`} />
                       <item.icon size={18} aria-hidden="true" strokeWidth={current ? 2.4 : 1.9} />{item.label}
                     </Link>
                   </li>
@@ -111,7 +111,7 @@ function Sidebar({ pathname, projects }: { pathname: string; projects: { key: st
             <p className="px-3 pb-1.5 text-[0.8125rem] font-medium text-muted">Aujourd’hui</p>
             <ul className="grid gap-0.5">
               {projects.map((project) => (
-                <li key={project.key}><Link href={`/app/projets/${project.key}`} className="flex h-9 items-center justify-between gap-3 rounded-xl px-3 text-[0.9375rem] hover:bg-white/60"><span className="truncate">{project.label}</span><span className="shrink-0 text-sm tabular-nums text-muted">{formatDuration(project.human_seconds)}</span></Link></li>
+                <li key={project.key}><Link href={`/app/projets/${project.key}`} className="flex h-9 items-center justify-between gap-3 rounded-xl px-3 text-[0.9375rem] hover:bg-white/60"><span className="truncate">{project.label}</span><span className="shrink-0 text-sm text-muted">{formatDuration(project.human_seconds)}</span></Link></li>
               ))}
             </ul>
           </div>
