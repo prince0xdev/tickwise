@@ -9,11 +9,13 @@
  * Il écoute seulement sur 127.0.0.1 et garde tout en mémoire. Ne pas mettre en ligne.
  */
 import { createServer } from 'node:http';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import * as core from '../packages/core/src/index.ts';
+import { ENGLISH } from './english.mjs';
 import { loadSeed, localTime, stableId } from './seed.mjs';
 
 export const ACCOUNT = { email: 'demo@tickwise.test', password: 'tickwise' };
@@ -33,8 +35,17 @@ class HttpError extends Error {
 const invalid = (detail) => new HttpError(422, 'validation_failed', detail);
 const notFound = () => new HttpError(404, 'not_found', 'Ressource introuvable.');
 
+// Chaque requête a sa langue : le site ou l'extension l'envoie dans Accept-Language.
+const spoken = new AsyncLocalStorage();
+core.addEnglish(ENGLISH);
+core.readLocaleFrom(() => spoken.getStore() ?? 'fr');
+/** Langue de l'ordinateur, pour ce qui s'affiche dans le terminal. */
+export const systemLocale = () => core.pickLocale(Intl.DateTimeFormat().resolvedOptions().locale);
+
 /** @param {{ empty?: boolean, data?: string | null, siteUrl?: string, now?: () => number }} options */
-export function createMockApi({ data = null, empty = data !== null, siteUrl = 'http://localhost:3000', now = Date.now } = {}) {
+export const createMockApi = (options = {}) => spoken.run('fr', () => build(options));
+
+function build({ data = null, empty = data !== null, siteUrl = 'http://localhost:3000', now = Date.now }) {
   const seed = data === null ? null : loadSeed(data, now());
   const state = {
     sessions: new Set(), devices: new Map(), logins: new Map([[ACCOUNT.email, ACCOUNT.password]]), resets: new Map(),
@@ -542,7 +553,7 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
       response.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
       const evidence = { tool: 'get_today', from: today(), to: today(), filters: { by: 'project' }, result: Object.fromEntries(items.map((item) => [item.label, core.formatDuration(item.human_seconds)])) };
       send('evidence', evidence);
-      const answer = `Aujourd’hui, tu as codé ${core.formatDuration(totals(today(), today()).human_seconds)}${items[0] ? `, surtout sur ${items[0].label}` : ''}. Réponse du serveur de test, sans modèle d’IA.`;
+      const answer = core.t('Aujourd’hui, tu as codé {0}{1}. Réponse du serveur de test, sans modèle d’IA.', core.formatDuration(totals(today(), today()).human_seconds), items[0] && core.t(', surtout sur {0}', items[0].label));
       for (const text of answer.split(/(?<= )/)) { send('delta', { text }); await new Promise((resolve) => setTimeout(resolve, 15)); }
       account.remember(id, body.content, answer, [evidence]);
       send('done', { message_id: randomUUID() });
@@ -596,26 +607,26 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
     if (!route) {
       const { status, value, raw: file } = account.handle(request.method, path, { query: url.searchParams, body, raw });
       response.writeHead(status, { 'Content-Type': file?.type ?? 'application/json', ...(file?.name && { 'Content-Disposition': `attachment; filename="${file.name}"` }) });
-      response.end(file ? file.body : value === undefined ? undefined : JSON.stringify(value));
+      response.end(file ? file.body : value === undefined ? undefined : JSON.stringify(value, inLanguage));
       return;
     }
     const result = await route.handler({ ...route.pattern.exec(url.pathname).groups, query: url.searchParams, body, raw, contentType, token, response });
     if (result === STREAMED) return;
     const [status, value] = Array.isArray(result) ? result : [result === undefined ? 204 : 200, result];
     response.writeHead(status, { 'Content-Type': 'application/json' });
-    response.end(value === undefined ? undefined : JSON.stringify(value));
+    response.end(value === undefined ? undefined : JSON.stringify(value, inLanguage));
   }
 
   const server = createServer((request, response) => {
-    handle(request, response).catch((error) => {
+    spoken.run(core.pickLocale(request.headers['accept-language']), () => handle(request, response).catch((error) => {
       if (response.headersSent) { response.end(); return; }
       const known = error instanceof HttpError || error instanceof core.ApiError;
       if (!known) console.error(error);
       const status = known ? error.status : 500;
-      const detail = known ? error.message : 'Erreur du serveur de test.';
+      const detail = core.t(known ? error.message : 'Erreur du serveur de test.');
       response.writeHead(status, { 'Content-Type': 'application/problem+json', ...error.headers });
       response.end(JSON.stringify({ type: 'about:blank', title: detail, status, detail, code: known ? error.code : 'internal', request_id: randomUUID() }));
-    });
+    }));
   });
 
   return {
@@ -629,6 +640,8 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
 }
 
 const TOOL_NAMES = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor' };
+/** Les exemples sont gardés en français, puis traduits à l'envoi. Un texte écrit par la personne n'est pas dans la liste : il ne change pas. */
+const inLanguage = (key, value) => (typeof value === 'string' && ['title', 'name', 'description', 'client_name', 'client_details'].includes(key) ? core.t(value) : value);
 const STREAMED = Symbol('streamed');
 const PUBLIC = /^\/(public\/|reports\/unsubscribe$)/;
 /** Routes réservées au site : une clé API ne suffit pas, comme dans le contrat. */
@@ -640,10 +653,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const empty = process.argv.includes('--vide');
   const at = process.argv.indexOf('--donnees');
   const data = at > 0 ? process.argv[at + 1] : null;
-  if (at > 0 && !existsSync(data ?? '')) { console.error('--donnees attend un dossier qui existe.'); process.exit(1); }
+  const language = systemLocale(), say = (text, ...values) => core.translate(language, text, ...values);
+  if (at > 0 && !existsSync(data ?? '')) { console.error(say('--donnees attend un dossier qui existe.')); process.exit(1); }
   const url = await createMockApi({ data, empty: empty || data !== null, siteUrl: process.env.TICKWISE_SITE_URL }).listen(Number(process.env.PORT ?? 8000));
-  console.log(`API de test : ${url}${data ? ` (données de base : ${data})` : empty ? ' (sans données d’exemple)' : ''}
-Compte : ${ACCOUNT.email} / ${ACCOUNT.password}
-Clé API : ${DEFAULT_KEY}
-Site branché dessus : TICKWISE_API_URL=${url} pnpm dev`);
+  console.log([
+    say('API de test : {0}', url) + (data ? say(' (données de base : {0})', data) : empty ? say(' (sans données d’exemple)') : ''),
+    say('Compte : {0} / {1}', ACCOUNT.email, ACCOUNT.password), say('Clé API : {0}', DEFAULT_KEY), say('Site branché dessus : {0}', `TICKWISE_API_URL=${url} pnpm dev`),
+  ].join('\n'));
 }

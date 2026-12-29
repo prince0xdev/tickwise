@@ -1,4 +1,5 @@
 /** Calcul et mise en page d'une facture. Tout passe par des centimes entiers. */
+import { localeTag, words, t } from './locale.ts';
 import type { Invoice, InvoiceLine } from './types.ts';
 
 const DECIMAL = /^\d+(\.\d{1,2})?$/;
@@ -19,7 +20,7 @@ export function invoiceTotals(lines: readonly InvoiceLine[], taxRate: number): P
 }
 
 export function formatMoney(value: string, currency: string): string {
-  try { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(Number(value)); } catch { return `${value} ${currency}`; }
+  try { return new Intl.NumberFormat(localeTag(), { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(Number(value)); } catch { return `${value} ${currency}`; }
 }
 
 // Une police standard de PDF ne connaît que ces caractères hors ASCII.
@@ -39,7 +40,7 @@ function encode(text: string): string {
 /** Largeur approchée d'un chiffre Helvetica : assez précis pour aligner des montants à droite. */
 const widthOf = (text: string, size: number) => [...text].reduce((sum, char) => sum + (/[\d€$]/.test(char) ? 0.556 : /[\s.,:]/.test(char) ? 0.278 : /[A-Z]/.test(char) ? 0.68 : 0.5), 0) * size;
 const day = (value: string) => value.slice(0, 10).split('-').reverse().join('/');
-const STATUS = { draft: 'Brouillon', issued: 'Émise', paid: 'Payée', void: 'Annulée' };
+const STATUS = words({ draft: 'Brouillon', issued: 'Émise', paid: 'Payée', void: 'Annulée' });
 
 /** Écrit un vrai PDF, sans bibliothèque. Les longues factures continuent sur d'autres pages. */
 export function invoicePdf(invoice: Invoice, issuer: { name: string; email: string }): Uint8Array<ArrayBuffer> {
@@ -49,19 +50,19 @@ export function invoicePdf(invoice: Invoice, issuer: { name: string; email: stri
   const text = (x: number, y: number, value: string, size = 10, bold = false) => ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${y} Td (${encode(value)}) Tj ET`);
   const right = (x: number, y: number, value: string, size = 10, bold = false) => text(x - widthOf(value, size), y, value, size, bold);
   const rule = (y: number, width = 0.6) => ops.push(`${width} w 0.8 G 56 ${y} m 539 ${y} l S`);
-  const head = (y: number) => { text(56, y, 'Description', 9, true); right(350, y, 'Heures', 9, true); right(440, y, 'Taux', 9, true); right(539, y, 'Montant', 9, true); rule(y - 8, 1.2); };
+  const head = (y: number) => { text(56, y, t('Description'), 9, true); right(350, y, t('Heures'), 9, true); right(440, y, t('Taux'), 9, true); right(539, y, t('Montant'), 9, true); rule(y - 8, 1.2); };
 
   // Une règle orange graduée en haut : la signature de Tickwise.
   ops.push('1 0.353 0.122 rg 56 786 483 14 re f 0 g');
   for (let x = 66; x < 539; x += 10.06) ops.push(`0.8 w 0 G ${x.toFixed(1)} 800 m ${x.toFixed(1)} ${Math.round((x - 56) / 10.06) % 4 ? 795 : 790} l S`);
-  text(56, 742, `Facture ${invoice.number ?? '(brouillon)'}`, 22, true);
+  text(56, 742, t('Facture {0}', invoice.number ?? t('(brouillon)')), 22, true);
   text(56, 722, STATUS[invoice.status], 10);
-  text(56, 690, 'De', 9); text(56, 675, issuer.name, 11, true); text(56, 660, issuer.email);
-  text(310, 690, 'Pour', 9); text(310, 675, invoice.client_name, 11, true);
+  text(56, 690, t('De'), 9); text(56, 675, issuer.name, 11, true); text(56, 660, issuer.email);
+  text(310, 690, t('Pour'), 9); text(310, 675, invoice.client_name, 11, true);
   (invoice.client_address ?? '').split('\n').slice(0, 3).forEach((line, index) => text(310, 660 - index * 14, line));
-  text(56, 610, `Période : du ${day(invoice.from)} au ${day(invoice.to)}`);
-  if (invoice.issued_at) text(56, 595, `Date : ${day(invoice.issued_at)}`);
-  if (invoice.due_at) text(310, 595, `À payer avant le ${day(invoice.due_at)}`);
+  text(56, 610, t('Période : du {0} au {1}', day(invoice.from), day(invoice.to)));
+  if (invoice.issued_at) text(56, 595, t('Date : {0}', day(invoice.issued_at)));
+  if (invoice.due_at) text(310, 595, t('À payer avant le {0}', day(invoice.due_at)));
 
   let y = 560;
   head(y);
@@ -69,13 +70,13 @@ export function invoicePdf(invoice: Invoice, issuer: { name: string; email: stri
     if (y < 110) { pages.push(ops.join('\n')); ops = []; y = 780; head(y); }
     y -= 26;
     const label = line.description.length > 48 ? `${line.description.slice(0, 47)}…` : line.description;
-    text(56, y, label); right(350, y, line.hours.toLocaleString('fr-FR', { minimumFractionDigits: 2 })); right(440, y, money(line.rate)); right(539, y, money(line.amount));
+    text(56, y, label); right(350, y, line.hours.toLocaleString(localeTag(), { minimumFractionDigits: 2 })); right(440, y, money(line.rate)); right(539, y, money(line.amount));
     rule(y - 9);
   });
   if (y < 190) { pages.push(ops.join('\n')); ops = []; y = 800; }
-  right(440, y - 40, 'Sous-total'); right(539, y - 40, money(invoice.subtotal));
-  right(440, y - 58, `Taxe ${invoice.tax_rate.toLocaleString('fr-FR')} %`); right(539, y - 58, money(invoice.tax));
-  right(440, y - 84, 'Total', 14, true); right(539, y - 84, money(invoice.total), 14, true);
+  right(440, y - 40, t('Sous-total')); right(539, y - 40, money(invoice.subtotal));
+  right(440, y - 58, t('Taxe {0} %', invoice.tax_rate.toLocaleString(localeTag()))); right(539, y - 58, money(invoice.tax));
+  right(440, y - 84, t('Total'), 14, true); right(539, y - 84, money(invoice.total), 14, true);
   pages.push(ops.join('\n'));
 
   const objects = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${pages.map((_, index) => `${5 + index * 2} 0 R`).join(' ')}] /Count ${pages.length} >>`,

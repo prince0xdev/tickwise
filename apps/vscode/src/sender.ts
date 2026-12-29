@@ -1,4 +1,4 @@
-import { ApiError, applyPrivacy, isTracked, type Heartbeat, type HeartbeatBatchResult, type Privacy } from '@tickwise/core';
+import { ApiError, applyPrivacy, type Heartbeat, type HeartbeatBatchResult, isTracked, type Privacy, t } from '@tickwise/core';
 import type { Queue } from './queue.ts';
 import type { Entry } from './tracker.ts';
 
@@ -81,7 +81,7 @@ export class Sender {
       result = { accepted: 0, duplicates: 0, rejected: 1, results: [{ id: beats[0]!.id, status: 'rejected', error: error.message }] };
     }
     const answered = new Set(result.results.map((item) => item.id));
-    if (!beats.some((beat) => answered.has(beat.id))) throw new Error('Le serveur n’a confirmé aucun envoi.');
+    if (!beats.some((beat) => answered.has(beat.id))) throw new Error(t('Le serveur n’a confirmé aucun envoi.'));
     this.#options.queue.remove(answered);
     this.#options.onSent?.({
       at: new Date(this.#now()).toISOString(), accepted: result.accepted, duplicates: result.duplicates, rejected: result.rejected,

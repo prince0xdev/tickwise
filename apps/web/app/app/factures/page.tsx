@@ -1,4 +1,5 @@
 import { Invoices } from '@/components/screens/invoices';
+import { titled } from '@/lib/server/locale';
 
-export const metadata = { title: 'Factures' };
+export const generateMetadata = titled('Factures');
 export default function Page() { return <Invoices />; }

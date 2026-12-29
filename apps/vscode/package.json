@@ -1,7 +1,7 @@
 {
   "name": "tickwise",
   "displayName": "Tickwise",
-  "description": "Ton temps de code et celui de tes agents IA, à la même échelle. Open source, sur ton propre serveur.",
+  "description": "%description%",
   "version": "0.1.0",
   "publisher": "prince0xdev",
   "private": true,
@@ -17,26 +17,26 @@
   "extensionKind": ["workspace"],
   "main": "./dist/extension.js",
   "activationEvents": ["onStartupFinished"],
-  "capabilities": { "untrustedWorkspaces": { "supported": true }, "virtualWorkspaces": { "supported": "limited", "description": "Seuls les fichiers sur disque sont mesurés." } },
+  "capabilities": { "untrustedWorkspaces": { "supported": true }, "virtualWorkspaces": { "supported": "limited", "description": "%virtual%" } },
   "contributes": {
     "viewsContainers": { "activitybar": [{ "id": "tickwise", "title": "Tickwise", "icon": "media/tickwise.svg" }] },
-    "views": { "tickwise": [{ "id": "tickwise.widgets", "name": "Mes chiffres", "type": "webview", "icon": "media/tickwise.svg" }] },
+    "views": { "tickwise": [{ "id": "tickwise.widgets", "name": "%view%", "type": "webview", "icon": "media/tickwise.svg" }] },
     "commands": [
-      { "command": "tickwise.connect", "title": "Se connecter", "category": "Tickwise", "icon": "$(plug)" },
-      { "command": "tickwise.demo", "title": "Essayer la démo", "category": "Tickwise", "icon": "$(beaker)" },
-      { "command": "tickwise.disconnect", "title": "Se déconnecter", "category": "Tickwise" },
-      { "command": "tickwise.pause", "title": "Mettre en pause", "category": "Tickwise", "icon": "$(debug-pause)" },
-      { "command": "tickwise.resume", "title": "Reprendre", "category": "Tickwise", "icon": "$(play)" },
-      { "command": "tickwise.open", "title": "Ouvrir l’onglet complet", "category": "Tickwise", "icon": "$(graph)" },
-      { "command": "tickwise.site", "title": "Ouvrir le site", "category": "Tickwise", "icon": "$(globe)" },
-      { "command": "tickwise.assistant", "title": "Demander à l’assistant", "category": "Tickwise" },
-      { "command": "tickwise.journal", "title": "Ouvrir le journal du jour", "category": "Tickwise" },
-      { "command": "tickwise.project", "title": "Voir le projet en cours sur le site", "category": "Tickwise" },
-      { "command": "tickwise.goal", "title": "Créer un objectif", "category": "Tickwise" },
-      { "command": "tickwise.refresh", "title": "Actualiser", "category": "Tickwise", "icon": "$(refresh)" },
-      { "command": "tickwise.log", "title": "Voir les derniers envois", "category": "Tickwise" },
-      { "command": "tickwise.diagnostic", "title": "Diagnostic", "category": "Tickwise" },
-      { "command": "tickwise.linkAgent", "title": "Relier Claude Code", "category": "Tickwise" }
+      { "command": "tickwise.connect", "title": "%command.connect%", "category": "Tickwise", "icon": "$(plug)" },
+      { "command": "tickwise.demo", "title": "%command.demo%", "category": "Tickwise", "icon": "$(beaker)" },
+      { "command": "tickwise.disconnect", "title": "%command.disconnect%", "category": "Tickwise" },
+      { "command": "tickwise.pause", "title": "%command.pause%", "category": "Tickwise", "icon": "$(debug-pause)" },
+      { "command": "tickwise.resume", "title": "%command.resume%", "category": "Tickwise", "icon": "$(play)" },
+      { "command": "tickwise.open", "title": "%command.open%", "category": "Tickwise", "icon": "$(graph)" },
+      { "command": "tickwise.site", "title": "%command.site%", "category": "Tickwise", "icon": "$(globe)" },
+      { "command": "tickwise.assistant", "title": "%command.assistant%", "category": "Tickwise" },
+      { "command": "tickwise.journal", "title": "%command.journal%", "category": "Tickwise" },
+      { "command": "tickwise.project", "title": "%command.project%", "category": "Tickwise" },
+      { "command": "tickwise.goal", "title": "%command.goal%", "category": "Tickwise" },
+      { "command": "tickwise.refresh", "title": "%command.refresh%", "category": "Tickwise", "icon": "$(refresh)" },
+      { "command": "tickwise.log", "title": "%command.log%", "category": "Tickwise" },
+      { "command": "tickwise.diagnostic", "title": "%command.diagnostic%", "category": "Tickwise" },
+      { "command": "tickwise.linkAgent", "title": "%command.linkAgent%", "category": "Tickwise" }
     ],
     "menus": {
       "view/title": [
@@ -58,9 +58,9 @@
     "configuration": {
       "title": "Tickwise",
       "properties": {
-        "tickwise.serverUrl": { "type": "string", "default": "", "scope": "application", "order": 1, "description": "Adresse de ton serveur Tickwise. La commande « Tickwise : Se connecter » la remplit pour toi." },
-        "tickwise.machineName": { "type": "string", "default": "", "scope": "machine", "order": 2, "description": "Nom envoyé pour cette machine. Vide : le nom du système." },
-        "tickwise.exclude": { "type": "array", "items": { "type": "string" }, "default": [], "scope": "machine", "order": 3, "description": "Chemins jamais suivis sur ce poste, en plus de ceux du site. Un morceau de chemin ou une expression régulière." }
+        "tickwise.serverUrl": { "type": "string", "default": "", "scope": "application", "order": 1, "description": "%setting.serverUrl%" },
+        "tickwise.machineName": { "type": "string", "default": "", "scope": "machine", "order": 2, "description": "%setting.machineName%" },
+        "tickwise.exclude": { "type": "array", "items": { "type": "string" }, "default": [], "scope": "machine", "order": 3, "description": "%setting.exclude%" }
       }
     }
   },

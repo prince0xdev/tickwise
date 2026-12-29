@@ -1,3 +1,5 @@
+import { t } from '@tickwise/core';
+
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|.+\.localhost)$/;
 
 /** Nettoie l'adresse saisie. Renvoie `null` si elle est inutilisable. */
@@ -20,7 +22,7 @@ export function isInsecure(server: string): boolean {
 /** Page d'approbation, avec le code déjà rempli. Refuse tout ce qui n'est pas une page web. */
 export function approvalUrl(verificationUri: string, code: string): string {
   const url = new URL(verificationUri);
-  if (!/^https?:$/.test(url.protocol)) throw new Error('L’adresse d’approbation du serveur est invalide.');
+  if (!/^https?:$/.test(url.protocol)) throw new Error(t('L’adresse d’approbation du serveur est invalide.'));
   url.searchParams.set('code', code);
   return url.toString();
 }

@@ -1,4 +1,5 @@
 export * from './types.ts';
+export * from './locale.ts';
 export * from './duration.ts';
 export * from './privacy.ts';
 export * from './format.ts';

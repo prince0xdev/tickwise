@@ -1,8 +1,12 @@
 import { cookies } from 'next/headers';
+import { translate } from '@tickwise/core';
+import { requestLocale } from '@/lib/server/locale';
 import { apiUrl, isSameOrigin, SESSION_COOKIE } from '@/lib/server/config';
 
-const problem = (status: number, code: string, detail: string) =>
-  Response.json({ type: 'about:blank', title: detail, status, code, detail }, { status });
+const problem = async (status: number, code: string, french: string) => {
+  const detail = translate(await requestLocale(), french);
+  return Response.json({ type: 'about:blank', title: detail, status, code, detail }, { status });
+};
 
 /** Relaie /api/proxy/api/v1/… vers l'API, en ajoutant le jeton du cookie. */
 async function relay(request: Request, context: { params: Promise<{ path: string[] }> }) {
@@ -14,7 +18,7 @@ async function relay(request: Request, context: { params: Promise<{ path: string
   if (path[0] !== 'api' || path[1] !== 'v1' || path.some((part) => part === '..' || part === '.')) return problem(404, 'not_found', 'Route inconnue.');
 
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  const headers = new Headers({ Accept: request.headers.get('accept') ?? 'application/json' });
+  const headers = new Headers({ Accept: request.headers.get('accept') ?? 'application/json', 'Accept-Language': await requestLocale() });
   if (token) headers.set('Authorization', `Bearer ${token}`);
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('Content-Type', contentType);

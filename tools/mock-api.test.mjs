@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { readFileSync } from 'node:fs';
+import { translate } from '../packages/core/src/index.ts';
 import { createMockApi } from './mock-api.mjs';
 import { TickwiseClient } from '../packages/core/src/index.ts';
 
@@ -125,4 +126,35 @@ test('filtre la progression des objectifs human_time par languages et project_id
   } finally {
     await localApi.close();
   }
+});
+
+test('le serveur répond dans la langue de la requête', async () => {
+  const localApi = createMockApi({ empty: true, now: () => NOW });
+  try {
+    const base = await localApi.listen();
+    const detail = async (language) => (await (await fetch(`${base}/api/v1/me`, { headers: { 'Accept-Language': language } })).json()).detail;
+    assert.deepEqual(await Promise.all(['fr-FR,fr;q=0.9', 'en-GB', '*'].map(detail)), ['Clé ou session absente.', 'Missing key or session.', 'Clé ou session absente.']);
+  } finally { await localApi.close(); }
+});
+
+test('chaque message d’erreur du serveur existe en anglais', () => {
+  const source = readFileSync(new URL('./mock-api.mjs', import.meta.url), 'utf8');
+  const messages = [...source.matchAll(/(?:invalid\(|HttpError\([^;\n]*?, )'([^'\n]* [^'\n]*)'/g)].map((match) => match[1]);
+  assert.ok(messages.length > 20);
+  assert.deepEqual(messages.filter((message) => translate('en', message) === message), []);
+});
+
+test('les objectifs d’exemple suivent la langue, pas ceux de la personne', async () => {
+  const localApi = createMockApi({ now: () => NOW });
+  try {
+    const base = await localApi.listen();
+    const call = async (language, options = {}) => (await fetch(`${base}/api/v1/goals`, { ...options, headers: { 'Accept-Language': language, 'X-API-Key': 'tw_test_demo', 'Content-Type': 'application/json' } })).json();
+    const own = { title: 'Coder {0} le jour', metric: 'human_time', direction: 'at_least', target: 3600, period: 'day' };
+    await call('en', { method: 'POST', body: JSON.stringify(own) });
+    const titles = async (language) => (await call(language)).data.map((goal) => goal.title);
+    const [french, english] = [await titles('fr'), await titles('en')];
+    assert.equal(french[0], 'Coder 4 h par jour');
+    assert.equal(english[0], 'Code 4 h a day');
+    assert.deepEqual([french.at(-1), english.at(-1)], [own.title, own.title]);
+  } finally { await localApi.close(); }
 });

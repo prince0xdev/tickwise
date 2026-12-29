@@ -1,3 +1,4 @@
+import { t } from '@tickwise/core';
 import { mkdir, readFile, realpath, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -32,7 +33,7 @@ export async function readSettings(path: string): Promise<Settings> {
   }
   if (!text.trim()) return {};
   const value: unknown = JSON.parse(text);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Le fichier de réglages n’est pas un objet JSON.');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(t('Le fichier de réglages n’est pas un objet JSON.'));
   return value as Settings;
 }
 

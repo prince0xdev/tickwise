@@ -1,7 +1,8 @@
+import { words } from '@tickwise/core';
 import { Bot, CalendarDays, ChartColumn, FolderGit2, LayoutDashboard, MessagesSquare, ReceiptText, Settings2, Target, Trophy, UsersRound, type LucideIcon } from 'lucide-react';
 
 export interface NavItem { href: string; label: string; icon: LucideIcon }
-export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+export const NAV_GROUPS: { title: string; items: NavItem[] }[] = words([
   { title: 'Mesurer', items: [
     { href: '/app', label: 'Accueil', icon: LayoutDashboard },
     { href: '/app/journal', label: 'Journal', icon: CalendarDays },
@@ -17,7 +18,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { href: '/app/factures', label: 'Factures', icon: ReceiptText },
     { href: '/app/reglages', label: 'Réglages', icon: Settings2 },
   ] },
-];
+]);
 export const NAV: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
 /** Les quatre écrans du bas sur mobile. Le reste est dans le menu. */
 const DOCK_PATHS = ['/app', '/app/projets', '/app/agents', '/app/objectifs'];

@@ -4,6 +4,7 @@ Notable changes, newest first. There is no release yet.
 
 ## Unreleased
 
+- English and French: the website, the VS Code extension, invoices, reports, the test server and the `pnpm demo` guide. The website follows the browser until you choose a language. The extension follows VS Code.
 - Website: every main screen, a 3D landing page and a phone layout, with sample data.
 - Website, next versions: day journal with meetings, free date analysis, API keys and machines, WakaTime import, export, correction rules, reports, public profile and badges, integrations, leaderboards, team roles and dashboards, invoices with PDF, webhooks and OAuth apps. All of it runs on sample data or the test server until the API exists.
 - Website: every control now comes from HeroUI v3, with French calendars and 24-hour times. A test keeps native controls out.

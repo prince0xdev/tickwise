@@ -1,15 +1,16 @@
 /** Règles de correction : même calcul pour l'aperçu et pour l'application. */
+import { t } from './locale.ts';
 import type { Rule, RuleField, RuleInput, RulePreview } from './types.ts';
 
 export type RuleSubject = Partial<Record<RuleField, string | null>>;
 
 /** Explique ce qui empêche une règle de marcher, ou `null` si elle est correcte. */
 export function ruleProblem(rule: RuleInput): string | null {
-  if (!rule.value.trim()) return 'Écris la valeur à chercher.';
-  if (rule.value.length > 500) return 'La valeur dépasse 500 caractères.';
-  if (rule.operator === 'regex') try { new RegExp(rule.value); } catch { return 'Cette expression régulière n’est pas valide.'; }
-  if (rule.action === 'set' && !rule.target_field) return 'Choisis ce qu’il faut changer.';
-  if (rule.action === 'set' && !rule.target_value?.trim()) return 'Écris la nouvelle valeur.';
+  if (!rule.value.trim()) return t('Écris la valeur à chercher.');
+  if (rule.value.length > 500) return t('La valeur dépasse 500 caractères.');
+  if (rule.operator === 'regex') try { new RegExp(rule.value); } catch { return t('Cette expression régulière n’est pas valide.'); }
+  if (rule.action === 'set' && !rule.target_field) return t('Choisis ce qu’il faut changer.');
+  if (rule.action === 'set' && !rule.target_value?.trim()) return t('Écris la nouvelle valeur.');
   return null;
 }
 

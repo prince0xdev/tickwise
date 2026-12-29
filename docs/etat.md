@@ -11,6 +11,7 @@ Mis à jour le 29 décembre 2026.
 - **`tools/mock-api.mjs`** : serveur de test qui suit le contrat, avec pannes simulées. `pnpm dev:api` le lance.
 - **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code.
 
+- **Français et anglais** : site, extension, factures, rapports, serveur de test et guide de `pnpm demo`. Le site suit le navigateur, puis le choix de la personne (cookie `tickwise_langue` et réglage `locale` du compte). L'extension suit la langue de VS Code.
 - **Dépôt open source** : licences AGPL-3.0 et MIT, guides en anglais et en français, modèles d'issue et de PR, vérifications automatiques.
 - **Branche `demo`** : `main` plus le dossier `data/`, des données de base modifiables. Voir `donnees-de-base.md`.
 - **Design mobile et extension** : la journée se lit sur une couronne, avec des blocs plus aérés.
@@ -35,9 +36,8 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 1. Coder l'API Laravel v0.1, soit 45 routes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
 2. Recevoir et vérifier l'export OpenTelemetry réel de Claude Code. Les noms des mesures viennent de sa documentation.
 3. Essayer l'extension dans VS Code de bureau sous Windows, macOS et Linux.
-4. Traduire l'interface en anglais, prévu dès la v0.1 par le cahier des charges. Rien n'est commencé.
-5. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.
-6. Activer sur GitHub le signalement privé de failles et la protection de `main`.
+4. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.
+5. Activer sur GitHub le signalement privé de failles et la protection de `main`.
 
 ## Bon à savoir
 
@@ -48,6 +48,8 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 ## À régler avec le développeur du serveur
 
+- Langue : le site et l'extension envoient `Accept-Language` (`fr` ou `en`). Les messages d'erreur, factures et emails du serveur doivent suivre. Pour un email, c'est le réglage `locale` du compte.
+- Les noms masqués (`masqué.ts`, `Projet masqué`) restent en français dans les deux langues : ils partent au serveur et doivent rester identiques.
 - Connexion avec GitHub : le contrat ne dit pas comment le site reçoit la session au retour. Le bouton n'est donc pas proposé.
 - Applications OAuth : le contrat n'a pas de route pour que la personne accepte une application. L'écran d'accord manque.
 - L'assistant et le résumé du jour demandent une session du site : l'extension ouvre donc le site.

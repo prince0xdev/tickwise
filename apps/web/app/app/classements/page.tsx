@@ -1,4 +1,5 @@
 import { Rankings } from '@/components/screens/rankings';
+import { titled } from '@/lib/server/locale';
 
-export const metadata = { title: 'Classements' };
+export const generateMetadata = titled('Classements');
 export default function Page() { return <Rankings />; }

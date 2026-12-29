@@ -33,6 +33,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 - Le site est **clair**. Pas de mode sombre.
 - Ne jamais envoyer ni stocker le contenu du code, les prompts ou les frappes. Le masquage se fait sur le poste, avant l'envoi.
 - Une ligne dont l'auteur n'est pas sûr est « inconnue », jamais attribuée à l'IA au hasard.
+- Tout texte visible passe par `t('…')` ou `words({…})`, en français dans le code, avec son anglais dans `english.ts` (`packages/core/src`, `apps/web/lib`, `apps/vscode/src`, `tools/english.mjs`). `apps/web/test/english.test.ts` refuse les oublis.
 - Un coût IA est une estimation, et l'interface le dit.
 - Interface originale : ne copie aucun écran, texte ou logo de WakaTime. Cite la marque seulement pour dire « compatible ».
 - Tout changement de comportement a un test. Une route qui change est d'abord modifiée dans le contrat.

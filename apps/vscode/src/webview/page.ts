@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto';
+import { locale } from '@tickwise/core';
 
 /** Page de la webview : aucun script ni style en ligne, aucune requête possible. */
 export function page({ script, style, source, full }: { script: string; style: string; source: string; full: boolean }): string {
   const nonce = randomBytes(18).toString('base64url');
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${locale()}">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${source}; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'">

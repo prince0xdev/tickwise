@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@tickwise/core';
 import Link from 'next/link';
 import type { ComponentType } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
@@ -28,7 +29,7 @@ export function SettingsScreen({ section }: { section?: string }) {
   return (
     <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
       <aside className="max-lg:hidden">
-        <nav aria-label="Rubriques des réglages" className="sticky top-24 grid gap-5">
+        <nav aria-label={t('Rubriques des réglages')} className="sticky top-24 grid gap-5">
           {SETTINGS_GROUPS.map((group) => (
             <div key={group.title}>
               <p className="px-3 pb-1.5 text-[0.8125rem] font-medium text-muted">{group.title}</p>
@@ -43,7 +44,7 @@ export function SettingsScreen({ section }: { section?: string }) {
       </aside>
       {!section && (
         <div className="lg:hidden">
-          <PageHeader title="Réglages" />
+          <PageHeader title={t('Réglages')} />
           {SETTINGS_GROUPS.map((group) => (
             <section key={group.title} className="mb-7">
               <h2 className="mb-3 text-base">{group.title}</h2>
@@ -57,7 +58,7 @@ export function SettingsScreen({ section }: { section?: string }) {
         </div>
       )}
       <div className={section ? 'min-w-0' : 'min-w-0 max-lg:hidden'}>
-        <PageHeader title={current.label} back={<p className="mb-3 lg:hidden"><Link href="/app/reglages" className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-muted"><ArrowLeft size={16} aria-hidden="true" />Réglages</Link></p>}>{current.hint}</PageHeader>
+        <PageHeader title={current.label} back={<p className="mb-3 lg:hidden"><Link href="/app/reglages" className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-muted"><ArrowLeft size={16} aria-hidden="true" />{t('Réglages')}</Link></p>}>{current.hint}</PageHeader>
         <Content />
       </div>
     </div>

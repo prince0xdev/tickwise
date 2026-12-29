@@ -3,7 +3,9 @@ import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
 import { connection } from 'next/server';
+import { translate } from '@tickwise/core';
 import { isDemo } from '@/lib/server/config';
+import { requestLocale } from '@/lib/server/locale';
 import './globals.css';
 
 const schibsted = localFont({
@@ -25,19 +27,20 @@ const commit = localFont({
   ],
 });
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: { default: 'Tickwise', template: '%s | Tickwise' },
-  description: 'Le temps de code et le travail des agents IA, sur une seule règle. Open source et auto-hébergeable.',
-};
+  description: translate(await requestLocale(), 'Le temps de code et le travail des agents IA, sur une seule règle. Open source et auto-hébergeable.'),
+});
 export const viewport: Viewport = { themeColor: '#f7f5ee', colorScheme: 'light' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // L'adresse de l'API est lue au démarrage du serveur, pas à la compilation.
   await connection();
+  const language = await requestLocale();
   return (
-    <html lang="fr" data-theme="light" className={`light ${schibsted.variable} ${commit.variable}`}>
+    <html lang={language} data-theme="light" className={`light ${schibsted.variable} ${commit.variable}`}>
       <body>
-        <Providers demo={isDemo()}>{children}</Providers>
+        <Providers language={language} demo={isDemo()}>{children}</Providers>
       </body>
     </html>
   );
