@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   transpilePackages: ['@tickwise/core'],
   poweredByHeader: false,
+  // Les consignes pour agents sont à la racine : Next.js n'en crée pas d'autres.
+  agentRules: false,
   async headers() {
     return [{
       source: '/:path*',
