@@ -2,9 +2,14 @@
   "name": "tickwise",
   "private": true,
   "license": "AGPL-3.0-only",
-  "repository": { "type": "git", "url": "git+https://github.com/prince0xdev/tickwise.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prince0xdev/tickwise.git"
+  },
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "pnpm --filter @tickwise/web dev",
     "dev:api": "node tools/mock-api.mjs",
@@ -14,5 +19,8 @@
     "test": "pnpm -r test && node --test tools/*.test.mjs",
     "typecheck": "pnpm -r typecheck",
     "package:vscode": "pnpm --filter tickwise package"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
   }
 }

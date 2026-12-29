@@ -4,3 +4,7 @@ export * from './privacy.ts';
 export * from './format.ts';
 export * from './client.ts';
 export * from './demo.ts';
+export * from './rules.ts';
+export * from './invoice.ts';
+export * from './share.ts';
+export * from './account.ts';

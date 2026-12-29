@@ -1,4 +1,11 @@
+import type { Category } from './types.ts';
+
 const NBSP = '\u00a0';
+
+export const CATEGORY_NAMES: Record<Category, string> = {
+  coding: 'Code', ai_coding: 'Code des agents', debugging: 'Débogage', building: 'Compilation', running_tests: 'Tests lancés', writing_tests: 'Écriture de tests',
+  code_reviewing: 'Relecture', writing_docs: 'Documentation', browsing: 'Navigation', meeting: 'Réunion', other: 'Autre',
+};
 
 /** 16 320 s devient « 4 h 32 », 2 280 s devient « 38 min ». */
 export function formatDuration(seconds: number): string {
