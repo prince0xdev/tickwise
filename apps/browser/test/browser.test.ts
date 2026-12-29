@@ -34,9 +34,17 @@ describe('ce qui est retenu d’une page', () => {
     expect(read('https://gitlab.com/groupe/sous/app/-/merge_requests/3')).toEqual(['gitlab.com', 'app', 'code_reviewing']);
   });
   it('n’invente pas de projet', () => {
-    for (const path of ['', 'settings/profile', 'orgs/ada/people', 'notifications', 'ada']) expect(read(`https://github.com/${path}`)).toEqual(['github.com', null, 'browsing']);
+    for (const path of ['', 'settings/profile', 'orgs/ada/people', 'notifications', 'ada', 'copilot/x']) expect(read(`https://github.com/${path}`)).toEqual(['github.com', null, 'browsing']);
     expect(read('https://gitlab.com/groupe/sous/app')).toEqual(['gitlab.com', null, 'browsing']);
     expect(read('https://gist.github.com/ada/123')).toEqual(['github.com', null, 'browsing']);
+    const allForges = [...SITES, 'codeberg.org', 'bitbucket.org'];
+    expect(visitOf('https://codeberg.org/repo/create', allForges)).toEqual({ site: 'codeberg.org', project: null, category: 'browsing' });
+    expect(visitOf('https://codeberg.org/user/settings', allForges)).toEqual({ site: 'codeberg.org', project: null, category: 'browsing' });
+    expect(visitOf('https://bitbucket.org/workspaces/x', allForges)).toEqual({ site: 'bitbucket.org', project: null, category: 'browsing' });
+    // Un mot réservé sur un site ne masque pas un vrai compte sur un autre.
+    expect(visitOf('https://github.com/workspaces/my-app', allForges)?.project).toBe('my-app');
+    expect(visitOf('https://github.com/repo/my-app', allForges)?.project).toBe('my-app');
+    expect(visitOf('https://bitbucket.org/copilot/my-app', allForges)?.project).toBe('my-app');
   });
   it('ignore les autres sites et les pages du navigateur', () => {
     for (const address of ['https://banque.example/compte', 'chrome://settings', 'file:///home/ada/a.html', 'about:blank', '']) expect(read(address)).toBeNull();

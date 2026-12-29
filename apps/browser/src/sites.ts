@@ -11,12 +11,18 @@ export interface Visit {
 /** Proposés au départ. Aucun n'est mesuré sans l'accord de la personne. */
 export const SUGGESTED = ['github.com', 'gitlab.com', 'stackoverflow.com', 'developer.mozilla.org', 'npmjs.com', 'localhost'];
 
-/** Pages de GitHub et GitLab qui ressemblent à un compte, mais n'en sont pas un. */
-const NOT_OWNERS = new Set([
+/** Pages qui ressemblent à un compte, mais n'en sont pas un (par site pour éviter les collisions). */
+const COMMON_NOT_OWNERS = [
   'about', 'account', 'admin', 'apps', 'codespaces', 'collections', 'contact', 'customer-stories', 'dashboard', 'enterprise', 'events', 'explore', 'features', 'groups', 'help', 'issues',
   'login', 'logout', 'marketplace', 'new', 'notifications', 'organizations', 'orgs', 'pricing', 'profile', 'projects', 'pulls', 'readme', 'search', 'security', 'settings', 'signup', 'site',
   'sponsors', 'stars', 'team', 'topics', 'trending', 'users', '-',
-]);
+];
+const NOT_OWNERS: Record<string, ReadonlySet<string>> = {
+  'github.com': new Set([...COMMON_NOT_OWNERS, 'copilot']),
+  'gitlab.com': new Set(COMMON_NOT_OWNERS),
+  'bitbucket.org': new Set([...COMMON_NOT_OWNERS, 'workspaces']),
+  'codeberg.org': new Set([...COMMON_NOT_OWNERS, 'repo', 'user']),
+};
 const FORGES = new Set(['github.com', 'gitlab.com', 'bitbucket.org', 'codeberg.org']);
 const ADDRESS = /^(\d{1,3}(\.\d{1,3}){3}|\[[\da-f:]+\])$/;
 
@@ -65,7 +71,7 @@ function projectOf(host: string, pathname: string): string | null {
   // GitLab range ses projets dans des groupes : le projet est juste avant « /-/ ».
   const [before = '', after] = host === 'gitlab.com' ? pathname.split('/-/') : [pathname];
   const parts = before.split('/').filter(Boolean);
-  if (parts.length < 2 || NOT_OWNERS.has(parts[0]!.toLowerCase())) return null;
+  if (parts.length < 2 || NOT_OWNERS[host]?.has(parts[0]!.toLowerCase())) return null;
   if (host === 'gitlab.com' && after === undefined && parts.length > 2) return null;
   const name = (host === 'gitlab.com' ? parts.at(-1)! : parts[1]!).replace(/\.git$/, '');
   return /^[\w.-]{1,100}$/.test(name) ? name : null;
