@@ -3,15 +3,18 @@
  *
  *   pnpm dev:api               statistiques d'exemple, plus ce que l'extension envoie
  *   pnpm dev:api --vide        rien au départ : seuls les heartbeats reçus comptent
+ *   pnpm dev:api --donnees X   part des données de base du dossier X (docs/donnees-de-base.md)
  *
  * Compte : demo@tickwise.test / tickwise     Clé API : tw_test_demo
  * Il écoute seulement sur 127.0.0.1 et garde tout en mémoire. Ne pas mettre en ligne.
  */
 import { createServer } from 'node:http';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import * as core from '../packages/core/src/index.ts';
+import { loadSeed, stableId } from './seed.mjs';
 
 const ACCOUNT = { email: 'demo@tickwise.test', password: 'tickwise' };
 const DEFAULT_KEY = 'tw_test_demo';
@@ -29,16 +32,19 @@ class HttpError extends Error {
 const invalid = (detail) => new HttpError(422, 'validation_failed', detail);
 const notFound = () => new HttpError(404, 'not_found', 'Ressource introuvable.');
 
-/** @param {{ empty?: boolean, siteUrl?: string, now?: () => number }} options */
-export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000', now = Date.now } = {}) {
+/** @param {{ empty?: boolean, data?: string | null, siteUrl?: string, now?: () => number }} options */
+export function createMockApi({ data = null, empty = data !== null, siteUrl = 'http://localhost:3000', now = Date.now } = {}) {
+  const seed = data === null ? null : loadSeed(data, now());
   const state = {
     sessions: new Set(), keys: new Map([[DEFAULT_KEY, { name: 'Clé de test' }]]), devices: new Map(),
     heartbeats: new Map(), otlp: [], requests: [],
-    settings: { ...core.demoSettings }, privacy: structuredClone(core.demoPrivacy), consent: structuredClone(core.demoConsent),
-    goals: empty ? [] : structuredClone(core.demoGoals), names: new Map(), aiSessions: new Map(), conversations: new Set(),
+    settings: { ...(seed?.settings ?? core.demoSettings) }, privacy: structuredClone(core.demoPrivacy), consent: structuredClone(core.demoConsent),
+    goals: seed?.goals ?? (empty ? [] : structuredClone(core.demoGoals)), names: new Map(),
+    aiSessions: new Map(seed?.sessions.map((session) => [session.external_id, session])), conversations: new Set(),
     /** Pannes à la demande pour les tests : { status, retryAfter, times }. */
     failure: null,
   };
+  if (seed?.team) state.consent.project_ids = (seed.team.shared_projects ?? []).map((name) => stableId(`project:${name}`));
 
   // Les données d'exemple sont datées de DEMO_TODAY : on les décale au jour réel.
   const today = () => core.dayKey(now() / 1000, state.settings.timezone);
@@ -54,17 +60,27 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
   const projectId = (name) => {
     const known = core.demoProjects().find((project) => project.name === name);
     if (known && !empty) return known.id;
-    const hex = Buffer.from(name.padEnd(6, '.')).toString('hex').slice(0, 12).padEnd(12, '0');
-    return `0193f0a2-0000-7000-9000-${hex}`;
+    return stableId(`project:${name}`);
   };
+
+  const span = (session) => [Date.parse(session.started_at) / 1000, session.ended_at ? Date.parse(session.ended_at) / 1000 : now() / 1000];
+  const lengthOf = (session) => { const [start, end] = span(session); return Math.max(0, end - start); };
+  /** Temps passé au calendrier : deux agents en même temps ne comptent qu'une fois. */
+  function wallSeconds(sessions) {
+    let sum = 0, reached = -Infinity;
+    for (const [start, end] of sessions.map(span).sort((a, b) => a[0] - b[0])) {
+      sum += Math.max(0, end - Math.max(start, reached));
+      reached = Math.max(reached, end);
+    }
+    return sum;
+  }
 
   const zero = () => ({ human_seconds: 0, agent_seconds: 0, agent_wall_seconds: 0, ai_cost_usd: 0 });
   const totals = (from, to) => {
     const base = empty ? zero() : core.demoSummary(toDemo(from), toDemo(to)).totals;
-    for (const session of sessionsBetween(from, to, true)) {
-      const seconds = Math.max(0, (Date.parse(session.ended_at ?? new Date(now()).toISOString()) - Date.parse(session.started_at)) / 1000);
-      base.agent_seconds += seconds; base.agent_wall_seconds += seconds; base.ai_cost_usd += session.cost_usd;
-    }
+    const sessions = sessionsBetween(from, to, true);
+    for (const session of sessions) { base.agent_seconds += lengthOf(session); base.ai_cost_usd += session.cost_usd; }
+    base.agent_wall_seconds += wallSeconds(sessions);
     return { ...base, human_seconds: base.human_seconds + secondsOf(received(from, to)) };
   };
 
@@ -77,11 +93,14 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
     for (const duration of core.computeDurations(received(from, to).map((beat) => ({ time: beat.time, project: beat[field] ?? 'Inconnu' })), state.settings.idle_timeout_minutes)) {
       seconds.set(duration.project, (seconds.get(duration.project) ?? 0) + duration.seconds);
     }
-    for (const [label, value] of seconds) {
-      const same = items.find((item) => item.label === label);
-      if (same) same.human_seconds += value;
-      else items.push({ key: by === 'project' ? projectId(label) : label, label, human_seconds: value, agent_seconds: 0, share: 0 });
-    }
+    const itemFor = (label) => {
+      let item = items.find((candidate) => candidate.label === label);
+      if (!item) items.push(item = { key: by === 'project' ? projectId(label) : label, label, human_seconds: 0, agent_seconds: 0, share: 0 });
+      return item;
+    };
+    for (const [label, value] of seconds) itemFor(label).human_seconds += value;
+    // Une session d'agent connaît son projet et sa branche, pas ses fichiers ni ses langages.
+    if (by === 'project' || by === 'branch') for (const session of sessionsBetween(from, to, true)) if (session[by]) itemFor(session[by]).agent_seconds += lengthOf(session);
     const sum = items.reduce((total, item) => total + item.human_seconds, 0);
     return items
       .map((item) => ({ ...item, label: state.names.get(item.key) ?? item.label, share: sum ? item.human_seconds / sum : 0 }))
@@ -95,6 +114,13 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
       for (const point of points) {
         const overlap = Math.min(duration.end, Date.parse(point.end) / 1000) - Math.max(duration.start, Date.parse(point.start) / 1000);
         if (overlap > 0) point.human_seconds += overlap;
+      }
+    }
+    for (const session of sessionsBetween(from, to, true)) {
+      const [start, end] = span(session);
+      for (const point of points) {
+        const overlap = Math.min(end, Date.parse(point.end) / 1000) - Math.max(start, Date.parse(point.start) / 1000);
+        if (overlap > 0) point.agent_seconds += overlap;
       }
     }
     return { interval: interval === '15m' ? '15m' : 'day', points };
@@ -141,12 +167,73 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
     const demo = empty ? [] : toReal(core.demoProjects());
     return breakdown(from, today(), 'project').map((item) => {
       const base = demo.find((project) => project.id === item.key);
-      const stamp = new Date(now()).toISOString();
+      const known = seed?.projects.find((project) => projectId(project.name) === item.key);
+      const times = [...state.heartbeats.values()].filter((beat) => projectId(beat.project ?? 'Inconnu') === item.key).map((beat) => beat.time);
+      const stamp = (pickTime) => new Date(times.length ? times.reduce((a, b) => pickTime(a, b)) * 1000 : now()).toISOString();
       return {
-        color: null, archived: false, hourly_rate: null, repository: null, first_seen_at: stamp, last_seen_at: stamp, ...base,
+        color: known?.color ?? null, archived: false, hourly_rate: known?.hourly_rate ?? null,
+        repository: known?.repository ? { id: item.key, provider: 'github', full_name: known.repository, url: `https://github.com/${known.repository}` } : null,
+        first_seen_at: stamp(Math.min), last_seen_at: stamp(Math.max), ...base,
         id: item.key, name: item.label, totals: { ...(base?.totals ?? zero()), human_seconds: item.human_seconds, agent_seconds: item.agent_seconds },
       };
     });
+  }
+
+  /** Branches ou fichiers d'un projet, d'après ce qui a été reçu. */
+  function detail(id, field) {
+    const beats = [...state.heartbeats.values()].filter((beat) => projectId(beat.project ?? 'Inconnu') === id);
+    const rows = new Map();
+    const rowFor = (name) => rows.get(name) ?? rows.set(name, { human_seconds: 0, agent_seconds: 0, last: 0 }).get(name);
+    for (const beat of beats) { const row = rowFor(beat[field] ?? 'Inconnu'); row.last = Math.max(row.last, beat.time); row.language = beat.language ?? null; }
+    for (const part of core.computeDurations(beats.map((beat) => ({ time: beat.time, project: beat[field] ?? 'Inconnu' })), state.settings.idle_timeout_minutes)) rowFor(part.project).human_seconds += part.seconds;
+    if (field === 'branch') for (const session of state.aiSessions.values()) if (session.project && session.branch && projectId(session.project) === id) {
+      const row = rowFor(session.branch);
+      row.agent_seconds += lengthOf(session); row.last = Math.max(row.last, span(session)[1]);
+    }
+    return [...rows].sort((a, b) => b[1].human_seconds - a[1].human_seconds).map(([name, { last, language, ...seconds }]) => (
+      field === 'branch' ? { name, ...seconds, last_seen_at: new Date(last * 1000).toISOString() } : { path: name, language, ...seconds }));
+  }
+
+  function costs(from, to, by) {
+    const items = new Map();
+    for (const session of sessionsBetween(from, to, true)) {
+      const label = by === 'project' ? session.project ?? 'Inconnu' : by === 'tool' ? TOOL_NAMES[session.tool] ?? session.tool
+        : by === 'day' ? core.dayKey(span(session)[0], state.settings.timezone) : session.model ?? 'Modèle inconnu';
+      const key = by === 'project' ? projectId(label) : by === 'tool' ? session.tool : label;
+      const item = items.get(key) ?? items.set(key, { key, label, cost_usd: 0, tokens: { input: 0, output: 0, cache_read: 0, cache_write: 0 }, price_ids: [] }).get(key);
+      item.cost_usd += session.cost_usd;
+      for (const kind of Object.keys(item.tokens)) item.tokens[kind] += session.tokens[kind] ?? 0;
+    }
+    const list = [...items.values()].sort((a, b) => b.cost_usd - a.cost_usd);
+    return { by, total_usd: list.reduce((sum, item) => sum + item.cost_usd, 0), estimated: true, items: list };
+  }
+
+  /** Équipe des données de base : ton temps partagé, plus des journées types pour les autres du lundi au vendredi. */
+  function teamStats(from, to) {
+    const mates = seed.team.members ?? [];
+    const shared = seed.team.shared_projects ?? [];
+    const mine = breakdown(from, to, 'project').filter((item) => shared.includes(item.label));
+    const total = (items, field) => items.reduce((sum, item) => sum + item[field], 0);
+    const points = timeline(from, to, 'day').points.map((point) => {
+      const day = point.start.slice(0, 10);
+      const own = breakdown(day, day, 'project').filter((item) => shared.includes(item.label));
+      const works = day <= today() && ![0, 6].includes(new Date(`${day}T12:00Z`).getUTCDay());
+      return { ...point, works, human_seconds: total(own, 'human_seconds') + (works ? total(mates, 'human_minutes') * 60 : 0), agent_seconds: total(own, 'agent_seconds') + (works ? total(mates, 'agent_minutes') * 60 : 0) };
+    });
+    const days = points.filter((point) => point.works).length;
+    const row = (key, human_seconds, agent_seconds) => ({ key, label: key, human_seconds, agent_seconds, share: 0 });
+    const members = [row('Toi', total(mine, 'human_seconds'), total(mine, 'agent_seconds')), ...mates.map((mate) => row(mate.name, mate.human_minutes * 60 * days, mate.agent_minutes * 60 * days))];
+    const projects = shared.map((name) => {
+      const own = mine.filter((item) => item.label === name), others = mates.filter((mate) => mate.project === name);
+      return row(name, total(own, 'human_seconds') + total(others, 'human_minutes') * 60 * days, total(own, 'agent_seconds') + total(others, 'agent_minutes') * 60 * days);
+    });
+    const human = total(members, 'human_seconds');
+    const withShare = (items) => items.map((item) => ({ ...item, share: human ? item.human_seconds / human : 0 }));
+    const sums = totals(from, to);
+    return {
+      totals: { ...sums, human_seconds: human, agent_seconds: total(members, 'agent_seconds') }, members: withShare(members), projects: withShare(projects),
+      timeline: { interval: 'day', points: points.map(({ works, ...point }) => point) },
+    };
   }
 
   function acceptHeartbeat(beat) {
@@ -162,6 +249,11 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
     if (extra) return reject(`Champ inconnu : ${extra}.`);
     state.heartbeats.set(id, beat);
     return { id, status: 'accepted' };
+  }
+
+  for (const beat of seed?.heartbeats ?? []) {
+    const result = acceptHeartbeat(beat);
+    if (result.status !== 'accepted') throw new Error(`Donnée de base refusée : ${result.error ?? result.status} (${beat.entity})`);
   }
 
   const page = (data) => ({ data, next_cursor: null });
@@ -220,7 +312,7 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
     ['GET', '/api/v1/stats/today', () => {
       const day = today();
       return {
-        date: day, totals: totals(day, day), average_human_seconds: empty ? 0 : core.demoToday().average_human_seconds,
+        date: day, totals: totals(day, day), average_human_seconds: empty ? Math.round(totals(core.addDays(day, -7), core.addDays(day, -1)).human_seconds / 7) : core.demoToday().average_human_seconds,
         current_project: currentProject(), projects: breakdown(day, day, 'project'), languages: breakdown(day, day, 'language'), hours: timeline(day, day, '15m').points,
         active_ai_sessions: sessionsBetween(day, day).filter((session) => session.status === 'active').length,
         goals: state.goals.map(progress), updated_at: new Date(now()).toISOString(),
@@ -231,10 +323,11 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
       const days = timeline(from, to, 'day').points.filter((point) => point.human_seconds > 0);
       const sums = totals(from, to);
       const length = Math.round((Date.parse(to) - Date.parse(from)) / DAY) + 1;
+      const before = query.get('compare') === 'true' && (empty || length <= 15) ? totals(core.addDays(from, -length), core.addDays(from, -1)) : null;
       return {
         from, to, totals: sums, active_days: days.length, daily_average_seconds: days.length ? Math.round(sums.human_seconds / days.length) : 0,
         best_day: days.length ? days.reduce((best, point) => (point.human_seconds > best.human_seconds ? point : best)).start.slice(0, 10) : null,
-        previous: query.get('compare') === 'true' && !empty && length <= 15 ? totals(core.addDays(from, -length), core.addDays(from, -1)) : null,
+        previous: before && (before.human_seconds || before.agent_seconds) ? before : null,
       };
     }],
     ['GET', '/api/v1/stats/timeline', ({ query }) => timeline(...period(query), query.get('interval') ?? 'day')],
@@ -254,8 +347,8 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
       }
       return projects().find((project) => project.id === id);
     }],
-    ['GET', '/api/v1/projects/:id/branches', ({ id }) => page(empty ? [] : toReal(core.demoBranches(id)))],
-    ['GET', '/api/v1/projects/:id/files', ({ id }) => page(empty ? [] : core.demoFiles(id))],
+    ['GET', '/api/v1/projects/:id/branches', ({ id }) => page(empty ? detail(id, 'branch') : toReal(core.demoBranches(id)))],
+    ['GET', '/api/v1/projects/:id/files', ({ id }) => page(empty ? detail(id, 'entity') : core.demoFiles(id))],
 
     ['GET', '/api/v1/ai/summary', ({ query }) => {
       const [from, to] = period(query);
@@ -265,12 +358,14 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
         base.attribution.ai_lines += beat.ai_lines_changed ?? 0;
         base.attribution.unknown_lines += beat.unknown_lines_changed ?? 0;
       }
-      return { ...base, sessions: base.sessions + sessionsBetween(from, to, true).length, totals: totals(from, to) };
+      const sessions = sessionsBetween(from, to, true);
+      const tokens = Object.fromEntries(Object.entries(base.tokens).map(([kind, count]) => [kind, sessions.reduce((sum, session) => sum + (session.tokens[kind] ?? 0), count)]));
+      return { ...base, tokens, sessions: base.sessions + sessions.length, totals: totals(from, to) };
     }],
     ['GET', '/api/v1/ai/costs', ({ query }) => {
       const [from, to] = period(query);
       const by = query.get('by') ?? 'model';
-      return empty ? { by, total_usd: 0, estimated: true, items: [] } : toReal(core.demoAiCosts(toDemo(from), toDemo(to), by));
+      return empty ? costs(from, to, by) : toReal(core.demoAiCosts(toDemo(from), toDemo(to), by));
     }],
     ['GET', '/api/v1/ai/sessions', ({ query }) => page(query.get('from') ? sessionsBetween(...period(query)) : sessionsBetween('0000-01-01', '9999-12-31'))],
     ['PUT', '/api/v1/ai/sessions', ({ body }) => {
@@ -308,10 +403,10 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
     ['GET', '/api/v1/me/privacy', () => state.privacy],
     ['PATCH', '/api/v1/me/privacy', ({ body }) => Object.assign(state.privacy, pick(body, Object.keys(state.privacy)))],
 
-    ['GET', '/api/v1/teams', () => page(empty ? [] : [core.demoTeam])],
-    ['GET', '/api/v1/teams/:id/dashboards', () => page([{ id: '0193f0a2-0000-7000-8000-000000000401', name: 'Studio', project_names: ['boutique-api', 'tickwise'], member_ids: [], anonymous: false, created_at: '2026-11-02T09:00:00Z' }])],
-    ['GET', '/api/v1/teams/:id/dashboards/:dashboard/stats', ({ query }) => { const [from, to] = period(query); return toReal(core.demoTeamStats(toDemo(from), toDemo(to))); }],
-    ['GET', '/api/v1/teams/:id/ai/budget', () => core.demoBudget],
+    ['GET', '/api/v1/teams', () => page(empty && !seed?.team ? [] : [{ ...core.demoTeam, ...(seed?.team && { name: seed.team.name, members: (seed.team.members ?? []).length + 1 }) }])],
+    ['GET', '/api/v1/teams/:id/dashboards', () => page([{ id: '0193f0a2-0000-7000-8000-000000000401', name: seed?.team?.name ?? 'Studio', project_names: seed?.team?.shared_projects ?? ['boutique-api', 'tickwise'], member_ids: [], anonymous: false, created_at: '2026-11-02T09:00:00Z' }])],
+    ['GET', '/api/v1/teams/:id/dashboards/:dashboard/stats', ({ query }) => { const [from, to] = period(query); return seed?.team ? teamStats(from, to) : toReal(core.demoTeamStats(toDemo(from), toDemo(to))); }],
+    ['GET', '/api/v1/teams/:id/ai/budget', () => (seed?.team ? { ...core.demoBudget, ...seed.team.budget, ratio: seed.team.budget.spent_usd / seed.team.budget.monthly_limit_usd } : core.demoBudget)],
     ['GET', '/api/v1/teams/:id/consent', () => state.consent],
     ['PUT', '/api/v1/teams/:id/consent', ({ body }) => Object.assign(state.consent, pick(body, ['project_ids', 'share_human_time', 'share_agent_time', 'share_ai_cost']), { updated_at: new Date(now()).toISOString() })],
 
@@ -402,14 +497,18 @@ export function createMockApi({ empty = false, siteUrl = 'http://localhost:3000'
   };
 }
 
+const TOOL_NAMES = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor' };
 const STREAMED = Symbol('streamed');
 const fail = (error) => { throw error; };
 const pick = (source, keys) => Object.fromEntries(keys.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const empty = process.argv.includes('--vide');
-  const url = await createMockApi({ empty, siteUrl: process.env.TICKWISE_SITE_URL }).listen(Number(process.env.PORT ?? 8000));
-  console.log(`API de test : ${url}${empty ? ' (sans données d’exemple)' : ''}
+  const at = process.argv.indexOf('--donnees');
+  const data = at > 0 ? process.argv[at + 1] : null;
+  if (at > 0 && !existsSync(data ?? '')) { console.error('--donnees attend un dossier qui existe.'); process.exit(1); }
+  const url = await createMockApi({ data, empty: empty || data !== null, siteUrl: process.env.TICKWISE_SITE_URL }).listen(Number(process.env.PORT ?? 8000));
+  console.log(`API de test : ${url}${data ? ` (données de base : ${data})` : empty ? ' (sans données d’exemple)' : ''}
 Compte : ${ACCOUNT.email} / ${ACCOUNT.password}
 Clé API : ${DEFAULT_KEY}
 Site branché dessus : TICKWISE_API_URL=${url} pnpm dev`);
