@@ -51,9 +51,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="flex min-h-dvh min-w-0 flex-col">
           <header className="sticky top-0 z-20 flex h-16 items-center gap-2 bg-frame px-5 sm:gap-3 sm:px-6 lg:pl-1 lg:pr-5">
             <Link href="/app" aria-label="Tickwise, accueil" className="lg:hidden"><Logo className="h-[1.1rem]" /></Link>
-            <button type="button" onClick={() => setSearching(true)} className="ml-auto flex h-10 cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-white px-3 text-[0.9375rem] text-muted transition-colors hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-foreground lg:ml-0 lg:w-96" aria-label="Chercher un écran ou un projet">
+            <Button variant="outline" onPress={() => setSearching(true)} className="ml-auto justify-start gap-2.5 bg-white px-3 font-normal text-muted lg:ml-0 lg:w-96" aria-label="Chercher un écran ou un projet">
               <Search size={17} aria-hidden="true" /><span className="max-sm:sr-only">Chercher un écran, un projet</span><Kbd className="ml-auto max-lg:hidden">Ctrl+K</Kbd>
-            </button>
+            </Button>
             <div className="flex items-center gap-2 sm:gap-3 lg:ml-auto">
               {live > 0 && (
                 <Link href="/app/agents" className="hidden items-center gap-2 rounded-full bg-glacier px-3 py-1.5 text-sm font-semibold sm:flex">
@@ -74,7 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
           const current = isActive(pathname, item.href);
           return <Link key={item.href} href={item.href} aria-current={current ? 'page' : undefined} className={dock(current)}><DockIcon icon={item.icon} current={current} />{item.label}</Link>;
         })}
-        <button type="button" onClick={() => setMenu(true)} aria-haspopup="dialog" className={`cursor-pointer ${dock(more)}`}><DockIcon icon={MenuIcon} current={more} />Menu</button>
+        <Button variant="ghost" onPress={() => setMenu(true)} aria-haspopup="dialog" className={`h-auto w-full rounded-none bg-transparent px-0 ${dock(more)}`}><DockIcon icon={MenuIcon} current={more} />Menu</Button>
       </nav>
       <Drawer>
         <Drawer.Backdrop isOpen={menu} onOpenChange={setMenu}>

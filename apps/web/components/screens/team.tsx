@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Avatar, Button, Checkbox, CheckboxGroup, Label, Tabs } from '@heroui/react';
+import { Avatar, Button, Checkbox, CheckboxGroup, Form, Label, Tabs } from '@heroui/react';
 import { Plus } from 'lucide-react';
 import { formatDay, formatDuration, formatPercent, formatUsd, type AiBudget, type Consent, type Member, type Team, type TeamDashboard, type TeamInvite, type User } from '@tickwise/core';
 import type { TeamView } from '@/lib/source';
@@ -141,7 +141,7 @@ function Members({ team, onChanged }: { team: Team; onChanged: () => void }) {
               <RowItem key={invite.id} title={invite.email} detail={`${ROLES[invite.role]}, valable jusqu’au ${formatDay(invite.expires_at, { day: 'numeric', month: 'long' })}`}><Button variant="ghost" size="sm" onPress={async () => { if (await attempt(() => source.request('DELETE', `/teams/${team.id}/invitations/${invite.id}`), 'Invitation annulée')) state.reload(); }}>Annuler</Button></RowItem>
             ))}</Rows></Panel>}
             {admin && <Panel index={2} title="L’équipe">
-              <form className="flex items-end gap-3" onSubmit={async (event) => { event.preventDefault(); if (name.trim() && await attempt(() => source.request('PATCH', `/teams/${team.id}`, { body: { name: name.trim() } }), 'Nom enregistré')) onChanged(); }}><div className="min-w-0 max-w-md flex-1"><Field label="Nom" value={name} onChange={setName} required /></div><Button type="submit" variant="outline" isDisabled={!name.trim() || name.trim() === team.name}>Enregistrer</Button></form>
+              <Form className="flex items-end gap-3" onSubmit={async (event) => { event.preventDefault(); if (name.trim() && await attempt(() => source.request('PATCH', `/teams/${team.id}`, { body: { name: name.trim() } }), 'Nom enregistré')) onChanged(); }}><div className="min-w-0 max-w-md flex-1"><Field label="Nom" value={name} onChange={setName} required /></div><Button type="submit" variant="outline" isDisabled={!name.trim() || name.trim() === team.name}>Enregistrer</Button></Form>
               {team.role === 'owner' && <Button variant="danger-soft" className="mt-6" onPress={() => ask({ title: `Supprimer ${team.name} ?`, text: 'Les tableaux et le budget disparaissent. Le temps de chacun reste dans son compte.', action: 'Supprimer', done: 'Équipe supprimée', run: async () => { await source.request('DELETE', `/teams/${team.id}`); onChanged(); } })}>Supprimer l’équipe</Button>}
             </Panel>}
           </div>

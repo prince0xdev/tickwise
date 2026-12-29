@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Button, Drawer, Input, TextField } from '@heroui/react';
+import { Button, Drawer, Form, Input, TextField } from '@heroui/react';
 import { ArrowUp, Banknote, History, MessageSquarePlus, NotebookPen, Square, Timer, Trash2 } from 'lucide-react';
 import { formatDay, type Conversation, type Evidence } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
@@ -74,7 +74,7 @@ export function Assistant() {
             <Drawer.Heading className="mb-5 text-2xl">Conversations</Drawer.Heading>
             <Loaded state={history}>{(list) => list.length ? <ul className="divide-y divide-border">{list.map((item) => (
               <li key={item.id} className="flex items-center gap-2 py-2">
-                <button type="button" onClick={() => resume(item.id)} className="min-w-0 flex-1 cursor-pointer rounded-lg py-2 text-left focus-visible:outline-2 focus-visible:outline-foreground"><span className="block font-semibold hover:underline">{item.title}</span><span className="text-sm text-muted">{formatDay(item.updated_at, { day: 'numeric', month: 'long' })}</span></button>
+                <Button variant="ghost" onPress={() => resume(item.id)} className="-ml-3 h-auto min-w-0 flex-1 flex-col items-start gap-0 whitespace-normal px-3 py-2 text-left"><span className="block font-semibold">{item.title}</span><span className="text-sm font-normal text-muted">{formatDay(item.updated_at, { day: 'numeric', month: 'long' })}</span></Button>
                 <Button isIconOnly variant="ghost" size="sm" aria-label={`Supprimer « ${item.title} »`} onPress={() => { setListing(false); confirm({ title: 'Supprimer cette conversation ?', text: 'Tes questions et les réponses sont effacées.', action: 'Supprimer', done: 'Conversation supprimée', run: async () => { await source.request('DELETE', `/assistant/conversations/${item.id}`); await source.openConversation(null); setTurns([]); history.reload(); } }); }}><Trash2 size={17} aria-hidden="true" /></Button>
               </li>
             ))}</ul> : <p className="text-muted">Tes conversations seront gardées ici.</p>}</Loaded>
@@ -89,7 +89,7 @@ export function Assistant() {
           <p className="mt-3 text-lg text-muted">Chaque réponse montre les chiffres qu’elle utilise.</p>
           <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-3">
             {QUESTIONS.map(({ text, icon: Icon }) => (
-              <button key={text} type="button" onClick={() => ask(text)} className="panel grid cursor-pointer content-between gap-6 text-left max-sm:grid-cols-[auto_1fr] max-sm:items-center max-sm:gap-4 font-semibold leading-snug transition-[translate,border-color] hover:-translate-y-0.5 hover:border-human focus-visible:outline-2 focus-visible:outline-foreground"><Icon size={20} aria-hidden="true" />{text}</button>
+              <Button key={text} variant="outline" onPress={() => ask(text)} className="panel grid h-auto w-full content-between justify-start justify-items-start gap-6 whitespace-normal text-left text-base max-sm:grid-cols-[auto_1fr] max-sm:items-center max-sm:gap-4 font-semibold leading-snug transition-[translate,border-color] hover:-translate-y-0.5 hover:border-human"><Icon size={20} aria-hidden="true" />{text}</Button>
             ))}
           </div>
         </div>
@@ -110,13 +110,13 @@ export function Assistant() {
         ))}
         <div ref={end} className="scroll-mb-48" />
       </div>
-      <form onSubmit={(event: FormEvent) => { event.preventDefault(); void ask(question); }} className="sticky bottom-0 mt-auto bg-background pb-[calc(5.25rem+max(1rem,env(safe-area-inset-bottom)))] pt-2 lg:pb-4">
+      <Form onSubmit={(event: FormEvent) => { event.preventDefault(); void ask(question); }} className="sticky bottom-0 mt-auto bg-background pb-[calc(5.25rem+max(1rem,env(safe-area-inset-bottom)))] pt-2 lg:pb-4">
         <div className="flex items-center gap-2 rounded-2xl border border-border bg-white p-2 shadow-[var(--card-shadow)] focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground">
           <TextField aria-label="Ta question" value={question} onChange={setQuestion} className="bare-field min-w-0 flex-1"><Input placeholder="Pose ta question" className="h-11 w-full min-w-0 border-0 bg-transparent px-3 text-base shadow-none outline-none" /></TextField>
           {busy ? <Button isIconOnly variant="outline" aria-label="Arrêter la réponse" className="size-11" onPress={() => abort.current?.abort()}><Square size={16} aria-hidden="true" /></Button> : <Button isIconOnly type="submit" aria-label="Envoyer la question" className="size-11" isDisabled={!question.trim()}><ArrowUp size={20} aria-hidden="true" /></Button>}
         </div>
         <p className="mt-2.5 text-center text-sm text-muted">{demo ? 'En démonstration, les réponses sont calculées sans modèle d’IA.' : <>Seules ta question et tes statistiques sont envoyées au modèle. <Link href="/app/reglages/assistant" className="underline underline-offset-4">Choisir le modèle</Link></>}</p>
-      </form>
+      </Form>
     </div>
   );
 }

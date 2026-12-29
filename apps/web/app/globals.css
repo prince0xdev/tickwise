@@ -107,7 +107,20 @@
   .unknown { background: repeating-linear-gradient(135deg, #8b8d83 0 2px, transparent 2px 7px); }
   /* Réunions : ni ton code, ni celui des agents. Un gris rayé à part. */
   .meeting { background: repeating-linear-gradient(90deg, #6f7168 0 3px, #8b8d83 3px 6px); }
-  input[type="date"].input, input[type="time"].input { appearance: none; min-width: 0; font: inherit; font-size: 1rem; }
+  .date-input-group { min-height: 2.75rem; border-radius: 0.75rem; }
+  .date-input-group__input { font-size: 1rem; }
+  .accordion__body { font-size: 1rem; }
+
+  /* Tableau posé dans une carte : pas de second cadre. */
+  .plain-table .table__content { width: 100%; font-size: 0.9375rem; text-align: left; }
+  .plain-table .table__column.table__column { background: transparent; border-radius: 0; padding: 0 0 0.625rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .plain-table .table__column::after { display: none; }
+  .plain-table .table__row .table__cell { padding-inline: 0; padding-block: 0.875rem; font-size: 0.9375rem; background: transparent; border: 0; }
+  .plain-table .table__row { border: 0; }
+  .plain-table .table__row:not(:last-child) .table__cell { border-bottom: 1px solid var(--border); }
+  /* Sur mobile, une ligne devient un bloc : le trait passe des cellules à la ligne. */
+  @media (width < 40rem) { .plain-table .table__row.table__row .table__cell { padding-block: 0; border: 0; } .plain-table .table__row:not(:last-child) { border-bottom: 1px solid var(--border); } }
+  @media (width < 48rem) { .plain-table.stack-md .table__row.table__row .table__cell { padding-block: 0; border: 0; } .plain-table.stack-md .table__row:not(:last-child) { border-bottom: 1px solid var(--border); } }
   .ruler-marks { background-image: repeating-linear-gradient(90deg, #0e0f0c 0 1.5px, transparent 1.5px calc(100% / 48)); }
 }
 

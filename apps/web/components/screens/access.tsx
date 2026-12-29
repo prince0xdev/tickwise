@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Button, Input, Label, TextField } from '@heroui/react';
+import { Button, Form, Input, Label, TextField } from '@heroui/react';
 import { ApiError, toApiError, type Meta } from '@tickwise/core';
 import { useSource } from '../providers';
 import { LinkButton, Logo } from '../ui';
@@ -58,7 +58,7 @@ export function Login({ next, account }: { next: string; account: Account | null
       {demo ? (
         <div className="mt-6 grid gap-6 text-lg"><p>Cette instance montre des données de démonstration. Aucun compte n’est nécessaire.</p><LinkButton href="/app" size="lg" className="justify-self-start">Entrer dans la démonstration</LinkButton></div>
       ) : (
-        <form onSubmit={(event: FormEvent) => { event.preventDefault(); void open({ email, password }); }} className="mt-10 grid gap-5">
+        <Form onSubmit={(event: FormEvent) => { event.preventDefault(); void open({ email, password }); }} className="mt-10 grid gap-5">
           {account && (
             <section aria-label="Compte de démonstration" className="mb-3 grid gap-4 rounded-2xl bg-glacier p-5">
               <div><p className="font-bold">Tu es sur le serveur de test</p><p className="mt-1">Seul ce compte marche ici : <span className="mono">{account.email}</span>, mot de passe <span className="mono">{account.password}</span>.</p></div>
@@ -70,7 +70,7 @@ export function Login({ next, account }: { next: string; account: Account | null
           {error && <p role="alert" className="rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
           <Button type="submit" variant={account ? 'outline' : 'primary'} size="lg" fullWidth isDisabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</Button>
           <p className="flex flex-wrap justify-between gap-x-6 gap-y-2"><Link href="/mot-de-passe" className="underline underline-offset-4">Mot de passe oublié</Link>{registration && <Link href="/inscription" className="font-semibold underline underline-offset-4">Créer un compte</Link>}</p>
-        </form>
+        </Form>
       )}
     </Split>
   );
@@ -99,14 +99,14 @@ export function Device({ code: initial }: { code: string }) {
       {result ? (
         <div role="status"><h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{result === 'approved' ? 'VS Code est connecté' : 'Connexion refusée'}</h1><p className="mb-8 mt-6 text-lg">{result === 'approved' ? 'Tu peux fermer cette page et revenir à ton code.' : 'Aucune clé n’a été créée.'}{demo && ' En démonstration, rien n’est vraiment connecté.'}</p><LinkButton href="/app" variant="outline">Aller à l’accueil</LinkButton></div>
       ) : (
-        <form onSubmit={(event) => { event.preventDefault(); void answer(true); }}>
+        <Form onSubmit={(event) => { event.preventDefault(); void answer(true); }}>
           <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">Connecter VS Code</h1>
           <p className="mb-8 mt-6 text-lg">Dans VS Code, lance « Tickwise : Se connecter ». Vérifie que le code affiché est bien le même ici.</p>
           <TextField value={code} onChange={setCode} isRequired fullWidth autoComplete="off"><Label>Code affiché par VS Code</Label><Input placeholder="ABCD-1234" spellCheck={false} className="mono h-16 text-center text-2xl font-bold uppercase tracking-widest sm:text-3xl" /></TextField>
           {error && <p role="alert" className="mt-4 rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
           <p className="mt-4 text-muted">Cet éditeur pourra envoyer ton activité et lire tes statistiques. N’approuve pas un code que tu n’as pas demandé.</p>
           <div className="mt-6 flex flex-wrap gap-3"><Button type="submit" size="lg" isDisabled={!code.trim() || busy}>Approuver</Button><Button variant="outline" size="lg" isDisabled={!code.trim() || busy} onPress={() => answer(false)}>Refuser</Button></div>
-        </form>
+        </Form>
       )}
     </Split>
   );

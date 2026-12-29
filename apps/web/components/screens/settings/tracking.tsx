@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
-import { Button, Input, Label, Slider, TextField } from '@heroui/react';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { Button, ComboBox, Form, Input, Label, ListBox, Slider, TextField } from '@heroui/react';
 import { computeDurations, formatDuration, totalSeconds, type Privacy, type Settings } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
 import { PrivacyPreview } from '../../privacy-preview';
@@ -41,13 +41,13 @@ function PrivacySection({ initial }: { initial: Privacy }) {
             <Toggle isSelected={privacy.hide_branch_names} onChange={(value) => change({ hide_branch_names: value })}>Masquer les branches</Toggle>
             <Toggle isSelected={privacy.hide_project_names} onChange={(value) => change({ hide_project_names: value })}>Masquer les projets</Toggle>
           </div>
-          <form className="mt-8" onSubmit={async (event) => { event.preventDefault(); const next = pattern.trim(); if (next && valid(next) && !privacy.exclude.includes(next) && await change({ exclude: [...privacy.exclude, next] })) setPattern(''); }}>
+          <Form className="mt-8" onSubmit={async (event) => { event.preventDefault(); const next = pattern.trim(); if (next && valid(next) && !privacy.exclude.includes(next) && await change({ exclude: [...privacy.exclude, next] })) setPattern(''); }}>
             <TextField value={pattern} onChange={setPattern} isInvalid={wrong} fullWidth>
               <Label>Ne jamais suivre ces chemins</Label>
               <div className="flex gap-3"><Input placeholder="clients/acme" className="mono flex-1" aria-describedby="aide-chemin" /><Button type="submit" variant="outline" isDisabled={!pattern.trim() || wrong}>Ajouter</Button></div>
             </TextField>
             <p id="aide-chemin" className="mt-1.5 text-sm">{wrong ? 'Cette expression n’est pas valide. Vérifie les parenthèses et les crochets.' : 'Un morceau de chemin, ou une expression régulière.'}</p>
-          </form>
+          </Form>
           {privacy.exclude.length > 0 && <ul className="mt-4 grid gap-2">{privacy.exclude.map((item) => <li key={item} className="flex items-center justify-between gap-4 rounded-xl bg-surface-secondary pl-4"><code className="mono min-w-0 truncate">{item}</code><Button variant="ghost" aria-label={`Retirer ${item}`} onPress={() => change({ exclude: privacy.exclude.filter((other) => other !== item) })}>Retirer</Button></li>)}</ul>}
         </Panel>
         <div className="xl:sticky xl:top-20"><PrivacyPreview privacy={privacy} /></div>
@@ -91,20 +91,24 @@ function Clock({ settings }: { settings: Settings }) {
   const [zone, setZone] = useState(settings.timezone);
   const [saved, setSaved] = useState(settings.timezone);
   const [start, setStart] = useState(settings.week_start);
-  const known = (() => { try { new Intl.DateTimeFormat('fr', { timeZone: zone }); return zone !== ''; } catch { return false; } })();
-  const save = async () => { if (known && await attempt(() => source.updateSettings({ timezone: zone }), 'Fuseau enregistré. Les heures seront à jour au prochain chargement.')) setSaved(zone); };
+  // Le fuseau enregistré reste proposé, même si ce navigateur ne le liste pas.
+  const zones = useMemo(() => [...new Set([settings.timezone, ...Intl.supportedValuesOf('timeZone')])].map((id) => ({ id })), [settings.timezone]);
+  const save = async () => { if (await attempt(() => source.updateSettings({ timezone: zone }), 'Fuseau enregistré. Les heures seront à jour au prochain chargement.')) setSaved(zone); };
   const change = async (next: Settings['week_start']) => { const before = start; setStart(next); if (!await attempt(() => source.updateSettings({ week_start: next }))) setStart(before); };
   return (
     <Panel index={1} title="Jours et semaines">
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
-          <TextField value={zone} onChange={setZone} isInvalid={!known} fullWidth>
-            <Label>Les journées sont coupées à minuit, ici</Label>
-            <div className="flex gap-3"><Input list="fuseaux" className="min-w-0 flex-1" /><Button type="submit" variant="outline" isDisabled={!known || zone === saved}>Enregistrer</Button></div>
-          </TextField>
-          <datalist id="fuseaux">{Intl.supportedValuesOf('timeZone').map((name) => <option key={name} value={name} />)}</datalist>
-          {!known && <p className="mt-1.5 text-sm">Fuseau inconnu. Exemple : Africa/Porto-Novo.</p>}
-        </form>
+        <Form className="min-w-0" onSubmit={(event) => { event.preventDefault(); void save(); }}>
+          <div className="flex flex-wrap items-end gap-3">
+            <ComboBox selectedKey={zone} onSelectionChange={(key) => key && setZone(String(key))} fullWidth className="min-w-0 flex-1 basis-48">
+              <Label>Fuseau horaire</Label>
+              <ComboBox.InputGroup><Input placeholder="Cherche une ville" /><ComboBox.Trigger /></ComboBox.InputGroup>
+              <ComboBox.Popover><ListBox items={zones}>{(item: { id: string }) => <ListBox.Item id={item.id} textValue={item.id}>{item.id}<ListBox.ItemIndicator /></ListBox.Item>}</ListBox></ComboBox.Popover>
+            </ComboBox>
+            <Button type="submit" variant="outline" isDisabled={zone === saved}>Enregistrer</Button>
+          </div>
+          <p className="mt-1.5 text-sm text-muted">Tes journées sont coupées à minuit dans ce fuseau.</p>
+        </Form>
         <Choice label="La semaine commence le" value={start} options={{ monday: 'Lundi', sunday: 'Dimanche' }} onChange={change} />
       </div>
     </Panel>

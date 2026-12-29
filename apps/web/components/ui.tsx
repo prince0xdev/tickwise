@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { Button, buttonVariants, Card, Meter, Popover, Skeleton, Switch, Tabs, toast } from '@heroui/react';
+import { Button, buttonVariants, Card, Form, Meter, Popover, Skeleton, Switch, Tabs, toast } from '@heroui/react';
 import { CalendarRange } from 'lucide-react';
 import { formatDay, formatPercent, type AiTool, type GoalMetric } from '@tickwise/core';
 import { useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { RangeInput } from './dates';
 import { useCompact } from '@/lib/use-compact';
 import { PERIODS, type PeriodKey, type usePeriod } from '@/lib/use-period';
 
@@ -48,24 +49,18 @@ export function PeriodPicker({ choice }: { choice: PeriodPickerProps }) {
       </Tabs>
       <Popover isOpen={open} onOpenChange={(value) => { setOpen(value); if (value) setDraft(period); }}>
         <Button variant={free ? 'primary' : 'outline'} aria-label={free ? `Dates : du ${short(period.from)} au ${short(period.to)}` : 'Choisir des dates'} className="shrink-0 whitespace-nowrap max-sm:px-3"><CalendarRange size={18} aria-hidden="true" /><span className="max-sm:sr-only">{free ? `${short(period.from)} au ${short(period.to)}` : 'Dates'}</span></Button>
-        <Popover.Content placement="bottom end" className="w-72">
+        <Popover.Content placement="bottom end" className="w-auto">
           <Popover.Dialog className="p-5">
-            <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (ready) { setDates(draft); setOpen(false); } }}>
-              <DateInput label="Du" value={draft.from} max={draft.to || today} onChange={(from) => setDraft({ ...draft, from })} />
-              <DateInput label="Au" value={draft.to} min={draft.from} max={today} onChange={(to) => setDraft({ ...draft, to })} />
+            <Form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (ready) { setDates(draft); setOpen(false); } }}>
+              <RangeInput from={draft.from} to={draft.to} max={today} onChange={(from, to) => setDraft({ from, to })} />
               <Button type="submit" fullWidth isDisabled={!ready}>Voir ces dates</Button>
-              <p className="text-sm text-muted">Un an au plus à la fois.</p>
-            </form>
+              <p className="text-sm text-muted">Choisis le premier jour, puis le dernier.</p>
+            </Form>
           </Popover.Dialog>
         </Popover.Content>
       </Popover>
     </div>
   );
-}
-
-/** Le calendrier du système : le plus simple au doigt, et déjà accessible. */
-export function DateInput({ label, value, onChange, ...limits }: { label: string; value: string; onChange: (value: string) => void; min?: string; max?: string }) {
-  return <label className="grid gap-1.5 text-[0.9375rem] font-medium text-foreground">{label}<input type="date" aria-label={label || 'Jour'} required value={value} onChange={(event) => onChange(event.target.value)} {...limits} className="input w-full" /></label>;
 }
 
 /** Titre d'un écran, avec ses réglages à droite. Sur mobile, il prolonge la barre du haut. */

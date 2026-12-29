@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Button, ProgressBar } from '@heroui/react';
+import { useEffect, useState } from 'react';
+import { Button, Form, ProgressBar } from '@heroui/react';
+import { DropZone, FileTrigger } from 'react-aria-components';
 import { Download, FileJson, FileSpreadsheet, FileUp } from 'lucide-react';
 import { formatDay, type Export, type Job } from '@tickwise/core';
 import { countWakatime, isSafeDownload, type WakatimeCount } from '@/lib/import';
 import { useData } from '@/lib/use-data';
 import { useJob } from '@/lib/use-job';
+import { DateInput } from '../../dates';
 import { Choice, RowItem, Rows, Tag, useConfirm } from '../../forms';
 import { useSource } from '../../providers';
-import { attempt, DateInput, LinkButton, Loaded, Panel } from '../../ui';
+import { attempt, LinkButton, Loaded, Panel } from '../../ui';
 
 const SCOPES = { daily: 'Le total de chaque jour', heartbeats: 'Chaque signe d’activité' } as const;
 const FORMATS = { csv: 'CSV, pour un tableur', json: 'JSON, pour un programme' } as const;
@@ -22,11 +24,9 @@ export function DataSettings() {
 
 function Import() {
   const { source, demo } = useSource();
-  const picker = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [count, setCount] = useState<WakatimeCount | null>(null);
   const [problem, setProblem] = useState('');
-  const [over, setOver] = useState(false);
   const { job, watch, busy } = useJob();
   const choose = async (next: File | undefined) => {
     if (!next || busy) return;
@@ -41,19 +41,18 @@ function Import() {
   };
   return (
     <Panel title="Reprendre ton historique WakaTime" hint="Demande l’export « heartbeats » dans tes réglages WakaTime, puis dépose le fichier JSON ici.">
-      <input ref={picker} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-label="Fichier d’export WakaTime" onChange={(event) => { void choose(event.target.files?.[0]); event.target.value = ''; }} />
-      <div onDragOver={(event) => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(event) => { event.preventDefault(); setOver(false); void choose(event.dataTransfer.files[0]); }}
-        className={`grid justify-items-center gap-3 rounded-2xl border-2 border-dashed px-5 py-10 text-center transition-colors ${over ? 'border-human bg-peach' : 'border-border'}`}>
+      <DropZone aria-label="Fichier d’export WakaTime" getDropOperation={(types) => (types.has('application/json') ? 'copy' : 'cancel')} onDrop={async ({ items }) => { const item = items.find((entry) => entry.kind === 'file'); if (item) void choose(await item.getFile()); }}
+        className="grid justify-items-center gap-3 rounded-2xl border-2 border-dashed border-border px-5 py-10 text-center transition-colors data-[drop-target]:border-human data-[drop-target]:bg-peach">
         <FileUp size={26} aria-hidden="true" />
         <p className="font-semibold">{file ? file.name : 'Dépose ton fichier ici'}</p>
         {count && <p role="status" className="text-muted">{count.heartbeats.toLocaleString('fr-FR')} signes d’activité sur {count.days} jour{count.days > 1 ? 's' : ''}{count.first && count.last && (count.first === count.last ? `, le ${short(count.first)}` : `, du ${short(count.first)} au ${short(count.last)}`)}.</p>}
         {problem && <p role="alert" className="font-semibold text-danger">{problem}</p>}
         <div className="flex flex-wrap justify-center gap-3">
-          <Button variant="outline" isDisabled={busy} onPress={() => picker.current?.click()}>{file ? 'Choisir un autre fichier' : 'Choisir un fichier'}</Button>
+          <FileTrigger acceptedFileTypes={['application/json', '.json']} onSelect={(files) => void choose(files?.[0])}><Button variant="outline" isDisabled={busy}>{file ? 'Choisir un autre fichier' : 'Choisir un fichier'}</Button></FileTrigger>
           {count && !job && <Button onPress={send}>Importer</Button>}
         </div>
         {job && <JobState job={job} done={demo ? 'Import terminé. En démonstration, tes chiffres ne changent pas.' : 'Import terminé. Tes anciens jours sont dans ton tableau de bord.'} />}
-      </div>
+      </DropZone>
       <p className="mt-4 text-sm text-muted">Le fichier est lu sur ton poste avant l’envoi. L’importer deux fois ne compte rien en double.</p>
     </Panel>
   );
@@ -79,9 +78,9 @@ function Exports() {
   }, [waiting, reload]);
   return (
     <Panel index={1} title="Exporter tes données" hint="Un fichier avec toute ta dernière année. Le lien marche sept jours.">
-      <form className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]" onSubmit={async (event) => { event.preventDefault(); if (await attempt(() => source.request('POST', '/exports', { body: { format, scope } }))) reload(); }}>
+      <Form className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]" onSubmit={async (event) => { event.preventDefault(); if (await attempt(() => source.request('POST', '/exports', { body: { format, scope } }))) reload(); }}>
         <Choice label="Contenu" value={scope} options={SCOPES} onChange={setScope} /><Choice label="Format" value={format} options={FORMATS} onChange={setFormat} /><Button type="submit" isDisabled={waiting}>Préparer l’export</Button>
-      </form>
+      </Form>
       <Loaded state={state}>{(list) => list.length ? (
         <div className="mt-6 border-t border-border pt-4"><Rows>{list.map((item) => (
           <RowItem key={item.id} icon={item.format === 'csv' ? <FileSpreadsheet size={18} aria-hidden="true" /> : <FileJson size={18} aria-hidden="true" />} title={`${SCOPES[item.scope]}, ${item.format.toUpperCase()}`} detail={`Demandé le ${short(item.created_at)}${item.expires_at ? `, disponible jusqu’au ${short(item.expires_at)}` : ''}`}>

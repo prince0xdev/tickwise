@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, ToggleButton, ToggleButtonGroup } from '@heroui/react';
+import { Button, Form, ToggleButton, ToggleButtonGroup } from '@heroui/react';
 import { ExternalLink, Trash2 } from 'lucide-react';
 import { EMBED_RANGES, type Embed, type EmbedKind, type EmbedTheme, type ProfileSettings, type User } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
@@ -37,10 +37,10 @@ function Profile({ initial, username }: { initial: ProfileSettings; username: st
             <Toggle isSelected={profile.show_projects} onChange={(show_projects) => change({ show_projects })} hint="Les noms de tes projets seront visibles.">Mes projets</Toggle>
             <Toggle isSelected={profile.show_ai} onChange={(show_ai) => change({ show_ai })}>Le temps de mes agents</Toggle>
           </div>
-          <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void change({ bio: bio.trim() || null }, 'Présentation enregistrée'); }}>
+          <Form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void change({ bio: bio.trim() || null }, 'Présentation enregistrée'); }}>
             <Field label="Présentation" value={bio} onChange={setBio} lines={4} maxLength={280} hint={`${bio.length} sur 280 caractères`} />
             <Button type="submit" variant="outline" className="justify-self-start" isDisabled={bio.trim() === (profile.bio ?? '')}>Enregistrer</Button>
-          </form>
+          </Form>
         </div>
       )}
     </Panel>
@@ -60,9 +60,9 @@ function Embeds() {
   const create = async () => { if (await attempt(() => source.request('POST', '/embeds', { body: { kind, range, project_id: project === ALL ? null : project } }), 'Image créée')) state.reload(); };
   return (
     <Panel index={1} title="Badges pour ton README" hint="Une image à jour, avec sa propre adresse secrète. Supprime-la et elle s’éteint partout.">
-      <form className="grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto]" onSubmit={(event) => { event.preventDefault(); void create(); }}>
+      <Form className="grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto]" onSubmit={(event) => { event.preventDefault(); void create(); }}>
         <Choice label="Image" value={kind} options={KINDS} onChange={setKind} /><Choice label="Période" value={range} options={EMBED_RANGES} onChange={setRange} /><Choice label="Projet" value={project} options={names} onChange={setProject} /><Button type="submit">Créer</Button>
-      </form>
+      </Form>
       <Loaded state={state}>
         {(list) => list.length ? (
           <div className="mt-7 border-t border-border pt-5">

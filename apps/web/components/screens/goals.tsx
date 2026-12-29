@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { AlertDialog, Button, Checkbox, CheckboxGroup, Input, Label, Modal, NumberField, TextField } from '@heroui/react';
+import { AlertDialog, Button, Checkbox, CheckboxGroup, Form, Input, Label, Modal, NumberField, TextField } from '@heroui/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { addDays, type GoalInput, type GoalMetric } from '@tickwise/core';
 import type { GoalWithProgress } from '@/lib/source';
@@ -33,7 +33,7 @@ export function Goals() {
         {(goals) => goals.length ? (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {goals.map((goal, index) => <Panel key={goal.id} index={index}><GoalCard goal={goal} action={<Button isIconOnly variant="ghost" size="sm" className="-mr-2 -mt-1 text-muted" onPress={() => setRemoving(goal)} aria-label={`Supprimer ${goal.title}`}><Trash2 size={17} aria-hidden="true" /></Button>} /></Panel>)}
-            <button type="button" onClick={() => setCreating(true)} className="grid min-h-48 cursor-pointer place-content-center justify-items-center gap-2 rounded-[1.125rem] border-2 border-dashed border-border font-semibold text-muted transition-colors hover:border-human hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground"><Plus size={22} aria-hidden="true" />Ajouter un objectif</button>
+            <Button variant="ghost" onPress={() => setCreating(true)} className="grid h-full min-h-48 w-full place-content-center justify-items-center gap-2 rounded-[1.125rem] border-2 border-dashed border-border font-semibold text-muted hover:border-human hover:text-foreground"><Plus size={22} aria-hidden="true" />Ajouter un objectif</Button>
           </div>
         ) : <Panel><Empty title="Aucun objectif." action={<Button onPress={() => setCreating(true)}>Fixer le premier</Button>}>Vise un temps de code, un temps d’agent ou un coût à ne pas dépasser.</Empty></Panel>}
       </Loaded>
@@ -82,7 +82,7 @@ function GoalForm({ close, onCreated }: { close: () => void; onCreated: () => vo
     setBusy(false);
   };
   return (
-    <form onSubmit={submit}>
+    <Form onSubmit={submit}>
       <Modal.CloseTrigger aria-label="Fermer" />
       <Modal.Header><Modal.Heading className="text-2xl">Nouvel objectif</Modal.Heading></Modal.Header>
       <Modal.Body className="grid gap-5 py-4 sm:grid-cols-2">
@@ -103,6 +103,6 @@ function GoalForm({ close, onCreated }: { close: () => void; onCreated: () => vo
         <TextField value={title} onChange={setTitle} fullWidth className="sm:col-span-2"><Label>Nom, si tu veux</Label><Input placeholder={suggestion} /></TextField>
       </Modal.Body>
       <Modal.Footer><Button variant="ghost" onPress={close}>Annuler</Button><Button type="submit" isDisabled={busy || !(amount > 0)}>Créer l’objectif</Button></Modal.Footer>
-    </form>
+    </Form>
   );
 }

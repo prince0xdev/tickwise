@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button, Checkbox, CheckboxGroup, Label } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Input, Label, TextField } from '@heroui/react';
 import { ArrowLeft, FileDown, Plus, Trash2 } from 'lucide-react';
 import { addDays, formatDay, formatMoney, invoiceLine, invoiceTotals, isAmount, type Invoice, type InvoiceLine } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
+import { DateInput } from '../dates';
 import { Choice, Field, FormDialog, Tag, useConfirm } from '../forms';
 import { useSource } from '../providers';
-import { attempt, DateInput, Empty, Loaded, PageHeader, Panel } from '../ui';
+import { attempt, Empty, Loaded, PageHeader, Panel } from '../ui';
 
 const STATUS: Record<Invoice['status'], { label: string; tone: 'plain' | 'good' | 'bad' | 'agent' }> = { draft: { label: 'Brouillon', tone: 'plain' }, issued: { label: 'À payer', tone: 'agent' }, paid: { label: 'Payée', tone: 'good' }, void: { label: 'Annulée', tone: 'bad' } };
 const CURRENCIES = { EUR: 'Euro', USD: 'Dollar américain', XOF: 'Franc CFA, BCEAO', XAF: 'Franc CFA, BEAC', CAD: 'Dollar canadien', CHF: 'Franc suisse', GBP: 'Livre sterling' } as const;
@@ -112,7 +113,6 @@ function Paper({ invoice, reload }: { invoice: Invoice; reload: () => void }) {
     link.click();
     if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 10_000);
   });
-  const field = 'input w-full min-w-0';
   return (
     <>
       <PageHeader back={<p className="mb-3"><Link href="/app/factures" className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-muted hover:text-foreground"><ArrowLeft size={16} aria-hidden="true" />Factures</Link></p>} title={invoice.number ? `Facture ${invoice.number}` : 'Brouillon'} action={
@@ -132,9 +132,9 @@ function Paper({ invoice, reload }: { invoice: Invoice; reload: () => void }) {
             <div aria-hidden="true" className="grid grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_8rem_2.5rem] gap-3 border-b border-border pb-2 text-sm text-muted max-md:hidden"><span>Travail</span><span className="text-right">Heures</span><span className="text-right">Taux</span><span className="text-right">Montant</span></div>
             {draft ? rows.map((row, index) => (
               <div key={row.key} role="group" aria-label={`Ligne ${index + 1}`} className="grid grid-cols-2 items-center gap-3 border-b border-border pb-4 md:grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_8rem_2.5rem] md:border-0 md:pb-0">
-                <input aria-label="Travail" value={row.description} onChange={(event) => edit(row.key, { description: event.target.value })} className={`${field} max-md:col-span-2`} />
-                <input aria-label="Heures" inputMode="decimal" value={row.hours} onChange={(event) => edit(row.key, { hours: event.target.value })} className={`${field} text-right`} />
-                <input aria-label="Taux" inputMode="decimal" value={row.rate} onChange={(event) => edit(row.key, { rate: event.target.value })} className={`${field} text-right`} />
+                <TextField aria-label="Travail" value={row.description} onChange={(description) => edit(row.key, { description })} fullWidth className="max-md:col-span-2"><Input /></TextField>
+                <TextField aria-label="Heures" value={row.hours} onChange={(hours) => edit(row.key, { hours })} inputMode="decimal" fullWidth><Input className="text-right" /></TextField>
+                <TextField aria-label="Taux" value={row.rate} onChange={(rate) => edit(row.key, { rate })} inputMode="decimal" fullWidth><Input className="text-right" /></TextField>
                 <strong className="md:text-right">{good(row) ? formatMoney(invoiceLine(row.description, Number(amount(row.hours)) * 3600, amount(row.rate), null).amount, invoice.currency) : <span className="text-danger">à corriger</span>}</strong>
                 <Button isIconOnly variant="ghost" size="sm" className="justify-self-end" isDisabled={rows.length === 1} aria-label={`Retirer la ligne ${index + 1}`} onPress={() => setRows((list) => list.filter((item) => item.key !== row.key))}><Trash2 size={17} aria-hidden="true" /></Button>
               </div>

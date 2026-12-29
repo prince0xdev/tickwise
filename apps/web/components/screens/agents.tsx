@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { Skeleton, ToggleButton, ToggleButtonGroup } from '@heroui/react';
+import { Skeleton, Table, ToggleButton, ToggleButtonGroup } from '@heroui/react';
 import { Banknote, Binary, Bot, Layers } from 'lucide-react';
 import { DEMO_NOW, formatClock, formatCompact, formatDay, formatDuration, formatPercent, formatUsd, type AiCosts, type AiSession, type Attribution, type ModelPrice, type Period } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
@@ -94,15 +94,17 @@ function Prices() {
   return (
     <Panel index={7} title="Tarifs utilisés" hint="En dollars pour un million de tokens. Ton fournisseur peut facturer autrement.">
       <Loaded state={state}>{(list) => list.length ? (
-        <table className="w-full text-left text-[0.9375rem] max-md:block">
-          <thead className="text-sm text-muted max-md:sr-only"><tr className="border-b border-border [&>th]:pb-2.5 [&>th]:font-medium [&>th:not(:first-child)]:text-right"><th scope="col">Modèle</th><th scope="col">Lu</th><th scope="col">Écrit</th><th scope="col">Relu du cache</th><th scope="col">Mis en cache</th><th scope="col">Depuis</th></tr></thead>
-          <tbody className="max-md:block">{list.map((item) => (
-            <tr key={item.id} className="border-b border-border last:border-0 max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-2 max-md:py-5 max-md:first:pt-0 max-md:last:pb-0 md:[&>*]:py-3 md:[&>td]:text-right">
-              <th scope="row" className="mono font-semibold max-md:col-span-2 max-md:[overflow-wrap:anywhere]">{item.model}</th>
-              {([['Lu', price(item.input_per_million_usd)], ['Écrit', price(item.output_per_million_usd)], ['Relu du cache', price(item.cache_read_per_million_usd)], ['Mis en cache', price(item.cache_write_per_million_usd)], ['Depuis', formatDay(item.effective_from, { day: 'numeric', month: 'short', year: 'numeric' })]] as const).map(([label, value]) => <td key={label}><span aria-hidden="true" className="block text-sm text-muted md:hidden">{label}</span>{value}</td>)}
-            </tr>
-          ))}</tbody>
-        </table>
+        <Table variant="secondary" className="plain-table stack-md">
+          <Table.Content aria-label="Tarifs par modèle" className="max-md:block">
+            <Table.Header className="max-md:sr-only"><Table.Column isRowHeader>Modèle</Table.Column>{['Lu', 'Écrit', 'Relu du cache', 'Mis en cache', 'Depuis'].map((name) => <Table.Column key={name} className="text-right">{name}</Table.Column>)}</Table.Header>
+            <Table.Body className="max-md:block">{list.map((item) => (
+              <Table.Row id={item.id} key={item.id} textValue={item.model} className="max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-2 max-md:py-5 max-md:first:pt-0 max-md:last:pb-0">
+                <Table.Cell className="mono font-semibold max-md:col-span-2 max-md:[overflow-wrap:anywhere]">{item.model}</Table.Cell>
+                {([['Lu', price(item.input_per_million_usd)], ['Écrit', price(item.output_per_million_usd)], ['Relu du cache', price(item.cache_read_per_million_usd)], ['Mis en cache', price(item.cache_write_per_million_usd)], ['Depuis', formatDay(item.effective_from, { day: 'numeric', month: 'short', year: 'numeric' })]] as const).map(([label, value]) => <Table.Cell key={label} className="md:text-right"><span aria-hidden="true" className="block text-sm text-muted md:hidden">{label}</span>{value}</Table.Cell>)}
+              </Table.Row>
+            ))}</Table.Body>
+          </Table.Content>
+        </Table>
       ) : <p className="text-muted">Aucun tarif connu. Les coûts resteront à zéro.</p>}</Loaded>
     </Panel>
   );

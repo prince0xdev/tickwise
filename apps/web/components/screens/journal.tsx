@@ -7,11 +7,12 @@ import { CalendarPlus, ChevronLeft, ChevronRight, NotebookPen, Trash2 } from 'lu
 import { addDays, CATEGORY_NAMES, formatClock, formatDay, formatDuration, type DailySummary, type ExternalDuration, type TimeSpan } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
 import { placeOnDay, zonedTime } from '@/lib/view';
+import { DateInput, TimeInput } from '../dates';
 import { CopyButton, Field, FormDialog, RowItem, Rows, Tag, useConfirm } from '../forms';
 import { Markdown } from '../markdown';
 import { useSource } from '../providers';
 import { useTimeZone } from '../shell';
-import { attempt, DateInput, Empty, KeyFigures, Loaded, Mark, PageHeader, Panel } from '../ui';
+import { attempt, Empty, KeyFigures, Loaded, Mark, PageHeader, Panel } from '../ui';
 
 const LANES = [['human', 'Toi', 'bg-human'], ['agent', 'Agents', 'bg-agent'], ['external', 'Réunions', 'meeting']] as const;
 const total = (spans: readonly TimeSpan[], source: TimeSpan['source']) => spans.filter((span) => span.source === source).reduce((sum, span) => sum + span.seconds, 0);
@@ -36,7 +37,7 @@ export function Journal() {
       <PageHeader title={<span className="inline-block first-letter:uppercase">{day === today ? 'Journal du jour' : formatDay(day)}</span>} action={
         <div className="flex w-full items-end gap-2 sm:w-auto">
           <Button isIconOnly variant="outline" className="size-11 shrink-0" aria-label="Jour précédent" onPress={() => go(addDays(day, -1))}><ChevronLeft size={20} aria-hidden="true" /></Button>
-          <div className="flex-1 [&_label]:gap-0"><DateInput label="" value={day} max={today} onChange={(value) => value && go(value)} /></div>
+          <div className="flex-1 sm:w-44"><DateInput value={day} max={today} onChange={(value) => value && go(value)} /></div>
           <Button isIconOnly variant="outline" className="size-11 shrink-0" aria-label="Jour suivant" isDisabled={day >= today} onPress={() => go(addDays(day, 1))}><ChevronRight size={20} aria-hidden="true" /></Button>
         </div>}>{day === today ? formatDay(day) : 'Tes blocs de travail, du matin au soir'}</PageHeader>
       <Loaded state={state}>
@@ -166,16 +167,15 @@ function AddMeeting({ open, day, onClose, onDone }: { open: boolean; day: string
     setTitle(''); setProject('');
     onDone();
   };
-  const clock = 'grid gap-1.5 text-[0.9375rem] font-medium text-foreground';
   return (
     <FormDialog open={open} onClose={onClose} title="Ajouter une réunion" submit="Ajouter" done="Réunion ajoutée" ready={ready} onSubmit={submit}>
       <p className="text-muted">{formatDay(day)}. Une réunion ne gonfle jamais ton temps de code.</p>
       <Field label="Nom" value={title} onChange={setTitle} required autoFocus placeholder="Point d’équipe" />
       <div className="grid grid-cols-2 gap-4">
-        <label className={clock}>Début<input type="time" required value={from} onChange={(event) => setFrom(event.target.value)} className="input w-full" /></label>
-        <label className={clock}>Fin<input type="time" required value={to} onChange={(event) => setTo(event.target.value)} className="input w-full" /></label>
+        <TimeInput label="Début" value={from} onChange={setFrom} />
+        <TimeInput label="Fin" value={to} onChange={setTo} />
       </div>
-      {to <= from && <p className="text-sm font-semibold text-danger">La fin doit venir après le début.</p>}
+      {from !== '' && to !== '' && to <= from && <p className="text-sm font-semibold text-danger">La fin doit venir après le début.</p>}
       <Field label="Projet, si tu veux" value={project} onChange={setProject} />
     </FormDialog>
   );

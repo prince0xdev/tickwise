@@ -45,6 +45,7 @@ Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vide
 
 ## HeroUI v3 (3.2.9)
 
+- Aucun composant natif : boutons, champs, dates, listes, tableaux et formulaires viennent de HeroUI. `apps/web/test/heroui.test.ts` le vérifie. Seul le choix d'un fichier passe par React Aria, la base de HeroUI, qui n'a pas ce composant.
 - Pas de fournisseur global. Les composants sont composés : `Tabs.List`, `Meter.Track`, `Modal.Backdrop`, `Select.Popover`.
 - Variantes de `Button` : `primary`, `secondary`, `tertiary`, `outline`, `ghost`, `danger`, `danger-soft`.
 - Pour un lien en forme de bouton : `buttonVariants()` sur `next/link`.

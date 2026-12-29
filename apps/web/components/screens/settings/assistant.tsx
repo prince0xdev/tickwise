@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { Button } from '@heroui/react';
+import { Button, Form } from '@heroui/react';
 import { ApiError, formatDuration, type AssistantProvider } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
 import { Choice, Field, Snippet, useConfirm } from '../../forms';
@@ -38,13 +38,13 @@ function Provider({ current, reload }: { current: AssistantProvider | null; relo
   }, 'Modèle enregistré');
   return (
     <Panel title="Le modèle qui te répond" hint="L’assistant reçoit ta question et des statistiques. Jamais ton code.">
-      <form className="grid gap-5 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); if (ready) void save(); }}>
+      <Form className="grid gap-5 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); if (ready) void save(); }}>
         <Choice label="Fournisseur" value={provider} options={PROVIDERS} onChange={setProvider} />
         <Field label="Nom du modèle" value={model} onChange={setModel} required mono hint="Le nom exact donné par ton fournisseur." autoComplete="off" />
         {provider === 'compatible' && <Field label="Adresse du serveur" value={url} onChange={setUrl} type="url" required mono placeholder="http://localhost:11434/v1" />}
         <Field label={provider === 'compatible' ? 'Clé, si ton serveur en demande une' : 'Clé API'} type="password" value={key} onChange={setKey} autoComplete="new-password" hint={known ? `Une clé est enregistrée, elle finit par ${current.key_hint!.replace(/^…/, '')}. Laisse vide pour la garder.` : 'Elle est chiffrée sur le serveur et n’est plus jamais affichée.'} />
         <div className="flex flex-wrap gap-3 sm:col-span-2"><Button type="submit" isDisabled={!ready}>Enregistrer</Button>{current && <Button variant="ghost" onPress={() => ask({ title: 'Retirer ce modèle ?', text: 'La clé est effacée du serveur. L’assistant ne répondra plus tant que tu n’en choisis pas un autre.', action: 'Retirer', done: 'Modèle retiré', run: async () => { await source.request('DELETE', '/assistant/provider'); reload(); } })}>Retirer</Button>}</div>
-      </form>
+      </Form>
       {dialog}
     </Panel>
   );

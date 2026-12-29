@@ -1,5 +1,6 @@
 'use client';
 
+import { Accordion } from '@heroui/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Banknote, Code2, FolderKanban, Gauge as GaugeIcon, Languages, Target, Timer } from 'lucide-react';
 import { addDays, DEFAULT_PRIVACY, DEMO_NOW, DEMO_TODAY, demoGoalProgress, demoGoals, demoSettings, demoTimeline, demoToday, formatDuration, formatUsd, type Privacy } from '@tickwise/core';
@@ -144,9 +145,14 @@ export function Landing() {
 
         <section className="page grid gap-8 pb-20 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:pb-32">
           <h2 className="text-[clamp(1.75rem,3vw,2.5rem)] tracking-[-0.035em]">Avant de commencer</h2>
-          <div className="divide-y divide-border border-y border-border">
-            {QUESTIONS.map(([question, answer]) => <details key={question} className="group"><summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">{question}<span aria-hidden="true" className="relative size-4 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:h-0.5 before:-translate-y-1/2 before:bg-foreground after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-foreground after:transition-transform group-open:after:scale-y-0" /></summary><p className="max-w-[62ch] pb-6 text-muted">{answer}</p></details>)}
-          </div>
+          <Accordion className="border-y border-border">
+            {QUESTIONS.map(([question, answer]) => (
+              <Accordion.Item key={question} id={question}>
+                <Accordion.Heading><Accordion.Trigger className="px-0 py-5 text-lg font-semibold">{question}<Accordion.Indicator className="size-5 text-foreground" /></Accordion.Trigger></Accordion.Heading>
+                <Accordion.Panel><Accordion.Body className="max-w-[62ch] px-0 pb-6 text-base">{answer}</Accordion.Body></Accordion.Panel>
+              </Accordion.Item>
+            ))}
+          </Accordion>
         </section>
 
         <section className="px-2 pb-2 sm:px-3 sm:pb-3">

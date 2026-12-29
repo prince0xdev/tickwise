@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { AlertDialog, Button, Input, Label, ListBox, Modal, Select, TextArea, TextField, toast } from '@heroui/react';
+import { AlertDialog, Button, Form, Input, Label, ListBox, Modal, Select, TextArea, TextField, toast } from '@heroui/react';
 import { Check, Copy } from 'lucide-react';
 import { attempt } from './ui';
 
@@ -52,12 +52,12 @@ export function FormDialog({ open, onClose, title, submit, ready = true, done, c
       <Modal.Backdrop isOpen={open} onOpenChange={(value) => !value && onClose()}>
         <Modal.Container size={size}>
           <Modal.Dialog>
-            <form onSubmit={send}>
+            <Form onSubmit={send}>
               <Modal.CloseTrigger aria-label="Fermer" />
               <Modal.Header><Modal.Heading className="text-2xl">{title}</Modal.Heading></Modal.Header>
               <Modal.Body className="grid gap-5 py-4">{children}</Modal.Body>
               <Modal.Footer><Button variant="ghost" onPress={onClose}>Annuler</Button><Button type="submit" isDisabled={busy || !ready}>{submit}</Button></Modal.Footer>
-            </form>
+            </Form>
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>

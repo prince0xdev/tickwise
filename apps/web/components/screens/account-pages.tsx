@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Button } from '@heroui/react';
+import { Button, Form } from '@heroui/react';
 import { ApiError, toApiError } from '@tickwise/core';
 import { Field } from '../forms';
 import { useSource } from '../providers';
@@ -38,14 +38,14 @@ export function Register() {
     <Split>
       <Title>Créer un compte</Title>
       {demo ? <Demo /> : open === false ? <div className="mt-6 grid gap-6 text-lg"><p>Ce serveur n’accepte pas de nouveau compte. Demande à la personne qui l’héberge.</p><LinkButton href="/connexion" variant="outline" className="justify-self-start">Se connecter</LinkButton></div> : (
-        <form onSubmit={submit} className="mt-10 grid gap-5">
+        <Form onSubmit={submit} className="mt-10 grid gap-5">
           <Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" />
           <Field label="Nom d’utilisateur" value={username} onChange={setUsername} required autoComplete="username" hint="3 à 30 lettres, chiffres ou tirets." error={username.length > 2 && !/^[a-z0-9_-]{3,30}$/i.test(username) ? 'Seulement des lettres sans accent, des chiffres et des tirets.' : undefined} />
           <Field label="Mot de passe" type="password" value={password} onChange={setPassword} required autoComplete="new-password" hint={password.length >= MINIMUM ? 'Assez long.' : `Au moins ${MINIMUM} caractères. Une phrase marche bien.`} />
           <Problem>{error}</Problem>
           <Button type="submit" size="lg" fullWidth isDisabled={busy || !good || !email}>{busy ? 'Création…' : 'Créer mon compte'}</Button>
           <p className="text-muted">Ton code ne quitte jamais ta machine. <Link href="/connexion" className="text-foreground underline underline-offset-4">J’ai déjà un compte</Link></p>
-        </form>
+        </Form>
       )}
     </Split>
   );
@@ -75,12 +75,12 @@ export function Password({ token }: { token: string | null }) {
       {demo ? <Demo /> : done ? (
         <div role="status" className="mt-6 grid gap-6 text-lg"><p>{token ? 'Tu peux te connecter avec.' : 'Si un compte existe avec cette adresse, un lien vient de partir. Pense aux indésirables.'}</p><LinkButton href="/connexion" variant={token ? 'primary' : 'outline'} className="justify-self-start">Se connecter</LinkButton></div>
       ) : (
-        <form onSubmit={submit} className="mt-10 grid gap-5">
+        <Form onSubmit={submit} className="mt-10 grid gap-5">
           {token ? <Field key="nouveau" label="Nouveau mot de passe" type="password" value={value} onChange={setValue} required autoFocus autoComplete="new-password" hint={`Au moins ${MINIMUM} caractères.`} /> : <Field key="email" label="Email de ton compte" type="email" value={value} onChange={setValue} required autoFocus autoComplete="email" />}
           <Problem>{error}</Problem>
           <Button type="submit" size="lg" fullWidth isDisabled={busy || !ready}>{token ? 'Changer le mot de passe' : 'Recevoir un lien'}</Button>
           <p><Link href="/connexion" className="underline underline-offset-4">Retour à la connexion</Link></p>
-        </form>
+        </Form>
       )}
     </Split>
   );

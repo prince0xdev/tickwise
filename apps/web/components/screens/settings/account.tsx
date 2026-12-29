@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@heroui/react';
+import { Button, Form } from '@heroui/react';
 import type { User } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
 import { Field, FormDialog, Tag } from '../../forms';
@@ -11,10 +11,10 @@ import { attempt, LinkButton, Loaded, Panel } from '../../ui';
 
 export function AccountSettings() {
   const state = useData('me', (source) => source.request<User>('GET', '/me'));
-  return <Loaded state={state}>{(user) => <Form key={user.id} user={user} reload={state.reload} />}</Loaded>;
+  return <Loaded state={state}>{(user) => <Identity key={user.id} user={user} reload={state.reload} />}</Loaded>;
 }
 
-function Form({ user, reload }: { user: User; reload: () => void }) {
+function Identity({ user, reload }: { user: User; reload: () => void }) {
   const { source, demo } = useSource();
   const router = useRouter();
   const [name, setName] = useState(user.name ?? '');
@@ -29,12 +29,12 @@ function Form({ user, reload }: { user: User; reload: () => void }) {
   return (
     <div className="grid gap-5">
       <Panel title="Ton identité">
-        <form className="grid gap-5 sm:grid-cols-2" onSubmit={async (event) => { event.preventDefault(); if (changed && valid && await attempt(() => source.request('PATCH', '/me', { body: { name: name.trim() || null, username, email } }), 'Compte enregistré')) reload(); }}>
+        <Form className="grid gap-5 sm:grid-cols-2" onSubmit={async (event) => { event.preventDefault(); if (changed && valid && await attempt(() => source.request('PATCH', '/me', { body: { name: name.trim() || null, username, email } }), 'Compte enregistré')) reload(); }}>
           <Field label="Nom affiché" value={name} onChange={setName} autoComplete="name" />
           <Field label="Nom d’utilisateur" value={username} onChange={setUsername} required error={valid ? undefined : '3 à 30 lettres, chiffres ou tirets.'} hint="Il sert à l’adresse de ton profil public." autoComplete="username" />
           <div className="sm:col-span-2"><Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" hint={user.email_verified ? <Tag tone="good">Adresse vérifiée</Tag> : 'Adresse à vérifier : ouvre le lien reçu par email.'} /></div>
           <Button type="submit" className="justify-self-start" isDisabled={!changed || !valid}>Enregistrer</Button>
-        </form>
+        </Form>
       </Panel>
       <Panel index={1} title="Session" hint="Relie un éditeur, ou ferme ta session sur cet appareil.">
         <div className="flex flex-wrap gap-3"><LinkButton href="/appareil" variant="outline">Connecter VS Code</LinkButton>{demo ? <LinkButton href="/" variant="ghost">Quitter la démonstration</LinkButton> : <><Button variant="outline" onPress={leave}>Se déconnecter</Button><LinkButton href="/mot-de-passe" variant="ghost">Changer de mot de passe</LinkButton></>}</div>
