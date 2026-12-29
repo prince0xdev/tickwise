@@ -23,7 +23,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+      # The review needs the dependency graph (Settings, Advanced Security). Without it, warn instead of failing everyone.
+      - id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPARE: repos/${{ github.repository }}/dependency-graph/compare/${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}
+        run: |
+          if answer=$(gh api "$COMPARE" --silent 2>&1); then echo "on=true" >> "$GITHUB_OUTPUT"
+          elif echo "$answer" | grep -qE "HTTP (403|404)"; then echo "::warning::Dependencies were not reviewed: turn on the dependency graph in the repository settings."
+          else echo "$answer"; exit 1; fi
+      - if: steps.graph.outputs.on == 'true'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
 

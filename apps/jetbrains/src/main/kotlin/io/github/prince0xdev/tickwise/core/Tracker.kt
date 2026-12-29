@@ -36,7 +36,7 @@ class Tracker {
     fun reset() { last = null }
 }
 
-private val TESTS = Regex("""(^|/)(tests?|spec|__tests__|e2e)/|[._-](test|spec)\.[^/]+$|Test\.php$""")
+private val TESTS = Regex("""(^|/)(tests?|spec|__tests__|e2e)/|[._-](test|spec|cy)\.[^/]+$|(^|/)(test_[^/]+|conftest)\.py$|Tests?\.(php|java|kt|cs)$""")
 private val DOCS = setOf("md", "markdown", "mdx", "rst", "adoc", "asciidoc", "tex")
 
 fun categoryOf(entity: String, debugging: Boolean): String = when {

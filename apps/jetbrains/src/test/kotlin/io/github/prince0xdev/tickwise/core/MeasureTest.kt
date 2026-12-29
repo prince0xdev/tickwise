@@ -58,7 +58,8 @@ class MeasureTest {
     @Test fun `devine la categorie et le langage`() {
         assertEquals("debugging", categoryOf("src/a.ts", true))
         assertEquals("writing_tests", categoryOf("tests/Feature/LoginTest.php", false))
-        assertEquals("coding", categoryOf("src/latest.ts", false))
+        for (name in listOf("test_api.py", "pkg/conftest.py", "UserServiceTest.java", "FooTest.kt", "UserTests.cs", "login.cy.ts")) assertEquals(name, "writing_tests", categoryOf(name, false))
+        for (name in listOf("src/latest.ts", "latest.php", "contest.py")) assertEquals(name, "coding", categoryOf(name, false))
         assertEquals("writing_docs", categoryOf("README.md", false))
         assertEquals(listOf("TypeScript", "Blade", "PHP", "Haskell", null), listOf(languageOf("a.TSX", "x"), languageOf("v/a.blade.php", null), languageOf("a.php", null), languageOf("a.hs", "Haskell"), languageOf("a", "")))
     }
