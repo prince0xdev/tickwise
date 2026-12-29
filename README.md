@@ -48,12 +48,15 @@ pnpm demo:vscode
 
 This builds the extension and installs it. In VS Code, press Ctrl+Shift+P (Cmd+Shift+P on Mac) and run "Tickwise: Try the demo". For another editor, add its command name, for example `pnpm demo:vscode cursor`.
 
+For the browser extension, run `pnpm demo:browser` and follow the steps it shows. It measures only the sites you choose.
+
 ## What's inside
 
 | Folder | Content | Status |
 | --- | --- | --- |
 | `apps/web` | Website, Next.js and HeroUI | Screens done |
 | `apps/vscode` | VS Code extension | Done, tested against the test server |
+| `apps/browser` | Browser extension, HeroUI | Done for Chrome and its cousins, Firefox not tried yet |
 | `apps/api` | Laravel API | Not written yet |
 | `packages/core` | Time calculation, masking, API client | Tested |
 | `packages/contract` | OpenAPI 3.1 contract | Reference for every part |
@@ -68,7 +71,7 @@ Bug reports, ideas and pull requests are welcome, in English or French. Start wi
 ## License
 
 - The website, the API and everything not listed below: [AGPL-3.0](LICENSE). If you host a modified version, you must share its source code.
-- `apps/vscode`, `packages/core` and `packages/contract`: [MIT](packages/core/LICENSE).
+- `apps/vscode`, `apps/browser`, `packages/core` and `packages/contract`: [MIT](packages/core/LICENSE).
 - The fonts in `apps/web/app/fonts`: SIL Open Font License 1.1, with their texts next to them.
 
 "Tickwise" is a working title and may change.

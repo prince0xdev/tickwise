@@ -7,8 +7,8 @@ import { DEFAULT_PRIVACY, TickwiseClient, type Privacy } from '@tickwise/core';
 // @ts-expect-error Le serveur de test est en JavaScript.
 import { createMockApi } from '../../../tools/mock-api.mjs';
 import { Queue } from '../src/queue.ts';
-import { maskEntry, Sender, type SentBatch } from '../src/sender.ts';
-import type { Entry } from '../src/tracker.ts';
+import { maskEntry, Sender, type SentBatch } from '@tickwise/core';
+import type { Entry } from '@tickwise/core';
 
 const folder = () => mkdtempSync(join(tmpdir(), 'tickwise-file-'));
 const entry = (index = 0, more: Partial<Entry['beat']> = {}): Entry => ({

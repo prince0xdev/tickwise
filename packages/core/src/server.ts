@@ -1,4 +1,4 @@
-import { t } from '@tickwise/core';
+import { t } from './locale.ts';
 
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|.+\.localhost)$/;
 

@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Entry } from './tracker.ts';
+import type { Entry } from '@tickwise/core';
 
 const NAME = /^file-(\d+)-[\w-]+\.jsonl$/;
 

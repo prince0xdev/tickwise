@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Category, Heartbeat } from '@tickwise/core';
+import type { Category, Entry } from '@tickwise/core';
 import type { LineCount } from './lines.ts';
 
 export const SAME_FILE_SECONDS = 120;
@@ -12,7 +12,6 @@ export interface Activity {
   project: string | null; branch: string | null; language: string | null; category: Category;
   machine: string | null; editor: string; lines: number; line: number; column: number; isWrite: boolean;
 }
-export interface Entry { path: string; beat: Heartbeat }
 
 /** Décide quand une activité mérite un heartbeat : autre fichier, enregistrement, ou 2 minutes passées. */
 export class Tracker {

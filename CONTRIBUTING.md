@@ -25,6 +25,7 @@ pnpm dev
 | `pnpm typecheck` | Type checking |
 | `pnpm build` | Builds the site and the extension |
 | `pnpm package:vscode` | Creates `apps/vscode/dist/tickwise.vsix` |
+| `pnpm demo:browser` | Builds the browser extension and explains how to load it |
 
 ## Which branch?
 
@@ -58,6 +59,6 @@ The Laravel API goes in `apps/api`. The contract is the reference, and `tools/mo
 
 ## License of your work
 
-Your contribution is published under the license of the folder it touches: MIT for `apps/vscode`, `packages/core` and `packages/contract`, AGPL-3.0 for the rest. You keep your copyright.
+Your contribution is published under the license of the folder it touches: MIT for `apps/vscode`, `apps/browser`, `packages/core` and `packages/contract`, AGPL-3.0 for the rest. You keep your copyright.
 
 Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).

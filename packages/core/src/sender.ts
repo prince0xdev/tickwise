@@ -1,6 +1,13 @@
-import { ApiError, applyPrivacy, type Heartbeat, type HeartbeatBatchResult, isTracked, type Privacy, t } from '@tickwise/core';
-import type { Queue } from './queue.ts';
-import type { Entry } from './tracker.ts';
+import { ApiError } from './client.ts';
+import { t } from './locale.ts';
+import { applyPrivacy, isTracked } from './privacy.ts';
+import type { Heartbeat, HeartbeatBatchResult, Privacy } from './types.ts';
+
+/** `path` sert aux exclusions, sur le poste. Il ne part jamais. Seul `beat` part, après masquage. */
+export interface Entry { path: string; beat: Heartbeat }
+/** File d'attente. VS Code la garde sur le disque, le navigateur dans son stockage. */
+export interface EntryQueue { readonly size: number; first(count: number): Entry[]; remove(ids: ReadonlySet<string>): void }
+export interface Backoff { failures: number; retryAt: number }
 
 export const BATCH = 100;
 const FIRST_DELAY = 5_000, LAST_DELAY = 15 * 60_000;
@@ -8,12 +15,14 @@ const FIRST_DELAY = 5_000, LAST_DELAY = 15 * 60_000;
 export type SendState = 'ok' | 'offline' | 'auth' | 'error';
 export interface SentBatch { at: string; accepted: number; duplicates: number; rejected: number; errors: string[]; heartbeats: Heartbeat[] }
 export interface SenderOptions {
-  queue: Queue;
+  queue: EntryQueue;
   privacy: () => Promise<Privacy>;
   send: (heartbeats: Heartbeat[]) => Promise<HeartbeatBatchResult>;
   onSent?: (batch: SentBatch) => void;
   now?: () => number;
   random?: () => number;
+  /** Attente en cours avant un redémarrage. Le navigateur arrête souvent l'extension. */
+  resume?: Backoff;
 }
 
 /** Masque sur le poste. Les exclusions regardent le chemin complet, seul le chemin relatif part. */
@@ -31,9 +40,14 @@ export class Sender {
   state: SendState = 'ok';
   message = '';
 
-  constructor(options: SenderOptions) { this.#options = options; }
+  constructor(options: SenderOptions) {
+    this.#options = options;
+    this.#failures = options.resume?.failures ?? 0;
+    this.#retryAt = options.resume?.retryAt ?? 0;
+  }
 
   get retryAt() { return this.#retryAt; }
+  get backoff(): Backoff { return { failures: this.#failures, retryAt: this.#retryAt }; }
 
   /** `force` ignore le délai d'attente, après une reconnexion par exemple. */
   flush(force = false): Promise<void> {

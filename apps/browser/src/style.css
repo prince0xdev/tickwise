@@ -1,0 +1,41 @@
+@import "tailwindcss" source(none);
+@import "@heroui/styles";
+@source "./";
+
+@font-face { font-family: "Schibsted"; src: url("../../web/app/fonts/schibsted-grotesk-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "Schibsted"; src: url("../../web/app/fonts/schibsted-grotesk-latin-600-normal.woff2"); font-weight: 500 600; }
+@font-face { font-family: "Schibsted"; src: url("../../web/app/fonts/schibsted-grotesk-latin-800-normal.woff2"); font-weight: 700 800; }
+@font-face { font-family: "Commit"; src: url("../../web/app/fonts/commit-mono-latin-400-normal.woff2"); }
+
+/* Les couleurs du site. L'orange est toujours le travail humain, le bleu celui des agents. */
+:root, [data-theme="light"] {
+  --background: #fbfaf7; --foreground: #14150f; --surface: #ffffff; --overlay: #ffffff; --muted: #62645a; --default: #f0eee6;
+  --accent: #ff5a1f; --accent-foreground: #0e0f0c; --danger: #c92a2a; --border: #e6e3d9; --separator: #ece9e0; --focus: #14150f;
+  --field-background: #ffffff; --field-placeholder: #6b6d64; --field-border-width: 1px; --field-border: #cfccc0; --field-shadow: none; --radius: 0.75rem;
+  --human: #ff5a1f; --agent: #0f8ac4; --frame: #f0ede4;
+}
+@theme inline {
+  --font-sans: "Schibsted", system-ui, sans-serif; --font-mono: "Commit", ui-monospace, monospace;
+  --color-human: var(--human); --color-agent: var(--agent); --color-frame: var(--frame);
+}
+/* Hors des couches : Chrome impose sinon sa police et une taille de 75 %. */
+html body { font-family: "Schibsted", system-ui, sans-serif; font-size: 1rem; }
+@layer base {
+  body { margin: 0; background: var(--background); color: var(--foreground); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  body.popup { width: 360px; background: #fff; }
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+}
+@layer components {
+  .mono { font-family: var(--font-mono); }
+  .button { font-weight: 600; border-radius: 0.75rem; }
+  .button--outline { background: #fff; }
+  .input { min-height: 2.75rem; font-size: 1rem; border-radius: 0.75rem; }
+  .label { font-size: 0.9375rem; }
+  .switch.toggle { width: 100%; --switch-control-bg: #a5a69c; }
+  .toggle .switch__content { cursor: pointer; }
+  .ruler { background-image: repeating-linear-gradient(90deg, #0e0f0c 0 1.5px, transparent 1.5px calc(100% / 48)); background-size: 100% 45%; background-repeat: no-repeat; }
+  .rise { transform-origin: bottom; animation: rise 500ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+}
+@keyframes rise { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }

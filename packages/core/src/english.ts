@@ -146,4 +146,6 @@ export const ENGLISH: Record<string, string> = {
   'plus': 'more',
   'moins': 'less',
   'Sous-total': 'Subtotal',
+  'L’adresse d’approbation du serveur est invalide.': 'The server’s approval address isn’t valid.',
+  'Le serveur n’a confirmé aucun envoi.': 'The server didn’t confirm any upload.',
 };

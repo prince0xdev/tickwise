@@ -4,18 +4,20 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { addEnglish, formatClock, formatDuration, pickLocale, readLocaleFrom, t, words } from '@tickwise/core';
 import { ENGLISH as CORE } from '../../../packages/core/src/english';
+import { ENGLISH as BROWSER } from '../../browser/src/english';
 import { ENGLISH as EDITOR } from '../../vscode/src/english';
 import { ENGLISH as SITE } from '../lib/english';
 
 const PARTS = [
   { name: 'code commun', folders: ['../../../packages/core/src'], own: CORE },
   { name: 'site', folders: ['../components', '../lib', '../app'], own: SITE },
+  { name: 'extension de navigateur', folders: ['../../browser/src'], own: BROWSER },
   { name: 'extension', folders: ['../../vscode/src'], own: EDITOR },
 ];
 /** Un texte de constante est à traduire s'il ressemble à du français, pas à un identifiant. */
 const FRENCH = /[À-ÿ’«]|^[a-zà-ÿ]+ (de|du|le|la|les|est|par|suit|un|une) /i;
 /** Ces textes restent en français : ils partent au serveur, ou sont un nom propre. */
-const KEPT = ['Projet masqué', '’', 'Inès', 'Français', 'useSource doit être utilisé dans Providers.', 'Ctrl+K'];
+const KEPT = ['Projet masqué', 'masqué', '’', 'Inès', 'Français', 'useSource doit être utilisé dans Providers.', 'Ctrl+K'];
 
 /** Pareils dans les deux langues : identifiants, dates, adresses et noms propres. */
 const SAME = /^[a-z0-9_-]+$|[/@]|\.md$|^(TypeScript|JavaScript|PHP|S?CSS|HTML|JSON|YAML|SQL|Markdown|VS Code|Terminal|Studio|Claude Code|Codex|Cursor|OpenAI|GitHub|GitLab|Slack|Copilot)$/;
@@ -59,7 +61,7 @@ describe('l’anglais est complet', () => {
   });
   it('garde les mêmes trous que le français', () => {
     const holes = (text: string) => [...new Set(text.match(/\{\d\}/g))].sort().join();
-    expect([CORE, SITE, EDITOR].flatMap(Object.entries).filter(([french, english]) => holes(french) !== holes(english))).toEqual([]);
+    expect([CORE, SITE, EDITOR, BROWSER].flatMap(Object.entries).filter(([french, english]) => holes(french) !== holes(english))).toEqual([]);
   });
 });
 

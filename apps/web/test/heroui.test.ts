@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 const NATIVE = /<(input|button|select|option|datalist|textarea|table|details|dialog|form|label|progress|meter|fieldset)[\s>]/;
 
 it('passe toujours par HeroUI, jamais par un composant natif', () => {
-  const found = ['../components', '../app'].flatMap((folder) => {
+  const found = ['../components', '../app', '../../browser/src'].flatMap((folder) => {
     const root = fileURLToPath(new URL(folder, import.meta.url));
     return readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.tsx'))
       .flatMap((name) => readFileSync(`${root}/${name}`, 'utf8').split('\n').flatMap((line, index) => (NATIVE.test(line) ? [`${name}:${index + 1} ${NATIVE.exec(line)![0]}`] : [])));

@@ -33,3 +33,8 @@ jobs:
           name: tickwise-vsix
           path: apps/vscode/dist/tickwise.vsix
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tickwise-browser
+          path: apps/browser/dist
+          if-no-files-found: error

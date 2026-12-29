@@ -4,6 +4,7 @@ Notable changes, newest first. There is no release yet.
 
 ## Unreleased
 
+- Browser extension for Chrome, Edge, Brave and Opera: working time on the sites you choose, with no access to any other. The Firefox build has not been tried yet. `pnpm demo:browser` builds it.
 - English and French: the website, the VS Code extension, invoices, reports, the test server and the `pnpm demo` guide. The website follows the browser until you choose a language. The extension follows VS Code.
 - Website: every main screen, a 3D landing page and a phone layout, with sample data.
 - Website, next versions: day journal with meetings, free date analysis, API keys and machines, WakaTime import, export, correction rules, reports, public profile and badges, integrations, leaderboards, team roles and dashboards, invoices with PDF, webhooks and OAuth apps. All of it runs on sample data or the test server until the API exists.
