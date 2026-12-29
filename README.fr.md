@@ -85,7 +85,7 @@ Les bugs, les idées et les pull requests sont les bienvenus, en français ou en
 
 - Le site, l'API et tout ce qui n'est pas cité plus bas : [AGPL-3.0](LICENSE). Si tu héberges une version modifiée, tu dois partager son code.
 - `apps/vscode`, `apps/browser`, `apps/jetbrains`, `packages/core` et `packages/contract` : [MIT](packages/core/LICENSE).
-- Les polices de `apps/web/app/fonts` : SIL Open Font License 1.1, avec leur texte à côté.
+- Les polices de `apps/web/app/fonts` et `packages/core/fonts` : SIL Open Font License 1.1, avec leur texte à côté.
 
 Tickwise est fourni sans aucune garantie, comme le disent ses licences. Elles couvrent le code. Elles ne donnent pas le droit de présenter une version modifiée comme le Tickwise officiel. Le nom est provisoire et peut changer.
 

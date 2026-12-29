@@ -93,7 +93,7 @@ Bug reports, ideas and pull requests are welcome, in English or French. No serve
 
 - The website, the API and everything not listed below: [AGPL-3.0](LICENSE). If you host a modified version, you must share its source code.
 - `apps/vscode`, `apps/browser`, `apps/jetbrains`, `packages/core` and `packages/contract`: [MIT](packages/core/LICENSE).
-- The fonts in `apps/web/app/fonts`: SIL Open Font License 1.1, with their texts next to them.
+- The fonts in `apps/web/app/fonts` and `packages/core/fonts`: SIL Open Font License 1.1, with their texts next to them.
 
 Tickwise comes without any warranty, as its licenses say. They cover the code. They don't give the right to present a modified version as the official Tickwise. The name is a working title and may change.
 
