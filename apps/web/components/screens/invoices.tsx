@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button, Checkbox, CheckboxGroup, Input, Label, TextField } from '@heroui/react';
 import { ArrowLeft, FileDown, Plus, Trash2 } from 'lucide-react';
-import { localeTag, addDays, formatDay, formatMoney, type Invoice, invoiceLine, type InvoiceLine, invoiceTotals, isAmount, t, words } from '@tickwise/core';
+import { localeTag, addDays, formatDay, formatMoney, type Invoice, invoiceLine, type InvoiceLine, invoiceTotals, isAmount, t, unprintable, unprintableIn, type User, words } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
 import { DateInput } from '../dates';
 import { Choice, Field, FormDialog, Tag, useConfirm } from '../forms';
@@ -16,6 +16,11 @@ const STATUS: Record<Invoice['status'], { label: string; tone: 'plain' | 'good' 
 const CURRENCIES = words({ EUR: 'Euro', USD: 'Dollar américain', XOF: 'Franc CFA, BCEAO', XAF: 'Franc CFA, BEAC', CAD: 'Dollar canadien', CHF: 'Franc suisse', GBP: 'Livre sterling' } as const);
 const amount = (value: string) => value.trim().replace(',', '.');
 const long = (date: string) => formatDay(date, { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** Un nom que le PDF ne sait pas écrire s'annonce avant l'envoi, jamais après. */
+function Unprintable({ chars }: { chars: string[] }) {
+  return chars.length > 0 && <p role="status" className="rounded-xl border border-border bg-surface-secondary px-4 py-3 text-[0.9375rem]">{t('Le PDF ne sait pas écrire {0}. Il mettra « ? » à la place : écris ces noms en lettres latines, grecques ou cyrilliques.', chars.slice(0, 12).join(' '))}</p>;
+}
 
 export function Invoices() {
   const state = useData('invoices', (source) => source.list<Invoice>('/invoices'));
@@ -81,6 +86,7 @@ function NewInvoice({ onClose }: { onClose: () => void }) {
         <Choice label={t('Devise')} value={currency} options={CURRENCIES} onChange={setCurrency} />
         <Field label={t('Taxe, en %')} value={tax} onChange={setTax} inputMode="decimal" error={taxRate >= 0 && taxRate <= 100 ? undefined : t('La taxe va de 0 à 100 %.')} />
         <DateInput label={t('À payer avant le')} value={due} onChange={setDue} />
+        <div className="empty:hidden sm:col-span-2"><Unprintable chars={unprintable([client, address, ...(projects.data ?? []).filter((project) => chosen.includes(project.id)).map((project) => project.name)].join(' '))} /></div>
       </div>
     </FormDialog>
   );
@@ -98,6 +104,7 @@ function Paper({ invoice, reload }: { invoice: Invoice; reload: () => void }) {
   // Les heures et les taux restent du texte pendant la saisie : une virgule ne doit pas effacer la suite.
   const [rows, setRows] = useState(() => invoice.lines.map((line, index) => ({ key: index, description: line.description, project_id: line.project_id, hours: String(line.hours).replace('.', ','), rate: line.rate.replace('.', ',') })));
   const { ask, dialog } = useConfirm();
+  const me = useData('invoice-issuer', (api) => api.request<User>('GET', '/me'));
   const good = (row: (typeof rows)[number]) => row.description.trim() !== '' && row.hours.trim() !== '' && Number(amount(row.hours)) >= 0 && isAmount(amount(row.rate));
   const valid = rows.length > 0 && rows.every(good);
   const lines: InvoiceLine[] = draft && valid ? rows.map((row) => invoiceLine(row.description.trim(), Number(amount(row.hours)) * 3600, amount(row.rate), row.project_id)) : invoice.lines;
@@ -107,7 +114,7 @@ function Paper({ invoice, reload }: { invoice: Invoice; reload: () => void }) {
   const save = () => source.request('PATCH', `/invoices/${invoice.id}`, { body: { lines } });
   const move = (status: 'paid' | 'void') => source.request('PATCH', `/invoices/${invoice.id}`, { body: { status } });
   const download = () => attempt(async () => {
-    const url = source.fileUrl(`/invoices/${invoice.id}/pdf`);
+    const url = await source.fileUrl(`/invoices/${invoice.id}/pdf`);
     if (!url) throw new Error(t('Le PDF n’est pas prêt.'));
     const link = Object.assign(document.createElement('a'), { href: url, download: `facture-${invoice.number ?? 'brouillon'}.pdf` });
     link.click();
@@ -121,6 +128,7 @@ function Paper({ invoice, reload }: { invoice: Invoice; reload: () => void }) {
           {draft && <Button isDisabled={!valid || changed} onPress={() => ask({ title: t('Émettre cette facture ?'), text: t('Elle reçoit son numéro et ne se modifie plus. Tu pourras seulement la marquer payée ou l’annuler.'), action: t('Émettre'), done: t('Facture émise'), run: async () => { await source.request('POST', `/invoices/${invoice.id}/issue`); reload(); } })}>{t('Émettre')}</Button>}
           {invoice.status === 'issued' && <Button onPress={async () => { if (await attempt(() => move('paid'), t('Facture payée'))) reload(); }}>{t('Marquer comme payée')}</Button>}
         </div>}>{draft ? t('Rien n’est figé tant que tu ne l’émets pas.') : <Tag tone={STATUS[invoice.status].tone}>{STATUS[invoice.status].label}</Tag>}</PageHeader>
+      <div className="mx-auto mb-5 max-w-4xl empty:hidden"><Unprintable chars={unprintableIn({ ...invoice, lines }, { name: me.data?.name ?? me.data?.username ?? '', email: me.data?.email ?? '' })} /></div>
       <article className="panel arrive mx-auto max-w-4xl !p-0">
         <span aria-hidden="true" className="ruler-marks block h-4 rounded-t-[inherit] bg-human" />
         <div className="p-6 sm:p-10">

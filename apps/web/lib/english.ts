@@ -894,6 +894,7 @@ export const ENGLISH: Record<string, string> = {
   'Taxe, en %': 'Tax, in %',
   'À payer avant le': 'Due by',
   'Le PDF n’est pas prêt.': 'The PDF isn’t ready.',
+  'Le PDF ne sait pas écrire {0}. Il mettra « ? » à la place : écris ces noms en lettres latines, grecques ou cyrilliques.': 'The PDF can’t print {0}. It will show “?” instead: write these names in Latin, Greek or Cyrillic letters.',
   'Brouillon enregistré': 'Draft saved',
   'Télécharger le PDF': 'Download the PDF',
   'Émettre cette facture ?': 'Issue this invoice?',

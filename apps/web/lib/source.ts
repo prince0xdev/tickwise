@@ -1,6 +1,7 @@
 import {
   Account, addDays, type AiBudget, type AiCosts, type AiSession, type AiSummary, ApiError, type Branch, type Breakdown, type Consent, type ConversationDetail, DEMO_NOW, DEMO_TODAY, DEMO_USER, demoAiCosts, demoAiSummary, demoBranches, demoBreakdown, demoBudget, demoConsent, demoDashboardStats, demoDurations, demoFiles, demoGoalProgress, demoGoals, demoHeartbeats, demoPrivacy, demoProjects, demoSamples, demoSessions, demoSettings, demoSummary, demoTeam, demoTimeline, demoToday, type Dimension, EDITOR_SCOPES, type Embed, type EmbedTheme, type Evidence, formatDuration, formatUsd, type Goal, type GoalInput, type GoalProgress, type Interval, type Member, type Page, type Period, type Privacy, type Project, type ProjectFile, type RequestOptions, type Settings, type Summary, t, type Team, type TeamDashboard, type TeamStats, TickwiseClient, type Timeline, toApiError, type Today, words,
 } from '@tickwise/core';
+import { invoiceFonts } from './invoice-fonts';
 
 export type GoalWithProgress = Goal & { progress: GoalProgress | null };
 export interface TeamView { teams: Team[]; team: Team; dashboards: TeamDashboard[]; dashboard: TeamDashboard | null; stats: TeamStats | null; budget: AiBudget | null; consent: Consent }
@@ -37,7 +38,7 @@ export interface Source {
   request<T>(method: string, path: string, options?: RequestOptions): Promise<T>;
   list<T>(path: string, query?: RequestOptions['query']): Promise<T[]>;
   /** Adresse d'un fichier à ouvrir ou à enregistrer. */
-  fileUrl(path: string): string;
+  fileUrl(path: string): Promise<string>;
   embedImage(embed: Embed, theme: EmbedTheme): string;
 }
 
@@ -65,7 +66,7 @@ export class DemoSource implements Source {
   #account = new Account({
     now: () => Date.parse(DEMO_NOW), today: () => DEMO_TODAY, siteUrl: globalThis.location?.origin ?? 'https://tickwise.example', apiUrl: () => 'https://tickwise.example',
     projects: demoProjects, files: demoFiles, summary: ({ from, to }, project) => demoSummary(from, to, project), breakdown: ({ from, to }, by, project) => demoBreakdown(from, to, by, project),
-    timeline: ({ from, to }, interval) => demoTimeline(from, to, interval), samples: demoSamples, heartbeats: ({ from, to }) => demoHeartbeats(from, to),
+    timeline: ({ from, to }, interval) => demoTimeline(from, to, interval), samples: demoSamples, fonts: invoiceFonts, heartbeats: ({ from, to }) => demoHeartbeats(from, to),
     durations: ({ from, to }) => { const spans = []; for (let day = from; day <= to; day = addDays(day, 1)) spans.push(...demoDurations(day)); return spans; },
   }).fill();
 
@@ -82,9 +83,9 @@ export class DemoSource implements Source {
     return reply.value as T;
   }
   async list<T>(path: string, query?: RequestOptions['query']) { return (await this.request<Page<T>>('GET', path, { query })).data; }
-  fileUrl(path: string) {
+  async fileUrl(path: string) {
     const raw = this.#account.handle('GET', path)?.raw;
-    return raw ? URL.createObjectURL(new Blob([raw.body], { type: raw.type })) : '';
+    return raw ? URL.createObjectURL(new Blob([await raw.body], { type: raw.type })) : '';
   }
   embedImage(embed: Embed, theme: EmbedTheme) { return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(this.#account.embedImage(embed.token, theme))}`; }
 
@@ -178,7 +179,7 @@ export class ApiSource implements Source {
   today() { return this.#client.today(); }
   request<T>(method: string, path: string, options?: RequestOptions) { return this.#client.request<T>(method, path, options); }
   list<T>(path: string, query?: RequestOptions['query']) { return everyPage((cursor) => this.#client.request<Page<T>>('GET', path, { query: { ...query, cursor } })); }
-  fileUrl(path: string) { return `/api/proxy/api/v1${path}`; }
+  async fileUrl(path: string) { return `/api/proxy/api/v1${path}`; }
   embedImage(embed: Embed, theme: EmbedTheme) { return `${embed.url}?theme=${theme}`; }
   async openConversation(id: string | null) {
     this.#conversationId = id;

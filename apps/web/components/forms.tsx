@@ -53,7 +53,8 @@ export function FormDialog({ open, onClose, title, submit, ready = true, done, c
       <Modal.Backdrop isOpen={open} onOpenChange={(value) => !value && onClose()}>
         <Modal.Container size={size}>
           <Modal.Dialog>
-            <Form onSubmit={send}>
+            {/* Sans hauteur limitée, le bas d’une longue fenêtre serait hors d’atteinte sur téléphone. */}
+            <Form onSubmit={send} className="flex min-h-0 flex-col">
               <Modal.CloseTrigger aria-label={t('Fermer')} />
               <Modal.Header><Modal.Heading className="text-2xl">{title}</Modal.Heading></Modal.Header>
               <Modal.Body className="grid gap-5 py-4">{children}</Modal.Body>

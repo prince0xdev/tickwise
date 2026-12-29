@@ -12,6 +12,7 @@ import { createServer } from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import * as core from '../packages/core/src/index.ts';
@@ -364,6 +365,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     timeline: ({ from, to }, interval) => timeline(from, to, interval), durations: ({ from, to }) => durations(from, to), samples,
     heartbeats: ({ from, to }) => [...(empty ? [] : toReal(core.demoHeartbeats(toDemo(from), toDemo(to)))), ...received(from, to)],
     importFile: importWakatime,
+    fonts: async () => { const read = (name) => readFile(new URL(`../packages/core/fonts/arimo-${name}.ttf`, import.meta.url)); return { regular: await read('regular'), bold: await read('bold') }; },
     deletePeriod: ({ from, to }) => { const list = received(from, to); for (const beat of list) state.heartbeats.delete(beat.id); return list.length; },
     applyRules: (rules, from = '0000-01-01', to = '9999-12-31') => {
       for (const beat of received(from, to)) {
@@ -611,8 +613,9 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     state.requests.push({ method: request.method, path: url.pathname, body });
     if (!route) {
       const { status, value, raw: file } = account.handle(request.method, path, { query: url.searchParams, body, raw });
+      const content = await file?.body;
       response.writeHead(status, { 'Content-Type': file?.type ?? 'application/json', ...(file?.name && { 'Content-Disposition': `attachment; filename="${file.name}"` }) });
-      response.end(file ? file.body : value === undefined ? undefined : JSON.stringify(value, inLanguage));
+      response.end(file ? content : value === undefined ? undefined : JSON.stringify(value, inLanguage));
       return;
     }
     const result = await route.handler({ ...route.pattern.exec(url.pathname).groups, query: url.searchParams, body, raw, contentType, token, response });

@@ -83,7 +83,7 @@ describe('démonstration', () => {
     const invoice = await source.request<Invoice>('POST', '/invoices', { body: { client_name: 'Essai', currency: 'EUR', from: '2026-12-01', to: TODAY, project_ids: [project!.id], hourly_rate: '45.50', tax_rate: 20 } });
     expect(invoice.status).toBe('draft');
     expect(Number(invoice.subtotal) + Number(invoice.tax)).toBeCloseTo(Number(invoice.total), 2);
-    expect(source.fileUrl(`/invoices/${invoice.id}/pdf`)).toMatch(/^blob:/);
+    expect(await source.fileUrl(`/invoices/${invoice.id}/pdf`)).toMatch(/^blob:/);
   });
   it('un tableau d’équipe suit ses projets et peut cacher les noms', async () => {
     const source = new DemoSource(), period = { from: '2026-12-23', to: TODAY }, base = (await source.team(period))!;
