@@ -7,6 +7,7 @@ Notable changes, newest first. There is no release yet.
 - Website: every main screen, a 3D landing page and a phone layout, with sample data.
 - Website, next versions: day journal with meetings, free date analysis, API keys and machines, WakaTime import, export, correction rules, reports, public profile and badges, integrations, leaderboards, team roles and dashboards, invoices with PDF, webhooks and OAuth apps. All of it runs on sample data or the test server until the API exists.
 - Website: every control now comes from HeroUI v3, with French calendars and 24-hour times. A test keeps native controls out.
+- Test server: weekly goals follow the first day of the week, and goals can be filtered by language. Thanks to @rajatkolhapure.
 - VS Code extension: today's branches in the current project, and commands to open the project and the day journal.
 - VS Code extension: time tracking, offline queue, masking, status bar and six widgets.
 - Test server that follows the API contract, and `pnpm demo` to run it with the site.
