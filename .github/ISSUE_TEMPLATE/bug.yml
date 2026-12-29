@@ -9,7 +9,7 @@ body:
     id: part
     attributes:
       label: Where? / Où ?
-      options: [Website / Site, VS Code extension, Browser extension / Extension de navigateur, Test server / Serveur de test, API contract / Contrat API, Documentation]
+      options: [Website / Site, VS Code extension, JetBrains plugin, Browser extension / Extension de navigateur, Test server / Serveur de test, API contract / Contrat API, Documentation]
     validations: { required: true }
   - type: textarea
     id: steps
@@ -26,4 +26,4 @@ body:
     id: system
     attributes:
       label: System / Système
-      placeholder: Windows 11, VS Code 1.100, Firefox…
+      placeholder: Windows 11, VS Code 1.100, PhpStorm 2025.1, Firefox…

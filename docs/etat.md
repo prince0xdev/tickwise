@@ -12,6 +12,7 @@ Mis à jour le 29 décembre 2026.
 - **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code et de Codex.
 
 - **`apps/browser`** : extension de navigateur. Sites choisis un par un, projet GitHub et GitLab, file gardée hors connexion, masquage, connexion par code, fenêtre et réglages en HeroUI. Essayée dans Chromium contre le serveur de test. Pas encore essayée dans Firefox, ni avec la vraie fenêtre d'accord du navigateur.
+- **`apps/jetbrains`** : plugin pour les IDE JetBrains (2024.3 et plus). Mêmes règles, même masquage, mêmes widgets et mêmes agents que l'extension VS Code, réécrits en Kotlin. La page des widgets est celle de `apps/vscode`. Essayé dans IntelliJ IDEA 2024.3 sous Linux contre le serveur de test : connexion par clé, démo, frappe, envoi, widgets, vue complète, journal et diagnostic. Pas encore essayé sous Windows ni macOS, ni publié sur le JetBrains Marketplace.
 - **Docker** : `Dockerfile` et `compose.yaml` lancent le site et le serveur de test. L'image du site marche aussi seule, avec `TICKWISE_API_URL`. Essayé, et vérifié par la CI. Quand l'API Laravel existera, elle remplace le service `api`, avec Postgres et Redis.
 - **Application installable** : manifeste, icônes et page hors ligne (`public/sw.js`), qui ne garde aucune donnée du compte. Rubrique Réglages, Applications. Pas encore essayée sur un vrai téléphone ; hors de `localhost`, il faut https.
 - **Français et anglais** : site, extension, factures, rapports, serveur de test et guide de `pnpm demo`. Le site suit le navigateur, puis le choix de la personne (cookie `tickwise_langue` et réglage `locale` du compte). L'extension suit la langue de VS Code.
@@ -30,6 +31,7 @@ pnpm demo                # le site branché sur le serveur de test
 docker compose up --build # la même chose dans Docker
 pnpm demo:vscode         # construit et installe l'extension
 pnpm demo:browser        # construit l'extension de navigateur
+pnpm demo:jetbrains      # construit le plugin JetBrains (Java 21)
 pnpm dev:api             # le serveur de test seul, port 8000
 pnpm package:vscode      # crée apps/vscode/dist/tickwise.vsix
 ```
@@ -40,13 +42,14 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 1. Coder l'API Laravel v0.1, soit 45 routes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
 2. Recevoir et vérifier l'export OpenTelemetry réel de Claude Code. Les noms des mesures viennent de sa documentation.
-3. Essayer l'extension dans VS Code de bureau sous Windows, macOS et Linux.
+3. Essayer l'extension dans VS Code de bureau et le plugin JetBrains sous Windows et macOS.
 4. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.
 5. Activer sur GitHub le signalement privé de failles et la protection de `main`.
 
 ## Bon à savoir
 
-- Licences : AGPL-3.0 pour le site, l'API et le reste du dépôt ; MIT pour `apps/vscode`, `apps/browser` et `packages/*`.
+- Licences : AGPL-3.0 pour le site, l'API et le reste du dépôt ; MIT pour `apps/vscode`, `apps/browser`, `apps/jetbrains` et `packages/*`.
+- Le calcul du temps, le masquage et le classement des lignes existent deux fois : en TypeScript (`packages/core`, `apps/vscode`) et en Kotlin (`apps/jetbrains`, dossier `core`). Une règle qui change doit changer des deux côtés, avec son test.
 - L'extension attend les réglages de masquage du compte avant tout envoi. Une clé collée doit donc avoir la portée `account:read`.
 - Elle n'attribue jamais une ligne à l'IA. Un collage, une réécriture par un agent ou une mise en forme comptent comme « inconnu ».
 - Codex : ne relier que `metrics_exporter`. Ses journaux (`exporter`) contiennent les commandes, leur résultat et l'email du compte, même avec `log_user_prompt = false`. Vérifié avec Codex 0.180 et un faux modèle, en ligne de commande et dans le mode que lance son extension VS Code. Pas encore essayé avec un vrai compte.

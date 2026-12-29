@@ -35,6 +35,7 @@ pnpm dev
 | `pnpm typecheck` | Type checking |
 | `pnpm build` | Builds the site and the extension |
 | `pnpm package:vscode` | Creates `apps/vscode/dist/tickwise.vsix` |
+| `pnpm demo:jetbrains` | Builds the JetBrains plugin and explains how to install it. Needs Java 21 |
 | `pnpm demo:browser` | Builds the browser extension and explains how to load it |
 
 ## Which branch?
@@ -71,7 +72,7 @@ The Laravel API goes in `apps/api`. The contract is the reference, and `tools/mo
 
 ## Legal
 
-- **You keep your copyright.** Your contribution is published under the license of the folder it touches: MIT for `apps/vscode`, `apps/browser`, `packages/core` and `packages/contract`, AGPL-3.0 for the rest.
+- **You keep your copyright.** Your contribution is published under the license of the folder it touches: MIT for `apps/vscode`, `apps/browser`, `apps/jetbrains`, `packages/core` and `packages/contract`, AGPL-3.0 for the rest.
 - **You certify its origin.** By opening a pull request, you agree to the [Developer Certificate of Origin](DCO): you wrote this work, or you have the right to give it under that license. If your employer owns what you write, get their agreement first.
 - **Say where the rest comes from.** Name any code, image, font or text that isn't yours, with its source and license. Nothing without a clear license.
 - **You answer for every line**, whatever tools you used. You must be able to explain it.

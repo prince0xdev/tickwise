@@ -4,6 +4,7 @@ Notable changes, newest first. There is no release yet.
 
 ## Unreleased
 
+- Plugin for JetBrains IDEs (IntelliJ IDEA, PhpStorm, WebStorm, PyCharm… 2024.3 or later): the same measurements, masking, offline queue, widgets and agent linking as the VS Code extension. `pnpm demo:jetbrains` builds it and explains how to install it. It isn't on the JetBrains Marketplace yet.
 - Both extensions now ship the licenses of the libraries and fonts they include, in `THIRD_PARTY_NOTICES.txt`.
 - New pages: `PRIVACY.md` says what the software collects, and `docs/reviewing.md` how pull requests are checked. Contributors now agree to the Developer Certificate of Origin.
 - VS Code extension: link Codex, next to Claude Code, with "Tickwise: Link an agent". Only its measurements are sent. Its logs, which contain commands and their output, are never linked.
