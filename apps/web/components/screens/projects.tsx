@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ListBox, SearchField, Select } from '@heroui/react';
+import { ListBox, SearchField, Select, ToggleButton, ToggleButtonGroup } from '@heroui/react';
 import { formatDay } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
 import { TimeTable } from '../charts';
@@ -13,7 +13,8 @@ type Sort = keyof typeof SORTS;
 export function Projects() {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<Sort>('temps');
-  const state = useData('projects', (source) => source.projects());
+  const [archived, setArchived] = useState(false);
+  const state = useData(`projects-${archived}`, (source) => source.projects(archived));
   const rows = useMemo(() => {
     const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     const order = {
@@ -22,7 +23,7 @@ export function Projects() {
     return (state.data ?? []).filter((project) => plain(project.name).includes(plain(search.trim())))
       .sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name, 'fr'))
       .map((project) => ({
-        key: project.id, label: project.name, human_seconds: project.totals.human_seconds, agent_seconds: project.totals.agent_seconds,
+        key: project.id, label: project.name, human_seconds: project.totals.human_seconds, agent_seconds: project.totals.agent_seconds, color: project.color,
         note: formatDay(project.last_seen_at, { day: 'numeric', month: 'long' }),
       }));
   }, [state.data, search, sort]);
@@ -41,9 +42,9 @@ export function Projects() {
         </div>}>Temps des 30 derniers jours</PageHeader>
       <Loaded state={state}>
         {(projects) => (
-          <Panel>
+          <Panel title={archived ? 'Projets archivés' : 'Projets en cours'} action={<ToggleButtonGroup aria-label="Projets à montrer" size="sm" selectionMode="single" disallowEmptySelection selectedKeys={[archived ? 'archives' : 'cours']} onSelectionChange={(keys) => setArchived([...keys][0] === 'archives')}><ToggleButton id="cours">En cours</ToggleButton><ToggleButton id="archives">Archivés</ToggleButton></ToggleButtonGroup>}>
             {projects.length === 0
-              ? <Empty title="Aucun projet pour l’instant." action={<LinkButton href="/appareil">Connecter VS Code</LinkButton>}>Un projet est créé tout seul quand tu ouvres un dossier dans VS Code.</Empty>
+              ? archived ? <p className="py-6 text-center text-muted">Aucun projet archivé. Tu peux en ranger un depuis sa page.</p> : <Empty title="Aucun projet pour l’instant." action={<LinkButton href="/appareil">Connecter VS Code</LinkButton>}>Un projet est créé tout seul quand tu ouvres un dossier dans VS Code.</Empty>
               : rows.length === 0 ? <p role="status" className="py-6 text-center">Aucun projet ne contient « {search} ».</p>
               : <TimeTable first="Projet" note="Dernière activité" rows={rows} href={(id) => `/app/projets/${id}`} />}
           </Panel>

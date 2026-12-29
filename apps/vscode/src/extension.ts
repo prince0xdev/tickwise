@@ -185,9 +185,14 @@ class App implements vscode.Disposable {
       const client = this.#client();
       const [today, settings, goals] = await Promise.all([client.today(), client.request<Settings>('GET', '/me/settings'), client.goals()]);
       const day = { from: today.date, to: today.date };
-      const [ai, sessions, files] = await Promise.all([client.aiSummary(day), client.aiSessions(day), client.breakdown(day, 'file')]);
+      const project_id = today.current_project?.id;
+      const [ai, sessions, files, branches] = await Promise.all([
+        client.aiSummary(day), client.aiSessions(day), client.breakdown(day, 'file'),
+        // Un détail en plus : s'il manque, les autres chiffres s'affichent quand même.
+        project_id ? client.request<Snapshot['branches']>('GET', '/stats/breakdown', { query: { ...day, by: 'branch', project_id } }).catch(() => undefined) : undefined,
+      ]);
       if (server !== this.#server) return;
-      this.#snapshot = { today, goals: goals.data, ai, sessions: sessions.data, files, timezone: settings.timezone, at: Date.now() };
+      this.#snapshot = { today, goals: goals.data, ai, sessions: sessions.data, files, branches, timezone: settings.timezone, at: Date.now() };
       this.#readError = null;
       await this.#context.globalState.update(`snapshot:${server}`, this.#snapshot);
     } catch (error) {
@@ -306,7 +311,8 @@ class App implements vscode.Disposable {
       vscode.workspace.registerTextDocumentContentProvider('tickwise', reportProvider),
       command('connect', () => this.#connect()), command('demo', () => this.#connectDemo()), command('disconnect', () => this.#disconnect()),
       command('pause', () => this.#setPaused(true)), command('resume', () => this.#setPaused(false)),
-      command('open', () => this.#open()), command('site', () => this.#openSite('/app')), command('assistant', () => this.#openSite('/app/assistant')),
+      command('open', () => this.#open()), command('site', () => this.#openSite('/app')), command('assistant', () => this.#openSite('/app/assistant')), command('journal', () => this.#openSite('/app/journal')),
+      command('project', () => { const id = this.#snapshot?.today.current_project?.id; return this.#openSite(id ? `/app/projets/${encodeURIComponent(id)}` : '/app/projets'); }),
       command('goal', () => this.#createGoal()), command('refresh', () => this.#cycle(true)),
       command('log', () => this.#showLog()), command('diagnostic', () => this.#diagnose()), command('linkAgent', () => this.#linkAgent()),
       vscode.window.registerWebviewViewProvider('tickwise.widgets', {

@@ -11,15 +11,16 @@ import { Crown } from '../crown';
 import { GoalLine } from '../goal';
 import { useSource } from '../providers';
 import { useTimeZone } from '../shell';
-import { Empty, KeyFigures, LinkButton, Loaded, Mark, MoreLink, PageHeader, Panel, PeriodTabs, TOOL_NAMES, type Figure } from '../ui';
+import { Empty, KeyFigures, LinkButton, Loaded, Mark, MoreLink, PageHeader, Panel, PeriodPicker, TOOL_NAMES, type Figure } from '../ui';
 
-const AGAINST = { jour: 'par rapport à hier', semaine: 'par rapport aux 7 jours d’avant', mois: '' } as const;
+const AGAINST = { jour: 'par rapport à hier', semaine: 'par rapport aux 7 jours d’avant', mois: '', dates: 'par rapport à la période d’avant' } as const;
 
 export function Home() {
   const { demo } = useSource();
   const compact = useCompact();
   const zone = useTimeZone();
-  const { key, period, interval, setKey } = usePeriod();
+  const choice = usePeriod();
+  const { key, period, interval } = choice;
   const state = useData(`home-${period.from}-${period.to}`, async (source) => {
     const month = { from: addDays(period.to, -29), to: period.to };
     const [summary, timeline, projects, languages, costs, goals, today, days, spent, sessions] = await Promise.all([
@@ -32,7 +33,7 @@ export function Home() {
 
   return (
     <>
-      <PageHeader title={key === 'jour' ? <span className="inline-block first-letter:uppercase">{formatDay(period.to)}</span> : `${formatDay(period.from, long)} au ${formatDay(period.to, long)}`} action={<PeriodTabs value={key} onChange={setKey} />} />
+      <PageHeader title={period.from === period.to ? <span className="inline-block first-letter:uppercase">{formatDay(period.to)}</span> : `${formatDay(period.from, long)} au ${formatDay(period.to, long)}`} action={<PeriodPicker choice={choice} />} />
       <Loaded state={state}>
         {({ summary, timeline, projects, languages, costs, goals, today, days, spent, sessions, ...shown }) => {
           const { totals, previous } = summary;
@@ -50,8 +51,8 @@ export function Home() {
           const against = previous ? AGAINST[shown.key] : undefined;
           const crowned = compact && shown.key === 'jour';
           const figures: Figure[] = [
-            { label: 'Ton temps de code', icon: <Timer size={18} aria-hidden="true" />, value: formatDuration(totals.human_seconds), delta: change(totals.human_seconds, previous?.human_seconds), note: against ?? 'sur 30 jours', chart: <Spark tone="human" values={recent.map((day) => day.human_seconds)} /> },
-            { label: 'Temps des agents', icon: <Bot size={18} aria-hidden="true" />, value: formatDuration(totals.agent_seconds), delta: change(totals.agent_seconds, previous?.agent_seconds), note: against ?? `${formatDuration(totals.agent_wall_seconds)} au calendrier`, chart: <Spark tone="agent" values={recent.map((day) => day.agent_seconds)} /> },
+            { label: 'Ton temps de code', icon: <Timer size={18} aria-hidden="true" />, value: formatDuration(totals.human_seconds), delta: change(totals.human_seconds, previous?.human_seconds), note: against || (shown.key === 'mois' ? 'sur 30 jours' : 'sur ces dates'), chart: <Spark tone="human" values={recent.map((day) => day.human_seconds)} /> },
+            { label: 'Temps des agents', icon: <Bot size={18} aria-hidden="true" />, value: formatDuration(totals.agent_seconds), delta: change(totals.agent_seconds, previous?.agent_seconds), note: against || `${formatDuration(totals.agent_wall_seconds)} au calendrier`, chart: <Spark tone="agent" values={recent.map((day) => day.agent_seconds)} /> },
             { label: 'Coût IA estimé', icon: <Banknote size={18} aria-hidden="true" />, value: formatUsd(totals.ai_cost_usd), delta: change(totals.ai_cost_usd, previous?.ai_cost_usd), note: 'calculé avec les tokens, pas une facture', chart: <Spark tone="agent" values={spent.slice(-14).map((item) => item.cost_usd)} /> },
             shown.key === 'jour'
               ? { label: 'Ta moyenne sur 7 jours', icon: <CalendarCheck2 size={18} aria-hidden="true" />, value: formatDuration(today.average_human_seconds), note: `${formatDuration(Math.abs(totals.human_seconds - today.average_human_seconds))} de ${totals.human_seconds >= today.average_human_seconds ? 'plus' : 'moins'} aujourd’hui`, chart: <Spark tone="human" values={days.slice(-7).map((day) => day.human_seconds)} /> }
@@ -65,11 +66,11 @@ export function Home() {
               </div>
 
               <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
-                <Panel index={4} title="Activité" hint={shown.key === 'jour' ? `Minutes de travail par ${compact ? 'heure' : 'quart d’heure'}` : 'Heures de travail par jour'} action={<Legend />}>
+                <Panel index={4} title="Activité" hint={shown.interval === '15m' ? `Minutes de travail par ${crowned ? 'heure' : 'quart d’heure'}` : `Heures de travail par ${shown.interval === 'week' ? 'semaine' : 'jour'}`} action={<Legend />}>
                   <ActivityChart points={crowned ? groupByHour(timeline.points, zone) : timeline.points} interval={crowned ? 'hour' : shown.interval} timeZone={zone} now={shown.key === 'jour' ? now : undefined} />
                 </Panel>
-                {crowned ? null : shown.key === 'jour'
-                  ? <Panel index={5} title="Ta journée sur 24 h"><DayDial points={timeline.points} timeZone={zone} now={now} value={formatDuration(totals.human_seconds)} /><p className="mt-4 text-center text-sm text-muted">L’aiguille marque {formatClock(now, zone)}. Minuit est en haut.</p></Panel>
+                {crowned ? null : shown.interval === '15m'
+                  ? <Panel index={5} title="Ta journée sur 24 h"><DayDial points={timeline.points} timeZone={zone} now={now} value={formatDuration(totals.human_seconds)} /><p className="mt-4 text-center text-sm text-muted">{shown.key === 'jour' ? `L’aiguille marque ${formatClock(now, zone)}. ` : ''}Minuit est en haut.</p></Panel>
                   : <Panel index={5} title="30 derniers jours"><MonthHeat points={days} /></Panel>}
               </div>
 

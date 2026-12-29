@@ -5,8 +5,9 @@ Mis à jour le 29 décembre 2026.
 ## Fait
 
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
-- **Contrat API** : `openapi.yaml`, 170 routes. Aucune n'est codée côté serveur.
-- **`apps/web`** : tous les écrans de `interface.md`, la page d'accueil en 3D, la connexion et l'approbation d'un appareil. Vérifié sur ordinateur et mobile, et contre le serveur de test.
+- **Contrat API** : `openapi.yaml`, 171 routes. Aucune n'est codée côté serveur.
+- **`apps/web`** : tous les écrans de `interface.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test.
+- **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
 - **`tools/mock-api.mjs`** : serveur de test qui suit le contrat, avec pannes simulées. `pnpm dev:api` le lance.
 - **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code.
 
@@ -34,8 +35,9 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 1. Coder l'API Laravel v0.1, soit 45 routes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
 2. Recevoir et vérifier l'export OpenTelemetry réel de Claude Code. Les noms des mesures viennent de sa documentation.
 3. Essayer l'extension dans VS Code de bureau sous Windows, macOS et Linux.
-4. Traduire l'interface en anglais, prévu dès la v0.1 par le cahier des charges.
-5. Activer sur GitHub le signalement privé de failles et la protection de `main`.
+4. Traduire l'interface en anglais, prévu dès la v0.1 par le cahier des charges. Rien n'est commencé.
+5. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.
+6. Activer sur GitHub le signalement privé de failles et la protection de `main`.
 
 ## Bon à savoir
 
@@ -43,6 +45,12 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 - L'extension attend les réglages de masquage du compte avant tout envoi. Une clé collée doit donc avoir la portée `account:read`.
 - Elle n'attribue jamais une ligne à l'IA. Un collage, une réécriture par un agent ou une mise en forme comptent comme « inconnu ».
 - Relier Claude Code écrit la clé Tickwise en clair dans son fichier de réglages, avec des droits limités à l'utilisateur. L'extension le dit avant.
+
+## À régler avec le développeur du serveur
+
+- Connexion avec GitHub : le contrat ne dit pas comment le site reçoit la session au retour. Le bouton n'est donc pas proposé.
+- Applications OAuth : le contrat n'a pas de route pour que la personne accepte une application. L'écran d'accord manque.
+- L'assistant et le résumé du jour demandent une session du site : l'extension ouvre donc le site.
 
 ## Décisions ouvertes
 

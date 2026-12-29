@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Table } from '@heroui/react';
 import { Fragment, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { formatDay, formatDuration, formatPercent, speakDuration, type BreakdownItem, type Interval, type TimelinePoint } from '@tickwise/core';
 import { axisTop, bandLabel, hourOfDay, pointLabel } from '@/lib/view';
@@ -75,7 +76,7 @@ export function ActivityChart({ points, interval, timeZone, now }: { points: Tim
         <div aria-hidden="true" className="relative h-9 overflow-hidden rounded-b-lg bg-human">
           {points.map((item, position) => {
             const label = bandLabel(item, position, count, interval, timeZone);
-            const crowded = interval === 'day' ? count > 10 && position % 10 !== 0 : interval === '15m' && Math.round(position / 8) % 2 === 1;
+            const crowded = interval === 'day' || interval === 'week' ? count > 10 && position % (2 * Math.ceil(count / 8)) !== 0 : interval === '15m' && Math.round(position / 8) % 2 === 1;
             return (
               <div key={item.start} className="absolute inset-y-0" style={{ left: `${(position / count) * 100}%`, width: `${100 / count}%` }}>
                 {position > 0 && <span className={`absolute left-0 top-0 w-px bg-foreground ${label ? 'h-4' : 'h-2'}`} />}
@@ -191,26 +192,33 @@ export function Donut({ rows, unit }: { rows: BreakdownItem[]; unit: string }) {
 /** Un chemin long se coupe après une barre, pas au milieu d'un mot. */
 const Name = ({ children }: { children: string }) => children.split('/').map((part, index) => <Fragment key={index}>{index > 0 && <>/<wbr /></>}{part}</Fragment>);
 
-type Row = Pick<BreakdownItem, 'key' | 'label' | 'human_seconds' | 'agent_seconds'> & { note?: string };
+type Row = Pick<BreakdownItem, 'key' | 'label' | 'human_seconds' | 'agent_seconds'> & { note?: string; color?: string | null };
 
 /** Tableau du temps : une barre double par ligne, puis les chiffres. */
 export function TimeTable({ rows, first, href, human = 'Toi', note }: { rows: Row[]; first: string; href?: (key: string) => string; human?: string; note?: string }) {
   const top = Math.max(1, ...rows.flatMap((row) => [row.human_seconds, row.agent_seconds]));
-  // Sur mobile, chaque ligne devient un petit bloc. Les rôles gardent la lecture en tableau.
+  // Sur mobile, chaque ligne devient un petit bloc.
   return (
-    <table role="table" className="w-full table-fixed text-left text-[0.9375rem] max-sm:block">
-      <thead role="rowgroup" className="text-sm text-muted max-sm:sr-only"><tr role="row" className="border-b border-border [&>th]:pb-2.5 [&>th]:font-medium"><th role="columnheader" scope="col" className="sm:w-[30%]">{first}</th><th scope="col" aria-hidden="true" />{note && <th role="columnheader" scope="col" className="w-32 max-md:hidden">{note}</th>}<th role="columnheader" scope="col" className="text-right sm:w-24">{human}</th><th role="columnheader" scope="col" className="text-right sm:w-24">Agents</th></tr></thead>
-      <tbody role="rowgroup" className="max-sm:block">
-        {rows.map((row, index) => (
-          <tr role="row" key={row.key} className="group relative border-b border-border transition-colors last:border-0 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-baseline max-sm:gap-x-4 max-sm:gap-y-2.5 max-sm:py-5 max-sm:first:pt-0 max-sm:last:pb-0 sm:hover:bg-surface-secondary sm:[&>td]:py-3.5 sm:[&>th]:py-3.5">
-            <th role="rowheader" scope="row" className="font-semibold max-sm:text-[1.0625rem] max-sm:[overflow-wrap:anywhere] sm:truncate sm:pr-3" title={row.label}>{href ? <Link href={href(row.key)} className="underline-offset-4 after:absolute after:inset-0 group-hover:underline"><Name>{row.label}</Name></Link> : <Name>{row.label}</Name>}</th>
-            <td aria-hidden="true" className="max-sm:order-2 max-sm:col-span-2 sm:pr-8"><span className="tape block h-2.5 rounded-full bg-human" style={{ width: `${(row.human_seconds / top) * 100}%`, ...step(index) }} /><span className="tape mt-1 block h-1.5 rounded-full bg-agent" style={{ width: `${(row.agent_seconds / top) * 100}%`, ...step(index + 1) }} /></td>
-            {note && <td role="cell" className="truncate text-muted max-md:hidden">{row.note}</td>}
-            <td role="cell" className="whitespace-nowrap text-right font-semibold max-sm:order-1 max-sm:text-xl max-sm:font-extrabold max-sm:tracking-[-0.03em]">{formatDuration(row.human_seconds)}</td><td role="cell" className="whitespace-nowrap text-muted max-sm:order-3 max-sm:col-span-2 max-sm:text-sm sm:text-right">{formatDuration(row.agent_seconds)}<span aria-hidden="true" className="sm:hidden"> d’agents</span></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <Table variant="secondary" className="plain-table">
+      <Table.Content aria-label={`Temps par ${first.toLowerCase()}`} className="table-fixed max-sm:block">
+        <Table.Header className="max-sm:sr-only">
+          <Table.Column isRowHeader className="sm:w-[30%]">{first}</Table.Column><Table.Column><span className="sr-only">Proportion</span></Table.Column>
+          {note ? <Table.Column className="w-32 max-md:hidden">{note}</Table.Column> : null}
+          <Table.Column className="text-right sm:w-24">{human}</Table.Column><Table.Column className="text-right sm:w-24">Agents</Table.Column>
+        </Table.Header>
+        <Table.Body className="max-sm:block">
+          {rows.map((row, index) => (
+            <Table.Row id={row.key} key={row.key} textValue={row.label} className="group relative max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-baseline max-sm:gap-x-4 max-sm:gap-y-2.5 max-sm:py-5 max-sm:first:pt-0 max-sm:last:pb-0">
+              <Table.Cell className="font-semibold max-sm:text-[1.0625rem] max-sm:[overflow-wrap:anywhere] sm:truncate sm:pr-3">{row.color && <span aria-hidden="true" className="mr-2.5 inline-block size-2.5 rounded-[3px]" style={{ background: row.color }} />}{href ? <Link href={href(row.key)} title={row.label} className="underline-offset-4 after:absolute after:inset-0 group-hover:underline"><Name>{row.label}</Name></Link> : <span title={row.label}><Name>{row.label}</Name></span>}</Table.Cell>
+              <Table.Cell className="max-sm:order-2 max-sm:col-span-2 sm:pr-8"><span aria-hidden="true" className="tape block h-2.5 rounded-full bg-human" style={{ width: `${(row.human_seconds / top) * 100}%`, ...step(index) }} /><span aria-hidden="true" className="tape mt-1 block h-1.5 rounded-full bg-agent" style={{ width: `${(row.agent_seconds / top) * 100}%`, ...step(index + 1) }} /></Table.Cell>
+              {note ? <Table.Cell className="truncate text-muted max-md:hidden">{row.note}</Table.Cell> : null}
+              <Table.Cell className="whitespace-nowrap text-right font-semibold max-sm:order-1 max-sm:text-xl max-sm:font-extrabold max-sm:tracking-[-0.03em]">{formatDuration(row.human_seconds)}</Table.Cell>
+              <Table.Cell className="whitespace-nowrap text-muted max-sm:order-3 max-sm:col-span-2 max-sm:text-sm sm:text-right">{formatDuration(row.agent_seconds)}<span aria-hidden="true" className="sm:hidden"> d’agents</span></Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table.Content>
+    </Table>
   );
 }
 

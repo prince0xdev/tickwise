@@ -58,7 +58,7 @@ describe('webview', () => {
   it('jette les messages inattendus', () => {
     expect(parseMessage({ type: 'command', command: 'workbench.action.quit' })).toBeNull();
     expect(parseMessage({ type: 'report', days: 7, project: '../../x' })).toEqual({ type: 'report', days: 7, project: null });
-    expect(parseMessage({ type: 'command', command: 'open' })).toEqual({ type: 'command', command: 'open' });
+    for (const command of ['open', 'project', 'journal']) expect(parseMessage({ type: 'command', command })).toEqual({ type: 'command', command });
     expect(parseMessage(null)).toBeNull();
   });
   it('interdit tout ce qui n’est pas prévu dans la page', () => {

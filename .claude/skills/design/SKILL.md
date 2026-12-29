@@ -19,7 +19,7 @@ The owner wants a real product dashboard and a truly professional landing page. 
 ## Dashboard (`/app`)
 
 - Frame: beige sidebar with labelled icons, sticky top bar, rounded light sheet, white rounded cards.
-- Build with `PageHeader`, `Panel`, `Stat` and `Loaded` from `components/ui.tsx`, and with `components/charts.tsx`. Controls are HeroUI v3 components.
+- Build with `PageHeader`, `Panel`, `Stat` and `Loaded` from `components/ui.tsx`, and with `components/charts.tsx`. Controls are HeroUI v3 components, never native ones: no raw `button`, `input`, `select`, `table`, `details` or `form`. Dates and times come from `components/dates.tsx`. `test/heroui.test.ts` enforces it.
 - Every chart has one axis, a legend for two or more series, a hover layer, keyboard access and text values that stay readable without hovering.
 - Every screen has loading, empty and error states. An empty state gives the next step.
 - Never break words or truncate a file name on a phone. No horizontal scroll at 360 px.

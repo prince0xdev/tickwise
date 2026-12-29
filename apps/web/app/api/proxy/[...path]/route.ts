@@ -26,8 +26,9 @@ async function relay(request: Request, context: { params: Promise<{ path: string
   }).catch(() => null);
   if (!response) return problem(502, 'api_unreachable', 'L’API est injoignable.');
 
-  const out = new Headers({ 'Cache-Control': 'no-store' });
-  for (const name of ['content-type', 'retry-after']) {
+  // Rien de ce qui vient de l'API ne doit s'exécuter comme une page du site.
+  const out = new Headers({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" });
+  for (const name of ['content-type', 'content-disposition', 'retry-after']) {
     const value = response.headers.get(name);
     if (value) out.set(name, value);
   }

@@ -15,8 +15,8 @@ const beat = (minutesAgo, extra = {}) => ({ id: randomUUID(), entity: 'src/a.ts'
 test('les routes simulées existent dans le contrat', () => {
   const contract = readFileSync(new URL('../packages/contract/openapi.yaml', import.meta.url), 'utf8');
   const source = readFileSync(new URL('./mock-api.mjs', import.meta.url), 'utf8');
-  const paths = [...source.matchAll(/\['(?:GET|POST|PUT|PATCH|DELETE)', '([^']+)'/g)].map((match) => match[1]);
-  assert.ok(paths.length > 25);
+  const paths = [...api.account.routes.map(([, path]) => `/api/v1${path}`), ...[...source.matchAll(/\['(?:GET|POST|PUT|PATCH|DELETE)', '([^']+)'/g)].map((match) => match[1])];
+  assert.ok(paths.length > 100);
   const known = new Set([...contract.matchAll(/^ {2}(\/[^:]+):/gm)].map((match) => match[1].replace(/\{[^}]+\}/g, ':x')));
   for (const path of paths) assert.ok(known.has(path.replace(/:\w+/g, ':x')), path);
 });

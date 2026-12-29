@@ -9,7 +9,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 - `docs/etat.md` : ce qui est fait et ce qui reste. **Commence par là et tiens-le à jour.**
 - `docs/interface.md` : direction du site et de l'extension. Règles détaillées dans la skill `design`.
 - `docs/cahier-des-charges.md` : fonctions par version, avec leurs critères de fin.
-- `packages/contract/openapi.yaml` : contrat API, 170 routes. Il fait foi. Cherche dedans, ne le lis pas en entier.
+- `packages/contract/openapi.yaml` : contrat API, 171 routes. Il fait foi. Cherche dedans, ne le lis pas en entier.
 
 ## Commandes
 
@@ -21,7 +21,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 ## Architecture
 
 - `packages/core` : types du contrat, calcul du temps, masquage, formats, client API, données de démo. Partagé par le site et l'extension.
-- `apps/web` : Next.js 16, React 19, Tailwind 4, HeroUI v3.
+- `apps/web` : Next.js 16, React 19, Tailwind 4, HeroUI v3. Aucun composant natif du navigateur : bouton, champ, date, liste, tableau et formulaire viennent de HeroUI. Un test le vérifie.
 - `apps/vscode` : extension TypeScript.
 - `apps/api` : Laravel, pas commencé. Laravel porte les règles métier et l'authentification. Supabase fournit Postgres et le stockage.
 - `demo` est la branche des données de base (`data/`). Elle suit `main` par fusion et n'y revient jamais. Voir `docs/donnees-de-base.md`.

@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { Button, buttonVariants, Card, Meter, Skeleton, Switch, Tabs, toast } from '@heroui/react';
-import { formatPercent, type AiTool, type GoalMetric } from '@tickwise/core';
-import type { ComponentProps, CSSProperties, ReactNode } from 'react';
+import { Button, buttonVariants, Card, Form, Meter, Popover, Skeleton, Switch, Tabs, toast } from '@heroui/react';
+import { CalendarRange } from 'lucide-react';
+import { formatDay, formatPercent, type AiTool, type GoalMetric } from '@tickwise/core';
+import { useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { RangeInput } from './dates';
 import { useCompact } from '@/lib/use-compact';
-import { PERIODS, type PeriodKey } from '@/lib/use-period';
+import { PERIODS, type PeriodKey, type usePeriod } from '@/lib/use-period';
 
 export function Logo({ className = 'h-7' }: { className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
@@ -25,17 +27,39 @@ export function Mark({ who }: { who: 'human' | 'agent' | 'unknown' }) {
   return <span aria-hidden="true" className={`inline-block h-3.5 shrink-0 rounded-[2px] ${look}`} />;
 }
 
-export function PeriodTabs({ value, onChange }: { value: PeriodKey; onChange: (key: PeriodKey) => void }) {
+type PeriodPickerProps = Pick<ReturnType<typeof usePeriod>, 'key' | 'period' | 'today' | 'setKey' | 'setDates'>;
+/** Trois périodes courantes, et des dates libres. */
+export function PeriodPicker({ choice }: { choice: PeriodPickerProps }) {
+  const { key, period, today, setKey, setDates } = choice;
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(period);
+  const short = (date: string) => formatDay(date, { day: 'numeric', month: 'short', ...(date.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) });
+  const free = key === 'dates';
+  const ready = draft.from !== '' && draft.to !== '' && draft.from <= draft.to && draft.to <= today;
   return (
-    <Tabs selectedKey={value} onSelectionChange={(key) => onChange(key as PeriodKey)} className="w-full sm:w-auto">
-      <Tabs.ListContainer>
-        <Tabs.List aria-label="Période">
-          {Object.entries(PERIODS).map(([key, { label }]) => (
-            <Tabs.Tab key={key} id={key} className="whitespace-nowrap">{label}<Tabs.Indicator /></Tabs.Tab>
-          ))}
-        </Tabs.List>
-      </Tabs.ListContainer>
-    </Tabs>
+    <div className="flex w-full items-center gap-2 sm:w-auto">
+      <Tabs selectedKey={free ? 'aucune' : key} onSelectionChange={(next) => next && setKey(next as PeriodKey)} className="min-w-0 flex-1 sm:flex-none">
+        <Tabs.ListContainer>
+          <Tabs.List aria-label="Période">
+            {Object.entries(PERIODS).map(([id, { label }]) => (
+              <Tabs.Tab key={id} id={id} className="whitespace-nowrap">{label}<Tabs.Indicator /></Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs.ListContainer>
+      </Tabs>
+      <Popover isOpen={open} onOpenChange={(value) => { setOpen(value); if (value) setDraft(period); }}>
+        <Button variant={free ? 'primary' : 'outline'} aria-label={free ? `Dates : du ${short(period.from)} au ${short(period.to)}` : 'Choisir des dates'} className="shrink-0 whitespace-nowrap max-sm:px-3"><CalendarRange size={18} aria-hidden="true" /><span className="max-sm:sr-only">{free ? `${short(period.from)} au ${short(period.to)}` : 'Dates'}</span></Button>
+        <Popover.Content placement="bottom end" className="w-auto">
+          <Popover.Dialog className="p-5">
+            <Form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (ready) { setDates(draft); setOpen(false); } }}>
+              <RangeInput from={draft.from} to={draft.to} max={today} onChange={(from, to) => setDraft({ from, to })} />
+              <Button type="submit" fullWidth isDisabled={!ready}>Voir ces dates</Button>
+              <p className="text-sm text-muted">Choisis le premier jour, puis le dernier.</p>
+            </Form>
+          </Popover.Dialog>
+        </Popover.Content>
+      </Popover>
+    </div>
   );
 }
 

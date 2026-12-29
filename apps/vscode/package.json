@@ -30,6 +30,8 @@
       { "command": "tickwise.open", "title": "Ouvrir l’onglet complet", "category": "Tickwise", "icon": "$(graph)" },
       { "command": "tickwise.site", "title": "Ouvrir le site", "category": "Tickwise", "icon": "$(globe)" },
       { "command": "tickwise.assistant", "title": "Demander à l’assistant", "category": "Tickwise" },
+      { "command": "tickwise.journal", "title": "Ouvrir le journal du jour", "category": "Tickwise" },
+      { "command": "tickwise.project", "title": "Voir le projet en cours sur le site", "category": "Tickwise" },
       { "command": "tickwise.goal", "title": "Créer un objectif", "category": "Tickwise" },
       { "command": "tickwise.refresh", "title": "Actualiser", "category": "Tickwise", "icon": "$(refresh)" },
       { "command": "tickwise.log", "title": "Voir les derniers envois", "category": "Tickwise" },

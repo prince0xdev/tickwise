@@ -9,7 +9,7 @@
  * Il écoute seulement sur 127.0.0.1 et garde tout en mémoire. Ne pas mettre en ligne.
  */
 import { createServer } from 'node:http';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -19,6 +19,7 @@ import { loadSeed, localTime, stableId } from './seed.mjs';
 export const ACCOUNT = { email: 'demo@tickwise.test', password: 'tickwise' };
 export const DEFAULT_KEY = 'tw_test_demo';
 const MAX_BODY = 5 * 1024 * 1024;
+const MAX_IMPORT = 200 * 1024 * 1024;
 const DAY = 86_400_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HEARTBEAT_FIELDS = new Set([
@@ -36,14 +37,15 @@ const notFound = () => new HttpError(404, 'not_found', 'Ressource introuvable.')
 export function createMockApi({ data = null, empty = data !== null, siteUrl = 'http://localhost:3000', now = Date.now } = {}) {
   const seed = data === null ? null : loadSeed(data, now());
   const state = {
-    sessions: new Set(), keys: new Map([[DEFAULT_KEY, { name: 'Clé de test' }]]), devices: new Map(),
+    sessions: new Set(), devices: new Map(), logins: new Map([[ACCOUNT.email, ACCOUNT.password]]), resets: new Map(),
     heartbeats: new Map(), otlp: [], requests: [],
     settings: { ...(seed?.settings ?? core.demoSettings) }, privacy: structuredClone(core.demoPrivacy), consent: structuredClone(core.demoConsent),
-    goals: seed?.goals ?? (empty ? [] : structuredClone(core.demoGoals)), names: new Map(),
-    aiSessions: new Map(seed?.sessions.map((session) => [session.external_id, session])), conversations: new Set(),
+    goals: seed?.goals ?? (empty ? [] : structuredClone(core.demoGoals)),
+    aiSessions: new Map(seed?.sessions.map((session) => [session.external_id, session])),
     /** Pannes à la demande pour les tests : { status, retryAfter, times }. */
     failure: null,
   };
+  let account;
   if (seed?.team) state.consent.project_ids = (seed.team.shared_projects ?? []).map((name) => stableId(`project:${name}`));
 
   // Les données d'exemple sont datées de DEMO_TODAY : on les décale au jour réel.
@@ -52,15 +54,14 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
   const toDemo = (date) => core.addDays(date, -offset());
   const toReal = (value) => JSON.parse(JSON.stringify(value).replace(/\d{4}-\d{2}-\d{2}(?=[T"])/g, (date) => core.addDays(date, offset())));
 
-  const received = (from, to) => [...state.heartbeats.values()].filter((beat) => {
+  const received = (from, to, project) => [...state.heartbeats.values()].filter((beat) => {
     const day = core.dayKey(beat.time, state.settings.timezone);
-    return day >= from && day <= to;
+    return day >= from && day <= to && (!project || projectId(beat.project ?? 'Inconnu') === project);
   });
   const secondsOf = (beats) => core.totalSeconds(core.computeDurations(beats, state.settings.idle_timeout_minutes));
   const projectId = (name) => {
     const known = core.demoProjects().find((project) => project.name === name);
-    if (known && !empty) return known.id;
-    return stableId(`project:${name}`);
+    return account.targetOf(known && !empty ? known.id : stableId(`project:${name}`));
   };
 
   const span = (session) => [Date.parse(session.started_at) / 1000, session.ended_at ? Date.parse(session.ended_at) / 1000 : now() / 1000];
@@ -76,21 +77,22 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
   }
 
   const zero = () => ({ human_seconds: 0, agent_seconds: 0, agent_wall_seconds: 0, ai_cost_usd: 0 });
-  const totals = (from, to) => {
-    const base = empty ? zero() : core.demoSummary(toDemo(from), toDemo(to)).totals;
-    const sessions = sessionsBetween(from, to, true);
+  const ownSessions = (from, to, project) => sessionsBetween(from, to, true).filter((session) => !project || (session.project && projectId(session.project) === project));
+  const totals = (from, to, project) => {
+    const base = empty ? zero() : core.demoSummary(toDemo(from), toDemo(to), project).totals;
+    const sessions = ownSessions(from, to, project);
     for (const session of sessions) { base.agent_seconds += lengthOf(session); base.ai_cost_usd += session.cost_usd; }
     base.agent_wall_seconds += wallSeconds(sessions);
-    return { ...base, human_seconds: base.human_seconds + secondsOf(received(from, to)) };
+    return { ...base, human_seconds: base.human_seconds + secondsOf(received(from, to, project)) };
   };
 
   const keyOf = { project: 'project', language: 'language', editor: 'editor', machine: 'machine', branch: 'branch', file: 'entity', category: 'category' };
-  function breakdown(from, to, by) {
-    const items = empty ? [] : core.demoBreakdown(toDemo(from), toDemo(to), by).items;
+  function breakdown(from, to, by, project) {
+    const items = empty ? [] : core.demoBreakdown(toDemo(from), toDemo(to), by, project).items;
     const field = keyOf[by];
     const seconds = new Map();
     // Chaque écart est donné à la valeur du premier heartbeat, comme pour les projets.
-    for (const duration of core.computeDurations(received(from, to).map((beat) => ({ time: beat.time, project: beat[field] ?? 'Inconnu' })), state.settings.idle_timeout_minutes)) {
+    for (const duration of core.computeDurations(received(from, to, project).map((beat) => ({ time: beat.time, project: beat[field] ?? 'Inconnu' })), state.settings.idle_timeout_minutes)) {
       seconds.set(duration.project, (seconds.get(duration.project) ?? 0) + duration.seconds);
     }
     const itemFor = (label) => {
@@ -100,10 +102,11 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
     };
     for (const [label, value] of seconds) itemFor(label).human_seconds += value;
     // Une session d'agent connaît son projet et sa branche, pas ses fichiers ni ses langages.
-    if (by === 'project' || by === 'branch') for (const session of sessionsBetween(from, to, true)) if (session[by]) itemFor(session[by]).agent_seconds += lengthOf(session);
-    const sum = items.reduce((total, item) => total + item.human_seconds, 0);
-    return items
-      .map((item) => ({ ...item, label: state.names.get(item.key) ?? item.label, share: sum ? item.human_seconds / sum : 0 }))
+    if (by === 'project' || by === 'branch') for (const session of ownSessions(from, to, project)) if (session[by]) itemFor(session[by]).agent_seconds += lengthOf(session);
+    const list = by === 'project' ? account.fold(items) : items;
+    const sum = list.reduce((total, item) => total + item.human_seconds, 0);
+    return list
+      .map((item) => ({ ...item, share: sum ? item.human_seconds / sum : 0 }))
       .sort((a, b) => b.human_seconds - a.human_seconds);
   }
 
@@ -131,22 +134,22 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
     return `${minutes < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(minutes) / 60))}:${pad(Math.abs(minutes) % 60)}`;
   }
 
-  function timeline(from, to, interval) {
-    const points = empty ? emptyPoints(from, to, interval) : toReal(core.demoTimeline(toDemo(from), toDemo(to), interval)).points;
-    for (const duration of core.computeDurations(received(from, to), state.settings.idle_timeout_minutes)) {
+  function timeline(from, to, interval, project) {
+    const points = empty ? emptyPoints(from, to, interval) : toReal(core.demoTimeline(toDemo(from), toDemo(to), interval === '15m' ? '15m' : 'day', project)).points;
+    for (const duration of core.computeDurations(received(from, to, project), state.settings.idle_timeout_minutes)) {
       for (const point of points) {
         const overlap = Math.min(duration.end, Date.parse(point.end) / 1000) - Math.max(duration.start, Date.parse(point.start) / 1000);
         if (overlap > 0) point.human_seconds += overlap;
       }
     }
-    for (const session of sessionsBetween(from, to, true)) {
+    for (const session of ownSessions(from, to, project)) {
       const [start, end] = span(session);
       for (const point of points) {
         const overlap = Math.min(end, Date.parse(point.end) / 1000) - Math.max(start, Date.parse(point.start) / 1000);
         if (overlap > 0) point.agent_seconds += overlap;
       }
     }
-    return { interval: interval === '15m' ? '15m' : 'day', points };
+    return { interval: interval === 'hour' ? 'day' : interval, points: core.groupDays(points, interval) };
   }
 
   function sessionsBetween(from, to, receivedOnly = false) {
@@ -165,6 +168,12 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
       const chosen = breakdown(start, today(), 'project').filter((item) => goal.project_ids.includes(item.key));
       sums = { ...sums, human_seconds: chosen.reduce((sum, item) => sum + item.human_seconds, 0), agent_seconds: chosen.reduce((sum, item) => sum + item.agent_seconds, 0) };
     }
+    // Une session d'agent ne connaît pas ses langages : ce filtre ne porte que sur ton temps.
+    if (goal.languages.length) {
+      const chosen = goal.project_ids.length ? goal.project_ids : [undefined];
+      const items = chosen.flatMap((project) => breakdown(start, today(), 'language', project)).filter((item) => goal.languages.includes(item.label));
+      sums = { ...sums, human_seconds: items.reduce((sum, item) => sum + item.human_seconds, 0) };
+    }
     const value = goal.metric === 'human_time' ? sums.human_seconds : goal.metric === 'agent_time' ? sums.agent_seconds : sums.ai_cost_usd;
     const ratio = value / goal.target;
     return { goal_id: goal.id, period_start: start, period_end: end, value, target: goal.target, ratio, met: goal.direction === 'at_least' ? ratio >= 1 : ratio <= 1 };
@@ -182,13 +191,13 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
     if (!name) return null;
     const id = projectId(name);
     const seconds = (from) => breakdown(from, today(), 'project').find((item) => item.key === id)?.human_seconds ?? 0;
-    return { id, name: state.names.get(id) ?? name, branch: last ? last.branch ?? null : 'feat/ai-sessions', today_seconds: seconds(today()), week_seconds: seconds(periodStart('week')) };
+    return { id, name: account.nameOf(id) ?? name, branch: last ? last.branch ?? null : 'feat/ai-sessions', today_seconds: seconds(today()), week_seconds: seconds(periodStart('week')) };
   }
 
   function projects() {
     const from = core.addDays(today(), -29);
     const demo = empty ? [] : toReal(core.demoProjects());
-    return breakdown(from, today(), 'project').map((item) => {
+    return account.dress(breakdown(from, today(), 'project').map((item) => {
       const base = demo.find((project) => project.id === item.key);
       const known = seed?.projects.find((project) => projectId(project.name) === item.key);
       const times = [...state.heartbeats.values()].filter((beat) => projectId(beat.project ?? 'Inconnu') === item.key).map((beat) => beat.time);
@@ -204,7 +213,7 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
           ai_cost_usd: own.reduce((sum, session) => sum + session.cost_usd, sums.ai_cost_usd),
         },
       };
-    });
+    }));
   }
 
   /** Branches ou fichiers d'un projet sur 30 jours, d'après ce qui a été reçu. */
@@ -282,10 +291,92 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
     return { id, status: 'accepted' };
   }
 
+  /** Le journal : blocs de travail et sessions d'agents, du plus ancien au plus récent. */
+  function durations(from, to) {
+    const spans = [];
+    if (!empty) for (let day = from, count = 0; day <= to && count < 62; day = core.addDays(day, 1), count += 1) spans.push(...toReal(core.demoDurations(toDemo(day))));
+    for (const part of core.computeDurations(received(from, to), state.settings.idle_timeout_minutes)) if (part.seconds > 0) {
+      spans.push({ start: new Date(part.start * 1000).toISOString(), end: new Date(part.end * 1000).toISOString(), seconds: Math.round(part.seconds), project: part.project ?? null, category: 'coding', source: 'human' });
+    }
+    for (const session of sessionsBetween(from, to, true)) {
+      const [start, end] = span(session);
+      spans.push({ start: session.started_at, end: new Date(end * 1000).toISOString(), seconds: Math.round(end - start), project: session.project, category: 'ai_coding', source: 'agent' });
+    }
+    return spans.sort((a, b) => a.start.localeCompare(b.start));
+  }
+
+  /** Activité reçue, regroupée par fichier, pour l'aperçu d'une règle. */
+  function samples() {
+    if (!empty) return core.demoSamples();
+    const groups = new Map();
+    const keyFor = (beat) => JSON.stringify([beat.entity, beat.project ?? null, beat.branch ?? null, beat.language ?? null, beat.category ?? 'coding', beat.editor ?? null]);
+    for (const beat of state.heartbeats.values()) groups.set(keyFor(beat), (groups.get(keyFor(beat)) ?? 0) + 1);
+    const seconds = new Map();
+    for (const part of core.computeDurations([...state.heartbeats.values()].map((beat) => ({ time: beat.time, project: keyFor(beat) })), state.settings.idle_timeout_minutes)) seconds.set(part.project, (seconds.get(part.project) ?? 0) + part.seconds);
+    return [...groups].map(([key, heartbeats]) => {
+      const [entity, project, branch, language, category, editor] = JSON.parse(key);
+      return { entity, project, branch, language, category, editor, heartbeats, seconds: Math.round(seconds.get(key) ?? 0) };
+    }).sort((a, b) => b.seconds - a.seconds);
+  }
+
+  /** Reprend un export WakaTime. L'identifiant vient du contenu : importer deux fois ne compte qu'une fois. */
+  function importWakatime(raw) {
+    const text = raw.toString('utf8');
+    let file;
+    try { file = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { throw invalid('Ce fichier n’est pas un export WakaTime en JSON.'); }
+    if (!Array.isArray(file.days)) throw invalid('Ce fichier n’est pas un export WakaTime en JSON.');
+    for (const { heartbeats = [] } of file.days) for (const beat of heartbeats) {
+      const hash = createHash('sha256').update(`${beat.time}|${beat.entity}|${beat.type}`).digest('hex');
+      acceptHeartbeat({
+        id: `${hash.slice(0, 8)}-${hash.slice(8, 12)}-5${hash.slice(13, 16)}-8${hash.slice(17, 20)}-${hash.slice(20, 32)}`, entity: beat.entity, type: beat.type ?? 'file', time: beat.time, category: String(beat.category ?? 'coding').replaceAll(' ', '_'),
+        project: beat.project ?? null, branch: beat.branch ?? null, language: beat.language ?? null, editor: beat.editor ?? null, machine: beat.machine ?? null, is_write: Boolean(beat.is_write),
+      });
+    }
+  }
+
+  const summaryOf = ({ from, to }, project, compare = true) => {
+    const days = timeline(from, to, 'day', project).points.filter((point) => point.human_seconds > 0);
+    const sums = totals(from, to, project);
+    const length = Math.round((Date.parse(to) - Date.parse(from)) / DAY) + 1;
+    const before = compare && (empty || length <= 15) ? totals(core.addDays(from, -length), core.addDays(from, -1), project) : null;
+    return {
+      from, to, totals: sums, active_days: days.length, daily_average_seconds: days.length ? Math.round(sums.human_seconds / days.length) : 0,
+      best_day: days.length ? days.reduce((best, point) => (point.human_seconds > best.human_seconds ? point : best)).start.slice(0, 10) : null,
+      previous: before && (before.human_seconds || before.agent_seconds) ? before : null,
+    };
+  };
+
+  account = new core.Account({
+    now, today, siteUrl, apiUrl: () => `http://127.0.0.1:${server.address()?.port ?? 8000}`,
+    projects, files: (id) => (empty ? detail(id, 'entity') : core.demoFiles(id)), summary: (period, project) => summaryOf(period, project, false), breakdown: ({ from, to }, by, project) => ({ by, items: breakdown(from, to, by, project) }),
+    timeline: ({ from, to }, interval) => timeline(from, to, interval), durations: ({ from, to }) => durations(from, to), samples,
+    heartbeats: ({ from, to }) => [...(empty ? [] : toReal(core.demoHeartbeats(toDemo(from), toDemo(to)))), ...received(from, to)],
+    importFile: importWakatime,
+    deletePeriod: ({ from, to }) => { const list = received(from, to); for (const beat of list) state.heartbeats.delete(beat.id); return list.length; },
+    applyRules: (rules, from = '0000-01-01', to = '9999-12-31') => {
+      for (const beat of received(from, to)) {
+        const next = core.applyRules(rules, beat);
+        if (next) state.heartbeats.set(beat.id, next); else state.heartbeats.delete(beat.id);
+      }
+    },
+  });
+  account.addKey('Clé de test', [...core.SCOPES], DEFAULT_KEY, null, '0193f0a2-0000-7000-8000-000000000501');
+
   for (const beat of seed?.heartbeats ?? []) {
     const result = acceptHeartbeat(beat);
     if (result.status !== 'accepted') throw new Error(`Donnée de base refusée : ${result.error ?? result.status} (${beat.entity})`);
   }
+
+  // Les exemples du compte partent des projets : ils arrivent après les données de base.
+  if (seed || !empty) account.fill();
+  if (!empty || seed?.team) account.seedTeam({ ...core.demoTeam, ...(seed?.team && { name: seed.team.name }) }, seed?.team ? (seed.team.members ?? []).map((member) => member.name) : ['Camille', 'Noah', 'Inès'], seed?.team?.shared_projects ?? ['boutique-api', 'tickwise'], { ...core.demoBudget, ...seed?.team?.budget });
+
+  const openSession = () => {
+    const token = `twsess_${randomBytes(24).toString('hex')}`;
+    state.sessions.add(token);
+    return { access_token: token, token_type: 'Bearer', expires_at: new Date(now() + 7 * DAY).toISOString(), user: account.user };
+  };
+  const strong = (password) => { if (String(password ?? '').length < 12) throw invalid('Le mot de passe fait au moins 12 caractères.'); };
 
   const page = (data) => ({ data, next_cursor: null });
   const period = (query) => {
@@ -296,16 +387,35 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
 
   const routes = [
     ['GET', '/api/v1/health', () => ({ status: 'ok' }), 'public'],
-    ['GET', '/api/v1/meta', () => ({ version: '0.1.0-test', min_extension_version: '0.1.0', public_instance: false, registration_open: false }), 'public'],
+    ['GET', '/api/v1/meta', () => ({ version: '0.1.0-test', min_extension_version: '0.1.0', public_instance: false, registration_open: true }), 'public'],
     ['POST', '/api/v1/auth/login', ({ body }) => {
-      if (body.email !== ACCOUNT.email || body.password !== ACCOUNT.password) throw new HttpError(401, 'invalid_credentials', 'Adresse ou mot de passe incorrect.');
-      const token = `twsess_${randomBytes(24).toString('hex')}`;
-      state.sessions.add(token);
-      return {
-        access_token: token, token_type: 'Bearer', expires_at: new Date(now() + 7 * DAY).toISOString(),
-        user: { id: '0193f0a2-0000-7000-8000-0000000000aa', username: 'demo', email: ACCOUNT.email, name: 'Démo', avatar_url: null, email_verified: true, created_at: '2026-10-04T08:12:00Z' },
-      };
+      if (state.logins.get(body.email) !== body.password || body.password === undefined) throw new HttpError(401, 'invalid_credentials', 'Adresse ou mot de passe incorrect.');
+      return openSession();
     }, 'public'],
+    // Un seul jeu de mesures existe ici : un nouveau compte change le nom et l'adresse, pas les chiffres.
+    ['POST', '/api/v1/auth/register', ({ body }) => {
+      strong(body.password);
+      if (!/^[a-z0-9_-]{3,30}$/i.test(body.username ?? '')) throw invalid('Le nom d’utilisateur prend 3 à 30 lettres, chiffres, tirets.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email ?? '')) throw invalid('Cette adresse n’est pas valide.');
+      if (state.logins.has(body.email)) throw invalid('Un compte existe déjà avec cette adresse.');
+      state.logins.set(body.email, body.password);
+      account.user = { ...account.user, username: body.username, email: body.email, name: null, email_verified: false, created_at: new Date(now()).toISOString() };
+      return [201, openSession()];
+    }, 'public'],
+    ['POST', '/api/v1/auth/password/forgot', ({ body }) => {
+      // Même réponse pour une adresse inconnue : on ne dit pas qui a un compte.
+      if (!state.logins.has(body.email)) return;
+      const token = randomBytes(16).toString('hex');
+      state.resets.set(token, body.email);
+      console.log(`Lien pour changer de mot de passe : ${siteUrl}/mot-de-passe?jeton=${token}`);
+    }, 'public'],
+    ['POST', '/api/v1/auth/password/reset', ({ body }) => {
+      strong(body.password);
+      if (!state.resets.has(body.token)) throw invalid('Ce lien est inconnu ou a déjà servi.');
+      state.logins.set(state.resets.get(body.token), body.password);
+      state.resets.delete(body.token);
+    }, 'public'],
+    ['POST', '/api/v1/auth/email/verify', ({ body }) => { if (!body.token) throw invalid('Ce lien est incomplet.'); account.user = { ...account.user, email_verified: true }; }, 'public'],
     ['POST', '/api/v1/auth/logout', ({ token }) => { state.sessions.delete(token); }],
     ['POST', '/api/v1/auth/device', ({ body }) => {
       if (!body.client_name) throw invalid('Le champ client_name est obligatoire.');
@@ -328,9 +438,8 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
       if (device.status === 'denied') throw new HttpError(422, 'device_denied', 'La demande a été refusée.');
       if (device.status === 'pending') throw new HttpError(428, 'authorization_pending', 'En attente de l’approbation.');
       state.devices.delete(body.device_code);
-      const api_key = `tw_${randomBytes(20).toString('hex')}`;
-      state.keys.set(api_key, { name: device.name });
-      return { api_key, key: { id: randomUUID(), name: device.name, prefix: api_key.slice(0, 7), scopes: ['heartbeats:write', 'stats:read', 'goals:read', 'goals:write', 'ai:read', 'ai:write', 'projects:read', 'account:read'], last_used_at: null, expires_at: null, created_at: new Date(now()).toISOString() } };
+      const { key, secret: api_key } = account.addKey(device.name, core.EDITOR_SCOPES);
+      return { api_key, key };
     }, 'public'],
 
     ['POST', '/api/v1/heartbeats/batch', ({ body }) => {
@@ -349,35 +458,16 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
         goals: state.goals.map(progress), updated_at: new Date(now()).toISOString(),
       };
     }],
-    ['GET', '/api/v1/stats/summary', ({ query }) => {
-      const [from, to] = period(query);
-      const days = timeline(from, to, 'day').points.filter((point) => point.human_seconds > 0);
-      const sums = totals(from, to);
-      const length = Math.round((Date.parse(to) - Date.parse(from)) / DAY) + 1;
-      const before = query.get('compare') === 'true' && (empty || length <= 15) ? totals(core.addDays(from, -length), core.addDays(from, -1)) : null;
-      return {
-        from, to, totals: sums, active_days: days.length, daily_average_seconds: days.length ? Math.round(sums.human_seconds / days.length) : 0,
-        best_day: days.length ? days.reduce((best, point) => (point.human_seconds > best.human_seconds ? point : best)).start.slice(0, 10) : null,
-        previous: before && (before.human_seconds || before.agent_seconds) ? before : null,
-      };
-    }],
-    ['GET', '/api/v1/stats/timeline', ({ query }) => timeline(...period(query), query.get('interval') ?? 'day')],
+    ['GET', '/api/v1/stats/summary', ({ query }) => { const [from, to] = period(query); return summaryOf({ from, to }, query.get('project_id') ?? undefined, query.get('compare') === 'true'); }],
+    ['GET', '/api/v1/stats/timeline', ({ query }) => timeline(...period(query), query.get('interval') ?? 'day', query.get('project_id') ?? undefined)],
     ['GET', '/api/v1/stats/breakdown', ({ query }) => {
       const by = query.get('by');
       if (!(by in keyOf)) throw invalid('Le paramètre by est invalide.');
-      return { by, items: breakdown(...period(query), by) };
+      return { by, items: breakdown(...period(query), by, query.get('project_id') ?? undefined) };
     }],
 
-    ['GET', '/api/v1/projects', () => page(projects())],
+    ['GET', '/api/v1/projects', ({ query }) => page(projects().filter((project) => (query.get('archived') === null || project.archived === (query.get('archived') === 'true')) && project.name.toLowerCase().includes((query.get('search') ?? '').toLowerCase())))],
     ['GET', '/api/v1/projects/:id', ({ id }) => projects().find((project) => project.id === id) ?? fail(notFound())],
-    ['PATCH', '/api/v1/projects/:id', ({ id, body }) => {
-      if (!projects().some((project) => project.id === id)) throw notFound();
-      if (body.name !== undefined) {
-        if (!String(body.name).trim()) throw invalid('Le nom est vide.');
-        state.names.set(id, String(body.name).trim());
-      }
-      return projects().find((project) => project.id === id);
-    }],
     ['GET', '/api/v1/projects/:id/branches', ({ id }) => page(empty ? detail(id, 'branch') : toReal(core.demoBranches(id)))],
     ['GET', '/api/v1/projects/:id/files', ({ id }) => page(empty ? detail(id, 'entity') : core.demoFiles(id))],
 
@@ -434,27 +524,26 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
     ['GET', '/api/v1/me/privacy', () => state.privacy],
     ['PATCH', '/api/v1/me/privacy', ({ body }) => Object.assign(state.privacy, pick(body, Object.keys(state.privacy)))],
 
-    ['GET', '/api/v1/teams', () => page(empty && !seed?.team ? [] : [{ ...core.demoTeam, ...(seed?.team && { name: seed.team.name, members: (seed.team.members ?? []).length + 1 }) }])],
-    ['GET', '/api/v1/teams/:id/dashboards', () => page([{ id: '0193f0a2-0000-7000-8000-000000000401', name: seed?.team?.name ?? 'Studio', project_names: seed?.team?.shared_projects ?? ['boutique-api', 'tickwise'], member_ids: [], anonymous: false, created_at: '2026-11-02T09:00:00Z' }])],
-    ['GET', '/api/v1/teams/:id/dashboards/:dashboard/stats', ({ query }) => { const [from, to] = period(query); return seed?.team ? teamStats(from, to) : toReal(core.demoTeamStats(toDemo(from), toDemo(to))); }],
-    ['GET', '/api/v1/teams/:id/ai/budget', () => (seed?.team ? { ...core.demoBudget, ...seed.team.budget, ratio: seed.team.budget.spent_usd / seed.team.budget.monthly_limit_usd } : core.demoBudget)],
+    ['GET', '/api/v1/teams/:id/dashboards/:dashboard/stats', ({ query }) => { const [from, to] = period(query); return seed?.team ? teamStats(from, to) : empty ? { totals: totals(from, to), members: [], projects: breakdown(from, to, 'project'), timeline: timeline(from, to, 'day') } : toReal(core.demoTeamStats(toDemo(from), toDemo(to))); }],
+    ['GET', '/api/v1/teams/:id/ai/budget', ({ id }) => {
+      const budget = account.budgetOf(id) ?? fail(notFound());
+      const spent = seed?.team?.budget.spent_usd ?? (empty ? totals(periodStart('month'), today()).ai_cost_usd : core.demoBudget.spent_usd);
+      return { ...budget, spent_usd: spent, ratio: spent / budget.monthly_limit_usd };
+    }],
     ['GET', '/api/v1/teams/:id/consent', () => state.consent],
     ['PUT', '/api/v1/teams/:id/consent', ({ body }) => Object.assign(state.consent, pick(body, ['project_ids', 'share_human_time', 'share_agent_time', 'share_ai_cost']), { updated_at: new Date(now()).toISOString() })],
 
-    ['POST', '/api/v1/assistant/conversations', () => {
-      const id = randomUUID();
-      state.conversations.add(id);
-      return [201, { id, title: 'Conversation', created_at: new Date(now()).toISOString(), updated_at: new Date(now()).toISOString() }];
-    }],
     ['POST', '/api/v1/assistant/conversations/:id/messages', async ({ id, body, response }) => {
-      if (!state.conversations.has(id)) throw notFound();
+      if (!account.conversations.has(id)) throw notFound();
       if (!String(body.content ?? '').trim()) throw invalid('Le message est vide.');
       const items = breakdown(today(), today(), 'project');
       const send = (event, data) => response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
       response.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
-      send('evidence', { tool: 'get_today', from: today(), to: today(), filters: { by: 'project' }, result: Object.fromEntries(items.map((item) => [item.label, core.formatDuration(item.human_seconds)])) });
+      const evidence = { tool: 'get_today', from: today(), to: today(), filters: { by: 'project' }, result: Object.fromEntries(items.map((item) => [item.label, core.formatDuration(item.human_seconds)])) };
+      send('evidence', evidence);
       const answer = `Aujourd’hui, tu as codé ${core.formatDuration(totals(today(), today()).human_seconds)}${items[0] ? `, surtout sur ${items[0].label}` : ''}. Réponse du serveur de test, sans modèle d’IA.`;
       for (const text of answer.split(/(?<= )/)) { send('delta', { text }); await new Promise((resolve) => setTimeout(resolve, 15)); }
+      account.remember(id, body.content, answer, [evidence]);
       send('done', { message_id: randomUUID() });
       response.end();
       return STREAMED;
@@ -468,17 +557,21 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
     method, handler, access, pattern: new RegExp(`^${path.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`),
   }));
 
+  const accountKnows = (method, path) => account.routes.some(([known, pattern]) => known === method && new RegExp(`^${pattern.replace('.', '\\.').replace(/:\w+/g, '[^/]+?')}$`).test(path));
+
   async function handle(request, response) {
     const url = new URL(request.url, 'http://localhost');
     const candidates = routes.filter((route) => route.pattern.test(url.pathname));
     const route = candidates.find((candidate) => candidate.method === request.method);
-    if (!route) throw candidates.length ? new HttpError(405, 'method_not_allowed', 'Méthode refusée.') : new HttpError(501, 'not_implemented', 'Cette route du contrat n’est pas simulée.');
+    const path = url.pathname.replace(/^\/api\/v1/, '');
+    if (!route && !accountKnows(request.method, path)) throw candidates.length ? new HttpError(405, 'method_not_allowed', 'Méthode refusée.') : new HttpError(501, 'not_implemented', 'Cette route du contrat n’est pas simulée.');
+    const access = route?.access ?? (PUBLIC.test(path) ? 'public' : SESSION_ONLY.test(`${request.method} ${path}`) ? 'session' : 'any');
 
     const chunks = [];
     let size = 0;
     for await (const chunk of request) {
       size += chunk.length;
-      if (size > MAX_BODY) throw new HttpError(413, 'too_large', 'La requête est trop grande.');
+      if (size > (path.startsWith('/imports/') ? MAX_IMPORT : MAX_BODY)) throw new HttpError(413, 'too_large', 'La requête est trop grande.');
       chunks.push(chunk);
     }
     const raw = Buffer.concat(chunks);
@@ -494,11 +587,17 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
 
     const token = request.headers.authorization?.replace(/^Bearer /, '');
     const isSession = state.sessions.has(token);
-    const isKey = state.keys.has(request.headers['x-api-key'] ?? token);
-    if (route.access === 'session' && !isSession) throw new HttpError(isKey ? 403 : 401, isKey ? 'session_required' : 'unauthenticated', 'Connecte-toi sur le site.');
-    if (route.access === 'any' && !isSession && !isKey) throw new HttpError(401, 'unauthenticated', 'Clé ou session absente.');
+    const isKey = account.hasSecret(request.headers['x-api-key'] ?? token);
+    if (access === 'session' && !isSession) throw new HttpError(isKey ? 403 : 401, isKey ? 'session_required' : 'unauthenticated', 'Connecte-toi sur le site.');
+    if (access === 'any' && !isSession && !isKey) throw new HttpError(401, 'unauthenticated', 'Clé ou session absente.');
 
     state.requests.push({ method: request.method, path: url.pathname, body });
+    if (!route) {
+      const { status, value, raw: file } = account.handle(request.method, path, { query: url.searchParams, body, raw });
+      response.writeHead(status, { 'Content-Type': file?.type ?? 'application/json', ...(file?.name && { 'Content-Disposition': `attachment; filename="${file.name}"` }) });
+      response.end(file ? file.body : value === undefined ? undefined : JSON.stringify(value));
+      return;
+    }
     const result = await route.handler({ ...route.pattern.exec(url.pathname).groups, query: url.searchParams, body, raw, contentType, token, response });
     if (result === STREAMED) return;
     const [status, value] = Array.isArray(result) ? result : [result === undefined ? 204 : 200, result];
@@ -509,7 +608,7 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
   const server = createServer((request, response) => {
     handle(request, response).catch((error) => {
       if (response.headersSent) { response.end(); return; }
-      const known = error instanceof HttpError;
+      const known = error instanceof HttpError || error instanceof core.ApiError;
       if (!known) console.error(error);
       const status = known ? error.status : 500;
       const detail = known ? error.message : 'Erreur du serveur de test.';
@@ -519,7 +618,7 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
   });
 
   return {
-    state, server,
+    state, server, account,
     listen: (port = 0) => new Promise((resolve, reject) => {
       server.once('error', reject);
       server.listen(port, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`));
@@ -530,6 +629,9 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
 
 const TOOL_NAMES = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor' };
 const STREAMED = Symbol('streamed');
+const PUBLIC = /^\/(public\/|reports\/unsubscribe$)/;
+/** Routes réservées au site : une clé API ne suffit pas, comme dans le contrat. */
+const SESSION_ONLY = /^(\w+ \/(api-keys|assistant|oauth)|DELETE \/(me|heartbeats)$|GET \/integrations$|POST \/(integrations\/|teams\/join))/;
 const fail = (error) => { throw error; };
 const pick = (source, keys) => Object.fromEntries(keys.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
 

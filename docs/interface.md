@@ -26,18 +26,26 @@ Composants : `PageHeader`, `Panel`, `Stat`, `Loaded` dans `components/ui.tsx`, e
 | `/` | Présentation du produit |
 | `/connexion` | Email et mot de passe ; entrée directe en démonstration |
 | `/appareil` | Approuver le code affiché par VS Code |
+| `/inscription`, `/mot-de-passe`, `/verifier-email`, `/desabonnement` | Compte : création, mot de passe oublié, liens reçus par email |
+| `/u/[username]` | Profil public, seulement si la personne l'a activé |
 | `/app` | Accueil : chiffres clés, activité, cadran ou calendrier, projets, langages, objectifs, agents |
-| `/app/projets` et `/app/projets/[id]` | Recherche, tri, détail, branches, fichiers, renommage |
+| `/app/journal` | Une journée : déroulé, blocs de travail, réunions, résumé à relire |
+| `/app/analyse` | Une période libre, par projet, branche, fichier, langage, catégorie ou machine |
+| `/app/projets` et `/app/projets/[id]` | Recherche, tri, détail, branches, fichiers, modification, dépôt relié, archivage, fusion |
 | `/app/agents` | Coûts par modèle, projet ou outil ; attribution ; sessions du jour sur une ligne de temps |
 | `/app/objectifs` | Progression, création, suppression |
 | `/app/assistant` | Questions, réponse en flux, chiffres utilisés affichés |
-| `/app/equipe` | Temps d'équipe, budget IA, réglage de ce que je partage |
+| `/app/classements` | Classement public et classements privés, sur inscription volontaire |
+| `/app/equipe` | Temps d'équipe, budget IA, ce que je partage, membres et rôles, tableaux |
+| `/app/factures` et `/app/factures/[id]` | Brouillon depuis le temps mesuré, lignes modifiables, émission, PDF |
+| `/app/reglages/[rubrique]` | Compte, clés et machines, import et export, corrections, rapports, profil et badges, intégrations, assistant et MCP, développeurs |
 | `/app/reglages` | Masquage avec aperçu réel de ce qui part ; délai d'inactivité avec exemple recalculé |
 
 Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vides donnent l'étape suivante. Les données de démonstration sont signalées.
 
 ## HeroUI v3 (3.2.9)
 
+- Aucun composant natif : boutons, champs, dates, listes, tableaux et formulaires viennent de HeroUI. `apps/web/test/heroui.test.ts` le vérifie. Seul le choix d'un fichier passe par React Aria, la base de HeroUI, qui n'a pas ce composant.
 - Pas de fournisseur global. Les composants sont composés : `Tabs.List`, `Meter.Track`, `Modal.Backdrop`, `Select.Popover`.
 - Variantes de `Button` : `primary`, `secondary`, `tertiary`, `outline`, `ghost`, `danger`, `danger-soft`.
 - Pour un lien en forme de bouton : `buttonVariants()` sur `next/link`.
@@ -52,7 +60,7 @@ Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vide
 - **Barre d'état** : temps du jour, détail au survol, état à jour, hors ligne ou erreur.
 - **La couronne** : le widget « Aujourd'hui » dessine la journée en relief, en SVG et aux couleurs du thème. Aucune bibliothèque 3D dans l'extension.
 - **Aéré** : dans le panneau, les widgets sont séparés par un trait, sans boîte. Leurs commandes sortent au survol ou au clavier. Dans l'onglet complet, ce sont des cartes.
-- **Six widgets** à réordonner (souris et clavier) et masquer : aujourd'hui, projet en cours, agents IA, objectifs, rythme, langages et fichiers.
+- **Six widgets** à réordonner (souris et clavier) et masquer : aujourd'hui, projet en cours avec ses branches du jour, agents IA, objectifs, rythme, langages et fichiers.
 - **Commandes** : connexion, pause, ouvrir l'onglet complet, objectif, diagnostic, voir les derniers envois, relier Claude Code.
 - Couleurs du thème VS Code actif, webview avec CSP stricte et nonce, aucune notification par défaut, activation sous 100 ms.
 - Claude Code exporte ses sessions, tokens et coûts en OpenTelemetry. Vérifie les variables dans sa documentation avant de les écrire.

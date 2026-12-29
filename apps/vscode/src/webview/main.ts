@@ -72,12 +72,16 @@ function today({ today: day, timezone }: Snapshot, extra: number): Child[] {
   ];
 }
 
-function project({ today: day }: Snapshot): Child[] {
+function project({ today: day, branches }: Snapshot): Child[] {
   const current = day.current_project;
   if (!current) return [quiet('Ouvre un fichier : son projet s’affichera ici.')];
+  const list = (branches?.items ?? []).filter((item) => item.human_seconds >= 60).slice(0, 4);
   return [
     h('p', { class: 'strong' }, current.name), current.branch && h('p', { class: 'branch' }, current.branch),
     h('dl', { class: 'pair' }, h('div', {}, h('dt', {}, 'Aujourd’hui'), h('dd', {}, formatDuration(current.today_seconds))), h('div', {}, h('dt', {}, 'Cette semaine'), h('dd', {}, formatDuration(current.week_seconds)))),
+    // Une seule branche : son temps est déjà celui du projet.
+    list.length > 1 && h('div', { class: 'half' }, h('h3', {}, 'Branches du jour'), h('ul', { class: 'rows' }, ...list.map((item) => row(item.label, formatDuration(item.human_seconds), item.human_seconds / list[0]!.human_seconds)))),
+    h('button', { class: 'secondary', click: send('project') }, 'Voir le projet'),
   ];
 }
 

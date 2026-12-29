@@ -1,21 +1,22 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { Skeleton, ToggleButton, ToggleButtonGroup } from '@heroui/react';
+import { Skeleton, Table, ToggleButton, ToggleButtonGroup } from '@heroui/react';
 import { Banknote, Binary, Bot, Layers } from 'lucide-react';
-import { DEMO_NOW, formatClock, formatCompact, formatDuration, formatPercent, formatUsd, type AiCosts, type AiSession, type Attribution } from '@tickwise/core';
+import { DEMO_NOW, formatClock, formatCompact, formatDay, formatDuration, formatPercent, formatUsd, type AiCosts, type AiSession, type Attribution, type ModelPrice, type Period } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
 import { usePeriod } from '@/lib/use-period';
 import { placeOnDay } from '@/lib/view';
 import { useSource } from '../providers';
 import { useTimeZone } from '../shell';
-import { Empty, KeyFigures, LinkButton, Loaded, LoadError, Mark, PageHeader, Panel, PeriodTabs, TOOL_NAMES } from '../ui';
+import { Empty, KeyFigures, LinkButton, Loaded, LoadError, Mark, PageHeader, Panel, PeriodPicker, TOOL_NAMES } from '../ui';
 
 type By = Exclude<AiCosts['by'], 'day'>;
 
 export function Agents() {
   const { source } = useSource();
-  const { key, period, setKey } = usePeriod('semaine');
+  const choice = usePeriod('semaine');
+  const { period } = choice;
   const [by, setBy] = useState<By>('model');
   const state = useData(`ai-${period.from}-${period.to}`, (api) => api.aiSummary(period));
   const costs = useData(`ai-costs-${period.from}-${period.to}-${by}`, (api) => api.aiCosts(period, by));
@@ -24,7 +25,7 @@ export function Agents() {
 
   return (
     <>
-      <PageHeader title="Agents IA" action={<PeriodTabs value={key} onChange={setKey} />}>Coûts, sessions et lignes écrites par tes agents</PageHeader>
+      <PageHeader title="Agents IA" action={<PeriodPicker choice={choice} />}>Coûts, sessions et lignes écrites par tes agents</PageHeader>
       <Loaded state={state}>
         {({ totals, sessions: count, tokens, attribution }) => (
           <div className="grid gap-5">
@@ -55,13 +56,57 @@ export function Agents() {
               </Panel>
               <Panel index={5} title="Qui a écrit les lignes" hint="Quand l’auteur n’est pas sûr, la ligne reste inconnue. Elle n’est jamais donnée à l’IA au hasard."><Lines attribution={attribution} /></Panel>
             </div>
+            {period.from !== period.to && <Panel index={6} title="Coût par jour" hint="Estimé avec les tokens et le tarif de chaque jour."><DailyCost period={period} /></Panel>}
             <Panel index={6} title="Sessions d’aujourd’hui">
               {sessions.error ? <LoadError error={sessions.error} retry={sessions.reload} /> : !sessions.data ? <Skeleton className="h-40 rounded-xl" /> : sessions.data.length ? <Sessions list={sessions.data} /> : <Empty title="Aucune session aujourd’hui." action={<LinkButton href="/appareil">Connecter VS Code</LinkButton>}>Dans VS Code, lance la commande « Tickwise : Relier Claude Code ». Tes prochaines sessions apparaîtront ici.</Empty>}
             </Panel>
+            <Prices />
           </div>
         )}
       </Loaded>
     </>
+  );
+}
+
+function DailyCost({ period }: { period: Period }) {
+  const state = useData(`ai-days-${period.from}-${period.to}`, (api) => api.aiCosts(period, 'day'));
+  return (
+    <Loaded state={state}>{({ items }) => {
+      const top = Math.max(...items.map((item) => item.cost_usd), 0);
+      if (!top) return <p className="text-muted">Aucun coût sur cette période.</p>;
+      const best = items.reduce((max, item) => (item.cost_usd > max.cost_usd ? item : max));
+      const short = (key: string) => formatDay(key, { day: 'numeric', month: 'short' });
+      return (
+        <div>
+          <p className="mb-5"><strong>{formatUsd(best.cost_usd)}</strong> <span className="text-muted">le {formatDay(best.key, { day: 'numeric', month: 'long' })}, le jour le plus cher</span></p>
+          <ol className="flex h-36 items-end gap-0.5 sm:gap-1">{items.map((item, index) => <li key={item.key} title={`${short(item.key)} : ${formatUsd(item.cost_usd)}`} className="flex h-full min-w-0 flex-1 items-end justify-center"><span className="sr-only">{short(item.key)} : {formatUsd(item.cost_usd)}</span><span aria-hidden="true" className="tick w-full max-w-14 rounded-t bg-agent" style={{ height: `${Math.max(item.cost_usd ? 2 : 0, (item.cost_usd / top) * 100)}%`, '--i': index } as CSSProperties} /></li>)}</ol>
+          <p aria-hidden="true" className="mt-2 flex justify-between border-t border-border pt-2 text-sm text-muted"><span>{short(items[0]!.key)}</span>{items.length > 1 && <span>{short(items.at(-1)!.key)}</span>}</p>
+        </div>
+      );
+    }}</Loaded>
+  );
+}
+
+/** Les tarifs utilisés pour l'estimation : on montre le calcul, pas seulement le résultat. */
+function Prices() {
+  const state = useData('model-prices', (api) => api.list<ModelPrice>('/ai/model-prices'));
+  const price = (value: number | null) => (value === null ? 'non compté' : formatUsd(value));
+  return (
+    <Panel index={7} title="Tarifs utilisés" hint="En dollars pour un million de tokens. Ton fournisseur peut facturer autrement.">
+      <Loaded state={state}>{(list) => list.length ? (
+        <Table variant="secondary" className="plain-table stack-md">
+          <Table.Content aria-label="Tarifs par modèle" className="max-md:block">
+            <Table.Header className="max-md:sr-only"><Table.Column isRowHeader>Modèle</Table.Column>{['Lu', 'Écrit', 'Relu du cache', 'Mis en cache', 'Depuis'].map((name) => <Table.Column key={name} className="text-right">{name}</Table.Column>)}</Table.Header>
+            <Table.Body className="max-md:block">{list.map((item) => (
+              <Table.Row id={item.id} key={item.id} textValue={item.model} className="max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-2 max-md:py-5 max-md:first:pt-0 max-md:last:pb-0">
+                <Table.Cell className="mono font-semibold max-md:col-span-2 max-md:[overflow-wrap:anywhere]">{item.model}</Table.Cell>
+                {([['Lu', price(item.input_per_million_usd)], ['Écrit', price(item.output_per_million_usd)], ['Relu du cache', price(item.cache_read_per_million_usd)], ['Mis en cache', price(item.cache_write_per_million_usd)], ['Depuis', formatDay(item.effective_from, { day: 'numeric', month: 'short', year: 'numeric' })]] as const).map(([label, value]) => <Table.Cell key={label} className="md:text-right"><span aria-hidden="true" className="block text-sm text-muted md:hidden">{label}</span>{value}</Table.Cell>)}
+              </Table.Row>
+            ))}</Table.Body>
+          </Table.Content>
+        </Table>
+      ) : <p className="text-muted">Aucun tarif connu. Les coûts resteront à zéro.</p>}</Loaded>
+    </Panel>
   );
 }
 

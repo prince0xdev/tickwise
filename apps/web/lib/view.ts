@@ -18,14 +18,15 @@ export function tickHeights(points: readonly TimelinePoint[]): { human: number; 
 
 export function pointLabel(point: TimelinePoint, interval: Interval, timeZone: string): string {
   if (interval === 'day') return formatDay(point.start);
+  if (interval === 'week') return `Semaine du ${formatDay(point.start, { day: 'numeric', month: 'long' })}`;
   return `${formatClock(point.start, timeZone)} à ${formatClock(point.end, timeZone)}`;
 }
 
 /** Texte posé sur la bande : une heure ronde, ou un jour. Vide si la graduation ne porte rien. */
 export function bandLabel(point: TimelinePoint, index: number, count: number, interval: Interval, timeZone: string): string {
-  if (interval === 'day') {
-    if (count > 10 && index % 5 !== 0) return '';
-    return formatDay(point.start, count > 10 ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric' });
+  if (interval === 'day' || interval === 'week') {
+    if (count > 10 && index % Math.ceil(count / 8) !== 0) return '';
+    return formatDay(point.start, count > 10 || interval === 'week' ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric' });
   }
   const [hour, minute] = formatClock(point.start, timeZone).split('\u00a0h\u00a0');
   return minute === '00' && Number(hour) % 2 === 0 ? `${hour}\u00a0h` : '';
@@ -97,4 +98,19 @@ export function groupByHour(points: readonly TimelinePoint[], timeZone: string):
     last = hour;
   }
   return hours;
+}
+
+/** Heure locale d'un jour vers un instant ISO, changement d'heure compris. */
+export function zonedTime(day: string, clock: string, timeZone: string): string {
+  const wanted = Date.parse(`${day}T${clock}:00Z`);
+  const local = (time: number) => Date.parse(`${new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'medium' }).format(new Date(time)).replace(' ', 'T')}Z`);
+  let time = wanted;
+  // Deux passes suffisent, même quand le décalage change ce jour-là.
+  for (let turn = 0; turn < 2; turn += 1) time += wanted - local(time);
+  return new Date(time).toISOString();
+}
+
+/** Une adresse reçue du serveur n'est ouverte que si c'est du web : jamais `javascript:`. */
+export function isWebUrl(value: string): boolean {
+  try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
 }

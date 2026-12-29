@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { Toast } from '@heroui/react';
+import { I18nProvider, Toast } from '@heroui/react';
 import { RouterProvider } from 'react-aria-components';
 import { ApiSource, DemoSource, type Source } from '@/lib/source';
 
@@ -18,11 +18,11 @@ export function Providers({ demo, children }: { demo: boolean; children: ReactNo
   const router = useRouter();
   const value = useMemo(() => ({ source: demo ? new DemoSource() : new ApiSource(), demo }), [demo]);
   return (
-    <SourceContext value={value}>
+    <I18nProvider locale="fr-FR"><SourceContext value={value}>
       <RouterProvider navigate={router.push}>
         {children}
         <Toast.Provider placement="top" />
       </RouterProvider>
-    </SourceContext>
+    </SourceContext></I18nProvider>
   );
 }
