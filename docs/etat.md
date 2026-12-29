@@ -40,6 +40,8 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 ## À faire ensuite, dans l'ordre
 
+Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut quand une fonction avance.
+
 1. Coder l'API Laravel v0.1, soit 45 routes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
 2. Recevoir et vérifier l'export OpenTelemetry réel de Claude Code. Les noms des mesures viennent de sa documentation.
 3. Essayer l'extension dans VS Code de bureau et le plugin JetBrains sous Windows et macOS.

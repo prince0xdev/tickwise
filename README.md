@@ -77,7 +77,7 @@ On a phone or a computer, Tickwise also installs as an app: Settings, then Apps.
 | `packages/contract` | OpenAPI 3.1 contract | Reference for every part |
 | `tools` | Test server that follows the contract | Tested |
 
-What comes next is in [docs/etat.md](docs/etat.md) (French).
+What comes next is in the [roadmap](ROADMAP.md).
 
 ## Contributing
 

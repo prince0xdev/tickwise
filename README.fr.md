@@ -69,7 +69,7 @@ Sur téléphone ou ordinateur, Tickwise s'installe aussi comme une application :
 | `packages/contract` | Contrat OpenAPI 3.1 | Fait foi pour tout le reste |
 | `tools` | Serveur de test qui suit le contrat | Testé |
 
-La suite du travail est dans [docs/etat.md](docs/etat.md).
+La suite du travail est dans la [feuille de route](ROADMAP.fr.md).
 
 ## Contribuer
 
