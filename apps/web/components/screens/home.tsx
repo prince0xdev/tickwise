@@ -29,7 +29,7 @@ export function Home() {
 
   return (
     <>
-      <PageHeader title={key === 'jour' ? formatDay(period.to) : `${formatDay(period.from, long)} au ${formatDay(period.to, long)}`} action={<PeriodTabs value={key} onChange={setKey} />} />
+      <PageHeader title={key === 'jour' ? <span className="inline-block first-letter:uppercase">{formatDay(period.to)}</span> : `${formatDay(period.from, long)} au ${formatDay(period.to, long)}`} action={<PeriodTabs value={key} onChange={setKey} />} />
       <Loaded state={state}>
         {({ summary, timeline, projects, languages, costs, goals, today, days, spent, sessions, ...shown }) => {
           const { totals, previous } = summary;

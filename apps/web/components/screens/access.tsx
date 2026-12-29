@@ -7,16 +7,13 @@ import { ApiError, toApiError } from '@tickwise/core';
 import { useSource } from '../providers';
 import { LinkButton, Logo } from '../ui';
 
-/** Moitié formulaire, moitié règle géante. */
+/** Le formulaire dans la feuille claire, l'image de la marque à côté. */
 function Split({ children }: { children: ReactNode }) {
-  const ticks = [28, 28, 46, 28, 28, 62, 28, 28, 46, 28, 28, 88];
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1fr_1.1fr]">
-      <div className="flex flex-col px-[clamp(1.25rem,5vw,5rem)] py-8"><Link href="/" aria-label="Tickwise, présentation" className="self-start"><Logo /></Link><div className="my-auto w-full max-w-md py-14">{children}</div></div>
-      <div aria-hidden="true" className="hidden bg-peach lg:flex lg:flex-col lg:justify-end">
-        <div className="flex h-[70vh] items-end justify-around px-6">{ticks.map((height, index) => <span key={index} className={`tick ${index === 11 ? 'w-12 bg-agent' : 'w-4 bg-human'}`} style={{ height: `${height}%`, '--i': index * 5 } as React.CSSProperties} />)}</div>
-        <div className="h-28 bg-human" />
-      </div>
+    <main className="grid min-h-dvh bg-white p-2 sm:p-3 lg:grid-cols-[1fr_1.05fr]">
+      <div className="flex flex-col px-4 py-6 sm:px-10"><Link href="/" aria-label="Tickwise, présentation" className="self-start"><Logo /></Link><div className="arrive mx-auto my-auto w-full max-w-md py-12">{children}</div></div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <div className="hidden overflow-hidden rounded-[1.75rem] bg-peach lg:block"><img src="/images/serveur.webp" alt="" width={1152} height={864} className="size-full object-cover" /></div>
     </main>
   );
 }
@@ -42,14 +39,14 @@ export function Login({ next }: { next: string }) {
   };
   return (
     <Split>
-      <h1 className="text-[clamp(2.75rem,5vw,4.5rem)] tracking-[-0.045em]">Connexion</h1>
+      <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">Connexion</h1>
       {demo ? (
         <div className="mt-6 grid gap-6 text-lg"><p>Cette instance montre des données de démonstration. Aucun compte n’est nécessaire.</p><LinkButton href="/app" size="lg" className="justify-self-start">Entrer dans la démonstration</LinkButton></div>
       ) : (
         <form onSubmit={submit} className="mt-10 grid gap-5">
           <TextField type="email" name="email" value={email} onChange={setEmail} isRequired fullWidth autoComplete="email"><Label>Email</Label><Input /></TextField>
           <TextField type="password" name="password" value={password} onChange={setPassword} isRequired fullWidth autoComplete="current-password"><Label>Mot de passe</Label><Input /></TextField>
-          {error && <p role="alert" className="border-2 border-foreground bg-white px-4 py-3 font-semibold">{error}</p>}
+          {error && <p role="alert" className="rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
           <Button type="submit" size="lg" fullWidth isDisabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</Button>
         </form>
       )}
@@ -78,13 +75,13 @@ export function Device({ code: initial }: { code: string }) {
   return (
     <Split>
       {result ? (
-        <div role="status"><h1 className="text-[clamp(2.75rem,5vw,4.5rem)] tracking-[-0.045em]">{result === 'approved' ? 'VS Code est connecté' : 'Connexion refusée'}</h1><p className="mb-8 mt-6 text-lg">{result === 'approved' ? 'Tu peux fermer cette page et revenir à ton code.' : 'Aucune clé n’a été créée.'}{demo && ' En démonstration, rien n’est vraiment connecté.'}</p><LinkButton href="/app" variant="outline">Aller à l’accueil</LinkButton></div>
+        <div role="status"><h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{result === 'approved' ? 'VS Code est connecté' : 'Connexion refusée'}</h1><p className="mb-8 mt-6 text-lg">{result === 'approved' ? 'Tu peux fermer cette page et revenir à ton code.' : 'Aucune clé n’a été créée.'}{demo && ' En démonstration, rien n’est vraiment connecté.'}</p><LinkButton href="/app" variant="outline">Aller à l’accueil</LinkButton></div>
       ) : (
         <form onSubmit={(event) => { event.preventDefault(); void answer(true); }}>
-          <h1 className="text-[clamp(2.75rem,5vw,4.5rem)] tracking-[-0.045em]">Connecter VS Code</h1>
+          <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">Connecter VS Code</h1>
           <p className="mb-8 mt-6 text-lg">Dans VS Code, lance « Tickwise : se connecter ». Vérifie que le code affiché est bien le même ici.</p>
           <TextField value={code} onChange={setCode} isRequired fullWidth autoComplete="off"><Label>Code affiché par VS Code</Label><Input placeholder="ABCD-1234" spellCheck={false} className="mono h-16 text-center text-2xl font-bold uppercase tracking-widest sm:text-3xl" /></TextField>
-          {error && <p role="alert" className="mt-4 border-2 border-foreground bg-white px-4 py-3 font-semibold">{error}</p>}
+          {error && <p role="alert" className="mt-4 rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
           <p className="mt-4 text-muted">Cet éditeur pourra envoyer ton activité et lire tes statistiques. N’approuve pas un code que tu n’as pas demandé.</p>
           <div className="mt-6 flex flex-wrap gap-3"><Button type="submit" size="lg" isDisabled={!code.trim() || busy}>Approuver</Button><Button variant="outline" size="lg" isDisabled={!code.trim() || busy} onPress={() => answer(false)}>Refuser</Button></div>
         </form>

@@ -72,8 +72,8 @@ export function Assistant() {
         <div ref={end} className="scroll-mb-48" />
       </div>
       <form onSubmit={(event: FormEvent) => { event.preventDefault(); void ask(question); }} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-auto bg-background pb-4 pt-2 lg:bottom-0">
-        <div className="flex items-center gap-2 rounded-2xl border border-border bg-white p-2 shadow-[var(--card-shadow)] focus-within:border-foreground">
-          <TextField aria-label="Ta question" value={question} onChange={setQuestion} className="min-w-0 flex-1"><Input placeholder="Pose ta question" className="h-11 w-full min-w-0 border-0 bg-transparent px-3 text-base shadow-none outline-none" /></TextField>
+        <div className="flex items-center gap-2 rounded-2xl border border-border bg-white p-2 shadow-[var(--card-shadow)] focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground">
+          <TextField aria-label="Ta question" value={question} onChange={setQuestion} className="bare-field min-w-0 flex-1"><Input placeholder="Pose ta question" className="h-11 w-full min-w-0 border-0 bg-transparent px-3 text-base shadow-none outline-none" /></TextField>
           {busy ? <Button isIconOnly variant="outline" aria-label="Arrêter la réponse" className="size-11" onPress={() => abort.current?.abort()}><Square size={16} aria-hidden="true" /></Button> : <Button isIconOnly type="submit" aria-label="Envoyer la question" className="size-11" isDisabled={!question.trim()}><ArrowUp size={20} aria-hidden="true" /></Button>}
         </div>
         <p className="mt-2.5 text-center text-sm text-muted">{demo ? 'En démonstration, les réponses sont calculées sans modèle d’IA.' : 'Seules ta question et tes statistiques sont envoyées au modèle. Jamais ton code.'}</p>

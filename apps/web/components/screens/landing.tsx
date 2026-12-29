@@ -1,67 +1,173 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
-import { DEFAULT_PRIVACY, DEMO_TODAY, demoSettings, demoTimeline, demoToday, formatDuration, type Privacy } from '@tickwise/core';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Banknote, Code2, FolderKanban, Gauge as GaugeIcon, Languages, Target, Timer } from 'lucide-react';
+import { addDays, DEFAULT_PRIVACY, DEMO_NOW, DEMO_TODAY, demoGoalProgress, demoGoals, demoSettings, demoTimeline, demoToday, formatDuration, formatUsd, type Privacy } from '@tickwise/core';
+import { MonthHeat } from '../charts';
+import { Crown } from '../crown';
+import { GoalLine } from '../goal';
 import { PrivacyPreview } from '../privacy-preview';
 import { useSource } from '../providers';
-import { Ruler } from '../ruler';
 import { LinkButton, Logo, Mark, Toggle } from '../ui';
 
 const REPOSITORY = 'https://github.com/prince0xdev/tickwise';
 const { points } = demoTimeline(DEMO_TODAY, DEMO_TODAY, '15m');
+const month = demoTimeline(addDays(DEMO_TODAY, -29), DEMO_TODAY, 'day').points;
 const { totals } = demoToday();
+const goals = demoGoals.slice(0, 2).map((goal) => ({ ...goal, progress: demoGoalProgress(goal) }));
+const WIDGETS = [['Aujourd’hui', Timer], ['Projet en cours', FolderKanban], ['Agents IA', Banknote], ['Objectifs', Target], ['Rythme', GaugeIcon], ['Langages et fichiers', Languages]] as const;
+const QUESTIONS = [
+  ['Est-ce que mon code part quelque part ?', 'Non. Tickwise envoie des durées, des noms de fichiers et des nombres de lignes. Le contenu du code, tes prompts et tes frappes restent chez toi. Tu peux aussi masquer les noms.'],
+  ['Comment sait-il ce que l’IA a écrit ?', 'Il lit les données que l’agent publie lui-même. Si une ligne n’a pas d’auteur sûr, elle est classée « inconnue ». Elle n’est jamais donnée à l’IA au hasard.'],
+  ['Le coût affiché, c’est ma facture ?', 'Non, c’est une estimation. Elle est calculée avec les tokens et le tarif connu du modèle ce jour-là.'],
+  ['Mon équipe verra tout ?', 'Non. Chaque personne choisit ce qu’elle partage, projet par projet. Il n’y a ni score ni classement.'],
+];
+
+/** Anime la page au défilement. Sans JavaScript ou en mouvement réduit, tout est déjà visible. */
+function useMotion() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let undo = () => {};
+    let gone = false;
+    void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
+      if (gone) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const context = gsap.context(() => {
+        gsap.utils.toArray<HTMLElement>('[data-rise]').forEach((item) => {
+          if (item.getBoundingClientRect().top < innerHeight) return;
+          gsap.from(item, { y: 36, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: item, start: 'top 90%', once: true } });
+        });
+        gsap.from('[data-tilt]', { rotateX: 32, scale: 0.88, y: 50, ease: 'none', scrollTrigger: { trigger: '[data-tilt]', start: 'top bottom', end: 'top 20%', scrub: 0.6 } });
+        gsap.from('[data-lane]', { scaleX: 0.04, ease: 'power1.out', stagger: 0.25, scrollTrigger: { trigger: '[data-lanes]', start: 'top 85%', end: 'top 35%', scrub: 0.6 } });
+        gsap.fromTo('[data-drift]', { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '[data-drift]', start: 'top bottom', end: 'bottom top', scrub: true } });
+      }, root);
+      undo = () => context.revert();
+    });
+    return () => { gone = true; undo(); };
+  }, []);
+  return root;
+}
 
 export function Landing() {
   const { demo } = useSource();
+  const root = useMotion();
   const [privacy, setPrivacy] = useState<Privacy>({ ...DEFAULT_PRIVACY, hide_file_names: true });
   const enter = demo ? { href: '/app', label: 'Ouvrir la démonstration' } : { href: '/connexion', label: 'Se connecter' };
   return (
-    <>
-      <header className="page flex items-center justify-between gap-4 py-5"><Logo className="h-5 sm:h-7" /><div className="flex items-center gap-2"><a href={REPOSITORY} className="hidden min-h-11 items-center px-3 font-semibold underline-offset-4 hover:underline sm:flex">Code source</a><LinkButton href={enter.href} variant="outline">{demo ? 'Démonstration' : 'Connexion'}</LinkButton></div></header>
+    <div ref={root} className="overflow-x-clip bg-white">
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md">
+        <div className="page flex h-16 items-center justify-between gap-4">
+          <Logo className="h-5 sm:h-6" />
+          <nav aria-label="Sections" className="hidden gap-1 text-[0.9375rem] font-medium md:flex">
+            {[['#agents', 'Agents IA'], ['#mesures', 'Tableau de bord'], ['#editeur', 'VS Code'], ['#prive', 'Confidentialité']].map(([href, label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 hover:bg-default">{label}</a>)}
+          </nav>
+          <LinkButton href={enter.href}>{demo ? 'Démonstration' : 'Connexion'}</LinkButton>
+        </div>
+      </header>
+
       <main>
-        <section className="page pt-8 lg:pt-10">
-          <h1 className="text-[clamp(2.9rem,8.1vw,8rem)] leading-[0.94] tracking-[-0.055em]">Ton code et tes agents, à la même échelle.</h1>
-          <div className="mt-8 flex flex-wrap items-center gap-x-12 gap-y-6"><p className="max-w-[52ch] flex-[1_1_20rem] text-xl">Tickwise mesure ton temps de code et celui de tes agents IA. Il est open source et prévu pour tourner sur ton propre serveur.</p><LinkButton href={enter.href} size="lg" className="h-14 px-7 text-lg">{enter.label}</LinkButton></div>
-        </section>
-        <section aria-label="Une journée d’exemple" ><Ruler points={points} interval="15m" timeZone={demoSettings.timezone} /></section>
-
-        <section aria-label="Deux temps séparés" className="grid lg:grid-cols-2">
-          <div className="half-start bg-peach py-16 lg:py-24">
-            <h2 className="title flex items-center gap-3"><Mark who="human" /> Toi</h2>
-            <p className="figure mt-10 text-[clamp(5rem,12vw,11rem)]">{formatDuration(totals.human_seconds)}</p>
-            <p className="mt-8 max-w-[44ch] text-lg">Le temps où tu écris, lis et corriges vraiment. Les longues pauses sont retirées, selon un délai que tu règles.</p>
-          </div>
-          <div className="half-end bg-glacier py-16 lg:py-24">
-            <h2 className="title flex items-center gap-3"><Mark who="agent" /> Tes agents</h2>
-            <div aria-hidden="true" className="mt-10 grid max-w-xl gap-2">{[0, 1, 2].map((row) => <span key={row} className="tape flex h-11 items-center bg-agent px-4 font-bold sm:h-14" style={{ '--i': row } as CSSProperties}>1 h</span>)}<span className="mt-1 flex h-3 border-x-2 border-t-2 border-foreground" /><span className="mono text-center text-lg font-bold">1 h au calendrier</span></div>
-            <p className="mt-8 max-w-[46ch] text-lg">Trois agents pendant une heure font trois heures d’agent, mais une seule heure au calendrier. Tickwise garde les deux chiffres.</p>
+        <section className="px-2 sm:px-3">
+          <div className="relative grid overflow-hidden rounded-[1.75rem] bg-frame lg:h-[min(47rem,calc(100svh-5rem))] lg:min-h-[37rem] lg:grid-cols-[1fr_1.05fr]">
+            <div className="z-10 flex flex-col justify-center px-6 pt-12 sm:px-12 lg:py-12 lg:pl-[max(3rem,calc((100vw-88rem)/2+3.25rem))] lg:pr-0">
+              <h1 className="text-[clamp(2.6rem,5.1vw,4.75rem)] leading-[1] tracking-[-0.045em]">Ton code et tes agents, à la même échelle</h1>
+              <p className="mt-6 max-w-[44ch] text-lg text-foreground/80">Tickwise mesure ton temps de code et celui de tes agents IA. Il est open source et prévu pour tourner sur ton propre serveur.</p>
+              <div className="mt-8 flex flex-wrap gap-3"><LinkButton href={enter.href} size="lg" className="h-13 px-6 text-base">{enter.label}<ArrowRight size={18} aria-hidden="true" /></LinkButton><a href={REPOSITORY} className="inline-flex h-13 items-center gap-2 rounded-xl px-5 font-semibold hover:bg-white/70"><Code2 size={18} aria-hidden="true" />Lire le code</a></div>
+            </div>
+            <div className="relative min-h-[23rem] sm:min-h-[30rem]">
+              <Crown points={points} timeZone={demoSettings.timezone} now={DEMO_NOW} />
+              <p className="absolute inset-x-0 bottom-5 flex justify-center gap-6 text-[0.9375rem] font-semibold lg:bottom-8"><span className="flex items-center gap-2"><Mark who="human" />{formatDuration(totals.human_seconds)} toi</span><span className="flex items-center gap-2"><Mark who="agent" />{formatDuration(totals.agent_seconds)} agents</span></p>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="editeur" className="overflow-hidden bg-white">
-          <div className="page grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:py-24">
-            <div><h2 id="editeur" className="title">Tout tient dans VS Code</h2><p className="mt-5 max-w-[46ch] text-lg text-muted">Le temps du jour est dans la barre d’état. Six widgets montrent le reste, dans les couleurs de ton thème. Tu les ranges et tu les masques comme tu veux.</p>
-              <ul className="mt-8 grid gap-x-8 text-xl font-bold sm:grid-cols-2">{['Aujourd’hui', 'Projet en cours', 'Agents IA', 'Objectifs', 'Rythme', 'Langages et fichiers'].map((name) => <li key={name} className="flex items-center gap-4 border-t border-border py-3.5"><span aria-hidden="true" className="h-5 w-1 bg-human" />{name}</li>)}</ul></div>
-            <div data-capture-vscode />
+        <section id="agents" className="page scroll-mt-16 py-20 lg:py-32">
+          <h2 data-rise className="max-w-[20ch] text-[clamp(2rem,4.4vw,3.75rem)] tracking-[-0.04em]">Trois agents pendant une heure, ça fait combien ?</h2>
+          <div className="mt-10 grid items-stretch gap-4 lg:mt-14 lg:grid-cols-2 lg:gap-5">
+            <Picture src="/images/agents-paralleles.webp" alt="Trois longs blocs bleus en parallèle au-dessus d’une règle orange." />
+            <div className="flex flex-col justify-between gap-12 rounded-[1.5rem] bg-glacier p-7 sm:p-10">
+              <div data-lanes aria-hidden="true" className="grid gap-2">
+                {[0, 1, 2].map((lane) => <span key={lane} data-lane className="block h-9 origin-left rounded-lg bg-agent sm:h-11" />)}
+                <span className="mt-1 h-3 rounded-b-md border-x-2 border-b-2 border-foreground" />
+              </div>
+              <div>
+                <dl className="flex flex-wrap gap-x-12 gap-y-4"><div><dt>Temps d’agent</dt><dd className="text-5xl font-extrabold tracking-[-0.045em]">3 h</dd></div><div><dt>Au calendrier</dt><dd className="text-5xl font-extrabold tracking-[-0.045em]">1 h</dd></div></dl>
+                <p className="mt-6 max-w-[44ch] text-lg">Tickwise garde les deux chiffres. Ton propre temps reste à part, toujours en orange. Tes agents sont toujours en bleu.</p>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="prive" className="page grid gap-12 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
-          <div><h2 id="prive" className="title">Tu vois ce qui part</h2><p className="mt-5 max-w-[46ch] text-lg text-muted">Ni code, ni prompt, ni frappe. Et les noms qui te gênent sont masqués sur ton poste, avant l’envoi. Essaie.</p>
-            <div className="mt-8 divide-y divide-border border-y border-border">
-              <Toggle isSelected={privacy.hide_file_names} onChange={(value) => setPrivacy({ ...privacy, hide_file_names: value })}>Masquer les fichiers</Toggle>
-              <Toggle isSelected={privacy.hide_branch_names} onChange={(value) => setPrivacy({ ...privacy, hide_branch_names: value })}>Masquer les branches</Toggle>
-              <Toggle isSelected={privacy.hide_project_names} onChange={(value) => setPrivacy({ ...privacy, hide_project_names: value })}>Masquer les projets</Toggle>
-            </div></div>
-          <PrivacyPreview privacy={privacy} />
+        <section id="mesures" className="scroll-mt-16 bg-background py-20 lg:py-28">
+          <div className="page">
+            <div data-rise className="mx-auto max-w-3xl text-center"><h2 className="text-[clamp(2rem,4.4vw,3.75rem)] tracking-[-0.04em]">Ta journée entière sur un écran</h2><p className="mx-auto mt-5 max-w-[52ch] text-lg text-muted">Le temps, les projets, les langages, les agents et leur coût. Tout se lit d’un coup d’œil, puis se détaille.</p></div>
+            <div className="mt-12 [perspective:1600px] lg:mt-16">
+              <div data-tilt className="overflow-hidden rounded-xl border border-border bg-white shadow-[0_40px_80px_-40px_rgb(20_21_15/0.35)] sm:rounded-[1.25rem]">
+                <picture><source media="(max-width: 640px)" srcSet="/images/apercu-mobile.webp" width={780} height={1200} />{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/apercu.webp" width={2160} height={1290} loading="lazy" alt="Le tableau de bord de Tickwise : chiffres clés, activité par quart d’heure et journée sur 24 heures." className="block h-auto w-full" /></picture>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
+              <Feature title="Ton rythme sur un mois" text="Chaque case est un jour. Plus elle est orange, plus tu as codé."><MonthHeat points={month} /></Feature>
+              <Feature title="Des objectifs à ta mesure" text="Un temps à atteindre, ou un coût à ne pas dépasser."><div className="divide-y divide-border">{goals.map((goal) => <GoalLine key={goal.id} goal={goal} />)}</div></Feature>
+              <Feature title="Le coût de tes agents" text="Estimé avec les tokens et le tarif du jour. Ce n’est pas une facture."><p className="text-6xl font-extrabold tracking-[-0.05em]">{formatUsd(totals.ai_cost_usd)}</p><p className="mt-3 text-muted">pour la journée d’exemple, par modèle, par projet et par outil</p></Feature>
+            </div>
+          </div>
         </section>
 
-        <section aria-labelledby="ouvert" className="bg-human">
-          <div aria-hidden="true" className="ruler-marks h-8" />
-          <div className="page grid items-end gap-8 py-16 lg:grid-cols-[1.4fr_1fr] lg:py-24"><h2 id="ouvert" className="text-[clamp(2.5rem,6.5vw,6rem)] tracking-[-0.05em]">Le code est ouvert.</h2><div><p className="max-w-[44ch] text-lg">Tickwise est en construction. Le site et l’extension se testent déjà, le serveur arrive ensuite.</p><div className="mt-6"><a href={REPOSITORY} className="inline-flex min-h-14 items-center rounded-(--radius) bg-foreground px-6 font-semibold text-background">Voir le code sur GitHub</a></div></div></div>
+        <section id="editeur" className="page scroll-mt-16 py-20 lg:py-32">
+          <div data-rise className="grid items-end gap-6 lg:grid-cols-[1.3fr_1fr]"><h2 className="text-[clamp(2rem,4.4vw,3.75rem)] tracking-[-0.04em]">Tout tient dans VS Code</h2><p className="max-w-[48ch] text-lg text-muted">Le temps du jour est dans la barre d’état. Six widgets montrent le reste, dans les couleurs de ton thème. Tu les ranges et tu les masques comme tu veux.</p></div>
+          <div data-capture-vscode />
+          <ul data-rise className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{WIDGETS.map(([name, Icon]) => <li key={name} className="flex flex-col justify-between gap-8 rounded-2xl bg-default p-4 font-semibold leading-snug"><Icon size={20} aria-hidden="true" />{name}</li>)}</ul>
+        </section>
+
+        <section id="prive" className="scroll-mt-16 px-2 sm:px-3">
+          <div className="grid items-center gap-10 rounded-[1.75rem] bg-peach px-6 py-16 sm:px-12 lg:grid-cols-2 lg:gap-20 lg:px-[max(3rem,calc((100vw-88rem)/2+3.25rem))] lg:py-24">
+            <div data-rise>
+              <h2 className="text-[clamp(2rem,4.4vw,3.75rem)] tracking-[-0.04em]">Tu vois ce qui part</h2>
+              <p className="mt-5 max-w-[46ch] text-lg">Ni code, ni prompt, ni frappe. Les noms qui te gênent sont masqués sur ton poste, avant l’envoi. Essaie.</p>
+              <div className="mt-8 divide-y divide-foreground/15 border-y border-foreground/15">
+                <Toggle isSelected={privacy.hide_file_names} onChange={(value) => setPrivacy({ ...privacy, hide_file_names: value })}>Masquer les fichiers</Toggle>
+                <Toggle isSelected={privacy.hide_branch_names} onChange={(value) => setPrivacy({ ...privacy, hide_branch_names: value })}>Masquer les branches</Toggle>
+                <Toggle isSelected={privacy.hide_project_names} onChange={(value) => setPrivacy({ ...privacy, hide_project_names: value })}>Masquer les projets</Toggle>
+              </div>
+            </div>
+            <PrivacyPreview privacy={privacy} />
+          </div>
+        </section>
+
+        <section className="page grid items-center gap-10 py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-32">
+          <Picture src="/images/serveur.webp" alt="Un petit serveur domestique crème, entouré d’une règle orange." />
+          <div data-rise><h2 className="text-[clamp(2rem,4.4vw,3.75rem)] tracking-[-0.04em]">Chez toi, si tu veux</h2><p className="mt-5 max-w-[46ch] text-lg text-muted">Tickwise est conçu pour tourner sur ta propre machine, avec tout ton historique. Le serveur est en construction. Le site et l’extension s’essaient déjà avec des données d’exemple.</p></div>
+        </section>
+
+        <section className="page grid gap-8 pb-20 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:pb-32">
+          <h2 className="text-[clamp(1.75rem,3vw,2.5rem)] tracking-[-0.035em]">Avant de commencer</h2>
+          <div className="divide-y divide-border border-y border-border">
+            {QUESTIONS.map(([question, answer]) => <details key={question} className="group"><summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">{question}<span aria-hidden="true" className="relative size-4 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:h-0.5 before:-translate-y-1/2 before:bg-foreground after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-foreground after:transition-transform group-open:after:scale-y-0" /></summary><p className="max-w-[62ch] pb-6 text-muted">{answer}</p></details>)}
+          </div>
+        </section>
+
+        <section className="px-2 pb-2 sm:px-3 sm:pb-3">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-[#f43c0c]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/ruban.webp" alt="" loading="lazy" width={1280} height={720} className="h-auto w-full lg:absolute lg:inset-0 lg:h-full lg:object-cover" />
+            <div className="relative px-6 pb-12 sm:px-12 lg:px-[max(3rem,calc((100vw-88rem)/2+3.25rem))] lg:py-32">
+              <h2 className="max-w-[11ch] text-[clamp(2.4rem,5.5vw,5rem)] leading-none tracking-[-0.045em]">Regarde où va ton temps</h2>
+              <div className="mt-8 flex flex-wrap gap-3"><LinkButton href={enter.href} size="lg" className="h-13 bg-foreground px-6 text-base text-white hover:bg-foreground/85">{enter.label}<ArrowRight size={18} aria-hidden="true" /></LinkButton><a href={REPOSITORY} className="inline-flex h-13 items-center rounded-xl bg-white px-6 font-semibold hover:bg-white/85">Voir sur GitHub</a></div>
+            </div>
+          </div>
         </section>
       </main>
-      <footer className="page flex flex-wrap items-center justify-between gap-4 py-8"><Logo className="h-5" /><p className="text-muted">Les chiffres de cette page sont un exemple.</p></footer>
-    </>
+      <footer className="page flex flex-wrap items-center justify-between gap-4 py-8"><Logo className="h-5" /><p className="text-[0.9375rem] text-muted">Les chiffres de cette page sont un exemple.</p></footer>
+    </div>
   );
+}
+
+function Picture({ src, alt }: { src: string; alt: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <div className="aspect-[4/3] overflow-hidden rounded-[1.5rem] lg:h-full lg:min-h-full lg:w-full"><img data-drift={src.includes('agents') || undefined} src={src} alt={alt} width={1152} height={864} loading="lazy" className="size-full scale-110 object-cover" /></div>;
+}
+
+function Feature({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return <article data-rise className="panel flex min-w-0 flex-col justify-between gap-8 sm:p-7"><div>{children}</div><div><h3 className="text-xl">{title}</h3><p className="mt-2 text-muted">{text}</p></div></article>;
 }

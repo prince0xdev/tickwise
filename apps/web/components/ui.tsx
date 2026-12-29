@@ -42,7 +42,7 @@ export function PeriodTabs({ value, onChange }: { value: PeriodKey; onChange: (k
 export function PageHeader({ title, children, action }: { title: ReactNode; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 lg:mb-8">
-      <div className="min-w-0"><h1 className="text-[1.75rem] [overflow-wrap:anywhere] first-letter:uppercase sm:text-[2rem]">{title}</h1>{children && <p className="mt-2 text-muted">{children}</p>}</div>
+      <div className="min-w-0"><h1 className="text-[1.75rem] [overflow-wrap:anywhere] sm:text-[2rem]">{title}</h1>{children && <p className="mt-2 text-muted">{children}</p>}</div>
       {action}
     </div>
   );
