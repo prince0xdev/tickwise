@@ -1,0 +1,65 @@
+import { expect, expectNoSideScroll, signIn, test } from './test';
+
+test.describe('signed out', () => {
+  // The server refuses a visitor without a session: the browser logs it.
+  test.use({ expected: /status of 401/ });
+
+  test('asks a visitor to sign in, then opens the page they wanted', async ({ page }) => {
+    await page.goto('/app/projets');
+    await expect(page).toHaveURL(/\/connexion/);
+    await expectNoSideScroll(page);
+    await page.getByRole('button', { name: 'Enter with the demo account' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
+  });
+
+  test('refuses a wrong password', async ({ page }) => {
+    await page.goto('/connexion');
+    await page.getByLabel('Email').fill('demo@tickwise.test');
+    await page.getByLabel('Password', { exact: true }).fill('not-the-password');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: /\w/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/connexion/);
+  });
+});
+
+test('shows the day on the dashboard', async ({ page }) => {
+  await signIn(page);
+  for (const name of ['Activity', 'Projects', 'Languages', 'Goals']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'boutique-api' }).first()).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+test('opens a project from the list', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/app/projets');
+  await page.getByRole('main').getByRole('link', { name: 'boutique-api' }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'boutique-api' })).toBeVisible();
+  for (const name of ['Branches', 'Files']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+test('shows what the agents did and cost', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/app/agents');
+  await expect(page.getByRole('heading', { level: 1, name: 'AI agents' })).toBeVisible();
+  await expect(page.getByText('Claude Code').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Who wrote the lines' })).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+test('creates a goal and keeps it after a reload', async ({ page }, info) => {
+  // Desktop and phone share the test server: each one needs its own name.
+  const title = `Write more tests (${info.project.name})`;
+  await signIn(page);
+  await page.goto('/app/objectifs');
+  await page.getByRole('button', { name: 'New goal' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New goal' });
+  await dialog.getByLabel(/^Name/).fill(title);
+  await expectNoSideScroll(page);
+  await dialog.getByRole('button', { name: 'Create goal' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('main').getByText(title)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('main').getByText(title)).toBeVisible();
+  await expectNoSideScroll(page);
+});
