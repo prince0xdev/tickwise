@@ -1,21 +1,22 @@
 # Direction de l'interface
 
-Demande de l'utilisateur : un site très beau et créatif, avec des composants HeroUI v3, une UX marquante, clair et pas du tout sombre.
+Demande de l'utilisateur : un vrai tableau de bord, et une page d'accueil très professionnelle avec de la 3D légère, des animations et des images. Clair, original, jamais copié. Les règles complètes sont dans la skill `design`.
 
-## L'idée : la page est une règle graduée
+## Le tableau de bord
 
-- **Accueil** : le temps du jour en chiffre géant. En dessous, une règle pleine largeur, de bord à bord. Les graduations montent d'une épaisse bande orange, qui est le corps de la règle et porte les heures en noir.
-- **Orange = toi, bleu = agents**, partout.
-- **Navigation** : chaque lien est posé sur une ligne de base, avec une graduation au-dessus. Celle de la page active est haute et orange. Barre défilante en bas sur mobile.
-- **Règle interactive** : au survol, un curseur affiche l'heure, ton temps et celui des agents. Au clavier, `role="slider"` avec les flèches et `aria-valuetext`.
-- **Projets** : des rubans dont la longueur est proportionnelle au temps, avec le nom en grand. Pas de grille de cartes identiques.
-- **Grands aplats** : fond os `#F7F5EE`, blanc, pêche `#FFE4D8`, glacier `#C9F0FF`, orange plein.
-- **Mouvement** : les graduations montent au chargement. Rien si `prefers-reduced-motion`.
+- **Cadre** : barre latérale beige avec icônes et noms, barre du haut fixe, feuille claire arrondie, cartes blanches. Sur mobile : menu tiroir et barre de cinq icônes en bas.
+- **La règle graduée** reste la signature : axe du graphique d'activité, cadran de 24 heures, jauges, page active dans le menu.
+- **Orange = toi, bleu = agents**, partout. Les langages ont leur propre palette.
+- **Graphiques** : survol, flèches du clavier, légende et valeurs lisibles sans survol.
 - **À éviter** : dégradé violet, verre dépoli, néon, cartes à bord coloré, emoji, slogans.
 
-Couleurs et classes utiles (`tick`, `tape`, `figure`, `title`, `page`, `unknown`) sont dans `apps/web/app/globals.css`. Polices : Schibsted Grotesk, et Commit Mono pour les chiffres.
+Composants : `PageHeader`, `Panel`, `Stat`, `Loaded` dans `components/ui.tsx`, et `components/charts.tsx`. Couleurs dans `app/globals.css`. Polices : Schibsted Grotesk, et Commit Mono pour les chemins et les branches.
 
-`docs/maquettes/dashboard-sombre.dc.html` montre le contenu voulu pour l'accueil. Reprends l'information, **pas le fond sombre**.
+## La page d'accueil
+
+- **La couronne** : la journée d'exemple devient une règle circulaire en 3D. Un tour fait 24 heures, chaque plot est un quart d'heure. Une image fixe la remplace pendant le chargement, sans WebGL ou en mouvement réduit.
+- **Animations** au défilement avec gsap. Tout reste visible sans elles.
+- **Images** : rendus 3D de la marque et vraies captures du produit, dans `public/images`.
 
 ## Écrans
 
@@ -24,7 +25,7 @@ Couleurs et classes utiles (`tick`, `tape`, `figure`, `title`, `page`, `unknown`
 | `/` | Présentation du produit |
 | `/connexion` | Email et mot de passe ; entrée directe en démonstration |
 | `/appareil` | Approuver le code affiché par VS Code |
-| `/app` | Accueil : règle, projets, objectifs, agents, langages |
+| `/app` | Accueil : chiffres clés, activité, cadran ou calendrier, projets, langages, objectifs, agents |
 | `/app/projets` et `/app/projets/[id]` | Recherche, tri, détail, branches, fichiers, renommage |
 | `/app/agents` | Coûts par modèle, projet ou outil ; attribution ; sessions du jour sur une ligne de temps |
 | `/app/objectifs` | Progression, création, suppression |

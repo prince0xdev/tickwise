@@ -7,7 +7,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 ## À lire selon la tâche
 
 - `docs/etat.md` : ce qui est fait et ce qui reste. **Commence par là et tiens-le à jour.**
-- `docs/interface.md` : direction du site et de l'extension.
+- `docs/interface.md` : direction du site et de l'extension. Règles détaillées dans la skill `design`.
 - `docs/cahier-des-charges.md` : fonctions par version, avec leurs critères de fin.
 - `packages/contract/openapi.yaml` : contrat API, 170 routes. Il fait foi. Cherche dedans, ne le lis pas en entier.
 
@@ -15,6 +15,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 
 - `pnpm install`
 - `pnpm -r test` et `pnpm -r typecheck`
+- `pnpm dev:api` : serveur de test. `pnpm package:vscode` : paquet de l'extension.
 - `pnpm dev` : le site, avec des données de démonstration si `TICKWISE_API_URL` est vide
 
 ## Architecture
