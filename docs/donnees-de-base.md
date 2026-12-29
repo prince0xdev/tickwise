@@ -24,7 +24,7 @@ Tous sont facultatifs.
 | `goals.json` | Les objectifs, comme dans le contrat, avec `projects` pour des noms de projets |
 | `team.json` | L'équipe, les projets partagés, le budget et la journée type de chaque membre |
 
-**Un bloc d'activité** demande `project`, `file` et `minutes`. Il accepte `branch`, `language`, `editor`, `machine`, `category`, `human_lines` et `unknown_lines`. Il devient un heartbeat toutes les deux minutes, sous la forme exacte que l'extension envoie. Deux blocs séparés de moins de 15 minutes sont comptés comme un seul travail continu.
+**Un bloc d'activité** demande `project`, `file` et `minutes`. Il accepte `branch`, `language`, `editor`, `machine`, `category`, `human_lines`, `ai_lines` et `unknown_lines`. Il devient un heartbeat toutes les deux minutes, sous la forme exacte que l'extension envoie. Deux blocs séparés de moins de 15 minutes sont comptés comme un seul travail continu.
 
 **Une session d'agent** demande `tool` et `project`. Elle accepte `minutes`, `branch`, `model`, `cost_usd`, `lines` et `tokens`. Sans `minutes`, elle est encore en cours. Une session ne connaît ni ses fichiers ni ses langages : le temps des agents est donc à zéro dans ces deux répartitions.
 

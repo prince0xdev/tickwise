@@ -15,7 +15,7 @@ after(() => rmSync(folder, { recursive: true }));
 
 write('projects.json', [{ name: 'essai', color: '#123456', repository: 'studio/essai' }]);
 write('activity.json', [
-  { minutes_ago: 60, minutes: 40, project: 'essai', file: 'src/a.ts', language: 'TypeScript', human_lines: 12, unknown_lines: 3 },
+  { minutes_ago: 60, minutes: 40, project: 'essai', file: 'src/a.ts', language: 'TypeScript', human_lines: 12, ai_lines: 5, unknown_lines: 3 },
   { days_ago: 1, start: '09:00', minutes: 30, project: 'essai', branch: 'feat/x', file: 'src/b.php', language: 'PHP' },
 ]);
 write('ai-sessions.json', [
@@ -33,7 +33,7 @@ test('convertit une heure locale, heure d’été comprise', () => {
 test('les chiffres viennent des données de base', async () => {
   const api = createMockApi({ data: folder, now: () => NOW });
   const client = new TickwiseClient({ baseUrl: await api.listen(), apiKey: () => 'tw_test_demo' });
-  const get = async (path) => (await fetch(`${client.baseUrl ?? `http://127.0.0.1:${api.server.address().port}`}${path}`, { headers: { 'X-Api-Key': 'tw_test_demo' } })).json();
+  const get = async (path) => (await fetch(`http://127.0.0.1:${api.server.address().port}${path}`, { headers: { 'X-Api-Key': 'tw_test_demo' } })).json();
   try {
     const today = await client.today();
     assert.equal(today.totals.human_seconds, 40 * 60);
@@ -44,18 +44,31 @@ test('les chiffres viennent des données de base', async () => {
     const span = 'from=2027-02-09&to=2027-02-10';
     const costs = await get(`/api/v1/ai/costs?${span}&by=tool`);
     assert.equal(costs.total_usd, 2);
+    assert.deepEqual((await get(`/api/v1/ai/costs?${span}&by=day`)).items.map((item) => [item.key, item.cost_usd]), [['2027-02-09', 0], ['2027-02-10', 2]]);
     assert.deepEqual(costs.items.map((item) => item.label), ['Cursor', 'Codex']);
     const summary = await get(`/api/v1/ai/summary?${span}`);
-    assert.deepEqual(summary.attribution, { human_lines: 12, ai_lines: 0, unknown_lines: 3 });
+    assert.deepEqual(summary.attribution, { human_lines: 12, ai_lines: 5, unknown_lines: 3 });
     assert.equal(summary.tokens.input, 300);
     const project = (await get('/api/v1/projects')).data[0];
     assert.equal(project.color, '#123456');
+    assert.equal(project.totals.ai_cost_usd, 2);
+    assert.equal(project.totals.agent_wall_seconds, 45 * 60);
     assert.deepEqual((await get(`/api/v1/projects/${project.id}/branches`)).data.map((branch) => branch.name), ['main', 'feat/x']);
     assert.equal((await get(`/api/v1/projects/${project.id}/files`)).data.length, 2);
     const team = (await get('/api/v1/teams')).data[0];
     const stats = await get(`/api/v1/teams/${team.id}/dashboards/x/stats?${span}`);
     assert.equal(stats.totals.human_seconds, (70 + 120) * 60);
     assert.equal(stats.timeline.points.reduce((sum, point) => sum + point.human_seconds, 0), stats.totals.human_seconds);
+  } finally { await api.close(); }
+});
+
+test('la journée s’élargit pour montrer le travail de nuit', async () => {
+  const api = createMockApi({ data: folder, now: () => Date.parse('2027-02-10T04:30:00Z') });
+  const client = new TickwiseClient({ baseUrl: await api.listen(), apiKey: () => 'tw_test_demo' });
+  try {
+    const { hours, totals } = await client.today();
+    assert.equal(hours[0].start, '2027-02-10T03:00:00.000Z');
+    assert.equal(hours.reduce((sum, point) => sum + point.human_seconds, 0), totals.human_seconds);
   } finally { await api.close(); }
 });
 

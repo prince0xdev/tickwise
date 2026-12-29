@@ -14,7 +14,7 @@ import { existsSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import * as core from '../packages/core/src/index.ts';
-import { loadSeed, stableId } from './seed.mjs';
+import { loadSeed, localTime, stableId } from './seed.mjs';
 
 const ACCOUNT = { email: 'demo@tickwise.test', password: 'tickwise' };
 const DEFAULT_KEY = 'tw_test_demo';
@@ -107,9 +107,32 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
       .sort((a, b) => b.human_seconds - a.human_seconds);
   }
 
+  /** Points vides. La journée va de 8 h à 20 h, et s'élargit si du travail est plus tôt ou plus tard. */
+  function emptyPoints(from, to, interval) {
+    const zone = state.settings.timezone;
+    const point = (start, end) => ({ start: new Date(start * 1000).toISOString(), end: new Date(end * 1000).toISOString(), human_seconds: 0, agent_seconds: 0 });
+    if (interval === '15m') {
+      const times = [...received(to, to).map((beat) => beat.time), ...sessionsBetween(to, to, true).flatMap(span)];
+      const midnight = localTime(to, '00:00', zone), next = localTime(core.addDays(to, 1), '00:00', zone);
+      const first = times.reduce((least, time) => Math.min(least, midnight + Math.floor((time - midnight) / 3600) * 3600), localTime(to, '08:00', zone));
+      const last = Math.min(next, times.reduce((most, time) => Math.max(most, midnight + Math.ceil((time - midnight) / 3600) * 3600), localTime(to, '20:00', zone)));
+      return Array.from({ length: (last - first) / 900 }, (_, index) => point(first + index * 900, first + (index + 1) * 900));
+    }
+    const points = [];
+    for (let day = from; day <= to && points.length < 400; day = core.addDays(day, 1)) {
+      points.push({ ...point(0, 0), start: `${day}T00:00:00${offsetOf(day)}`, end: `${core.addDays(day, 1)}T00:00:00${offsetOf(core.addDays(day, 1))}` });
+    }
+    return points;
+  }
+  /** Décalage du fuseau à minuit, par exemple « +01:00 ». */
+  function offsetOf(day) {
+    const minutes = Math.round((Date.parse(`${day}T00:00:00Z`) / 1000 - localTime(day, '00:00', state.settings.timezone)) / 60);
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${minutes < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(minutes) / 60))}:${pad(Math.abs(minutes) % 60)}`;
+  }
+
   function timeline(from, to, interval) {
-    const points = toReal(core.demoTimeline(toDemo(from), toDemo(to), interval)).points;
-    if (empty) for (const point of points) { point.human_seconds = 0; point.agent_seconds = 0; }
+    const points = empty ? emptyPoints(from, to, interval) : toReal(core.demoTimeline(toDemo(from), toDemo(to), interval)).points;
     for (const duration of core.computeDurations(received(from, to), state.settings.idle_timeout_minutes)) {
       for (const point of points) {
         const overlap = Math.min(duration.end, Date.parse(point.end) / 1000) - Math.max(duration.start, Date.parse(point.start) / 1000);
@@ -169,24 +192,30 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
       const base = demo.find((project) => project.id === item.key);
       const known = seed?.projects.find((project) => projectId(project.name) === item.key);
       const times = [...state.heartbeats.values()].filter((beat) => projectId(beat.project ?? 'Inconnu') === item.key).map((beat) => beat.time);
+      const own = sessionsBetween(from, today(), true).filter((session) => session.project && projectId(session.project) === item.key);
+      const sums = base?.totals ?? zero();
       const stamp = (pickTime) => new Date(times.length ? times.reduce((a, b) => pickTime(a, b)) * 1000 : now()).toISOString();
       return {
         color: known?.color ?? null, archived: false, hourly_rate: known?.hourly_rate ?? null,
         repository: known?.repository ? { id: item.key, provider: 'github', full_name: known.repository, url: `https://github.com/${known.repository}` } : null,
         first_seen_at: stamp(Math.min), last_seen_at: stamp(Math.max), ...base,
-        id: item.key, name: item.label, totals: { ...(base?.totals ?? zero()), human_seconds: item.human_seconds, agent_seconds: item.agent_seconds },
+        id: item.key, name: item.label, totals: {
+          human_seconds: item.human_seconds, agent_seconds: item.agent_seconds, agent_wall_seconds: sums.agent_wall_seconds + wallSeconds(own),
+          ai_cost_usd: own.reduce((sum, session) => sum + session.cost_usd, sums.ai_cost_usd),
+        },
       };
     });
   }
 
-  /** Branches ou fichiers d'un projet, d'après ce qui a été reçu. */
+  /** Branches ou fichiers d'un projet sur 30 jours, d'après ce qui a été reçu. */
   function detail(id, field) {
-    const beats = [...state.heartbeats.values()].filter((beat) => projectId(beat.project ?? 'Inconnu') === id);
+    const from = core.addDays(today(), -29);
+    const beats = received(from, today()).filter((beat) => projectId(beat.project ?? 'Inconnu') === id);
     const rows = new Map();
     const rowFor = (name) => rows.get(name) ?? rows.set(name, { human_seconds: 0, agent_seconds: 0, last: 0 }).get(name);
     for (const beat of beats) { const row = rowFor(beat[field] ?? 'Inconnu'); row.last = Math.max(row.last, beat.time); row.language = beat.language ?? null; }
     for (const part of core.computeDurations(beats.map((beat) => ({ time: beat.time, project: beat[field] ?? 'Inconnu' })), state.settings.idle_timeout_minutes)) rowFor(part.project).human_seconds += part.seconds;
-    if (field === 'branch') for (const session of state.aiSessions.values()) if (session.project && session.branch && projectId(session.project) === id) {
+    if (field === 'branch') for (const session of sessionsBetween(from, today(), true)) if (session.project && session.branch && projectId(session.project) === id) {
       const row = rowFor(session.branch);
       row.agent_seconds += lengthOf(session); row.last = Math.max(row.last, span(session)[1]);
     }
@@ -196,6 +225,7 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
 
   function costs(from, to, by) {
     const items = new Map();
+    if (by === 'day') for (let day = from; day <= to && items.size < 400; day = core.addDays(day, 1)) items.set(day, { key: day, label: day, cost_usd: 0, tokens: { input: 0, output: 0, cache_read: 0, cache_write: 0 }, price_ids: [] });
     for (const session of sessionsBetween(from, to, true)) {
       const label = by === 'project' ? session.project ?? 'Inconnu' : by === 'tool' ? TOOL_NAMES[session.tool] ?? session.tool
         : by === 'day' ? core.dayKey(span(session)[0], state.settings.timezone) : session.model ?? 'Modèle inconnu';
@@ -204,7 +234,8 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
       item.cost_usd += session.cost_usd;
       for (const kind of Object.keys(item.tokens)) item.tokens[kind] += session.tokens[kind] ?? 0;
     }
-    const list = [...items.values()].sort((a, b) => b.cost_usd - a.cost_usd);
+    const list = [...items.values()];
+    if (by !== 'day') list.sort((a, b) => b.cost_usd - a.cost_usd);
     return { by, total_usd: list.reduce((sum, item) => sum + item.cost_usd, 0), estimated: true, items: list };
   }
 

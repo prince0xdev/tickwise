@@ -55,7 +55,7 @@ export function loadSeed(directory, now = Date.now()) {
       id: stableId(`${index}:${position}:${block.project}:${block.file}`), entity: block.file, type: 'file', time, category: block.category ?? 'coding',
       project: block.project, branch: block.branch ?? 'main', language: block.language ?? null, editor: block.editor ?? 'VS Code', machine: block.machine ?? 'poste-demo',
       is_write: position === times.length - 1,
-      ...(position === times.length - 1 ? { human_lines_changed: block.human_lines ?? 0, ai_lines_changed: 0, unknown_lines_changed: block.unknown_lines ?? 0 } : {}),
+      ...(position === times.length - 1 ? { human_lines_changed: block.human_lines ?? 0, ai_lines_changed: block.ai_lines ?? 0, unknown_lines_changed: block.unknown_lines ?? 0 } : {}),
     }));
   });
 
