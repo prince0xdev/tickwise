@@ -90,4 +90,8 @@ Bug reports, ideas and pull requests are welcome, in English or French. No serve
 - `apps/vscode`, `apps/browser`, `packages/core` and `packages/contract`: [MIT](packages/core/LICENSE).
 - The fonts in `apps/web/app/fonts`: SIL Open Font License 1.1, with their texts next to them.
 
-"Tickwise" is a working title and may change.
+Tickwise comes without any warranty, as its licenses say. They cover the code. They don't give the right to present a modified version as the official Tickwise. The name is a working title and may change.
+
+WakaTime, VS Code, GitHub, Claude Code, Codex and the other names mentioned belong to their owners. Tickwise is independent and not affiliated with them.
+
+What the software collects, and who is responsible for it: [PRIVACY.md](PRIVACY.md).

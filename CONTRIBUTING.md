@@ -69,8 +69,23 @@ The interface rules are in [docs/interface.md](docs/interface.md) (French).
 
 The Laravel API goes in `apps/api`. The contract is the reference, and `tools/mock-api.mjs` shows the behaviour the site and extension expect. The JSON files on the `demo` branch can feed its seeders: see [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
 
-## License of your work
+## Legal
 
-Your contribution is published under the license of the folder it touches: MIT for `apps/vscode`, `apps/browser`, `packages/core` and `packages/contract`, AGPL-3.0 for the rest. You keep your copyright.
+- **You keep your copyright.** Your contribution is published under the license of the folder it touches: MIT for `apps/vscode`, `apps/browser`, `packages/core` and `packages/contract`, AGPL-3.0 for the rest.
+- **You certify its origin.** By opening a pull request, you agree to the [Developer Certificate of Origin](DCO): you wrote this work, or you have the right to give it under that license. If your employer owns what you write, get their agreement first.
+- **Say where the rest comes from.** Name any code, image, font or text that isn't yours, with its source and license. Nothing without a clear license.
+- **You answer for every line**, whatever tools you used. You must be able to explain it.
+- **It stays public.** Your name, your email in Git and your messages remain visible. GitHub can give you a [private address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
+
+## What we refuse
+
+We close these without a long discussion, and may block and report the account:
+
+- code that hides what it does, downloads or runs something unexplained, or collects data;
+- a new package, a change to the checks, the build or the install scripts without a reason;
+- automated, mass or copied pull requests that nobody can explain;
+- pressure to merge quickly, or requests for access or keys.
+
+Maintainers read the code before running it, and can refuse a contribution. [docs/reviewing.md](docs/reviewing.md) shows what they check.
 
 Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).

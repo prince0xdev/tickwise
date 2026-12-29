@@ -84,4 +84,8 @@ Les bugs, les idées et les pull requests sont les bienvenus, en français ou en
 - `apps/vscode`, `apps/browser`, `packages/core` et `packages/contract` : [MIT](packages/core/LICENSE).
 - Les polices de `apps/web/app/fonts` : SIL Open Font License 1.1, avec leur texte à côté.
 
-« Tickwise » est un nom de travail. Il peut changer.
+Tickwise est fourni sans aucune garantie, comme le disent ses licences. Elles couvrent le code. Elles ne donnent pas le droit de présenter une version modifiée comme le Tickwise officiel. Le nom est provisoire et peut changer.
+
+WakaTime, VS Code, GitHub, Claude Code, Codex et les autres noms cités appartiennent à leurs propriétaires. Tickwise est indépendant et n'est pas affilié à eux.
+
+Ce que le logiciel collecte, et qui en est responsable : [PRIVACY.md](PRIVACY.md#en-français).

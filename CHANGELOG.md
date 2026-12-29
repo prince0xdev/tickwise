@@ -4,6 +4,8 @@ Notable changes, newest first. There is no release yet.
 
 ## Unreleased
 
+- Both extensions now ship the licenses of the libraries and fonts they include, in `THIRD_PARTY_NOTICES.txt`.
+- New pages: `PRIVACY.md` says what the software collects, and `docs/reviewing.md` how pull requests are checked. Contributors now agree to the Developer Certificate of Origin.
 - VS Code extension: link Codex, next to Claude Code, with "Tickwise: Link an agent". Only its measurements are sent. Its logs, which contain commands and their output, are never linked.
 - Fix: Claude Code was sending its measurements to the wrong address on the server. If you linked it before, run "Tickwise: Link an agent" again.
 - Docker: `docker compose up --build` starts the website and the test server. The website image also runs alone in front of your own API.

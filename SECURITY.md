@@ -15,6 +15,16 @@ Please include the version or commit, the steps to reproduce, and the impact. We
 - Reading another person's or team's data.
 - An API key or session token leaking.
 
+- Harmful code arriving through a pull request or a package.
+
+## Research in good faith
+
+Test only on your own installation and your own data. Don't slow down a server, read someone else's data or publish the problem before a fix. If you follow these rules, we won't take legal action against you. We can't speak for people who run their own Tickwise server: ask them first.
+
+## Pull requests
+
+Every pull request is read before it runs, and its checks have no secret and no write access. See [docs/reviewing.md](docs/reviewing.md).
+
 ## Supported versions
 
 Tickwise has no stable release yet. Only the `main` branch receives fixes.

@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import tailwind from '@tailwindcss/postcss';
 import { build } from 'esbuild';
 import postcss from 'postcss';
+import { writeNotices } from '../../tools/third-party.mjs';
 
 process.chdir(import.meta.dirname);
 const production = process.argv.includes('--production');
@@ -34,8 +35,10 @@ for (const [name, content] of Object.entries(targets)) {
   cpSync('static', out, { recursive: true });
   cpSync('LICENSE', `${out}/LICENSE`);
   writeFileSync(`${out}/manifest.json`, `${JSON.stringify(content, null, 2)}\n`);
-  await build({
+  const { metafile } = await build({
     entryPoints: ['src/background.ts', 'src/popup.tsx', 'src/options.tsx', 'src/style.css'], outdir: out, bundle: true, format: 'iife', jsx: 'automatic', target: name === 'chrome' ? 'chrome120' : 'firefox140',
-    minify: production, sourcemap: production ? false : 'linked', logLevel: 'warning', loader: { '.woff2': 'file' }, assetNames: '[name]', plugins: [styles], legalComments: 'linked', define: { 'process.env.NODE_ENV': production ? '"production"' : '"development"' },
+    minify: production, sourcemap: production ? false : 'linked', logLevel: 'warning', loader: { '.woff2': 'file' }, assetNames: '[name]', plugins: [styles], legalComments: 'linked', metafile: true, define: { 'process.env.NODE_ENV': production ? '"production"' : '"development"' },
   });
+  // Le CSS passe par Tailwind avant esbuild, qui ne voit donc pas ces deux paquets.
+  writeNotices(`${out}/THIRD_PARTY_NOTICES.txt`, [metafile], { 'Schibsted Grotesk (font)': '../web/app/fonts/schibsted-grotesk-OFL.txt', 'Commit Mono (font)': '../web/app/fonts/commit-mono-OFL.txt' }, ['node_modules/tailwindcss', 'node_modules/@heroui/styles']);
 }
