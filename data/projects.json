@@ -1,0 +1,6 @@
+[
+  {"name": "tickwise", "color": "#FF5A1F", "repository": "studio/tickwise"},
+  {"name": "boutique-api", "color": "#0F8AC4", "repository": "studio/boutique-api", "hourly_rate": 45},
+  {"name": "portfolio", "color": "#F2B705"},
+  {"name": "dotfiles", "color": "#8B8D83"}
+]

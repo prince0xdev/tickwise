@@ -1,0 +1,31 @@
+{
+  "name": "Studio",
+  "shared_projects": [
+    "boutique-api",
+    "tickwise"
+  ],
+  "budget": {
+    "monthly_limit_usd": 200,
+    "spent_usd": 148.6
+  },
+  "members": [
+    {
+      "name": "Camille",
+      "project": "boutique-api",
+      "human_minutes": 205,
+      "agent_minutes": 98
+    },
+    {
+      "name": "Inès",
+      "project": "tickwise",
+      "human_minutes": 125,
+      "agent_minutes": 55
+    },
+    {
+      "name": "Noah",
+      "project": "boutique-api",
+      "human_minutes": 175,
+      "agent_minutes": 37
+    }
+  ]
+}
