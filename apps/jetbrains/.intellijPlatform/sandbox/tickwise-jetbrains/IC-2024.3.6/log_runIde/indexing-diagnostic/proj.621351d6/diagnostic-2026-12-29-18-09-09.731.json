@@ -1,0 +1,65 @@
+{
+  "appInfo" : {
+    "build" : "243.26574.91",
+    "buildDate" : "2025-05-27T10:43:00Z[UTC]",
+    "productCode" : "IC",
+    "generated" : "2026-12-29T18:09:09.732885689Z",
+    "os" : "Linux 6.18.44-fc-v5796",
+    "runtime" : "JetBrains s.r.o. 21.0.6 21.0.6+9-b631.42"
+  },
+  "runtimeInfo" : {
+    "maxMemory" : 2147483648,
+    "numberOfProcessors" : 4,
+    "maxNumberOfIndexingThreads" : 3,
+    "maxSizeOfFileForIntelliSense" : 2560000,
+    "maxSizeOfFileForContentLoading" : 20971520
+  },
+  "type" : "Scanning",
+  "projectIndexingActivityHistory" : {
+    "projectName" : "proj",
+    "times" : {
+      "scanningReason" : "changes in: \"JDK 21 /usr/lib/jvm/java-1.21.0-openjdk-amd64\"",
+      "scanningType" : "PARTIAL",
+      "scanningId" : 1,
+      "creatingIteratorsTime" : 0,
+      "concurrentHandlingWallTimeWithoutPauses" : 0,
+      "concurrentHandlingWallTimeWithPauses" : 0,
+      "concurrentHandlingSumOfThreadTimesWithPauses" : 4018672667,
+      "concurrentIterationAndScannersApplicationSumOfThreadTimesWithPauses" : 2197121209,
+      "concurrentFileCheckSumOfThreadTimesWithPauses" : 1821330057,
+      "delayedPushPropertiesStageTime" : 0,
+      "indexExtensionsTime" : 225356557,
+      "dumbModeStart" : "2026-12-29T18:09:07.92843775Z",
+      "dumbWallTimeWithPauses" : 1802243261,
+      "dumbWallTimeWithoutPauses" : 1802243261,
+      "updatingStart" : "2026-12-29T18:09:05.705649655Z",
+      "updatingEnd" : "2026-12-29T18:09:09.730681011Z",
+      "totalWallTimeWithPauses" : 4025031356,
+      "wallTimeOnPause" : 359677,
+      "wasInterrupted" : false,
+      "totalWallTimeWithoutPauses" : 4024671679
+    },
+    "fileCount" : {
+      "numberOfFileProviders" : 1,
+      "numberOfScannedFiles" : 28527,
+      "numberOfFilesIndexedByInfrastructureExtensionsDuringScan" : 0,
+      "numberOfFilesScheduledForIndexingAfterScan" : 28194
+    },
+    "scanningStatistics" : [ {
+      "providerName" : "JDK 21 /usr/lib/jvm/java-1.21.0-openjdk-amd64",
+      "numberOfScannedFiles" : 28527,
+      "numberOfSkippedFiles" : 0,
+      "numberOfFilesForIndexing" : 28194,
+      "numberOfFilesFullyIndexedByInfrastructureExtensions" : 0,
+      "filesFullyIndexedByInfrastructureExtensions" : [ ],
+      "statusTime" : 1426072411,
+      "totalOneThreadTimeWithPauses" : 4018672667,
+      "iterationAndScannersApplicationTime" : 2197121209,
+      "filesCheckTime" : 1821330057,
+      "timeProcessingUpToDateFiles" : 0,
+      "timeUpdatingContentLessIndexes" : 334787818,
+      "timeIndexingWithoutContentViaInfrastructureExtension" : 225356557,
+      "roots" : [ ]
+    } ]
+  }
+}

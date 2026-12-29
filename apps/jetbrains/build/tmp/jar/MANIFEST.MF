@@ -1,0 +1,14 @@
+Manifest-Version: 1.0
+Created-By: Gradle 9.2.1
+Version: 0.1.0
+Build-JVM: 21.0.13.1 (Ubuntu 21.0.13.1+2-1-24.04.1-Ubuntu)
+Build-OS: Linux 6.18.44-fc-v5796 amd64
+Build-Plugin: IntelliJ Platform Gradle Plugin
+Build-Plugin-Version: 2.20.1
+Platform-Type: IC
+Platform-Version: 2024.3.6
+Platform-Build: 243.26574.91
+Kotlin-Available: true
+Kotlin-Stdlib-Bundled: false
+Kotlin-Version: 2.2.20
+
