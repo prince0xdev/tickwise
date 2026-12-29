@@ -1,0 +1,61 @@
+# Contributing to Tickwise
+
+English | [Français](CONTRIBUTING.fr.md)
+
+Thanks for being here. You can write issues and pull requests in English or French.
+
+## Set up
+
+You need Node.js 22 or later and pnpm 10.
+
+```bash
+git clone https://github.com/prince0xdev/tickwise.git
+cd tickwise
+pnpm install
+pnpm dev
+```
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | The site with built-in sample data, no server needed |
+| `pnpm demo` | The site connected to the test server |
+| `pnpm dev:api` | The test server alone, on port 8000 |
+| `pnpm test` | All the tests |
+| `pnpm typecheck` | Type checking |
+| `pnpm build` | Builds the site and the extension |
+| `pnpm package:vscode` | Creates `apps/vscode/dist/tickwise.vsix` |
+
+## Which branch?
+
+- **`main`** is the project. Start your branch from it and open your pull request against it.
+- **`demo`** is `main` plus the `data/` folder of sample data. Target it only to improve that data. It receives `main` through merges and is never merged back.
+
+## Send a change
+
+1. For a big change, open an issue first so we can agree on the direction.
+2. Create a branch named after the work, for example `fix-offline-queue`.
+3. Add a test when behaviour changes.
+4. Run `pnpm typecheck`, `pnpm test` and `pnpm build`.
+5. Open the pull request, with screenshots if the interface changes.
+
+## Rules that protect the project
+
+- Orange is always human work. Blue is always agent work.
+- Never send or store code, prompts or keystrokes. Masking happens on the user's machine, before sending.
+- A line whose author isn't certain is "unknown", never credited to AI by default.
+- An API route changes in `packages/contract/openapi.yaml` first, then in the code.
+- The interface is original. Don't copy another product's screens, text or logo.
+- Commits are authored by people. Don't add an AI tool as author or co-author.
+- Never commit a password, key or `.env` file.
+
+The interface rules are in [docs/interface.md](docs/interface.md) (French).
+
+## Working on the API
+
+The Laravel API goes in `apps/api`. The contract is the reference, and `tools/mock-api.mjs` shows the behaviour the site and extension expect. The JSON files on the `demo` branch can feed its seeders: see [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
+
+## License of your work
+
+Your contribution is published under the license of the folder it touches: MIT for `apps/vscode`, `packages/core` and `packages/contract`, AGPL-3.0 for the rest. You keep your copyright.
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).

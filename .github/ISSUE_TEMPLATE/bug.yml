@@ -1,0 +1,29 @@
+name: Bug
+description: Something doesn't work. / Quelque chose ne marche pas.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: English or French, as you like. Remove keys, private file names and project names. / Retire les clés et les noms privés.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where? / Où ?
+      options: [Website / Site, VS Code extension, Test server / Serveur de test, API contract / Contrat API, Documentation]
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps / Étapes
+      placeholder: "1. …\n2. …"
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result / Résultat attendu et obtenu
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: System / Système
+      placeholder: Windows 11, VS Code 1.100, Firefox…

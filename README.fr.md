@@ -1,0 +1,62 @@
+<p align="center"><img src="docs/brand/images/05_repository_banner.jpg" alt="Tickwise. Every tick counts." width="760"></p>
+
+<p align="center"><b>Ton temps de code et le travail de tes agents IA, à la même échelle.</b><br>Open source, prévu pour tourner sur ton propre serveur.</p>
+
+<p align="center"><a href="README.md">English</a> | Français</p>
+
+![Le tableau de bord Tickwise : temps de code, temps des agents et coût estimé du jour](apps/web/public/images/apercu.webp)
+
+> [!IMPORTANT]
+> Tickwise est en construction. Le site et l'extension VS Code marchent déjà avec des données d'exemple. Le serveur qui garde les vraies données n'est pas encore codé : tu ne peux donc pas encore mesurer ton propre temps.
+
+## Ce que ça fait
+
+- **Deux horloges, jamais mélangées.** Ton temps est en orange. Celui de tes agents est en bleu. Trois agents pendant une heure, c'est 3 h d'agent et 1 h au calendrier.
+- **Un coût honnête.** Le coût IA est une estimation, faite avec les tokens et le tarif du jour. L'interface le dit.
+- **Un auteur honnête.** Quand Tickwise n'est pas sûr de l'auteur d'une ligne, il répond « inconnu ».
+- **Privé dès le départ.** Ton code, tes prompts et tes frappes ne quittent jamais ta machine. Les noms de fichiers, de branches et de projets peuvent être masqués avant l'envoi.
+- **Dans ton éditeur.** Le temps du jour est dans la barre d'état de VS Code, avec six widgets aux couleurs de ton thème.
+
+![Tickwise dans VS Code : le panneau et l'onglet complet](apps/web/public/images/vscode.webp)
+
+## Essayer
+
+Il faut [Node.js 22](https://nodejs.org) ou plus et [pnpm 10](https://pnpm.io/fr/installation).
+
+```bash
+git clone -b demo https://github.com/prince0xdev/tickwise.git
+cd tickwise
+pnpm install
+pnpm demo
+```
+
+Ouvre <http://localhost:3000/connexion> et connecte-toi avec `demo@tickwise.test` et `tickwise`.
+
+La branche `demo`, c'est `main` plus un dossier `data/` : un mois d'activité d'exemple dans de simples fichiers JSON. Change une ligne, relance, et les graphiques suivent. Le format est décrit dans [docs/donnees-de-base.md](docs/donnees-de-base.md).
+
+Pour essayer l'extension, lance `pnpm package:vscode`, installe `apps/vscode/dist/tickwise.vsix` dans VS Code, puis lance « Tickwise : Se connecter » avec l'adresse `http://127.0.0.1:8000`.
+
+## Dans le dépôt
+
+| Dossier | Contenu | État |
+| --- | --- | --- |
+| `apps/web` | Site Next.js et HeroUI | Écrans faits |
+| `apps/vscode` | Extension VS Code | Faite, testée contre le serveur de test |
+| `apps/api` | API Laravel | Pas encore codée |
+| `packages/core` | Calcul du temps, masquage, client API | Testé |
+| `packages/contract` | Contrat OpenAPI 3.1 | Fait foi pour tout le reste |
+| `tools` | Serveur de test qui suit le contrat | Testé |
+
+La suite du travail est dans [docs/etat.md](docs/etat.md).
+
+## Contribuer
+
+Les bugs, les idées et les pull requests sont les bienvenus, en français ou en anglais. Commence par [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md). Une faille de sécurité se signale [en privé](SECURITY.md).
+
+## Licence
+
+- Le site, l'API et tout ce qui n'est pas cité plus bas : [AGPL-3.0](LICENSE). Si tu héberges une version modifiée, tu dois partager son code.
+- `apps/vscode`, `packages/core` et `packages/contract` : [MIT](packages/core/LICENSE).
+- Les polices de `apps/web/app/fonts` : SIL Open Font License 1.1, avec leur texte à côté.
+
+« Tickwise » est un nom de travail. Il peut changer.

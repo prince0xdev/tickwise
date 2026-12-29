@@ -10,6 +10,10 @@ Mis à jour le 29 décembre 2026.
 - **`tools/mock-api.mjs`** : serveur de test qui suit le contrat, avec pannes simulées. `pnpm dev:api` le lance.
 - **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code.
 
+- **Dépôt open source** : licences AGPL-3.0 et MIT, guides en anglais et en français, modèles d'issue et de PR, vérifications automatiques.
+- **Branche `demo`** : `main` plus le dossier `data/`, des données de base modifiables. Voir `donnees-de-base.md`.
+- **Design mobile et extension** : la journée se lit sur une couronne, avec des blocs plus aérés.
+
 L'extension a été installée depuis son paquet dans code-server 4.151 (VS Code 1.151) et testée contre le serveur de test. Elle n'a **pas** été essayée dans VS Code de bureau, ni sous Windows et macOS, ni avec de vraies données de Claude Code.
 
 ## Essayer
@@ -17,7 +21,8 @@ L'extension a été installée depuis son paquet dans code-server 4.151 (VS Code
 ```bash
 pnpm install
 pnpm dev                 # le site avec les données de démonstration
-pnpm dev:api             # le serveur de test, port 8000
+pnpm demo                # le site branché sur le serveur de test
+pnpm dev:api             # le serveur de test seul, port 8000
 pnpm package:vscode      # crée apps/vscode/dist/tickwise.vsix
 ```
 
@@ -25,20 +30,21 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 ## À faire ensuite, dans l'ordre
 
-1. Coder l'API Laravel v0.1, soit 45 routes. Rien n'enregistre encore de vraies données.
+1. Coder l'API Laravel v0.1, soit 45 routes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
 2. Recevoir et vérifier l'export OpenTelemetry réel de Claude Code. Les noms des mesures viennent de sa documentation.
 3. Essayer l'extension dans VS Code de bureau sous Windows, macOS et Linux.
 4. Traduire l'interface en anglais, prévu dès la v0.1 par le cahier des charges.
-5. Ajouter un fichier `LICENSE` une fois la licence choisie : le paquet de l'extension est créé sans.
+5. Activer sur GitHub le signalement privé de failles et la protection de `main`.
 
 ## Bon à savoir
 
+- Licences : AGPL-3.0 pour le site, l'API et le reste du dépôt ; MIT pour `apps/vscode` et `packages/*`.
 - L'extension attend les réglages de masquage du compte avant tout envoi. Une clé collée doit donc avoir la portée `account:read`.
 - Elle n'attribue jamais une ligne à l'IA. Un collage, une réécriture par un agent ou une mise en forme comptent comme « inconnu ».
 - Relier Claude Code écrit la clé Tickwise en clair dans son fichier de réglages, avec des droits limités à l'utilisateur. L'extension le dit avant.
 
 ## Décisions ouvertes
 
-- Nom définitif, licence (proposition : AGPL-3.0 pour l'API et le web, MIT pour l'extension et les paquets), nom de l'éditeur sur le Marketplace, instance publique ou non, hébergement du web (Heroku ou Vercel).
+- Nom définitif, nom de l'éditeur sur le Marketplace, instance publique ou non, hébergement du web (Heroku ou Vercel).
 - Heroku est en maintenance, sans nouvelles fonctions, depuis février 2026. Garder des images Docker standard.
 - Logo : les fichiers de `docs/brand/*.svg` font foi. Les images de `docs/brand/images` montrent une variante au bloc bleu trop large.

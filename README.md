@@ -1,28 +1,68 @@
-# Tickwise
+<p align="center"><img src="docs/brand/images/05_repository_banner.jpg" alt="Tickwise. Every tick counts." width="760"></p>
 
-Le temps de code et le travail des agents IA, sur une seule règle. Open source et auto-hébergeable.
+<p align="center"><b>Your coding time and your AI agents' work, on the same scale.</b><br>Open source, built to run on your own server.</p>
 
-> Projet en construction. Tickwise est un nom de travail.
+<p align="center">
+  <a href="https://github.com/prince0xdev/tickwise/actions/workflows/ci.yml"><img src="https://github.com/prince0xdev/tickwise/actions/workflows/ci.yml/badge.svg" alt="Checks"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-AGPL--3.0%20%2B%20MIT-FF5A1F" alt="License: AGPL-3.0 and MIT"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-0F8AC4" alt="Contributions welcome"></a>
+</p>
 
-## Structure
+<p align="center">English | <a href="README.fr.md">Français</a></p>
 
-| Dossier | Contenu | État |
-| --- | --- | --- |
-| `packages/core` | Calcul du temps, masquage, client API | Testé |
-| `packages/contract` | Contrat OpenAPI 3.1 | Validé |
-| `apps/web` | Site Next.js et HeroUI v3 | Écrans faits, en démonstration |
-| `apps/vscode` | Extension VS Code | Faite, testée contre le serveur de test |
-| `tools` | Serveur de test qui suit le contrat | Testé |
-| `apps/api` | API Laravel | À coder |
+![The Tickwise dashboard: coding time, agent time and estimated cost for the day](apps/web/public/images/apercu.webp)
 
-## Démarrer
+> [!IMPORTANT]
+> Tickwise is under construction. The site and the VS Code extension work today with sample data. The server that stores real data is not written yet, so you can't track your own time for now. The interface is in French; an English version is planned.
 
-Il faut Node.js 22 et pnpm 10.
+## What it does
+
+- **Two clocks, never mixed.** Your time is orange. Your agents' time is blue. Three agents working for one hour count as 3 h of agent time and 1 h on the calendar.
+- **An honest cost.** AI cost is an estimate based on tokens and the price of the day, and the interface says so.
+- **An honest author.** When Tickwise isn't sure who wrote a line, it says "unknown".
+- **Private by design.** Your code, prompts and keystrokes never leave your machine. File, branch and project names can be masked before anything is sent.
+- **In your editor.** Today's time sits in the VS Code status bar, with six widgets in your theme's colours.
+
+![Tickwise inside VS Code: the side panel and the full tab](apps/web/public/images/vscode.webp)
+
+## Try it
+
+You need [Node.js 22](https://nodejs.org) or later and [pnpm 10](https://pnpm.io/installation).
 
 ```bash
+git clone -b demo https://github.com/prince0xdev/tickwise.git
+cd tickwise
 pnpm install
-pnpm dev      # le site, avec des données d'exemple
-pnpm test     # tous les tests
+pnpm demo
 ```
 
-Le détail est dans [docs/etat.md](docs/etat.md).
+Open <http://localhost:3000/connexion> and sign in with `demo@tickwise.test` and `tickwise`.
+
+The `demo` branch is `main` plus a `data/` folder: a month of sample activity in plain JSON files. Change a line, restart, and the charts follow. The format is described in [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
+
+To try the extension, run `pnpm package:vscode`, install `apps/vscode/dist/tickwise.vsix` in VS Code, then run "Tickwise: Se connecter" with the address `http://127.0.0.1:8000`.
+
+## What's inside
+
+| Folder | Content | Status |
+| --- | --- | --- |
+| `apps/web` | Website, Next.js and HeroUI | Screens done |
+| `apps/vscode` | VS Code extension | Done, tested against the test server |
+| `apps/api` | Laravel API | Not written yet |
+| `packages/core` | Time calculation, masking, API client | Tested |
+| `packages/contract` | OpenAPI 3.1 contract | Reference for every part |
+| `tools` | Test server that follows the contract | Tested |
+
+What comes next is in [docs/etat.md](docs/etat.md) (French).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome, in English or French. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems [privately](SECURITY.md).
+
+## License
+
+- The website, the API and everything not listed below: [AGPL-3.0](LICENSE). If you host a modified version, you must share its source code.
+- `apps/vscode`, `packages/core` and `packages/contract`: [MIT](packages/core/LICENSE).
+- The fonts in `apps/web/app/fonts`: SIL Open Font License 1.1, with their texts next to them.
+
+"Tickwise" is a working title and may change.

@@ -15,7 +15,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 
 - `pnpm install`
 - `pnpm -r test` et `pnpm -r typecheck`
-- `pnpm dev:api` : serveur de test. `pnpm package:vscode` : paquet de l'extension.
+- `pnpm demo` : site et serveur de test ensemble. `pnpm dev:api` : serveur de test seul. `pnpm package:vscode` : paquet de l'extension.
 - `pnpm dev` : le site, avec des données de démonstration si `TICKWISE_API_URL` est vide
 
 ## Architecture
@@ -24,6 +24,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 - `apps/web` : Next.js 16, React 19, Tailwind 4, HeroUI v3.
 - `apps/vscode` : extension TypeScript.
 - `apps/api` : Laravel, pas commencé. Laravel porte les règles métier et l'authentification. Supabase fournit Postgres et le stockage.
+- `demo` est la branche des données de base (`data/`). Elle suit `main` par fusion et n'y revient jamais. Voir `docs/donnees-de-base.md`.
 - Le navigateur n'appelle jamais l'API directement. Il passe par `/api/proxy`, qui ajoute le jeton d'un cookie HttpOnly.
 
 ## Règles

@@ -5,7 +5,9 @@
   "version": "0.1.0",
   "publisher": "prince0xdev",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
+  "bugs": { "url": "https://github.com/prince0xdev/tickwise/issues" },
+  "homepage": "https://github.com/prince0xdev/tickwise#readme",
   "icon": "media/icon.png",
   "galleryBanner": { "color": "#FBFAF7", "theme": "light" },
   "repository": { "type": "git", "url": "https://github.com/prince0xdev/tickwise.git", "directory": "apps/vscode" },
@@ -62,7 +64,7 @@
     "build": "node build.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "package": "node build.mjs --production && vsce package --no-dependencies --allow-missing-repository --skip-license --out dist/tickwise.vsix"
+    "package": "node build.mjs --production && vsce package --no-dependencies --out dist/tickwise.vsix"
   },
   "devDependencies": { "@tickwise/core": "workspace:*", "@types/node": "^22.0.0", "@types/vscode": "~1.100.0", "@vscode/vsce": "^4.1.1", "esbuild": "^0.28.2", "typescript": "^5.9.3", "vitest": "^4.1.12" }
 }
