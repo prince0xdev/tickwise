@@ -64,6 +64,10 @@ describe('données de démonstration', () => {
     expect(add(demoBreakdown(from, DEMO_TODAY, 'project').items)).toEqual(expected);
     expect(demoAiCosts(from, DEMO_TODAY, 'tool').items.reduce((sum, item) => sum + item.cost_usd, 0)).toBeCloseTo(totals.ai_cost_usd, 2);
   });
+  it('sépare les coûts par modèle des coûts par outil', () => {
+    const labels = (by: 'model' | 'tool') => demoAiCosts(DEMO_TODAY, DEMO_TODAY, by).items.map((item) => item.label);
+    expect(labels('model')).not.toEqual(labels('tool'));
+  });
   it('donne 4 h 32 aujourd’hui', () => expect(formatDuration(demoToday().totals.human_seconds)).toBe('4\u00a0h\u00a032'));
 });
 

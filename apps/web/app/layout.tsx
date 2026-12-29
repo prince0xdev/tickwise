@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
+import { connection } from 'next/server';
 import { isDemo } from '@/lib/server/config';
 import './globals.css';
 
@@ -30,7 +31,9 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: '#f7f5ee', colorScheme: 'light' };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // L'adresse de l'API est lue au démarrage du serveur, pas à la compilation.
+  await connection();
   return (
     <html lang="fr" data-theme="light" className={`light ${schibsted.variable} ${commit.variable}`}>
       <body>

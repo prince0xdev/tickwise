@@ -56,7 +56,25 @@
   .figure { font-weight: 800; letter-spacing: -0.055em; line-height: 0.82; white-space: nowrap; }
   .mono { font-family: var(--font-mono); }
   .title { font-size: clamp(1.75rem, 3.2vw, 2.75rem); }
-  .button { font-weight: 600; font-size: 0.9375rem; }
+  .button { font-weight: 600; font-size: 1rem; min-height: 2.75rem; }
+  .tabs__tab { min-height: 2.5rem; font-size: 1rem; font-weight: 600; border-radius: var(--radius); }
+  .tabs__indicator { border-radius: var(--radius); }
+  .tabs__list-container { background: transparent; border: 1px solid var(--field-border); border-radius: var(--radius); }
+  .input, .select__trigger, .number-field__group { min-height: 2.75rem; }
+  .input, .select__value, .number-field__input, .label { font-size: 1rem; }
+  .toggle { width: 100%; }
+  .toggle .switch__content { cursor: pointer; }
+
+  /* Jauge graduée tous les dixièmes. */
+  .meter .meter__track.gauge { height: 2rem; border-radius: 0; background-color: rgb(14 15 12 / 0.08); }
+  .meter .meter__track.gauge .meter__fill { border-radius: 0; }
+  .meter .meter__track.gauge::after {
+    content: ""; position: absolute; inset: auto 0 0; height: 0.625rem;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--foreground) calc(10% - 2px) 10%);
+  }
+
+  .ruler:focus-visible { outline: 3px solid var(--foreground); outline-offset: -3px; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--foreground); outline-offset: 3px; }
 
   .tick { transform-origin: bottom; animation: rise 620ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards; animation-delay: calc(var(--i) * 9ms); }
   .tape { transform-origin: left; animation: stretch 700ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }

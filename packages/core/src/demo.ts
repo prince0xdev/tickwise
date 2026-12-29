@@ -196,12 +196,15 @@ export function demoToday(): Today {
 }
 
 const TOOLS = [['claude_code', 'Claude Code', 0.62], ['codex', 'Codex', 0.27], ['cursor', 'Cursor', 0.11]] as const;
+// Noms neutres : la démonstration n'invente pas de tarif pour un vrai modèle.
+const MODELS = [['modele-avance', 'Modèle avancé', 0.71], ['modele-rapide', 'Modèle rapide', 0.24], ['modele-local', 'Modèle local', 0.05]] as const;
 
 export function demoAiCosts(from: string, to: string, by: AiCosts['by']): AiCosts {
   const total = totalsFor(from, to).ai_cost_usd;
   const rows: readonly (readonly [string, string, number])[] =
     by === 'project' ? PROJECTS.map((project) => [project.id, project.name, project.agent] as const)
     : by === 'day' ? daysBetween(from, to).map((day) => [day, day, total ? totalsFor(day, day).ai_cost_usd / total : 0] as const)
+    : by === 'model' ? MODELS
     : TOOLS;
   const cents = splitTotal(Math.round(total * 100), rows.map((row) => row[2]));
   return {
