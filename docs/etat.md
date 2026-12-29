@@ -6,7 +6,7 @@ Mis à jour le 29 décembre 2026.
 
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
 - **Contrat API** : `openapi.yaml`, 171 routes. Aucune n'est codée côté serveur.
-- **`apps/web`** : tous les écrans de `interface.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test.
+- **`apps/web`** : tous les écrans de `interface.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents et la création d'un objectif, sur ordinateur et téléphone.
 - **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
 - **`tools/mock-api.mjs`** : serveur de test qui suit le contrat, avec pannes simulées. `pnpm dev:api` le lance.
 - **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code et de Codex.

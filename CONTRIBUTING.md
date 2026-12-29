@@ -31,7 +31,8 @@ pnpm dev
 | `pnpm demo` | The site connected to the test server |
 | `pnpm demo:vscode` | Builds the extension and installs it in your editor |
 | `pnpm dev:api` | The test server alone, on port 8000 |
-| `pnpm test` | All the tests |
+| `pnpm test` | All the tests, except the screens |
+| `pnpm test:e2e` | Builds the site, then tries the main screens in a real browser, on a desktop and a phone size |
 | `pnpm typecheck` | Type checking |
 | `pnpm build` | Builds the site and the extension |
 | `pnpm package:vscode` | Creates `apps/vscode/dist/tickwise.vsix` |
@@ -52,6 +53,8 @@ pnpm dev
 5. Open the pull request, with screenshots if the interface changes. Write `Fixes #12` with the issue's number, so it closes by itself.
 
 To run the tests of one part only: `pnpm --filter tickwise test` (VS Code), `pnpm --filter @tickwise/browser test`, `pnpm --filter @tickwise/web test`, `pnpm --filter @tickwise/core test`, or `node --test tools/*.test.mjs` for the test server.
+
+The screen tests need a browser once: `pnpm --filter @tickwise/web exec playwright install chromium`. To use one you already have, set `CHROMIUM_PATH`. They live in `apps/web/e2e`, find elements by role and name, and fail on any browser error or page wider than the screen. Run them when you change a screen: the checks on GitHub do too.
 
 ## Rules that protect the project
 

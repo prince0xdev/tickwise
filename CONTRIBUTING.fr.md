@@ -31,7 +31,8 @@ pnpm dev
 | `pnpm demo` | Le site branché sur le serveur de test |
 | `pnpm demo:vscode` | Construit l'extension et l'installe dans ton éditeur |
 | `pnpm dev:api` | Le serveur de test seul, sur le port 8000 |
-| `pnpm test` | Tous les tests |
+| `pnpm test` | Tous les tests, sauf ceux des écrans |
+| `pnpm test:e2e` | Compile le site, puis essaie les écrans principaux dans un vrai navigateur, en taille ordinateur et téléphone |
 | `pnpm typecheck` | La vérification des types |
 | `pnpm build` | Construit le site et l'extension |
 | `pnpm package:vscode` | Crée `apps/vscode/dist/tickwise.vsix` |
@@ -52,6 +53,8 @@ pnpm dev
 5. Ouvre la pull request, avec des captures si l'interface change. Écris `Fixes #12` avec le numéro de l'issue : elle se fermera toute seule.
 
 Pour lancer les tests d'une seule partie : `pnpm --filter tickwise test` (VS Code), `pnpm --filter @tickwise/browser test`, `pnpm --filter @tickwise/web test`, `pnpm --filter @tickwise/core test`, ou `node --test tools/*.test.mjs` pour le serveur de test.
+
+Les tests des écrans demandent un navigateur, une seule fois : `pnpm --filter @tickwise/web exec playwright install chromium`. Pour utiliser le tien, donne son chemin dans `CHROMIUM_PATH`. Ils sont dans `apps/web/e2e`, trouvent les éléments par leur rôle et leur nom, et échouent à la moindre erreur du navigateur ou si la page dépasse de l'écran. Lance-les quand tu changes un écran : les contrôles de GitHub le font aussi.
 
 ## Les règles qui protègent le projet
 

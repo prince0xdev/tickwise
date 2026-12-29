@@ -10,3 +10,5 @@ next-env.d.ts
 .intellijPlatform
 .kotlin
 apps/jetbrains/build
+playwright-report
+test-results
