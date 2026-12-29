@@ -41,7 +41,7 @@ export function placeOnDay(start: string, end: string, windowStart: number, wind
 
 export const SAMPLE_HEARTBEAT: Heartbeat = {
   id: '0193f0a2-5c1e-7b34-9d20-6a1f4c8e2b10', entity: 'src/clients/acme/facture.ts', type: 'file', time: 1798537200, category: 'coding',
-  project: 'boutique-api', branch: 'feat/acme', language: 'TypeScript', editor: 'VS Code', is_write: true,
+  project: 'boutique-api', branch: 'feat/acme', language: 'TypeScript', editor: 'VS Code', machine: 'portable-lin', is_write: true,
 };
 
 export interface PreviewLine { key: string; before: string; after: string | null }
@@ -50,7 +50,7 @@ export interface PreviewLine { key: string; before: string; after: string | null
 export function previewPrivacy(privacy: Privacy, heartbeat: Heartbeat = SAMPLE_HEARTBEAT): PreviewLine[] | null {
   const masked = applyPrivacy(heartbeat, privacy);
   if (!masked) return null;
-  const keys = ['entity', 'project', 'branch', 'language', 'editor'] as const;
+  const keys = ['entity', 'project', 'branch', 'language', 'editor', 'machine'] as const;
   return keys.map((key) => ({ key, before: String(heartbeat[key] ?? ''), after: masked[key] == null ? null : String(masked[key]) }));
 }
 

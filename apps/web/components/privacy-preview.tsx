@@ -1,7 +1,7 @@
 import type { Privacy } from '@tickwise/core';
 import { previewPrivacy } from '@/lib/view';
 
-const NAMES: Record<string, string> = { entity: 'Fichier', project: 'Projet', branch: 'Branche', language: 'Langage', editor: 'Éditeur' };
+const NAMES: Record<string, string> = { entity: 'Fichier', project: 'Projet', branch: 'Branche', language: 'Langage', editor: 'Éditeur', machine: 'Machine' };
 
 /** Même fonction de masquage que l'extension : l'aperçu montre ce qui part vraiment. */
 export function PrivacyPreview({ privacy }: { privacy: Privacy }) {

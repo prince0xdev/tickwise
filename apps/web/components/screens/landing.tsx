@@ -116,7 +116,9 @@ export function Landing() {
 
         <section id="editeur" className="page scroll-mt-16 py-20 lg:py-32">
           <div data-rise className="grid items-end gap-6 lg:grid-cols-[1.3fr_1fr]"><h2 className="text-[clamp(2rem,4.4vw,3.75rem)] tracking-[-0.04em]">Tout tient dans VS Code</h2><p className="max-w-[48ch] text-lg text-muted">Le temps du jour est dans la barre d’état. Six widgets montrent le reste, dans les couleurs de ton thème. Tu les ranges et tu les masques comme tu veux.</p></div>
-          <div data-capture-vscode />
+          <div data-rise className="mt-10 overflow-hidden rounded-xl border border-border shadow-[0_40px_80px_-40px_rgb(20_21_15/0.35)] sm:rounded-[1.25rem] lg:mt-14">
+            <picture><source media="(max-width: 640px)" srcSet="/images/vscode-mobile.webp" width={700} height={1664} />{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/vscode.webp" width={2040} height={1290} loading="lazy" alt="L’extension Tickwise dans VS Code : les widgets à gauche, le code à droite, le temps du jour dans la barre d’état." className="block h-auto w-full" /></picture>
+          </div>
           <ul data-rise className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{WIDGETS.map(([name, Icon]) => <li key={name} className="flex flex-col justify-between gap-8 rounded-2xl bg-default p-4 font-semibold leading-snug"><Icon size={20} aria-hidden="true" />{name}</li>)}</ul>
         </section>
 

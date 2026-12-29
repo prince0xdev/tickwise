@@ -79,7 +79,7 @@ export function Device({ code: initial }: { code: string }) {
       ) : (
         <form onSubmit={(event) => { event.preventDefault(); void answer(true); }}>
           <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">Connecter VS Code</h1>
-          <p className="mb-8 mt-6 text-lg">Dans VS Code, lance « Tickwise : se connecter ». Vérifie que le code affiché est bien le même ici.</p>
+          <p className="mb-8 mt-6 text-lg">Dans VS Code, lance « Tickwise : Se connecter ». Vérifie que le code affiché est bien le même ici.</p>
           <TextField value={code} onChange={setCode} isRequired fullWidth autoComplete="off"><Label>Code affiché par VS Code</Label><Input placeholder="ABCD-1234" spellCheck={false} className="mono h-16 text-center text-2xl font-bold uppercase tracking-widest sm:text-3xl" /></TextField>
           {error && <p role="alert" className="mt-4 rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
           <p className="mt-4 text-muted">Cet éditeur pourra envoyer ton activité et lire tes statistiques. N’approuve pas un code que tu n’as pas demandé.</p>

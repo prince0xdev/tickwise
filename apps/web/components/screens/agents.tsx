@@ -54,7 +54,7 @@ export function Agents() {
               <Panel index={5} title="Qui a écrit les lignes" hint="Quand l’auteur n’est pas sûr, la ligne reste inconnue. Elle n’est jamais donnée à l’IA au hasard."><Lines attribution={attribution} /></Panel>
             </div>
             <Panel index={6} title="Sessions d’aujourd’hui">
-              {sessions.error ? <LoadError error={sessions.error} retry={sessions.reload} /> : !sessions.data ? <Skeleton className="h-40 rounded-xl" /> : sessions.data.length ? <Sessions list={sessions.data} /> : <Empty title="Aucune session aujourd’hui." action={<LinkButton href="/appareil">Connecter VS Code</LinkButton>}>Dans VS Code, lance la commande « Tickwise : relier Claude Code ». Tes prochaines sessions apparaîtront ici.</Empty>}
+              {sessions.error ? <LoadError error={sessions.error} retry={sessions.reload} /> : !sessions.data ? <Skeleton className="h-40 rounded-xl" /> : sessions.data.length ? <Sessions list={sessions.data} /> : <Empty title="Aucune session aujourd’hui." action={<LinkButton href="/appareil">Connecter VS Code</LinkButton>}>Dans VS Code, lance la commande « Tickwise : Relier Claude Code ». Tes prochaines sessions apparaîtront ici.</Empty>}
             </Panel>
           </div>
         )}
