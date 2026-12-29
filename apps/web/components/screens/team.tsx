@@ -40,9 +40,10 @@ function View({ view: { team, stats, budget, consent } }: { view: TeamView }) {
               <p className="figure mt-8 text-5xl text-agent">{formatDuration(stats.totals.agent_seconds)}</p>
               <p className="mt-4 text-lg"><Mark who="agent" /> pour vos agents</p>
             </div>
-            <div><h3 className="mb-6 text-xl">Projets partagés</h3><Ribbons rows={stats.projects} /></div>
+            <div><h3 className="mb-6 text-xl">Projets partagés</h3><Ribbons rows={stats.projects} human="équipe" /></div>
           </div>
-          <div className="page border-t border-border py-14 lg:py-20">
+          <div className="rule-top" />
+          <div className="page py-14 lg:py-20">
             <h3 className="text-xl">Ce que chacun partage</h3>
             <p className="mb-8 mt-2 max-w-[60ch] text-lg text-muted">Par ordre alphabétique. Tickwise ne donne aucun score ni classement individuel.</p>
             <dl className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -87,9 +88,9 @@ function Sharing({ teamId, initial }: { teamId: string; initial: Consent }) {
         </div>
         <Loaded state={projects}>
           {(list) => (
-            <CheckboxGroup value={consent.project_ids} onChange={(ids) => change({ project_ids: ids })} className="grid gap-3">
-              <Label className="text-lg font-bold">Sur ces projets seulement</Label>
-              {list.map((project) => <Checkbox key={project.id} value={project.id} className="min-h-9"><Checkbox.Content className="text-base"><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>{project.name}</Checkbox.Content></Checkbox>)}
+            <CheckboxGroup value={consent.project_ids} onChange={(ids) => change({ project_ids: ids })} className="grid gap-1">
+              <Label className="mb-2 text-lg font-bold">Sur ces projets seulement</Label>
+              {list.map((project) => <Checkbox key={project.id} value={project.id} className="m-0 py-2"><Checkbox.Content className="text-base"><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>{project.name}</Checkbox.Content></Checkbox>)}
             </CheckboxGroup>
           )}
         </Loaded>

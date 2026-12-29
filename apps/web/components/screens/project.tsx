@@ -29,7 +29,7 @@ export function ProjectDetail({ id }: { id: string }) {
                 </p>
               </header>
               <dl className="grid sm:grid-cols-2 lg:grid-cols-[2fr_1.4fr_1fr]">
-                <Total label={<><Mark who="human" /> Toi</>} value={formatDuration(project.totals.human_seconds)} className="bg-peach" />
+                <Total label={<><Mark who="human" /> Toi</>} value={formatDuration(project.totals.human_seconds)} className="half-start bg-peach" />
                 <Total label={<><Mark who="agent" /> Agents</>} value={formatDuration(project.totals.agent_seconds)} className="bg-glacier" />
                 <Total label="Coût IA estimé" value={formatUsd(project.totals.ai_cost_usd)} className="bg-white sm:max-lg:col-span-2" />
               </dl>
@@ -52,7 +52,7 @@ export function ProjectDetail({ id }: { id: string }) {
 }
 
 function Total({ label, value, className }: { label: React.ReactNode; value: string; className: string }) {
-  return <div className={`px-[clamp(1.25rem,4vw,4rem)] py-10 ${className}`}><dt className="flex items-center gap-2 text-lg">{label}</dt><dd className="figure mt-5 text-[clamp(3rem,6vw,6rem)]">{value}</dd></div>;
+  return <div className={`px-(--edge) py-10 ${className}`}><dt className="flex items-center gap-2 text-lg">{label}</dt><dd className="figure mt-5 text-[clamp(2.75rem,4.8vw,5rem)]">{value}</dd></div>;
 }
 
 function Rename({ project, onDone }: { project: Project; onDone: () => void }) {

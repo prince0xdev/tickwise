@@ -41,7 +41,7 @@ export function Ruler({ points, interval, timeZone, now }: { points: TimelinePoi
         aria-valuetext={`${pointLabel(point, interval, timeZone)} : toi ${speakDuration(point.human_seconds)}, agents ${speakDuration(point.agent_seconds)}`}
         onPointerMove={follow} onPointerDown={follow} onPointerLeave={(event) => event.pointerType === 'mouse' && setChosen(null)}
         onKeyDown={move} onFocus={(event) => event.currentTarget.matches(':focus-visible') && setChosen(index)} onBlur={() => setChosen(null)}
-        className="ruler relative w-full cursor-crosshair touch-pan-y pt-24"
+        className="ruler relative w-full cursor-crosshair touch-pan-y pt-20"
       >
         <div className="relative flex h-[clamp(11rem,34vh,21rem)] items-end">
           {heights.map((height, position) => {
@@ -56,7 +56,7 @@ export function Ruler({ points, interval, timeZone, now }: { points: TimelinePoi
           })}
           {clock > 0 && clock < 1 && (
             <div aria-hidden="true" className="absolute inset-y-0 border-l-2 border-dashed border-foreground/60" style={{ left: `${clock * 100}%` }}>
-              <span className="mono absolute -top-1 left-2 whitespace-nowrap text-sm">maintenant</span>
+              <span className={`mono absolute -top-7 whitespace-nowrap ${clock > 0.6 ? 'right-0' : 'left-0'} text-sm`}>maintenant</span>
             </div>
           )}
         </div>

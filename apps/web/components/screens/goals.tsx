@@ -25,12 +25,12 @@ export function Goals() {
   };
 
   return (
-    <div className="min-h-screen bg-peach">
-      <div className="page py-12 lg:py-16">
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-6 lg:mb-16">
-          <h1 className="text-[clamp(3.25rem,10vw,8rem)] tracking-[-0.05em]">Objectifs</h1>
-          <Button size="lg" className="bg-foreground text-background" onPress={() => setCreating(true)}>Nouvel objectif</Button>
-        </div>
+    <div>
+      <div className="page flex flex-wrap items-end justify-between gap-6 pb-10 pt-12 lg:pt-16">
+        <h1 className="text-[clamp(3.25rem,10vw,8rem)] tracking-[-0.05em]">Objectifs</h1>
+        <Button size="lg" className="bg-foreground text-background" onPress={() => setCreating(true)}>Nouvel objectif</Button>
+      </div>
+      <div className="page min-h-[60vh] bg-peach py-14 lg:py-20">
         <Loaded state={state}>
           {(goals) => goals.length ? (
             <div className="grid gap-16">

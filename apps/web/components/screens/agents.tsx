@@ -33,7 +33,7 @@ export function Agents() {
           <Loaded state={state}>
             {({ totals, sessions: count, tokens }) => (
               <div className="grid items-end gap-10 lg:grid-cols-[auto_1fr] lg:gap-20">
-                <div><p className="figure text-[clamp(4.5rem,15vw,13rem)]">{formatUsd(totals.ai_cost_usd)}</p><p className="mt-5 text-lg">Estimation à partir des tokens et du tarif du jour. Ce n’est pas une facture.</p></div>
+                <div><p className="figure text-[clamp(4.5rem,15vw,13rem)]">{formatUsd(totals.ai_cost_usd)}</p><p className="mt-9 text-lg">Estimation à partir des tokens et du tarif du jour. Ce n’est pas une facture.</p></div>
                 <dl className="grid grid-cols-2 gap-x-8 gap-y-6 lg:justify-self-end">
                   <Fact label="Temps d’agent" value={formatDuration(totals.agent_seconds)} /><Fact label="Au calendrier" value={formatDuration(totals.agent_wall_seconds)} />
                   <Fact label="Sessions" value={String(count)} /><Fact label="Tokens" value={formatCompact(tokens.input + tokens.output + tokens.cache_read + tokens.cache_write)} />

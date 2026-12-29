@@ -33,6 +33,10 @@
   --agent: #0f8ac4;
   --glacier: #c9f0ff;
   --peach: #ffe4d8;
+
+  /* Marge commune à toutes les sections, même celles qui vont de bord à bord. */
+  --edge: clamp(1.25rem, 4vw, 4rem);
+  --gutter: max(var(--edge), calc((100vw - 88rem) / 2 + var(--edge)));
 }
 
 @theme inline {
@@ -45,6 +49,7 @@
 }
 
 @layer base {
+  p { text-wrap: pretty; }
   html { scroll-behavior: smooth; }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-weight: 800; letter-spacing: -0.025em; line-height: 1.05; text-wrap: balance; }
@@ -52,17 +57,27 @@
 }
 
 @layer components {
-  .page { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+  .page { width: 100%; padding-inline: var(--gutter); }
+  .half-start { padding-inline: var(--gutter) var(--edge); }
+  .half-end { padding-inline: var(--edge) var(--gutter); }
+  .rule-top { border-top: 1px solid var(--border); margin-inline: var(--gutter); }
   .figure { font-weight: 800; letter-spacing: -0.055em; line-height: 0.82; white-space: nowrap; }
-  .mono { font-family: var(--font-mono); }
+  .mono { font-family: var(--font-mono); word-spacing: -0.38em; }
   .title { font-size: clamp(1.75rem, 3.2vw, 2.75rem); }
-  .button { font-weight: 600; font-size: 1rem; min-height: 2.75rem; }
+  .button { font-weight: 600; font-size: 1rem; min-height: 2.75rem; border-radius: var(--radius); }
+  .button--outline { border-color: var(--foreground); }
+  .toggle-button { font-size: 1rem; font-weight: 600; min-height: 2.75rem; padding-inline: 1rem; border-radius: 0; }
+  .toggle-button[data-selected="true"] { background: var(--foreground); color: var(--background); }
+  .toggle-button-group { border-radius: var(--radius); }
+  .toggle-button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .toggle-button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .modal__dialog, .alert-dialog__dialog { border-radius: calc(var(--radius) * 2); }
   .tabs__tab { min-height: 2.5rem; font-size: 1rem; font-weight: 600; border-radius: var(--radius); }
   .tabs__indicator { border-radius: var(--radius); }
   .tabs__list-container { background: transparent; border: 1px solid var(--field-border); border-radius: var(--radius); }
   .input, .select__trigger, .number-field__group { min-height: 2.75rem; }
   .input, .select__value, .number-field__input, .label { font-size: 1rem; }
-  .toggle { width: 100%; }
+  .switch.toggle { width: 100%; --switch-control-bg: #7d7f75; }
   .toggle .switch__content { cursor: pointer; }
 
   /* Jauge graduée tous les dixièmes. */

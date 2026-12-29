@@ -67,9 +67,9 @@ export function Assistant() {
         ))}
         <div ref={end} className="scroll-mb-40" />
       </div>
-      <form onSubmit={(event: FormEvent) => { event.preventDefault(); void ask(question); }} className="sticky bottom-[4.5rem] mt-auto border-t-4 border-human bg-background pb-4 pt-4 lg:bottom-0 lg:pb-6">
+      <form onSubmit={(event: FormEvent) => { event.preventDefault(); void ask(question); }} className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] mt-auto border-t-4 border-human bg-background pb-4 pt-4 lg:bottom-0 lg:pb-6">
         <div className="flex gap-3">
-          <TextField aria-label="Ta question" value={question} onChange={setQuestion} className="flex-1"><Input placeholder="Pose une question sur ton temps ou tes coûts" className="h-14 text-lg" /></TextField>
+          <TextField aria-label="Ta question" value={question} onChange={setQuestion} className="min-w-0 flex-1"><Input placeholder="Ta question" className="h-14 w-full min-w-0 text-lg" /></TextField>
           {busy ? <Button variant="outline" className="h-14 px-6" onPress={() => abort.current?.abort()}>Arrêter</Button> : <Button type="submit" className="h-14 px-6" isDisabled={!question.trim()}>Demander</Button>}
         </div>
         <p className="mt-2 text-sm text-muted">{demo ? 'En démonstration, les réponses sont calculées sans modèle d’IA.' : 'Seules ta question et tes statistiques sont envoyées au modèle. Jamais ton code.'}</p>

@@ -48,12 +48,12 @@ export function Home() {
             <div key={shown.key}>
               <section aria-label="Temps de la période" className="page grid items-end gap-x-12 gap-y-6 pt-8 lg:grid-cols-[auto_1fr]">
                 <div>
-                  <p className="figure text-[clamp(5rem,19vw,17rem)]">{formatDuration(totals.human_seconds)}</p>
+                  <p className={`figure ${formatDuration(totals.human_seconds).length > 6 ? 'text-[clamp(4.25rem,15vw,14rem)]' : 'text-[clamp(5rem,19vw,17rem)]'}`}>{formatDuration(totals.human_seconds)}</p>
                   <p className="mt-5 max-w-[44ch] text-lg sm:text-xl">
                     <Mark who="human" /> de code.{' '}
                     {shown.key === 'jour'
                       ? <>{formatDuration(Math.abs(gap))} {gap >= 0 ? 'de plus' : 'de moins'} que ta moyenne des 7 derniers jours.</>
-                      : <>En moyenne {formatDuration(summary.daily_average_seconds)} par jour actif{summary.best_day && <>, avec un pic {formatDay(summary.best_day, { weekday: 'long', day: 'numeric', month: 'long' })}</>}.</>}
+                      : <>En moyenne {formatDuration(summary.daily_average_seconds)} par jour actif{summary.best_day && <>, avec un pic le {formatDay(summary.best_day, { weekday: 'long', day: 'numeric', month: 'long' })}</>}.</>}
                   </p>
                 </div>
                 <div className="lg:justify-self-end lg:text-right">
@@ -62,7 +62,7 @@ export function Home() {
                 </div>
               </section>
 
-              <div className="pt-6"><Ruler points={timeline.points} interval={shown.interval} timeZone={zone} now={shown.key === 'jour' ? (demo ? DEMO_NOW : new Date().toISOString()) : undefined} /></div>
+              <div className="pt-2"><Ruler points={timeline.points} interval={shown.interval} timeZone={zone} now={shown.key === 'jour' ? (demo ? DEMO_NOW : new Date().toISOString()) : undefined} /></div>
 
               <section aria-labelledby="projets" className="bg-white">
                 <div className="page py-16 lg:py-24">
@@ -72,14 +72,14 @@ export function Home() {
               </section>
 
               <div className="grid lg:grid-cols-[1.25fr_1fr]">
-                <section aria-labelledby="objectifs" className="bg-peach px-[clamp(1.25rem,4vw,4rem)] py-16 lg:py-20">
+                <section aria-labelledby="objectifs" className="half-start bg-peach py-16 lg:py-20">
                   <div className="mb-10 flex items-baseline justify-between gap-6"><h2 id="objectifs" className="title">Objectifs</h2><Link href="/app/objectifs" className="font-semibold underline underline-offset-4">Gérer</Link></div>
                   {goals.length ? <div className="grid gap-10">{goals.slice(0, 3).map((goal) => <GoalRow key={goal.id} goal={goal} />)}</div> : <p className="text-lg">Aucun objectif. <Link href="/app/objectifs" className="font-semibold underline underline-offset-4">Fixe le premier</Link>.</p>}
                 </section>
-                <section aria-labelledby="agents" className="bg-glacier px-[clamp(1.25rem,4vw,4rem)] py-16 lg:py-20">
+                <section aria-labelledby="agents" className="half-end bg-glacier py-16 lg:py-20">
                   <div className="mb-10 flex items-baseline justify-between gap-6"><h2 id="agents" className="title">Agents</h2><Link href="/app/agents" className="font-semibold underline underline-offset-4">Détail</Link></div>
                   <p className="figure text-[clamp(3.5rem,8vw,6.5rem)]">{formatUsd(costs.total_usd)}</p>
-                  <p className="mt-5">Estimation à partir des tokens, pas une facture.{today.active_ai_sessions > 0 && <strong> {today.active_ai_sessions} session{today.active_ai_sessions > 1 ? 's' : ''} en cours.</strong>}</p>
+                  <p className="mt-7">Estimation à partir des tokens, pas une facture.{today.active_ai_sessions > 0 && <strong> {today.active_ai_sessions} session{today.active_ai_sessions > 1 ? 's' : ''} en cours.</strong>}</p>
                   <dl className="mt-10 grid gap-4">
                     {costs.items.map((item, index) => (
                       <div key={item.key} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">

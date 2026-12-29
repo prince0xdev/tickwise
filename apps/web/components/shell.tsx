@@ -37,11 +37,11 @@ export function Shell({ children }: { children: ReactNode }) {
     <ZoneContext value={zone}>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-foreground focus:px-4 focus:py-3 focus:text-background">Aller au contenu</a>
       <header className="page flex items-end justify-between gap-6 pt-5 lg:pt-6">
-        <Link href="/app" aria-label="Tickwise, accueil" className="shrink-0 pb-3"><Logo /></Link>
+        <Link href="/app" aria-label="Tickwise, accueil" className="shrink-0 pb-3"><Logo className="h-5 sm:h-7" /></Link>
         <TickNav pathname={pathname} className="hidden lg:block" />
         <div className="flex items-center gap-3 pb-1.5">
           {demo && <span className="hidden bg-peach px-2.5 py-1 text-sm font-semibold sm:block">Données de démonstration</span>}
-          <Button variant="outline" onPress={() => setOpen(true)} aria-label="Aller à un écran ou un projet">Aller à <Kbd className="max-lg:hidden">Ctrl K</Kbd></Button>
+          <Button variant="outline" onPress={() => setOpen(true)} aria-label="Aller à un écran ou un projet">Aller à <Kbd className="max-lg:hidden">Ctrl+K</Kbd></Button>
         </div>
       </header>
       {demo && <p className="page pt-3 text-sm sm:hidden"><span className="bg-peach px-2 py-1 font-semibold">Données de démonstration</span></p>}
@@ -63,7 +63,7 @@ function TickNav({ pathname, className }: { pathname: string; className: string 
           const current = isActive(pathname, item.href);
           return (
             <li key={item.href}>
-              <Link ref={current ? active : undefined} href={item.href} aria-current={current ? 'page' : undefined} className="group flex min-h-14 flex-col items-center justify-end gap-1.5 px-3 pb-2.5 lg:min-h-16">
+              <Link ref={current ? active : undefined} href={item.href} aria-current={current ? 'page' : undefined} className="group flex h-[4.5rem] flex-col items-center justify-end gap-1.5 px-3 pb-2.5">
                 <span aria-hidden="true" className={`w-1 origin-bottom transition-[height,background-color] duration-300 ${current ? 'h-7 bg-human' : 'h-2.5 bg-foreground/35 group-hover:h-4 group-hover:bg-foreground'}`} />
                 <span className={current ? 'font-extrabold' : 'font-medium'}>{item.label}</span>
               </Link>
