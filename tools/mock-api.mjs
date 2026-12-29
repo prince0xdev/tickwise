@@ -181,7 +181,8 @@ export function createMockApi({ data = null, empty = data !== null, siteUrl = 'h
   function periodStart(period) {
     if (period === 'day') return today();
     if (period === 'month') return `${today().slice(0, 8)}01`;
-    return core.addDays(today(), -((new Date(`${today()}T12:00Z`).getUTCDay() + 6) % 7));
+    const dow = new Date(`${today()}T12:00Z`).getUTCDay();
+    return core.addDays(today(), -(state.settings.week_start === 'sunday' ? dow : (dow + 6) % 7));
   }
 
   function currentProject() {
