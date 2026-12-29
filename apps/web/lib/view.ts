@@ -64,3 +64,24 @@ export function safeReturn(value: string | null | undefined): string {
     return '/app';
   }
 }
+
+/** Haut de l'axe : un quart d'heure plein, ou un nombre d'heures rond au-dessus du plus grand jour. */
+export function axisTop(points: readonly TimelinePoint[], interval: Interval): number {
+  if (interval === '15m') return 900;
+  const hours = Math.max(1, ...points.flatMap((point) => [point.human_seconds, point.agent_seconds])) / 3600;
+  return ([1, 2, 4, 6, 8, 12, 16, 24].find((step) => step >= hours) ?? Math.ceil(hours / 12) * 12) * 3600;
+}
+
+/** Heure locale avec décimales, de 0 à 24, pour poser un instant sur un cadran. */
+export function hourOfDay(iso: string, timeZone: string): number {
+  const [hour, minute] = formatClock(iso, timeZone).split('\u00a0h\u00a0');
+  return Number(hour) + Number(minute) / 60;
+}
+
+/** Variation par rapport à la période d'avant. `null` quand il n'y a rien à comparer. */
+export function change(current: number, previous: number | null | undefined): { ratio: number; text: string } | null {
+  if (!previous) return null;
+  const ratio = current / previous - 1;
+  const percent = Math.round(Math.abs(ratio) * 100);
+  return { ratio, text: percent === 0 ? 'stable' : `${ratio > 0 ? '+' : '−'}${percent}\u00a0%` };
+}

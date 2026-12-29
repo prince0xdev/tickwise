@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRIVACY, DEMO_TODAY, demoGoals, demoGoalProgress, demoTimeline } from '@tickwise/core';
-import { bandLabel, goalStatus, placeOnDay, previewPrivacy, safeReturn, tickHeights } from '../lib/view';
+import { axisTop, change, hourOfDay, bandLabel, goalStatus, placeOnDay, previewPrivacy, safeReturn, tickHeights } from '../lib/view';
 import { readEvents } from '../lib/source';
 
 describe('règle', () => {
@@ -59,5 +59,24 @@ describe('flux de l’assistant', () => {
     const events = [];
     for await (const event of readEvents(body)) events.push(event);
     expect(events).toEqual([{ event: 'delta', data: '{"text":"é"}' }, { event: 'done', data: '{}' }]);
+  });
+});
+
+describe('tableau de bord', () => {
+  const point = (human_seconds: number, agent_seconds = 0) => ({ start: '2026-12-29T08:00:00+01:00', end: '2026-12-29T08:15:00+01:00', human_seconds, agent_seconds });
+
+  it('choisit un axe rond au-dessus de la plus grande valeur', () => {
+    expect(axisTop([point(300)], '15m')).toBe(900);
+    expect(axisTop([point(5 * 3600), point(0, 7 * 3600)], 'day')).toBe(8 * 3600);
+    expect(axisTop([point(0)], 'day')).toBe(3600);
+  });
+  it('place un instant sur le cadran, dans le fuseau choisi', () => {
+    expect(hourOfDay('2026-12-29T08:30:00Z', 'Africa/Porto-Novo')).toBe(9.5);
+  });
+  it('compare à la période d’avant, sans diviser par zéro', () => {
+    expect(change(150, 100)?.text).toBe('+50\u00a0%');
+    expect(change(50, 100)?.text).toBe('−50\u00a0%');
+    expect(change(100, 100)?.text).toBe('stable');
+    expect(change(10, 0)).toBeNull();
   });
 });

@@ -35,3 +35,4 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 - Interface originale : ne copie aucun écran, texte ou logo de WakaTime. Cite la marque seulement pour dire « compatible ».
 - Tout changement de comportement a un test. Une route qui change est d'abord modifiée dans le contrat.
 - « Tickwise » est un nom de travail : une app iPhone de suivi du temps le porte déjà.
+- Les seuls auteurs sont le propriétaire du dépôt et les contributeurs humains. Aucun outil d'IA n'est auteur, coauteur ou cité dans un commit, une PR ou un déploiement. Voir la skill `authorship`.

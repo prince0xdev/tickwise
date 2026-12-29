@@ -7,7 +7,7 @@
     "dev": "pnpm --filter @tickwise/web dev",
     "dev:api": "node tools/mock-api.mjs",
     "build": "pnpm -r build",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test && node --test tools/*.test.mjs",
     "typecheck": "pnpm -r typecheck",
     "package:vscode": "pnpm --filter tickwise package"
   }
