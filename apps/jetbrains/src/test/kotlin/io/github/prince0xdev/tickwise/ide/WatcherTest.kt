@@ -9,6 +9,13 @@ import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.editor.Editor
 import com.intellij.testFramework.EditorTestUtil
+import com.intellij.execution.testframework.sm.runner.SMTRunnerEventsListener
+import com.intellij.execution.testframework.sm.runner.SMTestProxy
+import com.intellij.task.ProjectTask
+import com.intellij.task.ProjectTaskContext
+import com.intellij.task.ProjectTaskListener
+import com.intellij.task.ProjectTaskManager
+import com.intellij.task.ProjectTaskState
 import com.sun.net.httpserver.HttpServer
 import io.github.prince0xdev.tickwise.core.*
 import java.net.InetSocketAddress
@@ -82,6 +89,30 @@ class WatcherTest : HeavyPlatformTestCase() {
         FileDocumentManager.getInstance().reloadFromDisk(editor.document)
         EditorTestUtil.performTypingAction(editor, 'x')
         save(editor).let { assertEquals(1, it.human); assertTrue(it.unknown >= 2) }
+    }
+
+    fun testBuildsAndTestsCount() {
+        open("Build.kt", "val a = 1\n")
+        waitFor { tickwise.queue.size == 1 }
+        val context = ProjectTaskContext()
+        fun categories() = tickwise.queue.entries().map { it.beat.category }
+        project.messageBus.syncPublisher(ProjectTaskListener.TOPIC).started(context)
+        waitFor { tickwise.queue.size == 2 }
+        project.messageBus.syncPublisher(ProjectTaskListener.TOPIC).finished(object : ProjectTaskManager.Result {
+            override fun getContext() = context
+            override fun isAborted() = false
+            override fun hasErrors() = false
+            override fun anyTaskMatches(predicate: java.util.function.BiPredicate<in ProjectTask, in ProjectTaskState>) = false
+        })
+        waitFor { tickwise.queue.size == 3 }
+        val root = SMTestProxy.SMRootTestProxy().apply { presentation = "SECRET_NAME" }
+        project.messageBus.syncPublisher(SMTRunnerEventsListener.TEST_STATUS).onTestingStarted(root)
+        waitFor { tickwise.queue.size == 4 }
+        project.messageBus.syncPublisher(SMTRunnerEventsListener.TEST_STATUS).onTestingFinished(root)
+        waitFor { tickwise.queue.size == 5 }
+        assertEquals(listOf("coding", "building", "coding", "running_tests", "coding"), categories())
+        assertEquals(setOf("src/Build.kt"), tickwise.queue.entries().map { it.beat.entity }.toSet())
+        assertFalse("SECRET_NAME" in GSON.toJson(tickwise.queue.entries()))
     }
 
     fun testEnPauseRienNEstCompte() {

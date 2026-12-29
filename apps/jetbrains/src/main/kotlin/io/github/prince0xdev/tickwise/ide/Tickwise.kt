@@ -64,7 +64,7 @@ class Tickwise : Disposable {
     init {
         watcher = Watcher(this)
         network.execute { loadKey(); snapshot = savedSnapshot(); cycle(true) }
-        network.scheduleWithFixedDelay({ cycle() }, 30, 30, TimeUnit.SECONDS)
+        network.scheduleWithFixedDelay({ watcher.watchTasks(); cycle() }, 30, 30, TimeUnit.SECONDS)
     }
 
     override fun dispose() { network.shutdownNow() }
