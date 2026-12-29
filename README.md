@@ -50,6 +50,8 @@ This builds the extension and installs it. In VS Code, press Ctrl+Shift+P (Cmd+S
 
 For a JetBrains IDE, run `pnpm demo:jetbrains` (it needs Java 21) and follow the steps it shows.
 
+![Tickwise inside IntelliJ IDEA: the full tab and the side panel](apps/web/public/images/jetbrains-en.webp)
+
 For the browser extension, run `pnpm demo:browser` and follow the steps it shows. It measures only the sites you choose.
 
 With Docker, nothing else to install:

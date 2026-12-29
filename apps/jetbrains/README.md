@@ -2,6 +2,8 @@
 
 Tickwise measures your coding time and your AI agents' time, in IntelliJ IDEA, PhpStorm, WebStorm, PyCharm and the other JetBrains IDEs (2024.3 or later). Today's time sits in the status bar. Six widgets show the rest, in your theme's colors.
 
+![Tickwise inside IntelliJ IDEA: the full tab and the side panel](../web/public/images/jetbrains-en.webp)
+
 ## Get started
 
 1. In the Tools menu, open Tickwise, then "Sign in".
