@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { translate } from '@tickwise/core';
 import { requestLocale } from '@/lib/server/locale';
-import { apiUrl, isSameOrigin, SESSION_COOKIE } from '@/lib/server/config';
+import { apiUrl, isPlainHttp, isSameOrigin, SESSION_COOKIE } from '@/lib/server/config';
 
 const problem = async (status: number, code: string, french: string) => {
   const detail = translate(await requestLocale(), french);
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
 
   const session = (await response.json()) as { access_token: string; expires_at: string; user: unknown };
   (await cookies()).set(SESSION_COOKIE, session.access_token, {
-    httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', expires: new Date(session.expires_at),
+    httpOnly: true, sameSite: 'lax', secure: !isPlainHttp(request), path: '/', expires: new Date(session.expires_at),
   });
   return Response.json({ user: session.user });
 }

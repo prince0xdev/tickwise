@@ -15,7 +15,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 
 - `pnpm install`
 - `pnpm -r test` et `pnpm -r typecheck`
-- `pnpm demo` : site et serveur de test ensemble. `pnpm dev:api` : serveur de test seul. `pnpm package:vscode` : paquet de l'extension. `pnpm demo:browser` : extension de navigateur.
+- `pnpm demo` : site et serveur de test ensemble. `pnpm dev:api` : serveur de test seul. `pnpm package:vscode` : paquet de l'extension. `pnpm demo:browser` : extension de navigateur. `docker compose up --build` : site et serveur de test dans Docker.
 - `pnpm dev` : le site, avec des données de démonstration si `TICKWISE_API_URL` est vide
 
 ## Architecture

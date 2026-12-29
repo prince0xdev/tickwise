@@ -4,6 +4,9 @@ Notable changes, newest first. There is no release yet.
 
 ## Unreleased
 
+- Docker: `docker compose up --build` starts the website and the test server. The website image also runs alone in front of your own API.
+- Installable app: the website installs on phones and computers, with a clear page when the server can't be reached. No account data is kept on the device. A new "Apps" settings page gathers the app and both extensions.
+- Fix: signing in now works on a local network without https.
 - Browser extension for Chrome, Edge, Brave and Opera: working time on the sites you choose, with no access to any other. The Firefox build has not been tried yet. `pnpm demo:browser` builds it.
 - English and French: the website, the VS Code extension, invoices, reports, the test server and the `pnpm demo` guide. The website follows the browser until you choose a language. The extension follows VS Code.
 - Website: every main screen, a 3D landing page and a phone layout, with sample data.

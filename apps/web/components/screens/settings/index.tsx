@@ -7,6 +7,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { SETTINGS, SETTINGS_GROUPS } from '@/lib/settings-nav';
 import { PageHeader } from '../../ui';
 import { AccountSettings } from './account';
+import { AppSettings } from './apps';
 import { AssistantSettings } from './assistant';
 import { DataSettings } from './data';
 import { DeveloperSettings } from './developers';
@@ -19,7 +20,7 @@ import { PrivacySettings, TimeSettings } from './tracking';
 
 const SCREENS: Record<string, ComponentType> = {
   'vie-privee': PrivacySettings, temps: TimeSettings, corrections: RuleSettings, compte: AccountSettings, acces: KeySettings, donnees: DataSettings,
-  rapports: ReportSettingsScreen, profil: ProfileSettingsScreen, integrations: IntegrationSettings, assistant: AssistantSettings, developpeurs: DeveloperSettings,
+  rapports: ReportSettingsScreen, profil: ProfileSettingsScreen, applications: AppSettings, integrations: IntegrationSettings, assistant: AssistantSettings, developpeurs: DeveloperSettings,
 };
 
 /** Sans rubrique : la liste sur mobile, la première rubrique sur ordinateur. */

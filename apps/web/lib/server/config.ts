@@ -29,3 +29,8 @@ export function isSameOrigin(request: Request): boolean {
     return false;
   }
 }
+
+/** Le site est servi sans https, sur un réseau local par exemple. Un cookie « secure » y serait refusé, et la connexion impossible. */
+export function isPlainHttp(request: Request): boolean {
+  return request.headers.get('origin')?.startsWith('http://') ?? false;
+}
