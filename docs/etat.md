@@ -56,6 +56,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 - Tâches de compilation et de tests (`apps/vscode/src/tasks.ts` et `Tasks.kt`) : 15 minutes au plus, fenêtre au premier plan. La frappe passe avant. VS Code les reconnaît par leur groupe, JetBrains par ses propres annonces.
 - Elle n'attribue jamais une ligne à l'IA. Un collage, une réécriture par un agent ou une mise en forme comptent comme « inconnu ».
 - Codex : ne relier que `metrics_exporter`. Ses journaux (`exporter`) contiennent les commandes, leur résultat et l'email du compte, même avec `log_user_prompt = false`. Vérifié avec Codex 0.180 et un faux modèle, en ligne de commande et dans le mode que lance son extension VS Code. Pas encore essayé avec un vrai compte.
+- Autres agents : `docs/agent-exports.md` dit ce que chacun envoie. Copilot CLI est le prochain candidat, avec ses mesures seules. Gemini CLI ne doit pas être relié : il met l'email du compte sur chaque mesure.
 - Relier un agent écrit la clé Tickwise en clair dans le fichier de réglages de cet agent, avec des droits limités à l'utilisateur. L'extension le dit avant.
 
 ## À régler avec le développeur du serveur

@@ -5,14 +5,14 @@ Before Tickwise links an agent, we check what the agent sends, and above all wha
 | Agent | Can it send only numbers? | Verdict |
 | --- | --- | --- |
 | Claude Code, Codex | Yes | Linked by the VS Code extension and the JetBrains plugin |
-| GitHub Copilot CLI | Yes, with the two variables below | Good candidate |
+| GitHub Copilot CLI | Yes, with the variables below | Good candidate |
 | Copilot in VS Code | Not confirmed | Wait: its traces name the repository and the branch |
 | Gemini CLI | No | Don't link it: the account's email is on every measurement |
 | Cursor | It has no OpenTelemetry export that we could find | Needs its own small program, not tried |
 
 ## How we tested
 
-Copilot CLI and Gemini CLI really ran, on Linux, in a throwaway project, with a fake model on the same computer. No account was used. The fake model asked each agent to run a command and to write a file. Then we searched everything they sent for the prompt, the command, the code, the answer, the file name, the repository, the branch and the email.
+Copilot CLI and Gemini CLI really ran, on Linux, in a throwaway project, with a fake model on the same computer. No real account was used: for Gemini CLI, a made-up email was put where it remembers the signed-in Google account. The fake model asked each agent to run a command and to write a file. Then we searched everything they sent for the prompt, the command, the code, the answer, the file name, the repository, the branch and the email.
 
 The Copilot in VS Code and Cursor parts come from reading only.
 
