@@ -1,14 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Button, Input, Label, TextField } from '@heroui/react';
-import { ApiError, toApiError } from '@tickwise/core';
+import { ApiError, toApiError, type Meta } from '@tickwise/core';
 import { useSource } from '../providers';
 import { LinkButton, Logo } from '../ui';
 
 /** Le formulaire dans la feuille claire, l'image de la marque à côté. */
-function Split({ children }: { children: ReactNode }) {
+export function Split({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-dvh bg-white p-2 sm:p-3 lg:grid-cols-[1fr_1.05fr]">
       <div className="flex flex-col px-4 py-6 sm:px-10"><Link href="/" aria-label="Tickwise, présentation" className="self-start"><Logo /></Link><div className="arrive mx-auto my-auto w-full max-w-md py-12">{children}</div></div>
@@ -16,6 +16,19 @@ function Split({ children }: { children: ReactNode }) {
       <div className="hidden overflow-hidden rounded-[1.75rem] bg-peach lg:block"><img src="/images/serveur.webp" alt="" width={1152} height={864} className="size-full object-cover" /></div>
     </main>
   );
+}
+
+/** L'inscription peut être fermée par la personne qui héberge le serveur. */
+export function useRegistration() {
+  const { source, demo } = useSource();
+  const [open, setOpen] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (demo) return;
+    let current = true;
+    source.request<Meta>('GET', '/meta').then((meta) => current && setOpen(meta.registration_open), () => current && setOpen(false));
+    return () => { current = false; };
+  }, [source, demo]);
+  return open;
 }
 
 interface Account { email: string; password: string }
@@ -26,6 +39,7 @@ export function Login({ next, account }: { next: string; account: Account | null
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const registration = useRegistration();
   const open = async (credentials: Account) => {
     if (busy) return;
     setBusy(true); setError('');
@@ -55,6 +69,7 @@ export function Login({ next, account }: { next: string; account: Account | null
           <TextField type="password" name="password" value={password} onChange={setPassword} isRequired fullWidth autoComplete="current-password"><Label>Mot de passe</Label><Input /></TextField>
           {error && <p role="alert" className="rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
           <Button type="submit" variant={account ? 'outline' : 'primary'} size="lg" fullWidth isDisabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</Button>
+          <p className="flex flex-wrap justify-between gap-x-6 gap-y-2"><Link href="/mot-de-passe" className="underline underline-offset-4">Mot de passe oublié</Link>{registration && <Link href="/inscription" className="font-semibold underline underline-offset-4">Créer un compte</Link>}</p>
         </form>
       )}
     </Split>

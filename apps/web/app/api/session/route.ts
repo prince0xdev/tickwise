@@ -4,13 +4,14 @@ import { apiUrl, isSameOrigin, SESSION_COOKIE } from '@/lib/server/config';
 const problem = (status: number, code: string, detail: string) =>
   Response.json({ type: 'about:blank', title: detail, status, code, detail }, { status });
 
-/** Ouvre la session. Le jeton reste dans un cookie HttpOnly, hors de portée du JavaScript. */
+/** Ouvre la session, après une connexion ou une inscription (`?nouveau`). Le jeton reste dans un cookie HttpOnly, hors de portée du JavaScript. */
 export async function POST(request: Request) {
   const base = apiUrl();
   if (!base) return problem(503, 'demo_mode', 'La connexion est désactivée en démonstration.');
   if (!isSameOrigin(request)) return problem(403, 'cross_origin', 'Requête refusée.');
 
-  const response = await fetch(`${base}/api/v1/auth/login`, {
+  const route = new URL(request.url).searchParams.has('nouveau') ? 'register' : 'login';
+  const response = await fetch(`${base}/api/v1/auth/${route}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: await request.text(), cache: 'no-store',
   }).catch(() => null);
   if (!response) return problem(502, 'api_unreachable', 'L’API est injoignable.');

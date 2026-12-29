@@ -3,7 +3,7 @@ import { addDays } from './format.ts';
 import type { RuleSample } from './rules.ts';
 import type {
   AiCosts, AiSession, AiSummary, Branch, Breakdown, BreakdownItem, Consent, Dimension, Goal, GoalProgress, Interval, Privacy, Project, ProjectFile,
-  Settings, Summary, Team, TeamStats, AiBudget, TimeSpan, Timeline, TimelinePoint, Today, Tokens, Totals,
+  Settings, Summary, Team, TeamDashboard, TeamStats, AiBudget, TimeSpan, Timeline, TimelinePoint, Today, Tokens, Totals,
 } from './types.ts';
 
 export const DEMO_TODAY = '2026-12-29';
@@ -19,10 +19,10 @@ const MONTH_AGENT = [96, 110, 131, 72, 0, 20, 124, 152, 118, 97, 81, 12, 0, 140,
 const USD_PER_AGENT_MINUTE = 0.028;
 
 const PROJECTS = [
-  { id: '0193f0a2-0000-7000-8000-000000000001', name: 'tickwise', branch: 'feat/ai-sessions', human: 0.52, agent: 0.57, color: '#FF5A1F', repo: 'studio/tickwise' },
-  { id: '0193f0a2-0000-7000-8000-000000000002', name: 'boutique-api', branch: 'main', human: 0.27, agent: 0.29, color: '#0F8AC4', repo: 'studio/boutique-api' },
-  { id: '0193f0a2-0000-7000-8000-000000000003', name: 'portfolio', branch: 'redesign', human: 0.14, agent: 0.14, color: '#F2B705', repo: null },
-  { id: '0193f0a2-0000-7000-8000-000000000004', name: 'dotfiles', branch: 'main', human: 0.07, agent: 0, color: '#8B8D83', repo: null },
+  { id: '0193f0a2-0000-7000-8000-000000000001', name: 'tickwise', branch: 'feat/ai-sessions', human: 0.52, agent: 0.57, color: '#6a5acd', repo: 'studio/tickwise' },
+  { id: '0193f0a2-0000-7000-8000-000000000002', name: 'boutique-api', branch: 'main', human: 0.27, agent: 0.29, color: '#1f9d6b', repo: 'studio/boutique-api' },
+  { id: '0193f0a2-0000-7000-8000-000000000003', name: 'portfolio', branch: 'redesign', human: 0.14, agent: 0.14, color: '#d99a00', repo: null },
+  { id: '0193f0a2-0000-7000-8000-000000000004', name: 'dotfiles', branch: 'main', human: 0.07, agent: 0, color: '#7a7c72', repo: null },
 ] as const;
 
 const SHARES: Record<Exclude<Dimension, 'project'>, [string, number, number][]> = {
@@ -156,9 +156,17 @@ export function demoDurations(day: string): TimeSpan[] {
       project.seconds -= part; seconds -= part; start += part * 1000;
     }
   }
-  if (day === DEMO_TODAY) for (const session of demoSessions()) {
-    const end = session.ended_at ?? new Date(DEMO_NOW).toISOString();
-    spans.push({ start: session.started_at, end, seconds: (Date.parse(end) - Date.parse(session.started_at)) / 1000, project: session.project, category: 'ai_coding', source: 'agent' });
+  if (day === DEMO_TODAY) {
+    // Une session reste ouverte pendant que l'agent attend : son temps actif est plus court que sa durée.
+    const sessions = demoSessions().map((session) => ({ ...session, end: session.ended_at ?? new Date(DEMO_NOW).toISOString() }));
+    const open = sessions.map((session) => (Date.parse(session.end) - Date.parse(session.started_at)) / 1000);
+    const active = totalsFor(day, day).agent_seconds, all = open.reduce((sum, value) => sum + value, 0);
+    let left = active;
+    sessions.forEach((session, index) => {
+      const seconds = index === sessions.length - 1 ? left : Math.round((open[index]! / all) * (active / 60)) * 60;
+      left -= seconds;
+      spans.push({ start: session.started_at, end: session.end, seconds, project: session.project, category: 'ai_coding', source: 'agent' });
+    });
   }
   return spans.sort((a, b) => a.start.localeCompare(b.start));
 }
@@ -333,4 +341,24 @@ export function demoSamples(): RuleSample[] {
 export function demoHeartbeats(from: string, to: string): Record<string, unknown>[] {
   return daysBetween(from, to).filter((day) => minutesOn(day).human).flatMap((day) => demoDurations(day).filter((span) => span.source === 'human').flatMap((span) => (
     Array.from({ length: Math.ceil(span.seconds / 120) }, (_, index) => ({ time: new Date(Date.parse(span.start) + index * 120_000).toISOString(), entity: 'src/widgets/today.ts', type: 'file', category: 'coding', project: span.project, language: 'TypeScript', editor: 'VS Code' })))));
+}
+
+/** Les chiffres d'exemple vus par un tableau : ses projets, ses membres, et des noms cachés s'il est anonyme. `names` donne les noms affichés des membres choisis. */
+export function demoDashboardStats(from: string, to: string, board: Pick<TeamDashboard, 'project_names' | 'member_ids' | 'anonymous'>, names: string[]): TeamStats {
+  const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const chosen = names.map(plain);
+  const all = demoTeamStats(from, to);
+  const projects = all.projects.filter((item) => !board.project_names.length || board.project_names.includes(item.label));
+  const members = all.members.filter((item) => !board.member_ids.length || chosen.includes(plain(item.label)));
+  const sum = (rows: BreakdownItem[], key: 'human_seconds' | 'agent_seconds') => rows.reduce((total, row) => total + row[key], 0);
+  const part = (key: 'human_seconds' | 'agent_seconds') => (sum(projects, key) / Math.max(1, sum(all.projects, key))) * (sum(members, key) / Math.max(1, sum(all.members, key)));
+  const human = part('human_seconds'), agent = part('agent_seconds');
+  const scale = <T extends { human_seconds: number; agent_seconds: number }>(row: T, h = human, a = agent): T => ({ ...row, human_seconds: Math.round(row.human_seconds * h), agent_seconds: Math.round(row.agent_seconds * a) });
+  // Chaque liste est ramenée au total du tableau, pour que tout s'additionne.
+  const fit = (rows: BreakdownItem[]) => rows.map((row) => scale(row, (human * all.totals.human_seconds) / Math.max(1, sum(rows, 'human_seconds')), (agent * all.totals.agent_seconds) / Math.max(1, sum(rows, 'agent_seconds'))));
+  return {
+    totals: { ...scale(all.totals), agent_wall_seconds: Math.round(all.totals.agent_wall_seconds * agent), ai_cost_usd: Math.round(all.totals.ai_cost_usd * agent * 100) / 100 },
+    timeline: { ...all.timeline, points: all.timeline.points.map((point) => scale(point)) },
+    projects: fit(projects), members: board.anonymous ? fit(members).map((member, index) => ({ ...member, key: `anonyme-${index}`, label: `Membre ${index + 1}` })) : fit(members),
+  };
 }

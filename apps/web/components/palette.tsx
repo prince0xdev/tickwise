@@ -4,9 +4,10 @@ import { useRouter } from 'next/navigation';
 import { ListBox, Modal, SearchField } from '@heroui/react';
 import { Autocomplete, useFilter } from 'react-aria-components';
 import { useData } from '@/lib/use-data';
+import { SETTINGS } from '@/lib/settings-nav';
 import { NAV } from './nav';
 
-/** Ctrl+K ou Cmd+K : tous les écrans et tous les projets. */
+/** Ctrl+K ou Cmd+K : tous les écrans, les réglages et les projets. */
 export function Palette({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Modal>
@@ -25,6 +26,7 @@ function Choices({ close }: { close: () => void }) {
   const projects = useData('palette', (source) => source.projects());
   const entries = [
     ...NAV.map((item) => ({ id: item.href, label: item.label, kind: 'Écran' })),
+    ...SETTINGS.map((item) => ({ id: `/app/reglages/${item.id}`, label: item.label, kind: 'Réglage' })),
     { id: '/appareil', label: 'Connecter VS Code', kind: 'Écran' },
     ...(projects.data ?? []).map((project) => ({ id: `/app/projets/${project.id}`, label: project.name, kind: 'Projet' })),
   ];

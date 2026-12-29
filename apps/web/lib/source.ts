@@ -1,23 +1,23 @@
 import {
-  addDays, DEMO_TODAY, demoAiCosts, demoAiSummary, demoBranches, demoBreakdown, demoBudget, demoConsent, demoFiles, demoGoalProgress, demoGoals, demoPrivacy,
-  demoProjects, demoSessions, demoSettings, demoSummary, demoTeam, demoTeamStats, demoTimeline, demoToday, formatDuration, formatUsd, TickwiseClient, toApiError,
-  type AiBudget, type AiCosts, type AiSession, type AiSummary, type Branch, type Breakdown, type Consent, type Dimension, type Evidence, type Goal, type GoalInput,
+  Account, addDays, ApiError, DEMO_NOW, demoDurations, demoHeartbeats, demoSamples, EDITOR_SCOPES, DEMO_TODAY, demoAiCosts, demoAiSummary, demoBranches, demoBreakdown, demoBudget, demoConsent, demoFiles, demoGoalProgress, demoGoals, demoPrivacy,
+  demoProjects, demoSessions, demoSettings, demoSummary, demoTeam, demoDashboardStats, DEMO_USER, demoTimeline, demoToday, formatDuration, formatUsd, TickwiseClient, toApiError,
+  type AiBudget, type ConversationDetail, type Member, type TeamDashboard, type Embed, type EmbedTheme, type RequestOptions, type AiCosts, type AiSession, type AiSummary, type Branch, type Breakdown, type Consent, type Dimension, type Evidence, type Goal, type GoalInput,
   type GoalProgress, type Interval, type Page, type Period, type Privacy, type Project, type ProjectFile, type Settings, type Summary, type Team, type TeamStats,
   type Timeline, type Today,
 } from '@tickwise/core';
 
 export type GoalWithProgress = Goal & { progress: GoalProgress | null };
-export interface TeamView { team: Team; stats: TeamStats | null; budget: AiBudget; consent: Consent }
+export interface TeamView { teams: Team[]; team: Team; dashboards: TeamDashboard[]; dashboard: TeamDashboard | null; stats: TeamStats | null; budget: AiBudget | null; consent: Consent }
 export interface AnswerHandlers { onDelta(text: string): void; onEvidence(evidence: Evidence): void }
 
 /** Tout ce que l'interface sait lire et modifier. Deux versions : démonstration et vraie API. */
 export interface Source {
   currentDate(): string;
   today(): Promise<Today>;
-  summary(period: Period): Promise<Summary>;
-  timeline(period: Period, interval: Interval): Promise<Timeline>;
-  breakdown(period: Period, by: Dimension): Promise<Breakdown>;
-  projects(): Promise<Project[]>;
+  summary(period: Period, projectId?: string): Promise<Summary>;
+  timeline(period: Period, interval: Interval, projectId?: string): Promise<Timeline>;
+  breakdown(period: Period, by: Dimension, projectId?: string): Promise<Breakdown>;
+  projects(archived?: boolean): Promise<Project[]>;
   project(id: string): Promise<{ project: Project; branches: Branch[]; files: ProjectFile[] }>;
   renameProject(id: string, name: string): Promise<Project>;
   aiSummary(period: Period): Promise<AiSummary>;
@@ -30,37 +30,86 @@ export interface Source {
   updateSettings(patch: Partial<Settings>): Promise<Settings>;
   privacy(): Promise<Privacy>;
   updatePrivacy(patch: Partial<Privacy>): Promise<Privacy>;
-  team(period: Period): Promise<TeamView | null>;
+  /** L'équipe et le tableau demandés, ou les premiers. */
+  team(period: Period, id?: string, dashboardId?: string): Promise<TeamView | null>;
   updateConsent(teamId: string, consent: Consent): Promise<Consent>;
   ask(question: string, handlers: AnswerHandlers, signal: AbortSignal): Promise<void>;
   approveDevice(userCode: string, approve: boolean): Promise<void>;
+  /** Reprend une ancienne conversation, ou en commence une neuve avec `null`. */
+  openConversation(id: string | null): Promise<ConversationDetail | null>;
+  /** Toute autre route du contrat, sans `/api/v1`. La démonstration y répond avec un compte en mémoire. */
+  request<T>(method: string, path: string, options?: RequestOptions): Promise<T>;
+  list<T>(path: string, query?: RequestOptions['query']): Promise<T[]>;
+  /** Adresse d'un fichier à ouvrir ou à enregistrer. */
+  fileUrl(path: string): string;
+  embedImage(embed: Embed, theme: EmbedTheme): string;
 }
+
+/** Les listes du contrat arrivent par pages : on suit le curseur, avec une limite de sécurité. */
+async function everyPage<T>(read: (cursor?: string) => Promise<Page<T>>): Promise<T[]> {
+  const rows: T[] = [];
+  let cursor: string | undefined;
+  for (let turn = 0; turn < 20; turn += 1) {
+    const page = await read(cursor);
+    rows.push(...page.data);
+    if (!page.next_cursor) break;
+    cursor = page.next_cursor;
+  }
+  return rows;
+}
+
+const DEMO_PEOPLE = ['Camille', 'Noah', 'Inès'];
 
 export class DemoSource implements Source {
   #goals = structuredClone(demoGoals);
   #settings = { ...demoSettings };
   #privacy = structuredClone(demoPrivacy);
   #consent = structuredClone(demoConsent);
-  #names = new Map<string, string>();
+  #conversation: string | null = null;
+  #account = new Account({
+    now: () => Date.parse(DEMO_NOW), today: () => DEMO_TODAY, siteUrl: globalThis.location?.origin ?? 'https://tickwise.example', apiUrl: () => 'https://tickwise.example',
+    projects: demoProjects, files: demoFiles, summary: ({ from, to }, project) => demoSummary(from, to, project), breakdown: ({ from, to }, by, project) => demoBreakdown(from, to, by, project),
+    timeline: ({ from, to }, interval) => demoTimeline(from, to, interval), samples: demoSamples, heartbeats: ({ from, to }) => demoHeartbeats(from, to),
+    durations: ({ from, to }) => { const spans = []; for (let day = from; day <= to; day = addDays(day, 1)) spans.push(...demoDurations(day)); return spans; },
+  }).fill();
+
+  constructor() {
+    this.#account.addKey('VS Code, macbook-studio', EDITOR_SCOPES);
+    this.#account.seedTeam(demoTeam, DEMO_PEOPLE, ['boutique-api', 'tickwise'], demoBudget);
+  }
+
+  async request<T>(method: string, path: string, { query = {}, body, form }: RequestOptions = {}): Promise<T> {
+    const search = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)]));
+    const file = form?.get('file');
+    const reply = this.#account.handle(method, path, { query: search, body, raw: file instanceof Blob ? new Uint8Array(await file.arrayBuffer()) : undefined });
+    if (!reply) throw new ApiError(501, 'not_implemented', 'Cette action n’existe pas en démonstration.');
+    return reply.value as T;
+  }
+  async list<T>(path: string, query?: RequestOptions['query']) { return (await this.request<Page<T>>('GET', path, { query })).data; }
+  fileUrl(path: string) {
+    const raw = this.#account.handle('GET', path)?.raw;
+    return raw ? URL.createObjectURL(new Blob([raw.body], { type: raw.type })) : '';
+  }
+  embedImage(embed: Embed, theme: EmbedTheme) { return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(this.#account.embedImage(embed.token, theme))}`; }
 
   currentDate() { return DEMO_TODAY; }
-  async today() { return demoToday(); }
-  async summary({ from, to }: Period) { return demoSummary(from, to); }
-  async timeline({ from, to }: Period, interval: Interval) { return demoTimeline(from, to, interval); }
-  async breakdown({ from, to }: Period, by: Dimension) {
-    const result = demoBreakdown(from, to, by);
-    return { ...result, items: result.items.map((item) => ({ ...item, label: this.#names.get(item.key) ?? item.label })) };
+  async today() {
+    const today = demoToday(), projects = this.#account.fold(today.projects);
+    return { ...today, projects, goals: this.#goals.map(demoGoalProgress), current_project: today.current_project && { ...today.current_project, name: this.#account.nameOf(today.current_project.id) ?? today.current_project.name } };
   }
-  async projects() { return demoProjects().map((project) => ({ ...project, name: this.#names.get(project.id) ?? project.name })); }
+  async summary({ from, to }: Period, project?: string) { return demoSummary(from, to, project); }
+  async timeline({ from, to }: Period, interval: Interval, project?: string) { return demoTimeline(from, to, interval, project); }
+  async breakdown({ from, to }: Period, by: Dimension, project?: string) {
+    const result = demoBreakdown(from, to, by, project);
+    return by === 'project' ? { ...result, items: this.#account.fold(result.items) } : result;
+  }
+  async projects(archived = false) { return this.#account.dress(demoProjects()).filter((project) => project.archived === archived); }
   async project(id: string) {
-    const project = (await this.projects()).find((candidate) => candidate.id === id);
+    const project = this.#account.dress(demoProjects()).find((candidate) => candidate.id === id);
     if (!project) throw new Error('Ce projet n’existe pas.');
     return { project, branches: demoBranches(id), files: demoFiles(id) };
   }
-  async renameProject(id: string, name: string) {
-    this.#names.set(id, name);
-    return (await this.project(id)).project;
-  }
+  renameProject(id: string, name: string) { return this.request<Project>('PATCH', `/projects/${id}`, { body: { name } }); }
   async aiSummary({ from, to }: Period) { return demoAiSummary(from, to); }
   async aiCosts({ from, to }: Period, by: AiCosts['by']) { return demoAiCosts(from, to, by); }
   async sessions() { return demoSessions(); }
@@ -73,12 +122,29 @@ export class DemoSource implements Source {
   async updateSettings(patch: Partial<Settings>) { return (this.#settings = { ...this.#settings, ...patch }); }
   async privacy() { return this.#privacy; }
   async updatePrivacy(patch: Partial<Privacy>) { return (this.#privacy = { ...this.#privacy, ...patch }); }
-  async team({ from, to }: Period) { return { team: demoTeam, stats: demoTeamStats(from, to), budget: demoBudget, consent: this.#consent }; }
+  async team({ from, to }: Period, id?: string, dashboardId?: string) {
+    const teams = await this.list<Team>('/teams');
+    const team = teams.find((item) => item.id === id) ?? teams[0];
+    if (!team) return null;
+    const budget = this.#account.budgetOf(team.id);
+    // Une équipe que tu viens de créer est vide : seule l'équipe d'exemple a des chiffres.
+    const sample = team.id === demoTeam.id;
+    const [dashboards, members] = await Promise.all([this.list<TeamDashboard>(`/teams/${team.id}/dashboards`), this.list<Member>(`/teams/${team.id}/members`)]);
+    const dashboard = dashboards.find((item) => item.id === dashboardId) ?? dashboards[0] ?? null;
+    const names = members.filter((member) => dashboard?.member_ids.includes(member.user_id)).map((member) => (member.user_id === DEMO_USER.id ? 'Toi' : member.username));
+    return { teams, team, dashboards, dashboard, stats: sample && dashboard ? demoDashboardStats(from, to, dashboard, names) : null, consent: { ...this.#consent, team_id: team.id }, budget: budget && { ...budget, spent_usd: sample ? demoBudget.spent_usd : 0, ratio: sample ? demoBudget.spent_usd / budget.monthly_limit_usd : 0 } };
+  }
   async updateConsent(_teamId: string, consent: Consent) { return (this.#consent = consent); }
   async approveDevice() {}
+  async openConversation(id: string | null) {
+    this.#conversation = id;
+    return id ? this.request<ConversationDetail>('GET', `/assistant/conversations/${id}`) : null;
+  }
 
   /** Réponses calculées sur les données de démonstration, sans modèle d'IA. */
-  async ask(question: string, { onDelta, onEvidence }: AnswerHandlers, signal: AbortSignal) {
+  async ask(question: string, { onDelta, onEvidence: show }: AnswerHandlers, signal: AbortSignal) {
+    const evidence: Evidence[] = [];
+    const onEvidence = (item: Evidence) => { evidence.push(item); show(item); };
     const to = DEMO_TODAY;
     const from = addDays(to, -6);
     const text = question.toLowerCase();
@@ -98,6 +164,8 @@ export class DemoSource implements Source {
       answer = `Sur 7 jours, tu as codé ${formatDuration(summary.totals.human_seconds)}. ${projects[0]?.label} a pris ${formatDuration(projects[0]?.human_seconds ?? 0)}, puis ${projects[1]?.label} ${formatDuration(projects[1]?.human_seconds ?? 0)}.`;
       onEvidence({ tool: 'get_summary', from, to, filters: { by: 'project' }, result: Object.fromEntries(projects.map((item) => [item.label, formatDuration(item.human_seconds)])) });
     }
+    this.#conversation ??= (await this.request<{ id: string }>('POST', '/assistant/conversations', { body: {} })).id;
+    this.#account.remember(this.#conversation, question, answer, evidence);
     for (const word of answer.split(/(?<= )/)) {
       if (signal.aborted) return;
       onDelta(word);
@@ -112,10 +180,18 @@ export class ApiSource implements Source {
 
   currentDate() { return new Intl.DateTimeFormat('en-CA').format(new Date()); }
   today() { return this.#client.today(); }
-  summary(period: Period) { return this.#client.summary(period); }
-  timeline(period: Period, interval: Interval) { return this.#client.timeline(period, interval); }
-  breakdown(period: Period, by: Dimension) { return this.#client.breakdown(period, by); }
-  async projects() { return (await this.#client.request<Page<Project>>('GET', '/projects', { query: { archived: false, limit: 100 } })).data; }
+  request<T>(method: string, path: string, options?: RequestOptions) { return this.#client.request<T>(method, path, options); }
+  list<T>(path: string, query?: RequestOptions['query']) { return everyPage((cursor) => this.#client.request<Page<T>>('GET', path, { query: { ...query, cursor } })); }
+  fileUrl(path: string) { return `/api/proxy/api/v1${path}`; }
+  embedImage(embed: Embed, theme: EmbedTheme) { return `${embed.url}?theme=${theme}`; }
+  async openConversation(id: string | null) {
+    this.#conversationId = id;
+    return id ? this.#client.request<ConversationDetail>('GET', `/assistant/conversations/${encodeURIComponent(id)}`) : null;
+  }
+  summary(period: Period, project_id?: string) { return this.#client.request<Summary>('GET', '/stats/summary', { query: { ...period, compare: true, project_id } }); }
+  timeline(period: Period, interval: Interval, project_id?: string) { return this.#client.request<Timeline>('GET', '/stats/timeline', { query: { ...period, interval, project_id } }); }
+  breakdown(period: Period, by: Dimension, project_id?: string) { return this.#client.request<Breakdown>('GET', '/stats/breakdown', { query: { ...period, by, project_id } }); }
+  projects(archived = false) { return this.list<Project>('/projects', { archived, limit: 100 }); }
   async project(id: string) {
     const to = this.currentDate();
     const query = { from: addDays(to, -29), to };
@@ -141,18 +217,21 @@ export class ApiSource implements Source {
   updateSettings(patch: Partial<Settings>) { return this.#client.request<Settings>('PATCH', '/me/settings', { body: patch }); }
   privacy() { return this.#client.request<Privacy>('GET', '/me/privacy'); }
   updatePrivacy(patch: Partial<Privacy>) { return this.#client.request<Privacy>('PATCH', '/me/privacy', { body: patch }); }
-  async team(period: Period) {
-    const team = (await this.#client.request<Page<Team>>('GET', '/teams')).data[0];
+  async team(period: Period, id?: string, dashboardId?: string) {
+    const teams = await this.list<Team>('/teams');
+    const team = teams.find((item) => item.id === id) ?? teams[0];
     if (!team) return null;
     const path = `/teams/${encodeURIComponent(team.id)}`;
+    // Une équipe neuve n'a pas encore de budget ni de tableau.
+    const orNull = <T>(request: Promise<T>) => request.catch((cause: unknown) => { if (cause instanceof ApiError && cause.status === 404) return null; throw cause; });
     const [dashboards, budget, consent] = await Promise.all([
-      this.#client.request<Page<{ id: string }>>('GET', `${path}/dashboards`),
-      this.#client.request<AiBudget>('GET', `${path}/ai/budget`),
+      this.list<TeamDashboard>(`${path}/dashboards`),
+      orNull(this.#client.request<AiBudget>('GET', `${path}/ai/budget`)),
       this.#client.request<Consent>('GET', `${path}/consent`),
     ]);
-    const dashboard = dashboards.data[0];
+    const dashboard = dashboards.find((item) => item.id === dashboardId) ?? dashboards[0] ?? null;
     const stats = dashboard ? await this.#client.request<TeamStats>('GET', `${path}/dashboards/${encodeURIComponent(dashboard.id)}/stats`, { query: { ...period } }) : null;
-    return { team, stats, budget, consent };
+    return { teams, team, dashboards, dashboard, stats, budget, consent };
   }
   updateConsent(teamId: string, consent: Consent) {
     const { project_ids, share_human_time, share_agent_time, share_ai_cost } = consent;

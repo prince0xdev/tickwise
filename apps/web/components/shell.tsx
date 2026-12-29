@@ -7,7 +7,7 @@ import { Avatar, Button, Drawer, Dropdown, Kbd } from '@heroui/react';
 import { Menu as MenuIcon, PlugZap, Search, type LucideIcon } from 'lucide-react';
 import { demoSettings, formatDuration } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
-import { isActive, NAV, NAV_GROUPS } from './nav';
+import { BEYOND_DOCK, DOCK, isActive, NAV_GROUPS } from './nav';
 import { Palette } from './palette';
 import { useSource } from './providers';
 import { attempt, Logo } from './ui';
@@ -27,7 +27,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const settings = useData('shell-settings', (source) => source.settings());
   const today = useData('shell-today', (source) => source.today());
   const zone = settings.data?.timezone ?? (demo ? demoSettings.timezone : Intl.DateTimeFormat().resolvedOptions().timeZone);
-  const more = NAV.slice(4).some((item) => isActive(pathname, item.href));
+  const more = BEYOND_DOCK.some((item) => isActive(pathname, item.href));
   const live = today.data?.active_ai_sessions ?? 0;
 
   useEffect(() => {
@@ -42,13 +42,13 @@ export function Shell({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => setMenu(false), [pathname]);
 
-  const projects = (today.data?.projects ?? []).filter((project) => project.human_seconds > 0).slice(0, 4);
+  const projects = (today.data?.projects ?? []).filter((project) => project.human_seconds > 0).slice(0, 3);
   return (
     <ZoneContext value={zone}>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-3 focus:text-white">Aller au contenu</a>
       <div className="min-h-dvh bg-frame lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh lg:block"><Sidebar pathname={pathname} projects={projects} /></aside>
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-h-dvh min-w-0 flex-col">
           <header className="sticky top-0 z-20 flex h-16 items-center gap-2 bg-frame px-5 sm:gap-3 sm:px-6 lg:pl-1 lg:pr-5">
             <Link href="/app" aria-label="Tickwise, accueil" className="lg:hidden"><Logo className="h-[1.1rem]" /></Link>
             <button type="button" onClick={() => setSearching(true)} className="ml-auto flex h-10 cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-white px-3 text-[0.9375rem] text-muted transition-colors hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-foreground lg:ml-0 lg:w-96" aria-label="Chercher un écran ou un projet">
@@ -70,7 +70,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <nav aria-label="Navigation rapide" className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-md grid-cols-5 rounded-[1.75rem] border border-border bg-white px-1.5 shadow-[0_18px_40px_-14px_rgb(20_21_15/0.35)] lg:hidden">
-        {NAV.slice(0, 4).map((item) => {
+        {DOCK.map((item) => {
           const current = isActive(pathname, item.href);
           return <Link key={item.href} href={item.href} aria-current={current ? 'page' : undefined} className={dock(current)}><DockIcon icon={item.icon} current={current} />{item.label}</Link>;
         })}
@@ -88,7 +88,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
 function Sidebar({ pathname, projects }: { pathname: string; projects: { key: string; label: string; human_seconds: number }[] }) {
   return (
-    <div className="flex h-full flex-col gap-y-5 overflow-y-auto px-3 pb-4">
+    <div className="flex h-full flex-col gap-y-4 overflow-y-auto px-3 pb-4">
       <Link href="/app" aria-label="Tickwise, accueil" className="flex h-16 shrink-0 items-center px-3"><Logo className="h-[1.35rem]" /></Link>
       <nav aria-label="Navigation principale" className="-mt-3 grid gap-5">
         {NAV_GROUPS.map((group) => (
@@ -99,7 +99,7 @@ function Sidebar({ pathname, projects }: { pathname: string; projects: { key: st
                 const current = isActive(pathname, item.href);
                 return (
                   <li key={item.href}>
-                    <Link href={item.href} aria-current={current ? 'page' : undefined} className={`group relative flex h-10 items-center gap-3 rounded-xl px-3 text-[0.9375rem] transition-colors ${current ? 'bg-white font-bold shadow-[var(--card-shadow)]' : 'font-medium text-foreground/80 hover:bg-white/60'}`}>
+                    <Link href={item.href} aria-current={current ? 'page' : undefined} className={`group relative flex h-9 items-center gap-3 max-lg:h-10 rounded-xl px-3 text-[0.9375rem] transition-colors ${current ? 'bg-white font-bold shadow-[var(--card-shadow)]' : 'font-medium text-foreground/80 hover:bg-white/60'}`}>
                       <span aria-hidden="true" className={`absolute left-1 w-[3px] rounded-full bg-human transition-[height] duration-300 ${current ? 'h-5' : 'h-0 group-hover:h-2'}`} />
                       <item.icon size={18} aria-hidden="true" strokeWidth={current ? 2.4 : 1.9} />{item.label}
                     </Link>

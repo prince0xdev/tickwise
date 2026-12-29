@@ -1,29 +1,21 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState, type CSSProperties } from 'react';
-import { Button, Input, Label, Slider, Tabs, TextField } from '@heroui/react';
+import { Button, Input, Label, Slider, TextField } from '@heroui/react';
 import { computeDurations, formatDuration, totalSeconds, type Privacy, type Settings } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
-import { PrivacyPreview } from '../privacy-preview';
-import { useSource } from '../providers';
-import { attempt, LinkButton, Loaded, PageHeader, Panel, Toggle } from '../ui';
+import { PrivacyPreview } from '../../privacy-preview';
+import { useSource } from '../../providers';
+import { Choice } from '../../forms';
+import { attempt, Loaded, Panel, Toggle } from '../../ui';
 
-export function SettingsScreen() {
-  const state = useData('settings', async (source) => ({ settings: await source.settings(), privacy: await source.privacy() }));
-  return (
-    <>
-      <PageHeader title="Réglages" />
-      <Loaded state={state}>{({ settings, privacy }) => (
-        <Tabs defaultSelectedKey="masquage" className="w-full">
-          <Tabs.ListContainer className="mb-5 w-full sm:w-fit"><Tabs.List aria-label="Rubriques">{[['masquage', 'Masquage'], ['temps', 'Temps'], ['compte', 'Compte']].map(([id, label]) => <Tabs.Tab key={id} id={id}>{label}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List></Tabs.ListContainer>
-          <Tabs.Panel id="masquage" className="p-0"><PrivacySection initial={privacy} /></Tabs.Panel>
-          <Tabs.Panel id="temps" className="p-0"><IdleSection initial={settings} /></Tabs.Panel>
-          <Tabs.Panel id="compte" className="p-0"><Account settings={settings} /></Tabs.Panel>
-        </Tabs>
-      )}</Loaded>
-    </>
-  );
+export function PrivacySettings() {
+  const state = useData('privacy', (source) => source.privacy());
+  return <Loaded state={state}>{(privacy) => <PrivacySection initial={privacy} />}</Loaded>;
+}
+export function TimeSettings() {
+  const state = useData('settings', (source) => source.settings());
+  return <Loaded state={state}>{(settings) => <div className="grid gap-5"><IdleSection initial={settings} /><Clock settings={settings} /></div>}</Loaded>;
 }
 
 const valid = (pattern: string) => { try { new RegExp(pattern); return true; } catch { return false; } };
@@ -94,29 +86,27 @@ function IdleSection({ initial }: { initial: Settings }) {
   );
 }
 
-function Account({ settings }: { settings: Settings }) {
-  const { source, demo } = useSource();
-  const router = useRouter();
+function Clock({ settings }: { settings: Settings }) {
+  const { source } = useSource();
   const [zone, setZone] = useState(settings.timezone);
+  const [saved, setSaved] = useState(settings.timezone);
+  const [start, setStart] = useState(settings.week_start);
   const known = (() => { try { new Intl.DateTimeFormat('fr', { timeZone: zone }); return zone !== ''; } catch { return false; } })();
-  const leave = async () => {
-    if (await attempt(async () => { const response = await fetch('/api/session', { method: 'DELETE' }); if (!response.ok) throw new Error('La déconnexion a échoué.'); })) router.push('/');
-  };
+  const save = async () => { if (known && await attempt(() => source.updateSettings({ timezone: zone }), 'Fuseau enregistré. Les heures seront à jour au prochain chargement.')) setSaved(zone); };
+  const change = async (next: Settings['week_start']) => { const before = start; setStart(next); if (!await attempt(() => source.updateSettings({ week_start: next }))) setStart(before); };
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-2">
-      <Panel title="Fuseau horaire">
-        <form onSubmit={(event) => { event.preventDefault(); if (known) void attempt(() => source.updateSettings({ timezone: zone }), 'Fuseau enregistré. Les heures seront à jour au prochain chargement.'); }}>
+    <Panel index={1} title="Jours et semaines">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
           <TextField value={zone} onChange={setZone} isInvalid={!known} fullWidth>
             <Label>Les journées sont coupées à minuit, ici</Label>
-            <div className="flex gap-3"><Input list="fuseaux" className="flex-1" /><Button type="submit" variant="outline" isDisabled={!known || zone === settings.timezone}>Enregistrer</Button></div>
+            <div className="flex gap-3"><Input list="fuseaux" className="min-w-0 flex-1" /><Button type="submit" variant="outline" isDisabled={!known || zone === saved}>Enregistrer</Button></div>
           </TextField>
           <datalist id="fuseaux">{Intl.supportedValuesOf('timeZone').map((name) => <option key={name} value={name} />)}</datalist>
           {!known && <p className="mt-1.5 text-sm">Fuseau inconnu. Exemple : Africa/Porto-Novo.</p>}
         </form>
-      </Panel>
-      <Panel index={1} title="Accès" hint="Relie un éditeur, ou ferme ta session sur cet appareil.">
-        <div className="flex flex-wrap gap-3"><LinkButton href="/appareil" variant="outline">Connecter VS Code</LinkButton>{demo ? <LinkButton href="/" variant="ghost">Quitter la démonstration</LinkButton> : <Button variant="ghost" onPress={leave}>Se déconnecter</Button>}</div>
-      </Panel>
-    </div>
+        <Choice label="La semaine commence le" value={start} options={{ monday: 'Lundi', sunday: 'Dimanche' }} onChange={change} />
+      </div>
+    </Panel>
   );
 }

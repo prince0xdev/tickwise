@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { AlertDialog, Button, Input, Label, ListBox, Modal, NumberField, Select, TextField } from '@heroui/react';
+import { AlertDialog, Button, Checkbox, CheckboxGroup, Input, Label, Modal, NumberField, TextField } from '@heroui/react';
 import { Plus, Trash2 } from 'lucide-react';
-import type { GoalInput, GoalMetric } from '@tickwise/core';
+import { addDays, type GoalInput, type GoalMetric } from '@tickwise/core';
 import type { GoalWithProgress } from '@/lib/source';
 import { useData } from '@/lib/use-data';
 import { GoalCard } from '../goal';
+import { Choice } from '../forms';
 import { useSource } from '../providers';
 import { attempt, Empty, Loaded, PageHeader, Panel } from '../ui';
 
@@ -56,16 +57,6 @@ export function Goals() {
   );
 }
 
-function Choice<K extends string>({ label, value, options, onChange }: { label: string; value: K; options: Record<K, string>; onChange: (value: K) => void }) {
-  return (
-    <Select selectedKey={value} onSelectionChange={(key) => key && onChange(key as K)} fullWidth>
-      <Label>{label}</Label>
-      <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
-      <Select.Popover><ListBox>{(Object.entries(options) as [K, string][]).map(([id, text]) => <ListBox.Item key={id} id={id} textValue={text}>{text}<ListBox.ItemIndicator /></ListBox.Item>)}</ListBox></Select.Popover>
-    </Select>
-  );
-}
-
 function GoalForm({ close, onCreated }: { close: () => void; onCreated: () => void }) {
   const { source } = useSource();
   const projects = useData('goal-projects', (api) => api.projects());
@@ -75,16 +66,18 @@ function GoalForm({ close, onCreated }: { close: () => void; onCreated: () => vo
   const [period, setPeriod] = useState<GoalInput['period']>('week');
   const [amount, setAmount] = useState(10);
   const [project, setProject] = useState(EVERYTHING);
+  const [languages, setLanguages] = useState<string[]>([]);
+  const known = useData('goal-languages', (api) => { const to = api.currentDate(); return api.breakdown({ from: addDays(to, -29), to }, 'language'); });
   const [busy, setBusy] = useState(false);
   const cost = metric === 'ai_cost';
   const names: Record<string, string> = { [EVERYTHING]: 'Tous les projets', ...Object.fromEntries((projects.data ?? []).map((item) => [item.id, item.name])) };
-  const suggestion = `${METRICS[metric]} : ${DIRECTIONS[direction].toLowerCase()} ${Number.isFinite(amount) ? amount.toLocaleString('fr-FR') : ''} ${cost ? '$' : 'h'} ${PERIODS[period].toLowerCase()}`;
+  const suggestion = `${METRICS[metric]} : ${DIRECTIONS[direction].toLowerCase()} ${Number.isFinite(amount) ? amount.toLocaleString('fr-FR') : ''} ${cost ? '$' : 'h'} ${PERIODS[period].toLowerCase()}${metric === 'human_time' && languages.length ? `, en ${languages.join(' et ')}` : ''}`;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy || !(amount > 0)) return;
     setBusy(true);
-    const input: GoalInput = { title: title.trim() || suggestion, metric, direction, period, target: cost ? amount : Math.round(amount * 3600), project_ids: project === EVERYTHING ? [] : [project] };
+    const input: GoalInput = { title: title.trim() || suggestion, metric, direction, period, target: cost ? amount : Math.round(amount * 3600), project_ids: project === EVERYTHING ? [] : [project], languages: metric === 'human_time' ? languages : [] };
     if (await attempt(() => source.createGoal(input), 'Objectif créé')) { onCreated(); close(); }
     setBusy(false);
   };
@@ -101,7 +94,13 @@ function GoalForm({ close, onCreated }: { close: () => void; onCreated: () => vo
           <NumberField.Group><NumberField.DecrementButton /><NumberField.Input /><NumberField.IncrementButton /></NumberField.Group>
         </NumberField>
         <Choice label="Période" value={period} options={PERIODS} onChange={setPeriod} />
-        <TextField value={title} onChange={setTitle} fullWidth><Label>Nom, si tu veux</Label><Input placeholder={suggestion} /></TextField>
+        {metric === 'human_time' && (known.data?.items.length ?? 0) > 0 && (
+          <CheckboxGroup value={languages} onChange={setLanguages} className="sm:col-span-2">
+            <Label className="mb-1">Langages, si tu veux n’en compter que certains</Label>
+            <div className="flex flex-wrap gap-x-6">{known.data!.items.slice(0, 8).map((item) => <Checkbox key={item.key} value={item.label} className="m-0 py-2"><Checkbox.Content className="text-base"><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>{item.label}</Checkbox.Content></Checkbox>)}</div>
+          </CheckboxGroup>
+        )}
+        <TextField value={title} onChange={setTitle} fullWidth className="sm:col-span-2"><Label>Nom, si tu veux</Label><Input placeholder={suggestion} /></TextField>
       </Modal.Body>
       <Modal.Footer><Button variant="ghost" onPress={close}>Annuler</Button><Button type="submit" isDisabled={busy || !(amount > 0)}>Créer l’objectif</Button></Modal.Footer>
     </form>
