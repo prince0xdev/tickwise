@@ -119,7 +119,7 @@ it('deletes everything of an account, and nothing of another', function () {
 
     $people[0]->delete();
 
-    $owned = collect(Schema::getTableListing(schemaQualified: false))->filter(fn (string $table) => $table !== 'sessions' && Schema::hasColumn($table, 'user_id'));
+    $owned = collect(Schema::getTableListing(Schema::getCurrentSchemaListing(), schemaQualified: false))->filter(fn (string $table) => $table !== 'sessions' && Schema::hasColumn($table, 'user_id'));
     expect($owned)->toHaveCount(12);
     foreach ($owned as $table) {
         expect(DB::table($table)->pluck('user_id')->all())->toBe([$people[1]->id], $table);
