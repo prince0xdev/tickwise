@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Problem;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Str;
 
 abstract class Controller
 {
@@ -12,12 +12,16 @@ abstract class Controller
      */
     protected function notImplemented(): JsonResponse
     {
-        return response()->json([
-            'type' => 'about:blank',
-            'title' => 'Not written yet',
-            'status' => 501,
-            'code' => 'not_implemented',
-            'request_id' => (string) Str::uuid(),
-        ], 501, ['Content-Type' => 'application/problem+json']);
+        return Problem::make(request(), 501, 'not_implemented', __('This route is not written yet.'));
+    }
+
+    /**
+     * One page of results.
+     *
+     * @param  iterable<mixed>  $data
+     */
+    protected function page(iterable $data, ?string $nextCursor = null): JsonResponse
+    {
+        return response()->json(['data' => $data, 'next_cursor' => $nextCursor]);
     }
 }
