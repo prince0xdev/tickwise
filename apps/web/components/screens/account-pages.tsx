@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Button, Form } from '@heroui/react';
-import { ApiError, t, toApiError } from '@tickwise/core';
+import { ApiError, locale, t, toApiError } from '@tickwise/core';
 import { Field } from '../forms';
 import { useSource } from '../providers';
 import { LinkButton } from '../ui';
@@ -29,22 +29,22 @@ export function Register() {
     if (busy || !good) return;
     setBusy(true); setError('');
     try {
-      const response = await fetch('/api/session?nouveau', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, username, password, locale: 'fr' }) });
+      const response = await fetch('/api/session?new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, username, password, locale: locale() }) });
       if (!response.ok) throw await toApiError(response);
-      window.location.assign('/appareil');
+      window.location.assign('/device');
     } catch (cause) { setError(explain(cause)); setBusy(false); }
   };
   return (
     <Split>
       <Title>{t('Create an account')}</Title>
-      {demo ? <Demo /> : open === false ? <div className="mt-6 grid gap-6 text-lg"><p>{t('This server doesn’t accept new accounts. Ask the person who hosts it.')}</p><LinkButton href="/connexion" variant="outline" className="justify-self-start">{t('Sign in')}</LinkButton></div> : (
+      {demo ? <Demo /> : open === false ? <div className="mt-6 grid gap-6 text-lg"><p>{t('This server doesn’t accept new accounts. Ask the person who hosts it.')}</p><LinkButton href="/sign-in" variant="outline" className="justify-self-start">{t('Sign in')}</LinkButton></div> : (
         <Form onSubmit={submit} className="mt-10 grid gap-5">
           <Field label={t('Email')} type="email" value={email} onChange={setEmail} required autoComplete="email" />
           <Field label={t('Username')} value={username} onChange={setUsername} required autoComplete="username" hint={t('3 to 30 letters, digits or hyphens.')} error={username.length > 2 && !/^[a-z0-9_-]{3,30}$/i.test(username) ? t('Only unaccented letters, digits and hyphens.') : undefined} />
           <Field label={t('Password')} type="password" value={password} onChange={setPassword} required autoComplete="new-password" hint={password.length >= MINIMUM ? t('Long enough.') : t('At least {0} characters. A sentence works well.', MINIMUM)} />
           <Problem>{error}</Problem>
           <Button type="submit" size="lg" fullWidth isDisabled={busy || !good || !email}>{busy ? t('Creating…') : t('Create my account')}</Button>
-          <p className="text-muted">{t('Your code never leaves your computer. ')}<Link href="/connexion" className="text-foreground underline underline-offset-4">{t('I already have an account')}</Link></p>
+          <p className="text-muted">{t('Your code never leaves your computer. ')}<Link href="/sign-in" className="text-foreground underline underline-offset-4">{t('I already have an account')}</Link></p>
         </Form>
       )}
     </Split>
@@ -73,13 +73,13 @@ export function Password({ token }: { token: string | null }) {
     <Split>
       <Title>{done ? (token ? t('Password changed') : t('Check your email')) : token ? t('New password') : t('Forgot password')}</Title>
       {demo ? <Demo /> : done ? (
-        <div role="status" className="mt-6 grid gap-6 text-lg"><p>{token ? t('You can sign in with it.') : t('If an account exists with this address, a link is on its way. Check your spam folder too.')}</p><LinkButton href="/connexion" variant={token ? 'primary' : 'outline'} className="justify-self-start">{t('Sign in')}</LinkButton></div>
+        <div role="status" className="mt-6 grid gap-6 text-lg"><p>{token ? t('You can sign in with it.') : t('If an account exists with this address, a link is on its way. Check your spam folder too.')}</p><LinkButton href="/sign-in" variant={token ? 'primary' : 'outline'} className="justify-self-start">{t('Sign in')}</LinkButton></div>
       ) : (
         <Form onSubmit={submit} className="mt-10 grid gap-5">
-          {token ? <Field key="nouveau" label={t('New password')} type="password" value={value} onChange={setValue} required autoFocus autoComplete="new-password" hint={t('At least {0} characters.', MINIMUM)} /> : <Field key="email" label={t('Your account’s email')} type="email" value={value} onChange={setValue} required autoFocus autoComplete="email" />}
+          {token ? <Field key="new" label={t('New password')} type="password" value={value} onChange={setValue} required autoFocus autoComplete="new-password" hint={t('At least {0} characters.', MINIMUM)} /> : <Field key="email" label={t('Your account’s email')} type="email" value={value} onChange={setValue} required autoFocus autoComplete="email" />}
           <Problem>{error}</Problem>
           <Button type="submit" size="lg" fullWidth isDisabled={busy || !ready}>{token ? t('Change the password') : t('Send me a link')}</Button>
-          <p><Link href="/connexion" className="underline underline-offset-4">{t('Back to sign in')}</Link></p>
+          <p><Link href="/sign-in" className="underline underline-offset-4">{t('Back to sign in')}</Link></p>
         </Form>
       )}
     </Split>
@@ -101,7 +101,7 @@ function Confirm({ token, path, title, text, action, done }: { token: string | n
       <div role="status" className="mt-6 grid gap-6 text-lg">
         {!token ? <p>{t('This link is incomplete. Open it directly from the email you received.')}</p> : <p>{state === 'done' ? done.text : text}</p>}
         <Problem>{error}</Problem>
-        <div className="flex flex-wrap gap-3">{token && state !== 'done' && <Button size="lg" isDisabled={state === 'busy'} onPress={run}>{action}</Button>}<LinkButton href={demo || state === 'done' ? '/app' : '/connexion'} size="lg" variant={state === 'done' ? 'primary' : 'outline'}>{state === 'done' ? t('Go to home') : t('Not now')}</LinkButton></div>
+        <div className="flex flex-wrap gap-3">{token && state !== 'done' && <Button size="lg" isDisabled={state === 'busy'} onPress={run}>{action}</Button>}<LinkButton href={demo || state === 'done' ? '/app' : '/sign-in'} size="lg" variant={state === 'done' ? 'primary' : 'outline'}>{state === 'done' ? t('Go to home') : t('Not now')}</LinkButton></div>
       </div>
     </Split>
   );

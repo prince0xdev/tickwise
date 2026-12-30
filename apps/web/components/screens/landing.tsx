@@ -55,7 +55,7 @@ export function Landing() {
   const { demo } = useSource();
   const root = useMotion();
   const [privacy, setPrivacy] = useState<Privacy>({ ...DEFAULT_PRIVACY, hide_file_names: true });
-  const enter = demo ? { href: '/app', label: t('Open the demo') } : { href: '/connexion', label: t('Sign in') };
+  const enter = demo ? { href: '/app', label: t('Open the demo') } : { href: '/sign-in', label: t('Sign in') };
   return (
     <div ref={root} className="overflow-x-clip bg-white">
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md">

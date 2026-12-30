@@ -115,13 +115,13 @@ function Sidebar({ pathname, projects }: { pathname: string; projects: { key: st
             <p className="px-3 pb-1.5 text-[0.8125rem] font-medium text-muted">{t('Today')}</p>
             <ul className="grid gap-0.5">
               {projects.map((project) => (
-                <li key={project.key}><Link href={`/app/projets/${project.key}`} className="flex h-9 items-center justify-between gap-3 rounded-xl px-3 text-[0.9375rem] hover:bg-white/60"><span className="truncate">{project.label}</span><span className="shrink-0 text-sm text-muted">{formatDuration(project.human_seconds)}</span></Link></li>
+                <li key={project.key}><Link href={`/app/projects/${project.key}`} className="flex h-9 items-center justify-between gap-3 rounded-xl px-3 text-[0.9375rem] hover:bg-white/60"><span className="truncate">{project.label}</span><span className="shrink-0 text-sm text-muted">{formatDuration(project.human_seconds)}</span></Link></li>
               ))}
             </ul>
           </div>
         )}
       </nav>
-      <Link href="/appareil" className="group mt-auto block shrink-0 overflow-hidden rounded-2xl bg-human p-4 text-[0.9375rem] leading-snug transition-transform hover:-translate-y-0.5">
+      <Link href="/device" className="group mt-auto block shrink-0 overflow-hidden rounded-2xl bg-human p-4 text-[0.9375rem] leading-snug transition-transform hover:-translate-y-0.5">
         <span aria-hidden="true" className="ruler-marks -mx-4 -mt-4 mb-3 block h-3" />
         <span className="flex items-center gap-2 font-bold"><PlugZap size={17} aria-hidden="true" />{t('Connect VS Code')}</span>
         <span className="mt-1 block">{t('Your time shows up in under a minute.')}</span>
@@ -134,8 +134,8 @@ function Account({ demo }: { demo: boolean }) {
   const { source } = useSource();
   const router = useRouter();
   const act = async (key: string) => {
-    if (key === 'langue') return void attempt(async () => { await source.updateSettings({ locale: otherLocale() }); changeLocale(otherLocale()); });
-    if (key !== 'sortir') return router.push(key);
+    if (key === 'language') return void attempt(async () => { await source.updateSettings({ locale: otherLocale() }); changeLocale(otherLocale()); });
+    if (key !== 'sign-out') return router.push(key);
     if (demo) return router.push('/');
     if (await attempt(async () => { const response = await fetch('/api/session', { method: 'DELETE' }); if (!response.ok) throw new Error(t('Couldn’t sign out.')); })) router.push('/');
   };
@@ -144,11 +144,11 @@ function Account({ demo }: { demo: boolean }) {
       <Button isIconOnly variant="ghost" aria-label={t('My account')} className="rounded-full"><Avatar className="size-9"><Avatar.Fallback className="bg-foreground text-sm font-bold text-white">{demo ? 'D' : 'T'}</Avatar.Fallback></Avatar></Button>
       <Dropdown.Popover placement="bottom end">
         <Dropdown.Menu onAction={(key) => act(String(key))}>
-          <Dropdown.Item id="/app/reglages" textValue={t('Settings')}>{t('Settings')}</Dropdown.Item>
-          <Dropdown.Item id="/app/reglages/applications" textValue={t('Apps')}>{t('Apps')}</Dropdown.Item>
-          <Dropdown.Item id="/appareil" textValue={t('Connect VS Code')}>{t('Connect VS Code')}</Dropdown.Item>
-          <Dropdown.Item id="langue" textValue={LANGUAGES[otherLocale()]}><span lang={otherLocale()}>{LANGUAGES[otherLocale()]}</span></Dropdown.Item>
-          <Dropdown.Item id="sortir" textValue={t('Sign out')}>{demo ? t('Leave the demo') : t('Sign out')}</Dropdown.Item>
+          <Dropdown.Item id="/app/settings" textValue={t('Settings')}>{t('Settings')}</Dropdown.Item>
+          <Dropdown.Item id="/app/settings/apps" textValue={t('Apps')}>{t('Apps')}</Dropdown.Item>
+          <Dropdown.Item id="/device" textValue={t('Connect VS Code')}>{t('Connect VS Code')}</Dropdown.Item>
+          <Dropdown.Item id="language" textValue={LANGUAGES[otherLocale()]}><span lang={otherLocale()}>{LANGUAGES[otherLocale()]}</span></Dropdown.Item>
+          <Dropdown.Item id="sign-out" textValue={t('Sign out')}>{demo ? t('Leave the demo') : t('Sign out')}</Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>

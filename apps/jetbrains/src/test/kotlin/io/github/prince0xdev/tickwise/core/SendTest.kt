@@ -88,7 +88,7 @@ class SendTest {
         assertEquals("http://localhost:8000", normalizeServer("http://localhost:8000/api/v1"))
         listOf("", "https://", "https://ada:mdp@x.fr", "deux mots").forEach { assertNull(it, normalizeServer(it)) }
         assertEquals(listOf(true, false, false), listOf("http://192.168.1.4", "http://localhost:8000", "https://x.fr").map(::isInsecure))
-        assertEquals("https://x.fr/appareil?code=ABCD-1234", approvalUrl("https://x.fr/appareil", "ABCD-1234"))
+        assertEquals("https://x.fr/device?code=ABCD-1234", approvalUrl("https://x.fr/device", "ABCD-1234"))
         assertThrows(IllegalArgumentException::class.java) { approvalUrl("file:///etc/passwd", "A") }
     }
 }

@@ -12,7 +12,7 @@ import { Spark, TimeTable } from '../charts';
 import { Choice, Field, FormDialog, RowItem, Rows, Tag, useConfirm } from '../forms';
 import { attempt, Empty, Gauge, KeyFigures, LinkButton, Loaded, Mark, PageHeader, Panel, PeriodPicker, Toggle } from '../ui';
 
-const VIEWS = words({ ensemble: 'Overview', partage: 'My sharing', membres: 'Members', tableaux: 'Dashboards' } as const);
+const VIEWS = words({ overview: 'Overview', sharing: 'My sharing', members: 'Members', dashboards: 'Dashboards' } as const);
 type ViewKey = keyof typeof VIEWS;
 const ROLES = words({ owner: 'Owner', admin: 'Administrator', member: 'Member', viewer: 'Read only' } as const);
 const GIVEN = { admin: ROLES.admin, member: ROLES.member, viewer: ROLES.viewer };
@@ -21,35 +21,35 @@ const manages = (team: Team) => team.role === 'owner' || team.role === 'admin';
 
 export function TeamScreen() {
   const { source } = useSource();
-  const choice = usePeriod('semaine');
+  const choice = usePeriod('week');
   const { period, params, set } = choice;
-  const raw = params.get('vue');
-  const tab: ViewKey = raw && raw in VIEWS ? (raw as ViewKey) : 'ensemble';
-  const id = params.get('equipe') ?? undefined;
-  const board = params.get('tableau') ?? undefined;
-  const token = params.get('rejoindre');
+  const raw = params.get('view');
+  const tab: ViewKey = raw && raw in VIEWS ? (raw as ViewKey) : 'overview';
+  const id = params.get('team') ?? undefined;
+  const board = params.get('dashboard') ?? undefined;
+  const token = params.get('join');
   const state = useData(`team-${id}-${board}-${period.from}-${period.to}`, (api) => api.team(period, id, board));
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
   const start = () => { setName(''); setCreating(true); };
   const view = state.data;
-  const join = () => attempt(async () => { const team = await source.request<Team>('POST', '/teams/join', { body: { token } }); set({ rejoindre: null, equipe: team.id, vue: 'partage' }); state.reload(); }, t('Joined the team'));
+  const join = () => attempt(async () => { const team = await source.request<Team>('POST', '/teams/join', { body: { token } }); set({ join: null, team: team.id, view: 'sharing' }); state.reload(); }, t('Joined the team'));
   return (
     <>
-      <PageHeader title={view?.team.name ?? t('Team')} action={view && tab === 'ensemble' ? <PeriodPicker choice={choice} /> : undefined}>{view ? t('{0} member{1}. Everyone chooses what they share.', view.team.members, view.team.members > 1 ? 's' : '') : undefined}</PageHeader>
-      {token && <Panel className="mb-5 bg-glacier"><div className="flex flex-wrap items-center justify-between gap-4"><p><strong>{t('You’re invited to a team.')}</strong>{t(' Nothing is shared when you join: you choose afterwards.')}</p><div className="flex gap-2"><Button onPress={join}>{t('Join')}</Button><Button variant="ghost" onPress={() => set({ rejoindre: null })}>{t('No thanks')}</Button></div></div></Panel>}
+      <PageHeader title={view?.team.name ?? t('Team')} action={view && tab === 'overview' ? <PeriodPicker choice={choice} /> : undefined}>{view ? t('{0} member{1}. Everyone chooses what they share.', view.team.members, view.team.members > 1 ? 's' : '') : undefined}</PageHeader>
+      {token && <Panel className="mb-5 bg-glacier"><div className="flex flex-wrap items-center justify-between gap-4"><p><strong>{t('You’re invited to a team.')}</strong>{t(' Nothing is shared when you join: you choose afterwards.')}</p><div className="flex gap-2"><Button onPress={join}>{t('Join')}</Button><Button variant="ghost" onPress={() => set({ join: null })}>{t('No thanks')}</Button></div></div></Panel>}
       {view && (
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <Tabs selectedKey={tab} onSelectionChange={(key) => set({ vue: String(key) })} className="min-w-0 max-sm:w-full"><Tabs.ListContainer className="max-w-full overflow-x-auto"><Tabs.List aria-label={t('Team views')}>{Object.entries(VIEWS).map(([key, label]) => <Tabs.Tab key={key} id={key} className="whitespace-nowrap">{label}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List></Tabs.ListContainer></Tabs>
-          <div className="flex items-end gap-3">{view.teams.length > 1 && <Choice label="" name={t('Team')} value={view.team.id} options={Object.fromEntries(view.teams.map((team) => [team.id, team.name]))} onChange={(value) => set({ equipe: value, tableau: null })} className="w-48" />}<Button variant="outline" onPress={start}><Plus size={16} aria-hidden="true" />{t('Team')}</Button></div>
+          <Tabs selectedKey={tab} onSelectionChange={(key) => set({ view: String(key) })} className="min-w-0 max-sm:w-full"><Tabs.ListContainer className="max-w-full overflow-x-auto"><Tabs.List aria-label={t('Team views')}>{Object.entries(VIEWS).map(([key, label]) => <Tabs.Tab key={key} id={key} className="whitespace-nowrap">{label}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List></Tabs.ListContainer></Tabs>
+          <div className="flex items-end gap-3">{view.teams.length > 1 && <Choice label="" name={t('Team')} value={view.team.id} options={Object.fromEntries(view.teams.map((team) => [team.id, team.name]))} onChange={(value) => set({ team: value, dashboard: null })} className="w-48" />}<Button variant="outline" onPress={start}><Plus size={16} aria-hidden="true" />{t('Team')}</Button></div>
         </div>
       )}
       <Loaded state={state}>{(shown) => !shown ? <Panel><Empty title={t('You don’t have a team yet.')} action={<Button onPress={start}>{t('Create a team')}</Button>}>{t('A team shares the time spent on some projects, and an AI budget. You always choose what you share.')}</Empty></Panel>
-        : tab === 'partage' ? <Sharing key={shown.team.id} teamId={shown.team.id} initial={shown.consent} />
-        : tab === 'membres' ? <Members key={shown.team.id} team={shown.team} onChanged={state.reload} />
-        : tab === 'tableaux' ? <Dashboards key={shown.team.id} team={shown.team} list={shown.dashboards} onChanged={state.reload} />
-        : <Overview view={shown} reload={state.reload} pick={(value) => set({ tableau: value })} />}</Loaded>
-      <FormDialog open={creating} onClose={() => setCreating(false)} title={t('New team')} submit={t('Create')} done={t('Team created')} ready={name.trim() !== ''} onSubmit={async () => { const team = await source.request<Team>('POST', '/teams', { body: { name: name.trim() } }); set({ equipe: team.id, tableau: null, vue: 'membres' }); state.reload(); }}>
+        : tab === 'sharing' ? <Sharing key={shown.team.id} teamId={shown.team.id} initial={shown.consent} />
+        : tab === 'members' ? <Members key={shown.team.id} team={shown.team} onChanged={state.reload} />
+        : tab === 'dashboards' ? <Dashboards key={shown.team.id} team={shown.team} list={shown.dashboards} onChanged={state.reload} />
+        : <Overview view={shown} reload={state.reload} pick={(value) => set({ dashboard: value })} />}</Loaded>
+      <FormDialog open={creating} onClose={() => setCreating(false)} title={t('New team')} submit={t('Create')} done={t('Team created')} ready={name.trim() !== ''} onSubmit={async () => { const team = await source.request<Team>('POST', '/teams', { body: { name: name.trim() } }); set({ team: team.id, dashboard: null, view: 'members' }); state.reload(); }}>
         <Field label={t('Name')} value={name} onChange={setName} required autoFocus />
       </FormDialog>
     </>
@@ -62,7 +62,7 @@ function Overview({ view: { team, stats, budget, dashboards, dashboard }, pick, 
   return (
     <div className="grid gap-5">
       {dashboards.length > 1 && <Choice label={t('Board')} value={dashboard?.id ?? ''} options={Object.fromEntries(dashboards.map((item) => [item.id, item.name]))} onChange={pick} className="max-w-xs" />}
-      {!stats && <Panel><Empty title={t('No dashboard yet.')} action={admin ? <LinkButton href="/app/equipe?vue=tableaux" variant="outline">{t('Create a dashboard')}</LinkButton> : undefined}>{t('A dashboard brings together the projects members share.')}</Empty></Panel>}
+      {!stats && <Panel><Empty title={t('No dashboard yet.')} action={admin ? <LinkButton href="/app/team?view=dashboards" variant="outline">{t('Create a dashboard')}</LinkButton> : undefined}>{t('A dashboard brings together the projects members share.')}</Empty></Panel>}
       <div className="grid gap-5 xl:grid-cols-[1fr_1fr_1.6fr]">
         {stats && <KeyFigures hero="human" items={[
           { label: t('Shared time'), icon: <Mark who="human" />, value: formatDuration(stats.totals.human_seconds), note: t('by the whole team'), chart: <Spark tone="human" values={stats.timeline.points.map((point) => point.human_seconds)} /> },
@@ -159,28 +159,28 @@ function Dashboards({ team, list, onChanged }: { team: Team; list: TeamDashboard
   const { source } = useSource();
   const admin = manages(team);
   const members = useData(`dashboard-members-${team.id}`, (api) => api.list<Member>(`/teams/${team.id}/members`));
-  const [editing, setEditing] = useState<TeamDashboard | 'nouveau' | null>(null);
+  const [editing, setEditing] = useState<TeamDashboard | 'new' | null>(null);
   const [name, setName] = useState('');
   const [projects, setProjects] = useState('');
   const [chosen, setChosen] = useState<string[]>([]);
   const [anonymous, setAnonymous] = useState(false);
   const { ask, dialog } = useConfirm();
-  const open = (board: TeamDashboard | null) => { setName(board?.name ?? ''); setProjects(board?.project_names.join(', ') ?? ''); setChosen(board?.member_ids ?? []); setAnonymous(board?.anonymous ?? false); setEditing(board ?? 'nouveau'); };
+  const open = (board: TeamDashboard | null) => { setName(board?.name ?? ''); setProjects(board?.project_names.join(', ') ?? ''); setChosen(board?.member_ids ?? []); setAnonymous(board?.anonymous ?? false); setEditing(board ?? 'new'); };
   const save = async () => {
     const body = { name: name.trim(), project_names: projects.split(',').map((item) => item.trim()).filter(Boolean), member_ids: chosen, anonymous };
-    await (editing === 'nouveau' ? source.request('POST', `/teams/${team.id}/dashboards`, { body }) : source.request('PUT', `/teams/${team.id}/dashboards/${(editing as TeamDashboard).id}`, { body }));
+    await (editing === 'new' ? source.request('POST', `/teams/${team.id}/dashboards`, { body }) : source.request('PUT', `/teams/${team.id}/dashboards/${(editing as TeamDashboard).id}`, { body }));
     onChanged();
   };
   return (
     <Panel title={t('Dashboards')} hint={t('Each dashboard brings together some projects and some people.')} action={admin && <Button size="sm" onPress={() => open(null)}><Plus size={16} aria-hidden="true" />{t('New dashboard')}</Button>}>
       {list.length ? <Rows>{list.map((board) => (
         <RowItem key={board.id} title={<>{board.name} {board.anonymous && <Tag>{t('names hidden')}</Tag>}</>} detail={`${board.project_names.join(', ') || t('All shared projects')} ; ${board.member_ids.length ? t('{0} member{1}', board.member_ids.length, board.member_ids.length > 1 ? 's' : '') : t('the whole team')}`}>
-          <LinkButton href={`/app/equipe?equipe=${team.id}&tableau=${board.id}`} variant="outline" size="sm">{t('View')}</LinkButton>
+          <LinkButton href={`/app/team?team=${team.id}&dashboard=${board.id}`} variant="outline" size="sm">{t('View')}</LinkButton>
           {admin && <><Button variant="ghost" size="sm" onPress={() => open(board)}>{t('Edit')}</Button><Button variant="ghost" size="sm" onPress={() => ask({ title: t('Delete “{0}”?', board.name), text: t('Only the dashboard is deleted. Nobody’s time changes.'), action: t('Delete'), done: t('Dashboard deleted'), run: async () => { await source.request('DELETE', `/teams/${team.id}/dashboards/${board.id}`); onChanged(); } })}>{t('Delete')}</Button></>}
         </RowItem>
       ))}</Rows> : <Empty title={t('No dashboards.')}>{admin ? t('Create the first one to see the shared projects.') : t('An administrator can create one.')}</Empty>}
       {dialog}
-      <FormDialog open={editing !== null} onClose={() => setEditing(null)} title={editing === 'nouveau' ? t('New dashboard') : t('Edit the dashboard')} submit={t('Save')} done={t('Dashboard saved')} ready={name.trim() !== ''} onSubmit={save}>
+      <FormDialog open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t('New dashboard') : t('Edit the dashboard')} submit={t('Save')} done={t('Dashboard saved')} ready={name.trim() !== ''} onSubmit={save}>
         <Field label={t('Name')} value={name} onChange={setName} required autoFocus />
         <Field label={t('Projects, separated by commas')} value={projects} onChange={setProjects} placeholder="boutique-api, tickwise" hint={t('Leave empty for all shared projects.')} />
         <Loaded state={members}>{(people) => <CheckboxGroup value={chosen} onChange={setChosen}><Label className="mb-1">{t('People. None ticked: the whole team.')}</Label><div className="flex flex-wrap gap-x-6">{people.map((member) => <Checkbox key={member.user_id} value={member.user_id} className="m-0 py-2"><Checkbox.Content><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>{member.username}</Checkbox.Content></Checkbox>)}</div></CheckboxGroup>}</Loaded>

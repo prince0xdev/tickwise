@@ -147,7 +147,7 @@ export class Helper {
     const client = new TickwiseClient({ baseUrl: server });
     const device = await client.startDevice('Neovim', this.#options.machine);
     const url = new URL(approvalUrl(device.verification_uri, device.user_code));
-    url.searchParams.set('pour', 'neovim');
+    url.searchParams.set('for', 'neovim');
     this.#options.emit({ type: 'approve', code: device.user_code, url: url.href });
     // Waiting for the person must not hold back what they type meanwhile.
     void this.#wait(client, { server, site: url.origin }, device, this.#approval += 1).catch((error: unknown) => this.#say(messageOf(error), true));

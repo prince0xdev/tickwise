@@ -61,7 +61,7 @@ describe('activity by hour', () => {
 });
 
 describe('return after signing in', () => {
-  it('keeps a path of the website', () => expect(safeReturn('/appareil?code=AB-12')).toBe('/appareil?code=AB-12'));
+  it('keeps a path of the website', () => expect(safeReturn('/device?code=AB-12')).toBe('/device?code=AB-12'));
   it.each(['//evil.test', '/\\evil.test', 'https://evil.test', 'javascript:alert(1)', '', null, '/\t/evil.test'])('refuses %s', (value) => expect(safeReturn(value)).toBe('/app'));
 });
 

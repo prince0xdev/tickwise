@@ -75,10 +75,10 @@ test('every answer has the shape of the contract', async () => {
   await call('POST', '/embeds', { kind: 'badge', range: 'last_7_days' });
   await call('POST', '/leaderboards', { name: 'Amis' });
   await call('POST', '/teams', { name: 'Atelier' });
-  await call('POST', `/teams/${team}/invitations`, { email: 'a@exemple.test', role: 'member' }, '/teams/{team_id}/invitations');
+  await call('POST', `/teams/${team}/invitations`, { email: 'a@example.test', role: 'member' }, '/teams/{team_id}/invitations');
   await call('PUT', `/teams/${team}/ai/budget`, { monthly_limit_usd: 90, alert_thresholds: [80, 100] }, '/teams/{team_id}/ai/budget');
-  await call('POST', '/webhooks', { url: 'https://exemple.test/a', events: ['goal.met'] });
-  await call('POST', '/oauth/apps', { name: 'Appli', redirect_uris: ['https://exemple.test/retour'], confidential: true });
+  await call('POST', '/webhooks', { url: 'https://example.test/a', events: ['goal.met'] });
+  await call('POST', '/oauth/apps', { name: 'Appli', redirect_uris: ['https://example.test/retour'], confidential: true });
   const invoice = await call('POST', '/invoices', { client_name: 'Client', currency: 'EUR', from: '2027-02-01', to: '2027-02-10', project_ids: [project], hourly_rate: '45.50', tax_rate: 20 });
   await call('POST', `/invoices/${invoice.id}/issue`, undefined, '/invoices/{invoice_id}/issue');
   await call('POST', `/projects/${project}/merge`, { source_project_id: other }, '/projects/{project_id}/merge');

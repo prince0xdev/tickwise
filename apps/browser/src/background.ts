@@ -143,7 +143,7 @@ class Engine {
     const names: Partial<Record<typeof os, string>> = { win: 'Windows', mac: 'macOS', linux: 'Linux', cros: 'ChromeOS', android: 'Android' };
     const device = await new TickwiseClient({ baseUrl: server }).startDevice(this.#browser, this.#saved.machine || names[os] || os);
     const url = new URL(approvalUrl(device.verification_uri, device.user_code));
-    url.searchParams.set('pour', 'navigateur');
+    url.searchParams.set('for', 'browser');
     this.#save({ site: url.origin, device: { server, device_code: device.device_code, user_code: device.user_code, end: Date.now() + device.expires_in * 1000, interval: Math.max(1, device.interval) } });
     this.#problem = null;
     await chrome.tabs.create({ url: url.toString() });

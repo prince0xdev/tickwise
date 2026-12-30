@@ -41,10 +41,10 @@ function Identity({ user, reload }: { user: User; reload: () => void }) {
         <Choice label="" name={t('Display language')} value={locale()} options={LANGUAGES} onChange={(next) => void attempt(async () => { await source.updateSettings({ locale: next }); changeLocale(next); })} className="max-w-64" />
       </Panel>
       <Panel index={2} title="Session" hint={t('Connect an editor, or sign out on this device.')}>
-        <div className="flex flex-wrap gap-3"><LinkButton href="/appareil" variant="outline">{t('Connect VS Code')}</LinkButton>{demo ? <LinkButton href="/" variant="ghost">{t('Leave the demo')}</LinkButton> : <><Button variant="outline" onPress={leave}>{t('Sign out')}</Button><LinkButton href="/mot-de-passe" variant="ghost">{t('Change password')}</LinkButton></>}</div>
+        <div className="flex flex-wrap gap-3"><LinkButton href="/device" variant="outline">{t('Connect VS Code')}</LinkButton>{demo ? <LinkButton href="/" variant="ghost">{t('Leave the demo')}</LinkButton> : <><Button variant="outline" onPress={leave}>{t('Sign out')}</Button><LinkButton href="/password" variant="ghost">{t('Change password')}</LinkButton></>}</div>
       </Panel>
       <Panel index={3} title={t('Delete the account')} hint={t('Your activity, goals and shares are erased. Export what you want to keep first.')}>
-        <div className="flex flex-wrap gap-3"><LinkButton href="/app/reglages/donnees" variant="outline">{t('Export my data')}</LinkButton><Button variant="danger-soft" onPress={() => { setProof(''); setRemoving(true); }}>{t('Delete my account')}</Button></div>
+        <div className="flex flex-wrap gap-3"><LinkButton href="/app/settings/data" variant="outline">{t('Export my data')}</LinkButton><Button variant="danger-soft" onPress={() => { setProof(''); setRemoving(true); }}>{t('Delete my account')}</Button></div>
       </Panel>
       <FormDialog open={removing} onClose={() => setRemoving(false)} title={t('Delete your account?')} submit={t('Delete everything')} ready={proof === user.username} onSubmit={async () => { if (demo) throw new Error(t('The demo has no account to delete.')); await source.request('DELETE', '/me'); await close(); router.push('/'); }}>
         <p>{t('This can’t be undone. To confirm, type ')}<strong>{user.username}</strong>.</p>

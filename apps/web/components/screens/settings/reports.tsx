@@ -29,7 +29,7 @@ function Form({ initial }: { initial: ReportSettings }) {
     <Panel title={t('When to send it')} hint={demo ? t('In the demo, no email is sent.') : t('Nothing is sent until you turn something on.')}>
       <div className="grid items-start gap-x-12 gap-y-6 lg:grid-cols-2">
         <div className="divide-y divide-border">{(Object.keys(NAMES) as ReportFrequency[]).map((name) => <Toggle key={name} isSelected={settings[name]} onChange={(value) => change({ [name]: value })}>{NAMES[name]}</Toggle>)}</div>
-        <div><Choice label={t('What time')} value={String(settings.hour)} options={hours()} onChange={(value) => change({ hour: Number(value) })} /><p className="mt-3 text-sm text-muted">{t('The time follows your time zone. To get it in Slack, ')}<LinkButton href="/app/reglages/integrations" variant="ghost" size="sm" className="!inline !h-auto !min-h-0 !p-0 underline underline-offset-4">{t('connect Slack')}</LinkButton>.</p></div>
+        <div><Choice label={t('What time')} value={String(settings.hour)} options={hours()} onChange={(value) => change({ hour: Number(value) })} /><p className="mt-3 text-sm text-muted">{t('The time follows your time zone. To get it in Slack, ')}<LinkButton href="/app/settings/integrations" variant="ghost" size="sm" className="!inline !h-auto !min-h-0 !p-0 underline underline-offset-4">{t('connect Slack')}</LinkButton>.</p></div>
       </div>
     </Panel>
   );

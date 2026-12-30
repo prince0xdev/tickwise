@@ -420,7 +420,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       if (!state.logins.has(body.email)) return;
       const token = randomBytes(16).toString('hex');
       state.resets.set(token, body.email);
-      console.log(`Lien pour changer de mot de passe : ${siteUrl}/mot-de-passe?jeton=${token}`);
+      console.log(`Link to change the password: ${siteUrl}/password?token=${token}`);
     }, 'public'],
     ['POST', '/api/v1/auth/password/reset', ({ body }) => {
       strong(body.password);
@@ -437,7 +437,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       const user_code = [...bytes.subarray(0, 4)].map((byte) => letters[byte % 20]).join('') + '-' + [...bytes.subarray(4)].map((byte) => byte % 10).join('');
       const device_code = randomBytes(24).toString('hex');
       state.devices.set(device_code, { user_code, status: 'pending', name: `${body.client_name}, ${body.machine_name ?? hostname()}`, expires: now() + 600_000 });
-      return [201, { device_code, user_code, verification_uri: `${siteUrl}/appareil`, expires_in: 600, interval: 1 }];
+      return [201, { device_code, user_code, verification_uri: `${siteUrl}/device`, expires_in: 600, interval: 1 }];
     }, 'public'],
     ['POST', '/api/v1/auth/device/approve', ({ body }) => {
       const device = [...state.devices.values()].find((candidate) => candidate.user_code === String(body.user_code ?? '').toUpperCase() && candidate.status === 'pending' && candidate.expires > now());
@@ -659,7 +659,7 @@ const pick = (source, keys) => Object.fromEntries(keys.filter((key) => source[ke
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // The French names came first: they still work.
   const empty = process.argv.includes('--empty') || process.argv.includes('--vide');
-  const at = Math.max(process.argv.indexOf('--data'), process.argv.indexOf('--donnees'));
+  const at = process.argv.indexOf('--data');
   const data = at > 0 ? process.argv[at + 1] : null;
   if (at > 0 && !existsSync(data ?? '')) fail(`${process.argv[at]} needs an existing folder.`);
   const port = Number(process.env.PORT ?? 8000);

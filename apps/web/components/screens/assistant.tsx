@@ -115,7 +115,7 @@ export function Assistant() {
           <TextField aria-label={t('Your question')} value={question} onChange={setQuestion} className="bare-field min-w-0 flex-1"><Input placeholder={t('Ask your question')} className="h-11 w-full min-w-0 border-0 bg-transparent px-3 text-base shadow-none outline-none" /></TextField>
           {busy ? <Button isIconOnly variant="outline" aria-label={t('Stop the answer')} className="size-11" onPress={() => abort.current?.abort()}><Square size={16} aria-hidden="true" /></Button> : <Button isIconOnly type="submit" aria-label={t('Send the question')} className="size-11" isDisabled={!question.trim()}><ArrowUp size={20} aria-hidden="true" /></Button>}
         </div>
-        <p className="mt-2.5 text-center text-sm text-muted">{demo ? t('In the demo, answers are worked out without an AI model.') : <>{t('Only your question and your statistics are sent to the model. ')}<Link href="/app/reglages/assistant" className="underline underline-offset-4">{t('Choose the model')}</Link></>}</p>
+        <p className="mt-2.5 text-center text-sm text-muted">{demo ? t('In the demo, answers are worked out without an AI model.') : <>{t('Only your question and your statistics are sent to the model. ')}<Link href="/app/settings/assistant" className="underline underline-offset-4">{t('Choose the model')}</Link></>}</p>
       </Form>
     </div>
   );

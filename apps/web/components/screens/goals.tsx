@@ -14,7 +14,7 @@ import { attempt, Empty, Loaded, PageHeader, Panel } from '../ui';
 const METRICS: Record<GoalMetric, string> = words({ human_time: 'My coding time', agent_time: 'Agent time', ai_cost: 'Agent cost' });
 const PERIODS: Record<GoalInput['period'], string> = words({ day: 'Per day', week: 'Per week', month: 'Per month' });
 const DIRECTIONS: Record<GoalInput['direction'], string> = words({ at_least: 'At least', at_most: 'At most' });
-const EVERYTHING = 'tous';
+const EVERYTHING = 'all';
 
 export function Goals() {
   const { source } = useSource();

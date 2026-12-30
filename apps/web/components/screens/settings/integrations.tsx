@@ -22,7 +22,7 @@ const PROVIDERS: { id: IntegrationProvider; name: string; icon: LucideIcon; text
 export function IntegrationSettings() {
   const { source, demo } = useSource();
   const router = useRouter();
-  const connected = useSearchParams().get('connecte');
+  const connected = useSearchParams().get('connected');
   const back = PROVIDERS.find((item) => item.id === connected);
   const state = useData('integrations', (api) => api.list<Integration>('/integrations'));
   const [busy, setBusy] = useState<string | null>(null);
@@ -46,7 +46,7 @@ export function IntegrationSettings() {
             const item = list.find((candidate) => candidate.provider === id);
             return (
               <RowItem key={id} icon={<Icon size={19} aria-hidden="true" />} title={<>{name} {item && <Tag tone={item.status === 'connected' ? 'good' : 'bad'}>{{ connected: t('Connected'), expired: t('Needs reconnecting'), error: t('Not working') }[item.status]}</Tag>}</>} detail={item ? t('{0}, since {1}', item.account, formatDay(item.connected_at, { day: 'numeric', month: 'long', year: 'numeric' })) : text}>
-                {item?.status === 'connected' && (id === 'github' || id === 'gitlab') && <LinkButton href="/app/projets" variant="outline" size="sm">{t('Link a project')}</LinkButton>}
+                {item?.status === 'connected' && (id === 'github' || id === 'gitlab') && <LinkButton href="/app/projects" variant="outline" size="sm">{t('Link a project')}</LinkButton>}
                 {item && item.status !== 'connected' && <Button size="sm" isDisabled={busy !== null} onPress={() => connect(id)}>{t('Reconnect')}</Button>}
                 {item ? <Button variant="ghost" size="sm" onPress={() => ask({ title: t('Disconnect {0}?', name), text: t('Tickwise won’t read anything there any more. The time already measured stays.'), action: t('Disconnect'), done: t('{0} disconnected', name), run: async () => { await source.request('DELETE', `/integrations/${item.id}`); state.reload(); } })}>{t('Disconnect')}</Button>
                   : <Button variant="outline" size="sm" isDisabled={busy !== null} onPress={() => connect(id)}>{t('Connect')}</Button>}

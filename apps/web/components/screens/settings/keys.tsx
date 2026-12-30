@@ -42,7 +42,7 @@ export function KeySettings() {
                   detail={<>{key.last_used_at ? t('Used on {0}', short(key.last_used_at)) : t('Never used')}{key.expires_at && t(', expires on {0}', short(key.expires_at))}<span className="mt-1 block">{key.scopes.length > 12 ? t('All permissions') : key.scopes.map(scopeName).join(' ; ')}</span></>}>
                   <Button variant="outline" size="sm" onPress={() => ask({ title: t('Revoke “{0}”?', key.name), text: t('The tool using this key won’t be able to send or read anything. This can’t be undone.'), action: t('Revoke'), done: t('Key revoked'), run: async () => { await source.request('DELETE', `/api-keys/${key.id}`); state.reload(); } })}>{t('Revoke')}</Button>
                 </RowItem>
-              ))}</Rows> : <Empty title={t('No keys.')} action={<LinkButton href="/appareil" variant="outline">{t('Connect VS Code')}</LinkButton>}>{t('The easy way: connect VS Code from the browser and its key is created for you.')}</Empty>}
+              ))}</Rows> : <Empty title={t('No keys.')} action={<LinkButton href="/device" variant="outline">{t('Connect VS Code')}</LinkButton>}>{t('The easy way: connect VS Code from the browser and its key is created for you.')}</Empty>}
             </Panel>
             <Panel index={1} title={t('Machines')} hint={t('Seen in the last 30 days.')}>
               {machines.length ? <Rows>{machines.map((machine) => (

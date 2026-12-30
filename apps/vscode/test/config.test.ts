@@ -18,7 +18,7 @@ describe('server address', () => {
     expect(['http://192.168.1.4', 'http://localhost:8000', 'https://x.fr'].map(isInsecure)).toEqual([true, false, false]);
   });
   it('only opens web pages', () => {
-    expect(approvalUrl('https://x.fr/appareil', 'ABCD-1234')).toBe('https://x.fr/appareil?code=ABCD-1234');
+    expect(approvalUrl('https://x.fr/device', 'ABCD-1234')).toBe('https://x.fr/device?code=ABCD-1234');
     expect(() => approvalUrl('file:///etc/passwd', 'A')).toThrow();
   });
 });

@@ -27,9 +27,9 @@ function Choices({ close }: { close: () => void }) {
   const projects = useData('palette', (source) => source.projects());
   const entries = [
     ...NAV.map((item) => ({ id: item.href, label: item.label, kind: t('Screen') })),
-    ...SETTINGS.map((item) => ({ id: `/app/reglages/${item.id}`, label: item.label, kind: t('Setting') })),
-    { id: '/appareil', label: t('Connect VS Code'), kind: t('Screen') },
-    ...(projects.data ?? []).map((project) => ({ id: `/app/projets/${project.id}`, label: project.name, kind: t('Project') })),
+    ...SETTINGS.map((item) => ({ id: `/app/settings/${item.id}`, label: item.label, kind: t('Setting') })),
+    { id: '/device', label: t('Connect VS Code'), kind: t('Screen') },
+    ...(projects.data ?? []).map((project) => ({ id: `/app/projects/${project.id}`, label: project.name, kind: t('Project') })),
   ];
   return (
     <Autocomplete filter={contains}>

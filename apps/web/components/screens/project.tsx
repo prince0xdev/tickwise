@@ -22,7 +22,7 @@ export function ProjectDetail({ id }: { id: string }) {
           const { totals } = project;
           return (
             <>
-              <PageHeader back={<p className="mb-3"><Link href="/app/projets" className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-muted hover:text-foreground"><ArrowLeft size={16} aria-hidden="true" />{t('Projects')}</Link></p>} title={<>{project.color && <span aria-hidden="true" className="mr-3 inline-block size-4 rounded-[5px]" style={{ background: project.color }} />}{project.name}</>} action={<div className="flex flex-wrap gap-3"><LinkButton href={`/app/analyse?projet=${project.id}`} variant="outline"><ChartColumn size={16} aria-hidden="true" />{t('Analyse')}</LinkButton><Edit project={project} onDone={state.reload} /></div>}>
+              <PageHeader back={<p className="mb-3"><Link href="/app/projects" className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-muted hover:text-foreground"><ArrowLeft size={16} aria-hidden="true" />{t('Projects')}</Link></p>} title={<>{project.color && <span aria-hidden="true" className="mr-3 inline-block size-4 rounded-[5px]" style={{ background: project.color }} />}{project.name}</>} action={<div className="flex flex-wrap gap-3"><LinkButton href={`/app/analysis?project=${project.id}`} variant="outline"><ChartColumn size={16} aria-hidden="true" />{t('Analyse')}</LinkButton><Edit project={project} onDone={state.reload} /></div>}>
                 {t('Tracked since {0}', formatDay(project.first_seen_at, { day: 'numeric', month: 'long', year: 'numeric' }))}{project.repository && /^https:\/\//.test(project.repository.url) && <>{t(', repository ')}<a href={project.repository.url} target="_blank" rel="noreferrer" className="font-semibold text-foreground underline underline-offset-4">{project.repository.full_name}</a></>}
               </PageHeader>
               <div className="grid gap-5">
@@ -90,7 +90,7 @@ function Tidy({ project, onDone }: { project: Project; onDone: () => void }) {
       <div className="grid items-start gap-x-12 gap-y-7 lg:grid-cols-2">
         <div><p className="font-semibold">{project.archived ? t('This project is archived') : t('Archive')}</p><p className="mb-4 mt-1 text-muted">{t('It leaves the project list. Its time stays in your totals.')}</p><Button variant="outline" onPress={archive}>{project.archived ? t('Make it active again') : t('Archive this project')}</Button></div>
         {others.length > 0 && <div><p className="font-semibold">{t('Merge with another project')}</p><p className="mb-4 mt-1 text-muted">{t('For one project counted under two names.')}</p>
-          <div className="flex items-end gap-3"><Choice label={t('Move everything to')} value={target} options={Object.fromEntries(others.map((item) => [item.id, item.name]))} onChange={setTarget} className="min-w-0 flex-1" /><Button variant="outline" isDisabled={!into} onPress={() => ask({ title: t('Merge into {0}?', into!.name), text: <>{t('All the time from ')}<strong>{project.name}</strong>{t(' moves to ')}<strong>{into!.name}</strong>{t('. This can’t be undone.')}</>, action: t('Merge'), done: t('Projects merged'), run: async () => { await source.request('POST', `/projects/${into!.id}/merge`, { body: { source_project_id: project.id } }); router.push(`/app/projets/${into!.id}`); } })}>{t('Merge')}</Button></div></div>}
+          <div className="flex items-end gap-3"><Choice label={t('Move everything to')} value={target} options={Object.fromEntries(others.map((item) => [item.id, item.name]))} onChange={setTarget} className="min-w-0 flex-1" /><Button variant="outline" isDisabled={!into} onPress={() => ask({ title: t('Merge into {0}?', into!.name), text: <>{t('All the time from ')}<strong>{project.name}</strong>{t(' moves to ')}<strong>{into!.name}</strong>{t('. This can’t be undone.')}</>, action: t('Merge'), done: t('Projects merged'), run: async () => { await source.request('POST', `/projects/${into!.id}/merge`, { body: { source_project_id: project.id } }); router.push(`/app/projects/${into!.id}`); } })}>{t('Merge')}</Button></div></div>}
       </div>
       {dialog}
     </Panel>
@@ -148,7 +148,7 @@ function PickRepository({ projectId, onClose, onDone }: { projectId: string; onC
             <Field label={t('Search')} value={search} onChange={setSearch} autoFocus />
             <RadioGroup aria-label={t('Repository')} value={chosen} onChange={setChosen} className="max-h-72 overflow-y-auto">{shown.map((item) => <Radio key={item.key} value={item.key} className="m-0 py-2"><Radio.Content className="text-base"><Radio.Control><Radio.Indicator /></Radio.Control><span className="[overflow-wrap:anywhere]">{item.full_name}</span></Radio.Content></Radio>)}{!shown.length && <p className="text-muted">{t('No repository has that name.')}</p>}</RadioGroup>
           </div>
-        ) : <Empty title={t('No account connected.')} action={<LinkButton href="/app/reglages/integrations">{t('Open integrations')}</LinkButton>}>{t('Connect GitHub or GitLab first.')}</Empty>}
+        ) : <Empty title={t('No account connected.')} action={<LinkButton href="/app/settings/integrations">{t('Open integrations')}</LinkButton>}>{t('Connect GitHub or GitLab first.')}</Empty>}
       </Loaded>
     </FormDialog>
   );

@@ -15,7 +15,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     shortcuts: [
       { name: translate(language, 'Journal'), url: '/app/journal', icons },
       { name: translate(language, 'AI agents'), url: '/app/agents', icons },
-      { name: translate(language, 'Goals'), url: '/app/objectifs', icons },
+      { name: translate(language, 'Goals'), url: '/app/goals', icons },
     ],
   };
 }

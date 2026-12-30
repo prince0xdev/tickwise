@@ -111,7 +111,7 @@ function Erase() {
           run: () => source.request('DELETE', '/heartbeats', { query: { from, to } }),
         })}>{t('Erase')}</Button>
       </div>
-      <p className="mt-4 text-sm text-muted">{t('To erase everything, ')}<LinkButton href="/app/reglages/compte" variant="ghost" size="sm" className="!inline !h-auto !min-h-0 !p-0 underline underline-offset-4">{t('delete your account')}</LinkButton>.</p>
+      <p className="mt-4 text-sm text-muted">{t('To erase everything, ')}<LinkButton href="/app/settings/account" variant="ghost" size="sm" className="!inline !h-auto !min-h-0 !p-0 underline underline-offset-4">{t('delete your account')}</LinkButton>.</p>
       {dialog}
     </Panel>
   );

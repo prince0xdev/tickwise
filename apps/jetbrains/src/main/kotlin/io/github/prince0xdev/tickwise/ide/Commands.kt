@@ -36,10 +36,10 @@ object Commands {
             "refresh" -> tickwise.refresh()
             "open" -> project?.let { FileEditorManager.getInstance(it).run { openFile(openFiles.firstOrNull { file -> file is FullFile } ?: FullFile(), true) } }
             "site" -> site("/app", project)
-            "goal" -> site("/app/objectifs", project)
+            "goal" -> site("/app/goals", project)
             "journal" -> site("/app/journal", project)
             "assistant" -> site("/app/assistant", project)
-            "project" -> site(tickwise.currentProjectId?.let { "/app/projets/$it" } ?: "/app/projets", project)
+            "project" -> site(tickwise.currentProjectId?.let { "/app/projects/$it" } ?: "/app/projects", project)
             "linkAgent" -> linkAgent(project)
             "log" -> show(project, t("Recent uploads.json")) { tickwise.log() }
             "diagnostic" -> show(project, "Diagnostic.md") {

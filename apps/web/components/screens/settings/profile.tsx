@@ -10,7 +10,7 @@ import { useSource } from '../../providers';
 import { attempt, Empty, LinkButton, Loaded, Panel, Toggle } from '../../ui';
 
 const KINDS: Record<EmbedKind, string> = words({ badge: 'Time badge', languages: 'Languages', activity: 'Activity', projects: 'Projects' });
-const ALL = 'tous';
+const ALL = 'all';
 
 export function ProfileSettingsScreen() {
   const state = useData('profile', async (source) => { const [profile, user] = await Promise.all([source.request<ProfileSettings>('GET', '/me/public-profile'), source.request<User>('GET', '/me')]); return { profile, user }; });

@@ -70,15 +70,15 @@ export function Login({ next, account }: { next: string; account: Account | null
           <TextField type="password" name="password" value={password} onChange={setPassword} isRequired fullWidth autoComplete="current-password"><Label>{t('Password')}</Label><Input /></TextField>
           {error && <p role="alert" className="rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{error}</p>}
           <Button type="submit" variant={account ? 'outline' : 'primary'} size="lg" fullWidth isDisabled={busy}>{busy ? t('Signing in…') : t('Sign in')}</Button>
-          <p className="flex flex-wrap justify-between gap-x-6 gap-y-2"><Link href="/mot-de-passe" className="underline underline-offset-4">{t('Forgot password')}</Link>{registration && <Link href="/inscription" className="font-semibold underline underline-offset-4">{t('Create an account')}</Link>}</p>
+          <p className="flex flex-wrap justify-between gap-x-6 gap-y-2"><Link href="/password" className="underline underline-offset-4">{t('Forgot password')}</Link>{registration && <Link href="/sign-up" className="font-semibold underline underline-offset-4">{t('Create an account')}</Link>}</p>
         </Form>
       )}
     </Split>
   );
 }
 
-/** What the person is connecting. Its extension names itself with `pour` in the address. */
-export type DeviceTool = 'vscode' | 'neovim' | 'navigateur';
+/** What the person is connecting. Its extension names itself with `for` in the address. */
+export type DeviceTool = 'vscode' | 'neovim' | 'browser';
 const DEVICES: Record<DeviceTool, { done: string; after: string; title: string; check: string; label: string; expired: string }> = words({
   vscode: {
     done: 'VS Code is connected', after: 'You can close this page and go back to your code.', title: 'Connect VS Code',
@@ -90,7 +90,7 @@ const DEVICES: Record<DeviceTool, { done: string; after: string; title: string; 
     check: 'In Neovim, run “:Tickwise connect”. Check that the code shown there is the same as here.', label: 'Code shown in Neovim',
     expired: 'This code is unknown or has expired. Start again from Neovim.',
   },
-  navigateur: {
+  browser: {
     done: 'Your browser is connected', after: 'You can close this page. The extension measures the sites you chose.', title: 'Connect this browser',
     check: 'Click the Tickwise icon in your browser. Check that the code shown is the same here.', label: 'Code shown by the extension',
     expired: 'This code is unknown or has expired. Start again from the extension.',
@@ -98,7 +98,7 @@ const DEVICES: Record<DeviceTool, { done: string; after: string; title: string; 
 });
 
 export function Device({ code: initial, tool }: { code: string; tool: DeviceTool }) {
-  const device = DEVICES[tool], browser = tool === 'navigateur';
+  const device = DEVICES[tool], browser = tool === 'browser';
   const { source, demo } = useSource();
   const [code, setCode] = useState(initial);
   const [error, setError] = useState('');
@@ -111,7 +111,7 @@ export function Device({ code: initial, tool }: { code: string; tool: DeviceTool
       await source.approveDevice(code.trim().toUpperCase(), approve);
       setResult(approve ? 'approved' : 'denied');
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 401) return window.location.assign(`/connexion?retour=${encodeURIComponent(`/appareil?code=${encodeURIComponent(code.trim())}${tool === 'vscode' ? '' : `&pour=${tool}`}`)}`);
+      if (cause instanceof ApiError && cause.status === 401) return window.location.assign(`/sign-in?next=${encodeURIComponent(`/device?code=${encodeURIComponent(code.trim())}${tool === 'vscode' ? '' : `&for=${tool}`}`)}`);
       setError(cause instanceof ApiError && (cause.status === 422 || cause.status === 404) ? device.expired : cause instanceof Error ? cause.message : t('Try again in a moment.'));
     }
     setBusy(false);

@@ -9,7 +9,7 @@ export function demoGuide({ siteUrl, apiUrl, account, key, data }, paint = paint
   const lines = (...rows) => `${rows.join('\n')}\n`;
   return [
     '', paint.line(), '',
-    lines(paint.section('Website'), paint.row('Address', paint.link(`${siteUrl}/connexion`)), paint.row('Email', account.email), paint.row('Password', account.password), paint.note('One button fills this in for you. No other account works here.')),
+    lines(paint.section('Website'), paint.row('Address', paint.link(`${siteUrl}/sign-in`)), paint.row('Email', account.email), paint.row('Password', account.password), paint.note('One button fills this in for you. No other account works here.')),
     guide(paint, 'VS Code', [
       'Keep this terminal open and open a second one',
       command('pnpm demo:vscode'),

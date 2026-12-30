@@ -10,14 +10,14 @@ import { Choice, Field, FormDialog, useConfirm } from '../forms';
 import { useSource } from '../providers';
 import { attempt, Empty, Loaded, PageHeader, Panel, Toggle } from '../ui';
 
-const PUBLIC = 'public', ANY = 'tous';
+const PUBLIC = 'public', ANY = 'all';
 const METRICS = words({ human_time: 'Coding time', agent_time: 'Agent time' } as const);
 
 export function Rankings() {
   const { source, demo } = useSource();
   const router = useRouter();
   const pathname = usePathname();
-  const token = useSearchParams().get('rejoindre');
+  const token = useSearchParams().get('join');
   const [tab, setTab] = useState(PUBLIC);
   const [language, setLanguage] = useState(ANY);
   const [creating, setCreating] = useState(false);

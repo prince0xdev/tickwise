@@ -54,7 +54,7 @@ function Webhooks({ show }: { show: (secret: string) => void }) {
       </Loaded>
       {dialog}
       <FormDialog open={creating} onClose={() => setCreating(false)} title={t('New webhook')} submit={t('Create')} ready={/^https:\/\/.+/.test(url) && events.length > 0} onSubmit={async () => { const result = await source.request<{ signing_secret: string }>('POST', '/webhooks', { body: { url: url.trim(), events, team_id: null } }); state.reload(); show(result.signing_secret); }}>
-        <Field label={t('Address')} type="url" value={url} onChange={setUrl} required autoFocus mono placeholder="https://exemple.org/tickwise" error={url && !/^https:\/\//.test(url) && url.length > 8 ? t('The address must start with https://') : undefined} />
+        <Field label={t('Address')} type="url" value={url} onChange={setUrl} required autoFocus mono placeholder="https://example.org/tickwise" error={url && !/^https:\/\//.test(url) && url.length > 8 ? t('The address must start with https://') : undefined} />
         <CheckboxGroup value={events} onChange={setEvents}><Label className="mb-1">{t('When')}</Label>{WEBHOOK_EVENTS.map((event) => <Checkbox key={event} value={event} className="m-0 py-1.5"><Checkbox.Content><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>{EVENTS[event]}</Checkbox.Content></Checkbox>)}</CheckboxGroup>
       </FormDialog>
     </Panel>
@@ -100,7 +100,7 @@ function Apps({ show }: { show: (secret: string) => void }) {
       {dialog}
       <FormDialog open={creating} onClose={() => setCreating(false)} title={t('New app')} submit={t('Create')} ready={name.trim() !== '' && redirect_uris.length > 0} onSubmit={async () => { const result = await source.request<{ client_secret: string | null }>('POST', '/oauth/apps', { body: { name: name.trim(), redirect_uris, confidential } }); state.reload(); if (result.client_secret) show(result.client_secret); }}>
         <Field label={t('Name')} value={name} onChange={setName} required autoFocus />
-        <Field label={t('Redirect addresses, one per line')} value={urls} onChange={setUrls} lines={3} required mono placeholder="https://exemple.org/retour" />
+        <Field label={t('Redirect addresses, one per line')} value={urls} onChange={setUrls} lines={3} required mono placeholder="https://example.org/callback" />
         <Toggle isSelected={confidential} onChange={setConfidential} hint={t('Turn it off for a mobile app or a web page.')}>{t('It can keep a secret')}</Toggle>
       </FormDialog>
     </Panel>

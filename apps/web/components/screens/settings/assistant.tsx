@@ -61,7 +61,7 @@ function Mcp() {
   return (
     <Panel index={1} title={t('Give your agent your numbers')} hint={t('Tickwise speaks MCP, read only. Your agent can read your time, never write it.')}>
       <ol className="grid gap-6">
-        <li className="grid gap-3"><p><strong>1.</strong>{t(' Create a read-only key.')}</p><LinkButton href="/app/reglages/acces" variant="outline" className="justify-self-start">{t('Create a key')}</LinkButton></li>
+        <li className="grid gap-3"><p><strong>1.</strong>{t(' Create a read-only key.')}</p><LinkButton href="/app/settings/access" variant="outline" className="justify-self-start">{t('Create a key')}</LinkButton></li>
         <li className="grid gap-3"><p><strong>2.</strong>{t(' Add this server to your agent, with your key in place of ')}<code className="mono">{t('YOUR_KEY')}</code>.</p><Snippet label={t('Copy the configuration')} text={JSON.stringify({ mcpServers: { tickwise: { type: 'http', url: address, headers: { Authorization: `Bearer ${t('YOUR_KEY')}` } } } }, null, 2)} /></li>
       </ol>
       <h3 className="mt-7 text-base">{t('What it can ask for')}</h3>

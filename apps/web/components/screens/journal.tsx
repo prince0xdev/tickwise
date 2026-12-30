@@ -23,9 +23,9 @@ export function Journal() {
   const pathname = usePathname();
   const params = useSearchParams();
   const today = useToday();
-  const raw = params.get('jour') ?? '';
+  const raw = params.get('day') ?? '';
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw) && !Number.isNaN(Date.parse(raw)) && raw <= today ? raw : today;
-  const go = (next: string) => router.replace(`${pathname}?jour=${next}`, { scroll: false });
+  const go = (next: string) => router.replace(`${pathname}?day=${next}`, { scroll: false });
   const [adding, setAdding] = useState(false);
   const state = useData(`journal-${day}`, async (api) => {
     const [spans, meetings] = await Promise.all([api.list<TimeSpan>('/stats/durations', { from: day, to: day }), api.list<ExternalDuration>('/external-durations', { from: day, to: day })]);

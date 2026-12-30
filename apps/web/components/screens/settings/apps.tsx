@@ -18,10 +18,10 @@ export function AppSettings() {
         <div className="min-h-12">{state && <InstallSteps state={state} />}</div>
       </Panel>
       <Panel index={1} title={t('In VS Code')} hint={t('Measures your coding and shows your day in the editor.')}>
-        <Actions guide="vscode"><LinkButton href="/appareil">{t('Connect VS Code')}</LinkButton></Actions>
+        <Actions guide="vscode"><LinkButton href="/device">{t('Connect VS Code')}</LinkButton></Actions>
       </Panel>
       <Panel index={2} title={t('In your browser')} hint={t('Measures your work on the sites you choose, and no others.')}>
-        <Actions guide="browser"><LinkButton href="/appareil?pour=navigateur">{t('Connect this browser')}</LinkButton></Actions>
+        <Actions guide="browser"><LinkButton href="/device?for=browser">{t('Connect this browser')}</LinkButton></Actions>
       </Panel>
     </div>
   );

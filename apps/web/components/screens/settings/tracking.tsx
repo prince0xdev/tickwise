@@ -56,7 +56,7 @@ function PrivacySection({ initial }: { initial: Privacy }) {
 }
 
 // Minutes of a sample hour when the editor gave a sign of life.
-const EXAMPLE = [0, 2, 4, 6, 13, 15, 17, 30, 32, 34, 36, 55, 57, 60].map((minute) => ({ time: minute * 60, project: 'exemple' }));
+const EXAMPLE = [0, 2, 4, 6, 13, 15, 17, 30, 32, 34, 36, 55, 57, 60].map((minute) => ({ time: minute * 60, project: 'example' }));
 
 function IdleSection({ initial }: { initial: Settings }) {
   const { source } = useSource();

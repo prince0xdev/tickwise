@@ -341,7 +341,7 @@ class App implements vscode.Disposable {
       command('connect', () => this.#connect()), command('demo', () => this.#connectDemo()), command('disconnect', () => this.#disconnect()),
       command('pause', () => this.#setPaused(true)), command('resume', () => this.#setPaused(false)),
       command('open', () => this.#open()), command('site', () => this.#openSite('/app')), command('assistant', () => this.#openSite('/app/assistant')), command('journal', () => this.#openSite('/app/journal')),
-      command('project', () => { const id = this.#snapshot?.today.current_project?.id; return this.#openSite(id ? `/app/projets/${encodeURIComponent(id)}` : '/app/projets'); }),
+      command('project', () => { const id = this.#snapshot?.today.current_project?.id; return this.#openSite(id ? `/app/projects/${encodeURIComponent(id)}` : '/app/projects'); }),
       command('goal', () => this.#createGoal()), command('refresh', () => this.#cycle(true)),
       command('log', () => this.#showLog()), command('diagnostic', () => this.#diagnose()), command('linkAgent', () => this.#linkAgent()),
       vscode.window.registerWebviewViewProvider('tickwise.widgets', {

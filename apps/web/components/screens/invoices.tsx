@@ -35,7 +35,7 @@ export function Invoices() {
               <ul className="divide-y divide-border">
                 {list.map((invoice) => (
                   <li key={invoice.id} className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_7rem_9rem]">
-                    <div><Link href={`/app/factures/${invoice.id}`} className="text-lg font-bold underline-offset-4 after:absolute after:inset-0 group-hover:underline">{invoice.client_name}</Link><p className="text-sm text-muted">{t('{0}, {1} to {2}', invoice.number ? t('No. {0}', invoice.number) : t('No number'), formatDay(invoice.from, { day: 'numeric', month: 'short' }), formatDay(invoice.to, { day: 'numeric', month: 'short', year: 'numeric' }))}</p></div>
+                    <div><Link href={`/app/invoices/${invoice.id}`} className="text-lg font-bold underline-offset-4 after:absolute after:inset-0 group-hover:underline">{invoice.client_name}</Link><p className="text-sm text-muted">{t('{0}, {1} to {2}', invoice.number ? t('No. {0}', invoice.number) : t('No number'), formatDay(invoice.from, { day: 'numeric', month: 'short' }), formatDay(invoice.to, { day: 'numeric', month: 'short', year: 'numeric' }))}</p></div>
                     <span className="max-sm:order-last"><Tag tone={STATUS[invoice.status].tone}>{STATUS[invoice.status].label}</Tag></span>
                     <strong className="text-right text-lg">{formatMoney(invoice.total, invoice.currency)}</strong>
                   </li>
@@ -73,7 +73,7 @@ function NewInvoice({ onClose }: { onClose: () => void }) {
   };
   const create = async () => {
     const invoice = await source.request<Invoice>('POST', '/invoices', { body: { client_name: client.trim(), client_address: address.trim() || null, currency, from, to, project_ids: chosen, hourly_rate: amount(rate), tax_rate: taxRate, due_at: due || null } });
-    router.push(`/app/factures/${invoice.id}`);
+    router.push(`/app/invoices/${invoice.id}`);
   };
   return (
     <FormDialog open onClose={onClose} title={t('New invoice')} submit={t('Prepare the draft')} size="lg" ready={ready} onSubmit={create}>
@@ -122,7 +122,7 @@ function Paper({ invoice, reload }: { invoice: Invoice; reload: () => void }) {
   });
   return (
     <>
-      <PageHeader back={<p className="mb-3"><Link href="/app/factures" className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-muted hover:text-foreground"><ArrowLeft size={16} aria-hidden="true" />{t('Invoices')}</Link></p>} title={invoice.number ? t('Invoice {0}', invoice.number) : t('Draft')} action={
+      <PageHeader back={<p className="mb-3"><Link href="/app/invoices" className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-muted hover:text-foreground"><ArrowLeft size={16} aria-hidden="true" />{t('Invoices')}</Link></p>} title={invoice.number ? t('Invoice {0}', invoice.number) : t('Draft')} action={
         <div className="flex flex-wrap gap-3">
           {changed ? <Button onPress={async () => { if (await attempt(save, t('Draft saved'))) reload(); }}>{t('Save')}</Button> : <Button variant="outline" onPress={download}><FileDown size={17} aria-hidden="true" />{t('Download the PDF')}</Button>}
           {draft && <Button isDisabled={!valid || changed} onPress={() => ask({ title: t('Issue this invoice?'), text: t('It gets its number and can no longer be changed. You can only mark it paid or cancel it.'), action: t('Issue'), done: t('Invoice issued'), run: async () => { await source.request('POST', `/invoices/${invoice.id}/issue`); reload(); } })}>{t('Issue')}</Button>}
@@ -160,7 +160,7 @@ function Paper({ invoice, reload }: { invoice: Invoice; reload: () => void }) {
       </article>
       <div className="mx-auto mt-6 flex max-w-4xl flex-wrap items-center justify-between gap-4">
         <p className="text-sm text-muted">{t('{0}{1} Check what your country requires on an invoice.', draft ? t('Read the hours again before you issue it.') : t('An issued invoice can no longer be changed.'), demo && t(' Example: this document has no value.'))}</p>
-        {draft && <Button variant="danger-soft" size="sm" onPress={() => ask({ title: t('Delete this draft?'), text: t('Your measured time doesn’t change.'), action: t('Delete'), done: t('Draft deleted'), run: async () => { await source.request('DELETE', `/invoices/${invoice.id}`); router.push('/app/factures'); } })}>{t('Delete the draft')}</Button>}
+        {draft && <Button variant="danger-soft" size="sm" onPress={() => ask({ title: t('Delete this draft?'), text: t('Your measured time doesn’t change.'), action: t('Delete'), done: t('Draft deleted'), run: async () => { await source.request('DELETE', `/invoices/${invoice.id}`); router.push('/app/invoices'); } })}>{t('Delete the draft')}</Button>}
         {invoice.status === 'issued' && <Button variant="danger-soft" size="sm" onPress={() => ask({ title: t('Cancel this invoice?'), text: t('Its number stays used, and it can no longer be paid.'), action: t('Cancel the invoice'), done: t('Invoice cancelled'), run: async () => { await move('void'); reload(); } })}>{t('Cancel the invoice')}</Button>}
       </div>
       {dialog}

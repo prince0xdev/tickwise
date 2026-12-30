@@ -13,7 +13,7 @@ import { useSource } from '../providers';
 import { useTimeZone } from '../shell';
 import { Empty, KeyFigures, LinkButton, Loaded, Mark, MoreLink, PageHeader, Panel, PeriodPicker, TOOL_NAMES, type Figure } from '../ui';
 
-const AGAINST = words({ jour: 'compared with yesterday', semaine: 'compared with the 7 days before', mois: '', dates: 'compared with the period before' } as const);
+const AGAINST = words({ day: 'compared with yesterday', week: 'compared with the 7 days before', month: '', dates: 'compared with the period before' } as const);
 
 export function Home() {
   const { demo } = useSource();
@@ -40,7 +40,7 @@ export function Home() {
           if (!totals.human_seconds && !totals.agent_seconds) {
             return (
               <Panel>
-                <Empty title={projects.length || today.projects.length ? t('Nothing in this period.') : t('Your dashboard is ready.')} action={<LinkButton href="/appareil">{t('Connect VS Code')}</LinkButton>}>
+                <Empty title={projects.length || today.projects.length ? t('Nothing in this period.') : t('Your dashboard is ready.')} action={<LinkButton href="/device">{t('Connect VS Code')}</LinkButton>}>
                   {t('Install the VS Code extension, connect it, then open a file. Your time shows up here in under a minute.')}
                 </Empty>
               </Panel>
@@ -49,12 +49,12 @@ export function Home() {
           const now = demo ? DEMO_NOW : new Date().toISOString();
           const recent = days.slice(-14);
           const against = previous ? AGAINST[shown.key] : undefined;
-          const crowned = compact && shown.key === 'jour';
+          const crowned = compact && shown.key === 'day';
           const figures: Figure[] = [
-            { label: t('Your coding time'), icon: <Timer size={18} aria-hidden="true" />, value: formatDuration(totals.human_seconds), delta: change(totals.human_seconds, previous?.human_seconds), note: against || (shown.key === 'mois' ? t('over 30 days') : t('over these dates')), chart: <Spark tone="human" values={recent.map((day) => day.human_seconds)} /> },
+            { label: t('Your coding time'), icon: <Timer size={18} aria-hidden="true" />, value: formatDuration(totals.human_seconds), delta: change(totals.human_seconds, previous?.human_seconds), note: against || (shown.key === 'month' ? t('over 30 days') : t('over these dates')), chart: <Spark tone="human" values={recent.map((day) => day.human_seconds)} /> },
             { label: t('Agent time'), icon: <Bot size={18} aria-hidden="true" />, value: formatDuration(totals.agent_seconds), delta: change(totals.agent_seconds, previous?.agent_seconds), note: against || t('{0} on the clock', formatDuration(totals.agent_wall_seconds)), chart: <Spark tone="agent" values={recent.map((day) => day.agent_seconds)} /> },
             { label: t('Estimated AI cost'), icon: <Banknote size={18} aria-hidden="true" />, value: formatUsd(totals.ai_cost_usd), delta: change(totals.ai_cost_usd, previous?.ai_cost_usd), note: t('based on tokens, not a bill'), chart: <Spark tone="agent" values={spent.slice(-14).map((item) => item.cost_usd)} /> },
-            shown.key === 'jour'
+            shown.key === 'day'
               ? { label: t('Your 7-day average'), icon: <CalendarCheck2 size={18} aria-hidden="true" />, value: formatDuration(today.average_human_seconds), note: t('{0} {1} today', formatDuration(Math.abs(totals.human_seconds - today.average_human_seconds)), totals.human_seconds >= today.average_human_seconds ? t('more') : t('less')), chart: <Spark tone="human" values={days.slice(-7).map((day) => day.human_seconds)} /> }
               : { label: t('Average per active day'), icon: <CalendarCheck2 size={18} aria-hidden="true" />, value: formatDuration(summary.daily_average_seconds), note: t('{0} active days{1}', summary.active_days, summary.best_day ? t(', best on {0}', formatDay(summary.best_day, long)) : ''), chart: <Spark tone="human" values={timeline.points.map((day) => day.human_seconds)} /> },
           ];
@@ -67,21 +67,21 @@ export function Home() {
 
               <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
                 <Panel index={4} title={t('Activity')} hint={shown.interval === '15m' ? t('Minutes of work per {0}', crowned ? t('hour') : t('quarter hour')) : t('Hours of work per {0}', shown.interval === 'week' ? t('week') : t('day'))} action={<Legend />}>
-                  <ActivityChart points={crowned ? groupByHour(timeline.points, zone) : timeline.points} interval={crowned ? 'hour' : shown.interval} timeZone={zone} now={shown.key === 'jour' ? now : undefined} />
+                  <ActivityChart points={crowned ? groupByHour(timeline.points, zone) : timeline.points} interval={crowned ? 'hour' : shown.interval} timeZone={zone} now={shown.key === 'day' ? now : undefined} />
                 </Panel>
                 {crowned ? null : shown.interval === '15m'
-                  ? <Panel index={5} title={t('Your day over 24 h')}><DayDial points={timeline.points} timeZone={zone} now={now} value={formatDuration(totals.human_seconds)} /><p className="mt-4 text-center text-sm text-muted">{t('{0}Midnight is at the top.', shown.key === 'jour' ? t('The hand points to {0}. ', formatClock(now, zone)) : '')}</p></Panel>
+                  ? <Panel index={5} title={t('Your day over 24 h')}><DayDial points={timeline.points} timeZone={zone} now={now} value={formatDuration(totals.human_seconds)} /><p className="mt-4 text-center text-sm text-muted">{t('{0}Midnight is at the top.', shown.key === 'day' ? t('The hand points to {0}. ', formatClock(now, zone)) : '')}</p></Panel>
                   : <Panel index={5} title={t('last 30 days')}><MonthHeat points={days} /></Panel>}
               </div>
 
               <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
-                <Panel index={6} title={t('Projects')} action={<MoreLink href="/app/projets">{t('All projects')}</MoreLink>}><TimeTable first={t('Project')} rows={projects.slice(0, 5)} href={(id) => `/app/projets/${id}`} /></Panel>
+                <Panel index={6} title={t('Projects')} action={<MoreLink href="/app/projects">{t('All projects')}</MoreLink>}><TimeTable first={t('Project')} rows={projects.slice(0, 5)} href={(id) => `/app/projects/${id}`} /></Panel>
                 <Panel index={7} title={t('Languages')}><Donut rows={languages} unit={t('of coding')} /></Panel>
               </div>
 
               <div className="grid gap-5 lg:grid-cols-2">
-                <Panel index={8} title={t('Goals')} action={<MoreLink href="/app/objectifs">{t('Manage')}</MoreLink>}>
-                  {goals.length ? <div className="divide-y divide-border">{goals.slice(0, 3).map((goal) => <GoalLine key={goal.id} goal={goal} />)}</div> : <Empty title={t('No goals.')} action={<LinkButton href="/app/objectifs" variant="outline">{t('Set your first one')}</LinkButton>}>{t('Aim for coding time, or a cost to stay under.')}</Empty>}
+                <Panel index={8} title={t('Goals')} action={<MoreLink href="/app/goals">{t('Manage')}</MoreLink>}>
+                  {goals.length ? <div className="divide-y divide-border">{goals.slice(0, 3).map((goal) => <GoalLine key={goal.id} goal={goal} />)}</div> : <Empty title={t('No goals.')} action={<LinkButton href="/app/goals" variant="outline">{t('Set your first one')}</LinkButton>}>{t('Aim for coding time, or a cost to stay under.')}</Empty>}
                 </Panel>
                 <Panel index={9} title={t('Agents today')} action={<MoreLink href="/app/agents">{t('Costs and sessions')}</MoreLink>}>
                   {sessions.length ? (

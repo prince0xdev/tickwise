@@ -326,7 +326,7 @@ export class Account {
         return reply(202, this.#job('recompute', 1));
       }],
 
-      /* v0.2 : import, export, tarifs */
+      /* v0.2: import, export, prices */
       ['GET', '/ai/model-prices', () => page(this.#prices())],
       ['POST', '/imports/wakatime', ({ raw }) => { if (raw && host.importFile) host.importFile(raw); return reply(202, this.#job('import', 2.5)); }],
       ['GET', '/exports', () => page(this.#exports.map((entry) => this.#exportState(entry)))],
@@ -340,7 +340,7 @@ export class Account {
       ['GET', '/jobs/:id', ({ id }) => this.#advance(id)],
       ['POST', '/jobs/:id/cancel', ({ id }) => { const job = this.#advance(id); if (job.status === 'running' || job.status === 'queued') Object.assign(job, { status: 'cancelled', finished_at: this.#iso() }); return job; }],
 
-      /* v0.3 : assistant */
+      /* v0.3: assistant */
       ['GET', '/assistant/provider', () => need(this.provider)],
       ['PUT', '/assistant/provider', ({ body }) => {
         const provider = text(body.provider), base = text(body.base_url), key = text(body.api_key);
@@ -375,7 +375,7 @@ export class Account {
         if (!['github', 'gitlab', 'slack', 'google_calendar', 'microsoft_calendar'].includes(provider)) throw missing();
         // The real server returns the provider's address. Here, we come back at once, connected.
         this.integrations = [...this.integrations.filter((item) => item.provider !== provider), { id: crypto.randomUUID(), provider, account: provider === 'slack' ? 'studio.slack.com' : provider.endsWith('calendar') ? this.user.email : 'studio', status: 'connected', scopes: ['read'], settings: {}, connected_at: this.#iso() }];
-        return { authorize_url: `${host.siteUrl}/app/reglages/integrations?connecte=${provider}` };
+        return { authorize_url: `${host.siteUrl}/app/settings/integrations?connected=${provider}` };
       }],
       ['PATCH', '/integrations/:id', ({ id, body }) => { const item = need(this.integrations.find((candidate) => candidate.id === id)); Object.assign(item.settings, body.settings); return item; }],
       ['DELETE', '/integrations/:id', ({ id }) => { const before = this.integrations.length; this.integrations = this.integrations.filter((item) => item.id !== id); if (before === this.integrations.length) throw missing(); }],
@@ -429,7 +429,7 @@ export class Account {
         const days = { daily: 1, weekly: 7, monthly: 30 }[text(body.frequency) as ReportFrequency];
         if (!days) throw invalid(t('Unknown frequency.'));
         const period = this.#days(days);
-        return buildReport(body.frequency as ReportFrequency, host.summary(period), this.fold(host.breakdown(period, 'project').items), `${host.siteUrl}/desabonnement?jeton=exemple`);
+        return buildReport(body.frequency as ReportFrequency, host.summary(period), this.fold(host.breakdown(period, 'project').items), `${host.siteUrl}/unsubscribe?token=example`);
       }],
       ['POST', '/reports/unsubscribe', ({ body }) => { if (!text(body.token)) throw invalid(t('This link is incomplete.')); Object.assign(this.reports, { daily: false, weekly: false, monthly: false }); }],
       ['GET', '/me/public-profile', () => this.profile],
@@ -447,7 +447,7 @@ export class Account {
       ['DELETE', '/embeds/:id', ({ id }) => { const before = this.embeds.length; this.embeds = this.embeds.filter((embed) => embed.id !== id); if (before === this.embeds.length) throw missing(); }],
       ['GET', '/public/embeds/:id.svg', ({ id, query }) => new Reply({ status: 200, raw: { type: 'image/svg+xml', body: this.embedImage(id, query.get('theme') === 'dark' ? 'dark' : 'light') } })],
 
-      /* v0.3 : classements */
+      /* v0.3: leaderboards */
       ['GET', '/leaderboards/public', ({ query }) => page(this.#ranking(this.#filled ? ['lune-rousse', 'marteau', 'kofi_dev', 'petit-octet', 'sarcelle', 'brindille', 'zinc'] : [], 'human_time', query.get('language'), this.participating))],
       ['GET', '/leaderboards/public/participation', () => ({ enabled: this.participating })],
       ['PUT', '/leaderboards/public/participation', ({ body }) => ({ enabled: (this.participating = body.enabled === true) })],
@@ -518,7 +518,7 @@ export class Account {
       ['PUT', '/teams/:id/dashboards/:sub', ({ id, sub, body }) => { const board = need(this.#team(id, ['owner', 'admin']).dashboards.find((item) => item.id === sub)); return Object.assign(board, this.#dashboard(body), { id: board.id, created_at: board.created_at }); }],
       ['DELETE', '/teams/:id/dashboards/:sub', ({ id, sub }) => { const state = this.#team(id, ['owner', 'admin']); need(state.dashboards.find((item) => item.id === sub)); state.dashboards = state.dashboards.filter((item) => item.id !== sub); }],
 
-      /* v1.0 : factures */
+      /* v1.0: invoices */
       ['GET', '/invoices', ({ query }) => { const status = query.get('status'); return page(this.invoices.filter((invoice) => !status || invoice.status === status)); }],
       ['POST', '/invoices', ({ body }) => {
         const period = this.#period(new URLSearchParams({ from: text(body.from), to: text(body.to) })), tax = Number(body.tax_rate ?? 0);
@@ -638,7 +638,7 @@ export class Account {
     this.reports = { daily: false, weekly: true, monthly: false, hour: 8 };
     this.embeds = [];
     this.boards = [{ id: uid(14, 1), name: t('Code buddies'), owner_id: this.user.id, metric: 'human_time', members: 5, created_at: this.#at(60, '20:00') }];
-    this.webhooks = [{ hook: { id: uid(15, 1), url: 'https://exemple.test/tickwise', events: ['goal.met', 'export.ready'], team_id: null, enabled: true, created_at: this.#at(20, '10:00') }, deliveries: [
+    this.webhooks = [{ hook: { id: uid(15, 1), url: 'https://example.test/tickwise', events: ['goal.met', 'export.ready'], team_id: null, enabled: true, created_at: this.#at(20, '10:00') }, deliveries: [
       { id: uid(16, 1), event: 'goal.met', status: 'delivered', response_code: 200, attempts: 1, created_at: this.#at(1, '18:04') }, { id: uid(16, 2), event: 'export.ready', status: 'failed', response_code: 500, attempts: 3, created_at: this.#at(3, '09:31') }] }];
     this.grants = [{ id: uid(17, 1), app_name: t('Menu bar'), scopes: ['stats:read'], created_at: this.#at(12, '11:00'), last_used_at: this.#at(0, '09:00') }];
     const project = this.#host.projects().find((item) => item.hourly_rate) ?? this.#host.projects()[0];

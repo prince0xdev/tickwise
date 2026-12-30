@@ -7,18 +7,18 @@ import { useData } from '@/lib/use-data';
 import { TimeTable } from '../charts';
 import { Empty, LinkButton, Loaded, PageHeader, Panel } from '../ui';
 
-const SORTS = words({ temps: 'My time', agents: 'Agent time', recent: 'Last activity', nom: 'Name' } as const);
+const SORTS = words({ time: 'My time', agents: 'Agent time', recent: 'Last activity', name: 'Name' } as const);
 type Sort = keyof typeof SORTS;
 
 export function Projects() {
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<Sort>('temps');
+  const [sort, setSort] = useState<Sort>('time');
   const [archived, setArchived] = useState(false);
   const state = useData(`projects-${archived}`, (source) => source.projects(archived));
   const rows = useMemo(() => {
     const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     const order = {
-      temps: (project: Item) => -project.totals.human_seconds, agents: (project: Item) => -project.totals.agent_seconds, recent: (project: Item) => -Date.parse(project.last_seen_at), nom: () => 0,
+      time: (project: Item) => -project.totals.human_seconds, agents: (project: Item) => -project.totals.agent_seconds, recent: (project: Item) => -Date.parse(project.last_seen_at), name: () => 0,
     }[sort];
     return (state.data ?? []).filter((project) => plain(project.name).includes(plain(search.trim())))
       .sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name, localeTag()))
@@ -42,11 +42,11 @@ export function Projects() {
         </div>}>{t('Time over the last 30 days')}</PageHeader>
       <Loaded state={state}>
         {(projects) => (
-          <Panel title={archived ? t('Archived projects') : t('Active projects')} action={<ToggleButtonGroup aria-label={t('Projects to show')} size="sm" selectionMode="single" disallowEmptySelection selectedKeys={[archived ? 'archives' : 'cours']} onSelectionChange={(keys) => setArchived([...keys][0] === 'archives')}><ToggleButton id="cours">{t('Active')}</ToggleButton><ToggleButton id="archives">{t('Archived')}</ToggleButton></ToggleButtonGroup>}>
+          <Panel title={archived ? t('Archived projects') : t('Active projects')} action={<ToggleButtonGroup aria-label={t('Projects to show')} size="sm" selectionMode="single" disallowEmptySelection selectedKeys={[archived ? 'archived' : 'active']} onSelectionChange={(keys) => setArchived([...keys][0] === 'archived')}><ToggleButton id="active">{t('Active')}</ToggleButton><ToggleButton id="archived">{t('Archived')}</ToggleButton></ToggleButtonGroup>}>
             {projects.length === 0
-              ? archived ? <p className="py-6 text-center text-muted">{t('No archived projects. You can archive one from its page.')}</p> : <Empty title={t('No projects yet.')} action={<LinkButton href="/appareil">{t('Connect VS Code')}</LinkButton>}>{t('A project is created on its own when you open a folder in VS Code.')}</Empty>
+              ? archived ? <p className="py-6 text-center text-muted">{t('No archived projects. You can archive one from its page.')}</p> : <Empty title={t('No projects yet.')} action={<LinkButton href="/device">{t('Connect VS Code')}</LinkButton>}>{t('A project is created on its own when you open a folder in VS Code.')}</Empty>
               : rows.length === 0 ? <p role="status" className="py-6 text-center">{t('No project contains “{0}”.', search)}</p>
-              : <TimeTable first={t('Project')} note={t('Last activity')} rows={rows} href={(id) => `/app/projets/${id}`} />}
+              : <TimeTable first={t('Project')} note={t('Last activity')} rows={rows} href={(id) => `/app/projects/${id}`} />}
           </Panel>
         )}
       </Loaded>
