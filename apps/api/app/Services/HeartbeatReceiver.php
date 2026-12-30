@@ -53,7 +53,7 @@ class HeartbeatReceiver
         }
 
         if ($beats !== []) {
-            $new = DB::transaction(fn () => $this->save($user, $beats), 3);
+            $new = $this->save($user, $beats);
             foreach ($results as $index => $result) {
                 if ($result['status'] === 'accepted' && ! isset($new[Str::lower($result['id'])])) {
                     $results[$index]['status'] = 'duplicate';
@@ -130,8 +130,25 @@ class HeartbeatReceiver
         if ($new === []) {
             return [];
         }
-        $projects = $this->projects($user, $new);
-        $machines = $this->machines($user, $new);
+        // The names are made first, each on its own: two batches sent together would wait for each other, or not see what the other made.
+        $projectTimes = $this->timesBy('project', $new);
+        $projects = [];
+        foreach ($projectTimes as $name => $times) {
+            $projects[$name] = $this->projectNamed($user, (string) $name, $times);
+        }
+        $machines = $this->machinesNamed($user, $this->timesBy('machine', $new));
+        DB::transaction(fn () => $this->insert($user, $new, $this->touchProjects($user, $projects, $projectTimes), $this->touchMachines($machines, $new)), 3);
+
+        return $new;
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $new
+     * @param  array<string, string>  $projects
+     * @param  array<string, string>  $machines
+     */
+    private function insert(User $user, array $new, array $projects, array $machines): void
+    {
         $now = now();
         $rows = array_map(function (array $beat) use ($user, $projects, $machines, $now): array {
             $row = [
@@ -148,31 +165,25 @@ class HeartbeatReceiver
         foreach (array_chunk($rows, 500) as $chunk) {
             DB::table('heartbeats')->insertOrIgnore($chunk);
         }
-
-        return $new;
     }
 
     /**
-     * The project of each name, made if it's the first time.
+     * Moves the dates of the projects, and follows a merge that ran meanwhile.
      *
-     * @param  array<string, array<string, mixed>>  $beats
+     * @param  array<string, string>  $found  Identifiers by name
+     * @param  array<string, array{Carbon, Carbon}>  $times
      * @return array<string, string> Identifiers by name
      */
-    private function projects(User $user, array $beats): array
+    private function touchProjects(User $user, array $found, array $times): array
     {
-        $times = $this->timesBy('project', $beats);
-        $found = [];
-        foreach (array_keys($times) as $name) {
-            $name = (string) $name;
-            $found[$name] = $this->projectNamed($user, $name, $times[$name]);
-        }
-        // Locked in the same order everywhere. A merge that ran meanwhile has moved the name.
-        $locked = Project::query()->whereKey(array_unique(array_values($found)))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+        // The calculation of time refers to these projects. On PostgreSQL, this lock lets it do so.
+        $lock = DB::connection()->getDriverName() === 'pgsql' ? 'for no key update' : true;
+        // Locked in the same order everywhere.
+        $locked = Project::query()->whereKey(array_unique(array_values($found)))->orderBy('id')->lock($lock)->get()->keyBy('id');
         foreach ($found as $name => $id) {
-            $name = (string) $name;
             if (! $locked->has($id)) {
-                $found[$name] = $this->projectNamed($user, $name, $times[$name]);
-                $locked[$found[$name]] = Project::query()->lockForUpdate()->findOrFail($found[$name]);
+                $found[$name] = $this->projectNamed($user, (string) $name, $times[$name]);
+                $locked[$found[$name]] ??= Project::query()->lock($lock)->findOrFail($found[$name]);
             }
             $project = $locked[$found[$name]];
             $project->first_seen_at = $project->first_seen_at->min($times[$name][0]);
@@ -203,33 +214,44 @@ class HeartbeatReceiver
     }
 
     /**
-     * @param  array<string, array<string, mixed>>  $beats
+     * @param  array<string, array{Carbon, Carbon}>  $times
      * @return array<string, string> Identifiers by name
      */
-    private function machines(User $user, array $beats): array
+    private function machinesNamed(User $user, array $times): array
     {
         $found = [];
-        $times = $this->timesBy('machine', $beats);
-        ksort($times);
         foreach ($times as $name => [, $last]) {
-            $name = (string) $name;
             Machine::query()->insertOrIgnore([
-                'id' => (string) Str::uuid7(), 'user_id' => $user->id, 'reported_name' => $name, 'name' => $name,
+                'id' => (string) Str::uuid7(), 'user_id' => $user->id, 'reported_name' => (string) $name, 'name' => (string) $name,
                 'last_seen_at' => $last, 'created_at' => now(), 'updated_at' => now(),
             ]);
-            $machine = $user->machines()->where('reported_name', $name)->sole();
-            $latest = collect($beats)->filter(fn (array $beat) => $beat['machine'] === $name && $beat['editor'] !== null)->sortBy(fn (array $beat) => (float) $beat['time'])->last();
-            if ($last->gte($machine->last_seen_at)) {
-                $machine->fill(['last_seen_at' => $last, 'editor' => $latest['editor'] ?? $machine->editor])->save();
-            }
-            $found[$name] = $machine->id;
+            $found[$name] = $user->machines()->where('reported_name', (string) $name)->sole()->id;
         }
 
         return $found;
     }
 
     /**
-     * When each name was first and last seen.
+     * @param  array<string, string>  $found  Identifiers by name
+     * @param  array<string, array<string, mixed>>  $beats
+     * @return array<string, string> Identifiers by name
+     */
+    private function touchMachines(array $found, array $beats): array
+    {
+        $names = array_flip($found);
+        foreach (Machine::query()->whereKey(array_values($found))->orderBy('id')->lockForUpdate()->get() as $machine) {
+            $own = collect($beats)->where('machine', (string) $names[$machine->id])->sortBy(fn (array $beat) => (float) $beat['time']);
+            $last = Carbon::createFromTimestamp((int) $own->last()['time']);
+            if ($last->gte($machine->last_seen_at)) {
+                $machine->fill(['last_seen_at' => $last, 'editor' => $own->whereNotNull('editor')->last()['editor'] ?? $machine->editor])->save();
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * When each name was first and last seen, in the order of the names.
      *
      * @param  array<string, array<string, mixed>>  $beats
      * @return array<string, array{Carbon, Carbon}>
@@ -242,6 +264,8 @@ class HeartbeatReceiver
                 $times[$beat[$field]][] = (int) $beat['time'];
             }
         }
+
+        ksort($times, SORT_STRING);
 
         return array_map(fn (array $list) => [Carbon::createFromTimestamp(min($list)), Carbon::createFromTimestamp(max($list))], $times);
     }

@@ -16,7 +16,7 @@ Answer in French, with short sentences. The user writes fast, with typos: unders
 
 - `pnpm install`
 - `pnpm -r test` and `pnpm -r typecheck`
-- `pnpm demo`: site and test server together. `pnpm dev:api`: test server alone. `pnpm package:vscode`: extension package. `pnpm demo:browser`: browser extension. `pnpm demo:jetbrains`: JetBrains plugin. `pnpm demo:neovim`: Neovim plugin. `docker compose up --build`: site and test server in Docker.
+- `pnpm demo`: site and test server together. `pnpm dev:api`: test server alone. `pnpm package:vscode`: extension package. `pnpm demo:browser`: browser extension. `pnpm demo:jetbrains`: JetBrains plugin. `pnpm demo:neovim`: Neovim plugin. `docker compose up --build`: site, API, worker, Postgres and Redis in Docker. `docker compose -f compose.demo.yaml up --build`: site and test server. `pnpm load:server`: load test of a server.
 - `pnpm dev`: the site, with sample data if `TICKWISE_API_URL` is empty
 
 ## Architecture

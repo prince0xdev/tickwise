@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await connection();
   const language = await requestLocale();
   return (
-    <html lang={language} data-theme="light" className={`light ${schibsted.variable} ${commit.variable}`}>
+    <html data-scroll-behavior="smooth" lang={language} data-theme="light" className={`light ${schibsted.variable} ${commit.variable}`}>
       <body>
         <Providers language={language} demo={isDemo()} serverDay={new Intl.DateTimeFormat('en-CA').format(new Date())}>{children}</Providers>
       </body>

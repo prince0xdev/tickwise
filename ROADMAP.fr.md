@@ -73,7 +73,7 @@ Pour une ligne 🟡, le travail restant est côté serveur : ne refais pas l'éc
 
 ## La prochaine étape : l'API v0.1, lot par lot
 
-Un lot, c'est une PR, ou quelques petites. Prends-les dans l'ordre, sauf si la colonne « Dépend de » permet autre chose. Les tables, les modèles et les routes de toutes les versions existent déjà dans `apps/api`. Un lot remplace les réponses 501 de ses routes. **`API-1` à `API-9` sont écrits ; il reste `API-10`.**
+Un lot, c'est une PR, ou quelques petites. Prends-les dans l'ordre, sauf si la colonne « Dépend de » permet autre chose. Les tables, les modèles et les routes de toutes les versions existent déjà dans `apps/api`. Un lot remplace les réponses 501 de ses routes. **Les dix sont écrits.**
 
 | Lot | Contenu | Routes | Dépend de |
 | --- | --- | --- | --- |
@@ -138,7 +138,7 @@ Les questions déjà tranchées pour le serveur sont dans [docs/status.fr.md](do
 | `F6` Répartitions | Projets, langages, éditeurs, machines, branches, fichiers, catégories | `API-6` | 🟡 Serveur écrit, à essayer avec tous les écrans |
 | `F7` Page projet | Temps, branches et fichiers les plus travaillés | `API-7` | 🟡 Serveur écrit, à essayer avec tous les écrans |
 | `F8` Confidentialité | Fichiers, dossiers, branches et projets masquables avant l'envoi | `API-3` | 🟡 Serveur écrit, à essayer avec l'extension |
-| `F9` Auto-hébergement | `docker compose up` donne une instance utilisable | `API-10` | 🟠 Lance le site et le serveur de test, qui ne garde rien |
+| `F9` Auto-hébergement | `docker compose up` donne une instance utilisable | `API-10` | 🟢 v0.1 seulement |
 | `F10` Clients WakaTime : envoi | Les clients existants envoient leur temps et lisent le total du jour en changeant l'URL de l'API et la clé | `API-9` | 🟡 Essayé avec wakatime-cli 1.139 sur le serveur de test. Vrai serveur écrit, à essayer avec lui |
 | `F11` Documentation | L'installation, l'hébergement, l'API, la vie privée et l'ajout d'un agent sont expliqués dans les deux langues | Rien | 🟢 |
 | `F12` Français et anglais | Le site et l'extension existent dans les deux langues | Rien | 🟢 |

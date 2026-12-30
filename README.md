@@ -65,10 +65,11 @@ For the browser extension, run `pnpm demo:browser` and follow the steps it shows
 With Docker, nothing else to install:
 
 ```bash
-docker compose up --build
+docker compose -f compose.demo.yaml up --build   # to try it: sample data, forgotten when it stops
+docker compose up --build                        # to use it: your account, your data, kept in Docker volumes
 ```
 
-Then open <http://localhost:3000> and sign in with the account shown there. The test server forgets everything when it stops: it is for trying Tickwise, not for real data. To run the website alone against your own API, build the image with `docker build -t tickwise-web .` and set `TICKWISE_API_URL`.
+Then open <http://localhost:3000>. The second one has the features of v0.1 so far: see [Host it yourself](apps/web/content/docs/en/self-hosting.md). To run the website alone against your own API, build the image with `docker build -t tickwise-web .` and set `TICKWISE_API_URL`.
 
 On a phone or a computer, Tickwise also installs as an app: Settings, then Apps.
 
@@ -81,7 +82,7 @@ On a phone or a computer, Tickwise also installs as an app: Settings, then Apps.
 | `apps/browser` | Browser extension, HeroUI | Done for Chrome and its cousins, Firefox not tried yet |
 | `apps/jetbrains` | Plugin for IntelliJ IDEA, PhpStorm, WebStorm, PyCharm… | Done, tested against the test server |
 | `apps/neovim` | Neovim plugin, Lua and Node.js | Done, tested against the test server |
-| `apps/api` | Laravel API | Not written yet |
+| `apps/api` | Laravel API | v0.1 written, the rest to come |
 | `packages/core` | Time calculation, masking, API client | Tested |
 | `packages/contract` | OpenAPI 3.1 contract | Reference for every part |
 | `tools` | Test server that follows the contract | Tested |

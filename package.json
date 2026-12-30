@@ -21,6 +21,7 @@
     "demo:neovim": "node tools/build-neovim.mjs --guide",
     "build:neovim": "node tools/build-neovim.mjs",
     "check:server": "node tools/check-server.mjs",
+    "load:server": "node tools/load-server.mjs",
     "docs:api": "node tools/docs-api.mjs",
     "build": "pnpm -r build",
     "test": "pnpm -r test && node --test tools/*.test.mjs",

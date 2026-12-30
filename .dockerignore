@@ -13,3 +13,9 @@ docs
 **/e2e
 **/playwright-report
 **/test-results
+**/*.log
+**/*.sqlite*
+apps/api/vendor
+apps/api/bootstrap/cache/*.php
+apps/api/storage/framework/views/*.php
+apps/api/tests
