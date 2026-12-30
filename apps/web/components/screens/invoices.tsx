@@ -9,7 +9,7 @@ import { localeTag, addDays, formatDay, formatMoney, type Invoice, invoiceLine, 
 import { useData } from '@/lib/use-data';
 import { DateInput } from '../dates';
 import { Choice, Field, FormDialog, Tag, useConfirm } from '../forms';
-import { useSource } from '../providers';
+import { useSource, useToday } from '../providers';
 import { attempt, Empty, Loaded, PageHeader, Panel } from '../ui';
 
 const STATUS: Record<Invoice['status'], { label: string; tone: 'plain' | 'good' | 'bad' | 'agent' }> = words({ draft: { label: 'Brouillon', tone: 'plain' }, issued: { label: 'À payer', tone: 'agent' }, paid: { label: 'Payée', tone: 'good' }, void: { label: 'Annulée', tone: 'bad' } });
@@ -53,7 +53,7 @@ export function Invoices() {
 function NewInvoice({ onClose }: { onClose: () => void }) {
   const { source } = useSource();
   const router = useRouter();
-  const today = source.currentDate();
+  const today = useToday();
   const projects = useData('invoice-projects', (api) => api.projects());
   const [client, setClient] = useState('');
   const [address, setAddress] = useState('');
