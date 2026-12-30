@@ -14,3 +14,4 @@ export * from './share.ts';
 export * from './account.ts';
 export * from './codex.ts';
 export * from './copilot.ts';
+export * from './wakatime.ts';

@@ -12,6 +12,23 @@ Tickwise peut reprendre ton historique, et travailler avec tes dépôts, ton cal
 
 Le fichier est lu sur ton ordinateur avant l'envoi. L'importer deux fois ne compte jamais rien en double.
 
+## Utiliser un outil fait pour WakaTime
+
+Les éditeurs sans extension Tickwise, comme Vim, Emacs, Sublime Text ou Xcode, peuvent envoyer avec leur plugin WakaTime.
+
+1. Ouvre Réglages, « Clés et machines », puis « Nouvelle clé », et choisis « Un outil fait pour WakaTime ».
+2. Copie le texte affiché dans le fichier `.wakatime.cfg` de ton dossier personnel, à la place des mêmes lignes.
+3. Relance ton éditeur.
+
+> Ces outils ne lisent pas les règles de masquage de Tickwise. Le texte à copier contient les choix faits ici : si tu les changes plus tard, change aussi ce fichier. Il leur demande aussi de ne pas envoyer le chemin complet de tes dossiers.
+
+Ton temps va alors dans Tickwise à la place de WakaTime. Pour garder les deux, laisse ton adresse et ta clé dans `[settings]`, ajoutes-y `hide_project_folder = true` pour ne pas envoyer le chemin complet de tes dossiers, puis ajoute ceci avec ton adresse et ta clé Tickwise :
+
+```ini
+[api_urls]
+.* = https://tickwise.example.com/api/wakatime/v1|YOUR_KEY
+```
+
 ## Emporter tes données
 
 Le même écran prépare un export en CSV ou en JSON : le total de chaque jour, ou chaque signal d'activité. Tu peux aussi y effacer une période.

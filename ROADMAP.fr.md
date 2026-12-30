@@ -13,6 +13,7 @@ On passe à la version suivante quand son critère est rempli, pas à une date. 
 - Le site : tous les écrans prévus jusqu'à la v1.0.
 - Les extensions pour VS Code, les IDE JetBrains, Neovim et les navigateurs.
 - Relier Claude Code, Codex et Copilot CLI.
+- Envoyer depuis les plugins faits pour WakaTime, dans d'autres éditeurs.
 - Cette documentation, en anglais et en français.
 
 **En cours**
@@ -36,7 +37,7 @@ Une fonction qui a besoin de l'API ne compte jamais comme faite avant le vrai se
 | 🟠 Partiel | Il manque aussi une partie du côté client, précisée à côté |
 | ⚪ À faire | Pas commencé |
 
-**Prochaine étape : l'API v0.1, soit 45 routes du [contrat](packages/contract/openapi.yaml).** Elle débloque tout le reste.
+**Prochaine étape : l'API v0.1, soit 46 routes du [contrat](packages/contract/openapi.yaml).** Elle débloque tout le reste.
 
 ## v0.1 : le socle
 
@@ -51,7 +52,7 @@ Une fonction qui a besoin de l'API ne compte jamais comme faite avant le vrai se
 | Page projet | Temps, branches et fichiers les plus travaillés | 🟡 |
 | Confidentialité | Fichiers, dossiers, branches et projets masquables avant l'envoi | 🟡 |
 | Auto-hébergement | `docker compose up` donne une instance utilisable | 🟠 Lance le site et le serveur de test, qui ne garde rien |
-| Clients WakaTime : envoi | Les clients existants envoient leur temps et lisent le total du jour en changeant l'URL de l'API | ⚪ Contrat écrit |
+| Clients WakaTime : envoi | Les clients existants envoient leur temps et lisent le total du jour en changeant l'URL de l'API et la clé | 🟡 Essayé avec wakatime-cli 1.139 |
 | Documentation | L'installation, l'hébergement, l'API, la vie privée et l'ajout d'un agent sont expliqués dans les deux langues | 🟢 |
 | Français et anglais | Le site et l'extension existent dans les deux langues | 🟢 |
 
@@ -70,7 +71,7 @@ C'est la version qui distingue Tickwise. Elle passe donc avant les équipes.
 | Objectifs illimités | On vise un temps par projet ou langage, par jour ou semaine | 🟡 |
 | Import WakaTime | Un export WakaTime est repris sans doublon | 🟡 |
 | Export JSON et CSV | On récupère toutes ses données | 🟡 |
-| Clients WakaTime : statistiques | Les clients existants lisent les résumés, les statistiques et les projets | ⚪ Contrat écrit |
+| Clients WakaTime : statistiques | Les clients existants lisent les résumés, les statistiques et les projets | 🟡 |
 
 **Pour passer à la suite :** 10 testeurs externes, et coûts IA vérifiés.
 

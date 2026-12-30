@@ -27,7 +27,7 @@ describe('the addresses of the site', () => {
   it('name their parameters in English', () => {
     const names = filesIn('apps/web/components').concat(filesIn('apps/web/lib'), filesIn('packages/core/src'), filesIn('tools')).flatMap((file) => [...readFileSync(join(ROOT, file), 'utf8').matchAll(/(?<=[a-z}\]])\?([a-z]+)=/g)].map((match) => match[1]!));
     expect(names.length).toBeGreaterThan(8);
-    expect([...new Set(names)].sort()).toEqual(['code', 'connected', 'day', 'error', 'for', 'next', 'project', 'request', 'state', 'team', 'theme', 'token', 'view']);
+    expect([...new Set(names)].sort()).toEqual(['code', 'connected', 'day', 'error', 'for', 'next', 'project', 'request', 'start', 'state', 'team', 'theme', 'token', 'view']);
   });
   it('gives each dynamic page the parameter of its folder', () => {
     for (const file of filesIn('apps/web/app').filter((name) => /\[\w+\]\/page\.tsx$/.test(name))) expect(readFileSync(join(ROOT, file), 'utf8'), file).toMatch(new RegExp(`params: Promise<\\{ ${/\[(\w+)\]\/page/.exec(file)![1]}`));

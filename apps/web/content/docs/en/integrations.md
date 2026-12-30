@@ -12,6 +12,23 @@ Tickwise can bring in your history, and work with your repositories, your calend
 
 The file is read on your computer before it is sent. Importing it twice never counts anything twice.
 
+## Use a tool made for WakaTime
+
+Editors without a Tickwise extension, such as Vim, Emacs, Sublime Text or Xcode, can send with their WakaTime plugin.
+
+1. Open Settings, "Keys and machines", then "New key", and choose "A tool made for WakaTime".
+2. Copy the text shown into the `.wakatime.cfg` file of your home folder, in place of the same lines.
+3. Restart your editor.
+
+> These tools don't read Tickwise's masking rules. The text you copy holds the choices you made here: if you change them later, change that file too. It also asks them not to send the full path of your folders.
+
+Your time then goes to Tickwise instead of WakaTime. To keep both, leave your own address and key in `[settings]`, add `hide_project_folder = true` there so the full path of your folders isn't sent, then add this with your Tickwise address and key:
+
+```ini
+[api_urls]
+.* = https://tickwise.example.com/api/wakatime/v1|YOUR_KEY
+```
+
 ## Take your data with you
 
 The same screen prepares an export in CSV or JSON: the total for each day, or every activity signal. You can also erase a period there.
