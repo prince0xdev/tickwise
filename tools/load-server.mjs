@@ -44,6 +44,7 @@ export async function loadServer(address, { people = 5, clients = 10, batches = 
     }
   }
   const today = Math.floor(now() / 1000), day = (offset) => new Date((today - offset * DAY) * 1000).toISOString().slice(0, 10);
+  const between = (first, last) => new URLSearchParams({ from: day(first), to: day(last) });
   const beat = (time, index) => ({
     id: randomUUID(), entity: `src/file-${index % 60}.ts`, type: 'file', time, project: `load-${index % 6}`, branch: `branch-${index % 4}`,
     language: ['TypeScript', 'PHP', 'CSS'][index % 3], editor: 'VS Code', machine: 'load', category: 'coding', is_write: index % 2 === 0,
@@ -62,7 +63,7 @@ export async function loadServer(address, { people = 5, clients = 10, batches = 
     await together(Array.from({ length: batches * people }, (_, index) => () => send(accounts[index % people], Array.from({ length: 25 }, (_, step) => beat(today - DAY - index * 60 - step * 2, index + step)), 'batch')), clients);
 
     // Now that nothing else arrives: how long until a new heartbeat shows.
-    const seconds = async () => (await call('GET', `/stats/summary?from=${day(-2)}&to=${day(-2)}`, { token: accounts[0] })).totals.human_seconds;
+    const seconds = async () => (await call('GET', `/stats/summary?${between(-2, -2)}`, { token: accounts[0] })).totals.human_seconds;
     // Noon in two days, a day nothing else fills.
     const soon = Math.floor(today / DAY) * DAY + 2.5 * DAY;
     const before = await seconds(), start = performance.now();
@@ -71,7 +72,7 @@ export async function loadServer(address, { people = 5, clients = 10, batches = 
     while (freshness === null && performance.now() - start < patience * 1000) { if (await seconds() > before) freshness = performance.now() - start; else await pause(100); }
 
     // What the website asks to show 30 days.
-    const period = `from=${day(29)}&to=${day(0)}`;
+    const period = between(29, 0);
     const screens = ['/stats/today', `/stats/summary?${period}&compare=true`, `/stats/timeline?${period}&interval=day`, `/stats/breakdown?${period}&by=project`, `/stats/breakdown?${period}&by=language`, '/projects'];
     await together(Array.from({ length: reads * people }, (_, index) => screens.map((path) => () => call('GET', path, { token: accounts[index % people], measure: 'dashboard' }))).flat(), clients);
     return { batch: times.batch, dashboard: times.dashboard, freshness };
