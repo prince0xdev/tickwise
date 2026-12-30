@@ -4,7 +4,7 @@ English | [Français](ROADMAP.fr.md)
 
 Every planned feature, version by version. Last updated: 29 December 2026.
 
-We move to the next version when its exit criterion is met, not on a date. A feature is delivered when its "Done when" is verified with the real server. The full specification is in [docs/cahier-des-charges.md](docs/cahier-des-charges.md) (in French) and the detailed progress in [docs/status.md](docs/status.md).
+We move to the next version when its exit criterion is met, not on a date. A feature is delivered when its "Done when" is verified with the real server. The full specification is in [docs/specification.md](docs/specification.md) and the detailed progress in [docs/status.md](docs/status.md).
 
 ## Where we are
 

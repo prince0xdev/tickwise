@@ -6,7 +6,7 @@ Notable changes, newest first. There is no release yet.
 
 - For contributors: the code now holds the English texts, and French is the translation, in `french.ts` (`French.kt` for JetBrains). A few French labels were unified, such as "Se connecter" for signing in.
 - The addresses of the site are in English: `/sign-in`, `/device`, `/app/projects`, `/app/settings/privacy`, `?period=week`. The French ones no longer exist: update your bookmarks and extensions. A server that sends links by email uses `/password?token=`, `/verify-email?token=` and `/unsubscribe?token=`.
-- The API contract, the project status and the interface guide are in English. The French versions of the guides end in `.fr.md`.
+- The API contract, the specification, the project status and the interface guide are in English. The French versions of the guides end in `.fr.md`.
 - Fix: an account created on the English site no longer starts in French.
 - Fix: the demo assistant understands questions asked in English.
 - Terminal tools have a new pixel art look and always speak English, whatever the language of the computer. `NO_COLOR` turns the colors off. `pnpm dev:api` takes `--empty` and `--data`; the old French names still work.
