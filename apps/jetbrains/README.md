@@ -12,7 +12,7 @@ Tickwise measures your coding time and your AI agents' time, in IntelliJ IDEA, P
 
 Builds and tests started from the IDE count too, for as long as the IDE is in front of you and at most 15 minutes each. Their names and output are never read.
 
-To measure Claude Code or Codex, choose "Link an agent".
+To measure Claude Code or Codex, choose "Link an agent". To measure GitHub Copilot CLI, choose it in the same list: the plugin starts it in the Run window. Your key isn't written to any file, and a Copilot started elsewhere isn't measured.
 
 ## What leaves your computer
 
@@ -42,6 +42,8 @@ Tickwise mesure ton temps de code et celui de tes agents IA dans IntelliJ IDEA, 
 3. Vérifie le code dans ton navigateur, puis approuve.
 
 Les compilations et les tests lancés depuis l'IDE comptent aussi, tant qu'il est devant toi, et 15 minutes au plus chacun. Leur nom et leur résultat ne sont jamais lus.
+
+Pour mesurer Claude Code ou Codex, choisis « Relier un agent ». Pour mesurer GitHub Copilot CLI, choisis-le dans la même liste : le plugin le démarre dans la fenêtre Run. Ta clé n'est écrite dans aucun fichier, et un Copilot démarré ailleurs n'est pas mesuré.
 
 Il envoie la même chose que l'extension VS Code : des durées et des noms, jamais ton code, tes prompts ou tes frappes. Le masquage se fait ici, avant l'envoi. La clé reste dans le coffre de l'IDE. Une exclusion illisible bloque l'envoi tant qu'elle n'est pas corrigée.
 

@@ -57,9 +57,12 @@ object Commands {
 
     private fun linkAgent(project: Project?) {
         val agents = listOf(ClaudeCode(), Codex())
-        val choice = Messages.showDialog(project, t("Which agent do you want to measure?"), t("Link an agent"), (agents.map { it.name } + Messages.getCancelButton()).toTypedArray(), 0, null)
-        val agent = agents.getOrNull(choice) ?: return
+        val choice = Messages.showDialog(project, t("Which agent do you want to measure?"), t("Link an agent"), (agents.map { it.name } + listOfNotNull("Copilot CLI".takeIf { project != null }) + Messages.getCancelButton()).toTypedArray(), 0, null)
+        val copilot = project != null && choice == agents.size
+        val agent = agents.getOrNull(choice)
+        if (agent == null && !copilot) return
         val server = Tickwise.get().withKey { server, _ -> server } ?: return Connection.connect(project)
+        if (agent == null) { try { CopilotRun.start(project!!, server) } catch (error: Exception) { fail(project, error) }; return }
         try {
             val state = try { agent.look(server) } catch (error: Exception) { throw IllegalStateException(t("{0} can’t be read, so nothing was changed. {1}", agent.path, describe(error))) }
             if (state.linked) {

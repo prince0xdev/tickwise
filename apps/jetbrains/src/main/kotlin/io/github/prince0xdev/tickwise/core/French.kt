@@ -106,4 +106,10 @@ val FRENCH: Map<String, String> = mapOf(
     "the key was refused" to "la clé est refusée",
     "paused" to "en pause",
     "Text" to "Texte",
+    "Copilot CLI wasn’t found. Install it, check that “copilot” works in a terminal, then restart the IDE." to "Copilot CLI est introuvable. Installe-le, vérifie que « copilot » marche dans un terminal, puis relance l’IDE.",
+    "Copilot will send its tokens, models, durations and line counts to {0}, along with a few technical measurements. No prompts, no commands, no code." to "Copilot enverra ses tokens, ses modèles, ses durées et ses nombres de lignes à {0}, avec quelques mesures techniques. Ni prompt, ni commande, ni code.",
+    "Copilot doesn’t say which project it’s working on, so its time will show up without a project." to "Copilot ne dit pas sur quel projet il travaille : son temps apparaîtra sans projet.",
+    "Only the Copilot started here is measured. Your Tickwise key stays in this terminal and isn’t written to any file." to "Seul le Copilot démarré ici est mesuré. Ta clé Tickwise reste dans ce terminal et n’est écrite dans aucun fichier.",
+    "Start Copilot CLI and measure it?" to "Démarrer Copilot CLI et le mesurer ?",
+    "Start" to "Démarrer",
 )
