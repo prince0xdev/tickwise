@@ -263,7 +263,7 @@ Exemple : 2 minutes de code, 13 de pause, puis 1 de code donnent 16 minutes avec
 | --- | --- | --- |
 | POST | `/users/current/heartbeats` | v0.1 |
 | POST | `/users/current/heartbeats.bulk` | v0.1 |
-| GET | `/users/current/status_bar/today` | v0.1 |
+| GET | `/users/current/statusbar/today`, appelée par wakatime-cli, et `/users/current/status_bar/today` | v0.1 |
 | GET | `/users/current/summaries` | v0.2 |
 | GET | `/users/current/stats/:range` | v0.2 |
 | GET | `/users/current/projects` | v0.2 |

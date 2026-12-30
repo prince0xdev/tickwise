@@ -263,7 +263,7 @@ Example: 2 minutes of code, 13 of pause, then 1 of code give 16 minutes with a d
 | --- | --- | --- |
 | POST | `/users/current/heartbeats` | v0.1 |
 | POST | `/users/current/heartbeats.bulk` | v0.1 |
-| GET | `/users/current/status_bar/today` | v0.1 |
+| GET | `/users/current/statusbar/today`, called by wakatime-cli, and `/users/current/status_bar/today` | v0.1 |
 | GET | `/users/current/summaries` | v0.2 |
 | GET | `/users/current/stats/:range` | v0.2 |
 | GET | `/users/current/projects` | v0.2 |

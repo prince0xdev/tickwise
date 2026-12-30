@@ -13,6 +13,7 @@ We move to the next version when its exit criterion is met, not on a date. A fea
 - The website: every screen planned up to v1.0.
 - The extensions for VS Code, JetBrains IDEs, Neovim and browsers.
 - Linking Claude Code, Codex and Copilot CLI.
+- Sending from the plugins made for WakaTime, in other editors.
 - This documentation, in English and French.
 
 **In progress**
@@ -36,7 +37,7 @@ A feature that needs the API never counts as done before the real server exists,
 | 🟠 Partial | Some of the client side is missing too, as noted |
 | ⚪ To do | Not started |
 
-**Next step: the v0.1 API, 45 routes of the [contract](packages/contract/openapi.yaml).** It unblocks everything else.
+**Next step: the v0.1 API, 46 routes of the [contract](packages/contract/openapi.yaml).** It unblocks everything else.
 
 ## v0.1: the foundation
 
@@ -51,7 +52,7 @@ A feature that needs the API never counts as done before the real server exists,
 | Project page | Time, and the most worked-on branches and files | 🟡 |
 | Privacy | File, folder, branch and project names can be masked before sending | 🟡 |
 | Self-hosting | `docker compose up` gives a usable instance | 🟠 Starts the website and the test server, which keeps no data |
-| WakaTime clients: sending | Existing clients send their time and read today's total after changing the API URL | ⚪ Contract written |
+| WakaTime clients: sending | Existing clients send their time and read today's total after changing the API URL and the key | 🟡 Tried with wakatime-cli 1.139 |
 | Documentation | Installation, hosting, API, privacy and adding an agent are explained in both languages | 🟢 |
 | English and French | The website and the extension exist in both languages | 🟢 |
 
@@ -70,7 +71,7 @@ This is what sets Tickwise apart, so it comes before teams.
 | Unlimited goals | A time target per project or language, per day or week | 🟡 |
 | WakaTime import | A WakaTime export is imported with no duplicates | 🟡 |
 | JSON and CSV export | You get all your data back | 🟡 |
-| WakaTime clients: statistics | Existing clients read summaries, statistics and projects | ⚪ Contract written |
+| WakaTime clients: statistics | Existing clients read summaries, statistics and projects | 🟡 |
 
 **To move on:** 10 outside testers, and AI costs verified.
 

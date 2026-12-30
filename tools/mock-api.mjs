@@ -19,6 +19,7 @@ import * as core from '../packages/core/src/index.ts';
 import { FRENCH } from './french.mjs';
 import { loadSeed, localTime, stableId } from './seed.mjs';
 import { fail, hello, painter } from './terminal.mjs';
+import { WAKATIME_KEY, WAKATIME_PATH, wakatimeId, wakatimeRoutes, wakatimeSecret } from './mock-wakatime.mjs';
 
 export const ACCOUNT = { email: 'demo@tickwise.test', password: 'tickwise' };
 export const DEFAULT_KEY = 'tw_test_demo';
@@ -333,6 +334,9 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     }).sort((a, b) => b.seconds - a.seconds);
   }
 
+  /** The first day with activity, for the "all time" figures. */
+  const firstDay = () => [...state.heartbeats.values()].reduce((first, beat) => { const day = core.dayKey(beat.time, state.settings.timezone); return day < first ? day : first; }, empty ? today() : core.addDays(today(), -59));
+
   /** Takes in a WakaTime export. The identifier comes from the content: importing twice counts only once. */
   function importWakatime(raw) {
     const text = raw.toString('utf8');
@@ -340,11 +344,8 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     try { file = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { throw invalid('This file isn’t a WakaTime export in JSON.'); }
     if (!Array.isArray(file.days)) throw invalid('This file isn’t a WakaTime export in JSON.');
     for (const { heartbeats = [] } of file.days) for (const beat of heartbeats) {
-      const hash = createHash('sha256').update(`${beat.time}|${beat.entity}|${beat.type}`).digest('hex');
-      acceptHeartbeat({
-        id: `${hash.slice(0, 8)}-${hash.slice(8, 12)}-5${hash.slice(13, 16)}-8${hash.slice(17, 20)}-${hash.slice(20, 32)}`, entity: beat.entity, type: beat.type ?? 'file', time: beat.time, category: String(beat.category ?? 'coding').replaceAll(' ', '_'),
-        project: beat.project ?? null, branch: beat.branch ?? null, language: beat.language ?? null, editor: beat.editor ?? null, machine: beat.machine ?? null, is_write: Boolean(beat.is_write),
-      });
+      const read = core.readWakatimeHeartbeat(beat);
+      if (read) acceptHeartbeat({ id: wakatimeId(read), ...read });
     }
   }
 
@@ -376,6 +377,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     },
   });
   account.addKey('Test key', [...core.SCOPES], DEFAULT_KEY, null, '0193f0a2-0000-7000-8000-000000000501');
+  account.addKey('WakaTime tools', core.WAKATIME_SCOPES, WAKATIME_KEY, null, '0193f0a2-0000-7000-8000-000000000502');
 
   for (const beat of seed?.heartbeats ?? []) {
     const result = acceptHeartbeat(beat);
@@ -632,6 +634,8 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       }
       return {};
     }]),
+
+    ...wakatimeRoutes({ accept: acceptHeartbeat, breakdown, totals, today, firstDay, zone: () => state.settings.timezone, projects, projectId, invalid, notFound }),
   ].map(([method, path, handler, access = 'any']) => ({
     method, handler, access, pattern: new RegExp(`^${path.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`),
   }));
@@ -669,6 +673,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     const app = state.oauth.get(token), grant = app?.kind === 'access' && app.expires > now() && grantOf(app);
     if (grant) grant.last_used_at = new Date(now()).toISOString();
     const isKey = Boolean(grant) || account.hasSecret(request.headers['x-api-key'] ?? token);
+    if (access === 'wakatime' && !account.hasSecret(wakatimeSecret(request.headers.authorization) ?? '')) throw new HttpError(401, 'unauthenticated', 'Missing key or session.');
     if (access === 'session' && !isSession) throw new HttpError(isKey ? 403 : 401, isKey ? 'session_required' : 'unauthenticated', 'Sign in on the website.');
     if (access === 'any' && !isSession && !isKey) throw new HttpError(401, 'unauthenticated', 'Missing key or session.');
 
@@ -680,7 +685,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       response.end(file ? content : value === undefined ? undefined : JSON.stringify(value, inLanguage));
       return;
     }
-    const result = await route.handler({ ...route.pattern.exec(url.pathname).groups, query: url.searchParams, body, raw, contentType, token, response });
+    const result = await route.handler({ ...route.pattern.exec(url.pathname).groups, query: url.searchParams, body, raw, contentType, token, response, headers: request.headers });
     if (result === STREAMED) return;
     const [status, value] = Array.isArray(result) ? result : [result === undefined ? 204 : 200, result];
     response.writeHead(status, { 'Content-Type': 'application/json' });
@@ -732,7 +737,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   await hello('Test server. It keeps everything in memory.');
   const paint = painter();
   console.log([
-    paint.section('Ready'), paint.row('Address', paint.link(url)), paint.row('Account', `${ACCOUNT.email} / ${ACCOUNT.password}`), paint.row('API key', DEFAULT_KEY),
+    paint.section('Ready'), paint.row('Address', paint.link(url)), paint.row('Account', `${ACCOUNT.email} / ${ACCOUNT.password}`), paint.row('API key', DEFAULT_KEY), paint.row('WakaTime', `${url}${WAKATIME_PATH} (key ${WAKATIME_KEY})`),
     paint.row('Data', data ? `folder ${data}` : empty ? 'none' : 'built-in sample'),
     paint.row('Website', process.platform === 'win32' ? `$env:TICKWISE_API_URL='${url}'; pnpm dev` : `TICKWISE_API_URL=${url} pnpm dev`), '',
   ].join('\n'));

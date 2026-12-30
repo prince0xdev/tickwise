@@ -51,7 +51,7 @@ GET /api/v1/stats/summary?from=2026-12-01&to=2026-12-31
 - **Les durées** sont en secondes entières.
 - **Les listes** arrivent page par page. Renvoie `next_cursor` dans `cursor`, jusqu'à ce qu'il soit `null`.
 - **Trop de requêtes ?** La réponse est un 429, et `Retry-After` dit combien de temps attendre.
-- **Tu viens de WakaTime ?** Une partie de ses routes est prévue sous `/api/wakatime/v1`, pour que ses outils puissent envoyer à Tickwise.
+- **Tu viens de WakaTime ?** Ses outils peuvent envoyer à `/api/wakatime/v1`. Voir [comment les régler](/docs/integrations).
 
 ## Quand ça se passe mal
 

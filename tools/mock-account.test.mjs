@@ -190,3 +190,36 @@ test('filters by project and by language', async () => {
   assert.equal((await mine.today()).goals[0].value, 600);
   await fresh.close();
 });
+
+test('a tool made for WakaTime sends its time and reads its totals', async () => {
+  const fresh = createMockApi({ empty: true, now: () => NOW });
+  const base = await fresh.listen(), token = await login(base), json = { 'Content-Type': 'application/json' };
+  const make = async (body) => (await fetch(`${base}/api/v1/api-keys`, { method: 'POST', headers: { ...json, Authorization: `Bearer ${token}` }, body: JSON.stringify({ name: 'Vim', scopes: ['heartbeats:write', 'stats:read'], ...body }) })).json();
+  const { secret, wakatime_url } = await make({ format: 'wakatime' });
+  assert.match(secret, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  assert.equal(wakatime_url, `${base}/api/wakatime/v1`);
+  assert.equal((await make({})).wakatime_url, null);
+
+  const headers = { ...json, Authorization: `Basic ${Buffer.from(secret).toString('base64')}`, 'X-Machine-Name': 'laptop' };
+  const get = async (path) => { const answer = await fetch(`${wakatime_url}/users/current/${path}`, { headers }); return [answer.status, await answer.json()]; };
+  const send = (list) => fetch(`${wakatime_url}/users/current/heartbeats.bulk`, { method: 'POST', headers, body: JSON.stringify(list) });
+  const sent = [0, 300, 600].map((shift) => ({ entity: 'src/a.ts', type: 'file', time: NOW / 1000 - 3600 + shift, category: 'coding', project: 'shop', language: 'TypeScript', dependencies: ['x'] }));
+  const answer = await send([...sent, { entity: 'no time' }]);
+  assert.equal(answer.status, 202);
+  assert.deepEqual((await answer.json()).responses.map(([, status]) => status), [201, 201, 201, 400]);
+  await send(sent);
+  assert.equal(fresh.state.heartbeats.size, 3);
+  assert.ok([...fresh.state.heartbeats.values()].every((beat) => beat.machine === 'laptop' && !('dependencies' in beat)));
+
+  for (const path of ['statusbar/today', 'status_bar/today']) assert.equal((await get(path))[1].data.grand_total.text, '10 mins');
+  const [, { data: days }] = await get('summaries?start=2027-02-09&end=2027-02-10');
+  assert.deepEqual(days.map((day) => day.grand_total.total_seconds), [0, 600]);
+  assert.deepEqual(days[1].projects.map(({ name, text, percent }) => [name, text, percent]), [['shop', '10 mins', 100]]);
+  assert.equal((await get('stats/last_7_days'))[1].data.human_readable_total, '10 mins');
+  assert.equal((await get('all_time_since_today'))[1].data.total_seconds, 600);
+  assert.deepEqual((await get('projects'))[1].data.map((project) => project.name), ['shop']);
+  assert.deepEqual([(await get('stats/last_century'))[0], (await get('summaries?start=x'))[0]], [404, 422]);
+  headers.Authorization = 'Basic bm8=';
+  assert.deepEqual([(await get('projects'))[0], (await send(sent)).status], [401, 401]);
+  await fresh.close();
+});
