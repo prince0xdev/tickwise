@@ -18,11 +18,11 @@ export interface Engine {
   state: State | null;
   error: string;
   send: (message: Message) => Promise<boolean>;
-  /** Demande l'accord du navigateur, puis agit. À appeler directement dans un clic. */
+  /** Asks for the browser's permission, then acts. Call it directly from a click. */
   ask: (want: Want) => Promise<boolean>;
 }
 
-/** Parle au moteur de l'extension et suit ses changements. */
+/** Talks to the extension's worker and follows its changes. */
 export function useEngine(): Engine {
   const [state, setState] = useState<State | null>(null);
   const [error, setError] = useState('');
@@ -37,7 +37,7 @@ export function useEngine(): Engine {
   const ask = useCallback(async (want: Want) => {
     setError('');
     const origins = want.type === 'site' ? want.sites.map(originOf) : [serverOrigin(want.server)];
-    void send({ type: 'want', want }); // Sans attendre : le navigateur exige que la demande parte dans le clic.
+    void send({ type: 'want', want }); // Without waiting: the browser wants the request to start inside the click.
     const granted = await chrome.permissions.request({ origins }).catch((cause: unknown) => { setError(cause instanceof Error ? cause.message : String(cause)); return false; });
     return granted ? send({ type: 'go' }) : (await send({ type: 'forget' }), false);
   }, [send]);
@@ -64,7 +64,7 @@ export function Toggle({ label, hint, selected, onChange }: { label: ReactNode; 
   );
 }
 
-/** Ta journée, heure par heure. Orange : toi. Bleu : tes agents. */
+/** Your day, hour by hour. Orange: you. Blue: your agents. */
 export function DayStrip({ points, timezone }: { points: readonly TimelinePoint[]; timezone: string }) {
   const hours = byHour(points, timezone);
   const top = Math.max(1, ...hours.flatMap((hour) => [hour.human, hour.agent]));
@@ -95,7 +95,7 @@ export function byHour(points: readonly TimelinePoint[], timeZone: string): { ho
   return [...hours.values()];
 }
 
-/** Connexion par code, comme dans VS Code. Coller une clé reste possible. */
+/** Sign in with a code, as in VS Code. Pasting a key still works. */
 export function Connect({ engine: { state, ask, send, error } }: { engine: Engine }) {
   const [address, setAddress] = useState('');
   const [key, setKey] = useState('');

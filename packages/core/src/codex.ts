@@ -1,6 +1,6 @@
 import type { Tokens } from './types.ts';
 
-/** Ce que Codex a consommé avec un modèle, entre deux exports de ses mesures. */
+/** What Codex used with a model, between two exports of its measurements. */
 export interface CodexUsage { model: string | null; started_at: string; ended_at: string; agent_seconds: number; tokens: Tokens }
 
 interface Point { attributes?: { key: string; value?: { stringValue?: string } }[]; timeUnixNano?: string | number; sum?: number }
@@ -8,10 +8,10 @@ interface Metric { name?: string; histogram?: { aggregationTemporality?: number 
 const DELTA: unknown[] = [1, 'AGGREGATION_TEMPORALITY_DELTA'];
 
 /**
- * Lit un export OpenTelemetry de Codex, vérifié avec Codex 0.180.
- * - Codex envoie aussi chaque mesure en « v2 » : la lire en plus compterait tout deux fois.
- * - `input` contient déjà `cached_input`, et `output` contient `reasoning_output`.
- * - Rien ne dit le projet ni la session. La durée vient des tours, pas de l'écart entre deux exports.
+ * Reads an OpenTelemetry export from Codex, checked with Codex 0.180.
+ * - Codex also sends every measurement as "v2": reading it too would count everything twice.
+ * - `input` already contains `cached_input`, and `output` contains `reasoning_output`.
+ * - Nothing gives the project or the session. The duration comes from the turns, not from the gap between two exports.
  */
 export function readCodexUsage(body: unknown): CodexUsage[] {
   const found = new Map<string, { at: number; milliseconds: number; counts: Record<string, number> }>();

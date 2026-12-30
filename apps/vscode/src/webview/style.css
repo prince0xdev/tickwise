@@ -1,4 +1,4 @@
-/* Toutes les couleurs viennent du thème. Orange : toi. Bleu : tes agents. */
+/* All colors come from the theme. Orange: you. Blue: your agents. */
 :root {
   --human: var(--vscode-charts-orange, #d18616);
   --agent: var(--vscode-charts-blue, #3794ff);
@@ -25,7 +25,7 @@ button { cursor: pointer; border: 1px solid transparent; border-radius: 4px; col
 .icon { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; color: var(--vscode-icon-foreground); }
 .icon:hover { background: var(--vscode-toolbar-hoverBackground); }
 
-/* Icônes dessinées en CSS : la webview ne charge aucune police. */
+/* Icons drawn in CSS: the webview loads no font. */
 [class^="i-"] { position: relative; display: block; width: 10px; height: 10px; }
 .i-grip { background: radial-gradient(circle, currentColor 1.1px, transparent 1.4px) 0 0 / 5px 5px; }
 .i-minus::before, .i-plus::before, .i-plus::after, .i-close::before, .i-close::after { content: ""; position: absolute; inset: 4.5px 0; background: currentColor; }
@@ -38,7 +38,7 @@ button { cursor: pointer; border: 1px solid transparent; border-radius: 4px; col
 .widget:first-child { border-top: 0; }
 .widget header { display: flex; align-items: center; gap: 2px; min-height: 24px; margin-bottom: 14px; }
 .widget h2 { flex: 1; font-size: 1.08em; font-weight: 600; letter-spacing: -0.01em; }
-/* Les commandes sortent au survol ou au clavier. Sinon, le widget ne montre que tes chiffres. */
+/* Controls show on hover or with the keyboard. Otherwise, the widget only shows your figures. */
 .widget header .icon { opacity: 0; transition: opacity 120ms; }
 .widget header .grip { order: 1; }
 .widget header .grip ~ .icon { order: 2; }
@@ -48,7 +48,7 @@ button { cursor: pointer; border: 1px solid transparent; border-radius: 4px; col
 .dragged { opacity: 0.45; }
 .target { outline: 2px solid var(--vscode-focusBorder); outline-offset: 6px; border-radius: 4px; }
 
-/* La couronne : ta journée en relief, dessinée avec les couleurs du thème. */
+/* The crown: your day in relief, drawn with the theme's colors. */
 .crown { display: block; width: 100%; max-width: 440px; margin: auto; overflow: visible; }
 .crown .shadow { fill: var(--vscode-foreground); opacity: 0.12; }
 .crown .edge { fill: var(--human); }
@@ -119,7 +119,7 @@ h3 { margin: 8px 0 14px; font-size: 0.95em; font-weight: 600; }
 .mark .tall { height: 36px; }
 .mark .agent { width: 10px; height: 25px; background: var(--agent); }
 
-/* Onglet complet : ici, chaque widget est une carte. */
+/* Full tab: here, each widget is a card. */
 .full { --ground: var(--card); }
 .full main { max-width: 1240px; margin: auto; padding: 40px 40px 72px; }
 .title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }

@@ -1,12 +1,12 @@
 import { Fragment, type ReactNode } from 'react';
 
-/** Gras et code dans une ligne. Le reste s'affiche tel quel : aucun HTML n'est interprété. */
+/** Bold and code within a line. The rest shows as is: no HTML is interpreted. */
 function inline(text: string): ReactNode {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, index) => (
     part.startsWith('**') && part.length > 4 ? <strong key={index}>{part.slice(2, -2)}</strong> : part.startsWith('`') && part.length > 2 ? <code key={index} className="mono text-[0.92em]">{part.slice(1, -1)}</code> : <Fragment key={index}>{part}</Fragment>));
 }
 
-/** Petit rendu de Markdown : titres, paragraphes et listes, ce que l'assistant écrit. */
+/** A small Markdown renderer: headings, paragraphs and lists, what the assistant writes. */
 export function Markdown({ text }: { text: string }) {
   const blocks: { list: boolean; lines: string[] }[] = [];
   for (const line of text.split('\n')) {

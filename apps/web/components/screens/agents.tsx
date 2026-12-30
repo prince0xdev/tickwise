@@ -86,7 +86,7 @@ function DailyCost({ period }: { period: Period }) {
   );
 }
 
-/** Les tarifs utilisés pour l'estimation : on montre le calcul, pas seulement le résultat. */
+/** The prices used for the estimate: we show the calculation, not only the result. */
 function Prices() {
   const state = useData('model-prices', (api) => api.list<ModelPrice>('/ai/model-prices'));
   const price = (value: number | null) => (value === null ? t('non compté') : formatUsd(value));
@@ -125,7 +125,7 @@ function Lines({ attribution }: { attribution: Attribution }) {
   );
 }
 
-/** Chaque session est posée sur la même journée, avec ses heures en dessous. */
+/** Every session sits on the same day, with its hours below. */
 function Sessions({ list }: { list: AiSession[] }) {
   const { demo } = useSource();
   const zone = useTimeZone();

@@ -4,7 +4,7 @@ import type { Visit } from './sites.ts';
 export const SAME_SITE_SECONDS = 120;
 export interface Where { editor: string; machine: string | null }
 
-/** Décide quand une visite mérite un heartbeat : autre site, autre projet, ou 2 minutes passées. */
+/** Decides when a visit deserves a heartbeat: another site, another project, or 2 minutes gone by. */
 export class Collector {
   #last: { key: string; time: number } | null = null;
 
@@ -18,6 +18,6 @@ export class Collector {
     };
   }
 
-  /** Après une pause ou un site non mesuré, le même site doit repartir tout de suite. */
+  /** After a pause or a site that isn't measured, the same site must start again right away. */
   reset(): void { this.#last = null; }
 }

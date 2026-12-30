@@ -10,7 +10,7 @@ it('dit quoi faire selon l’appareil', () => {
   expect(installState({ ...plain, apple: true })).toBe('ios');
   expect(installState({ ...plain, secure: false })).toBe('insecure');
 });
-it('reconnaît un iPad qui se présente comme un Mac', () => {
+it('recognizes an iPad that presents itself as a Mac', () => {
   expect(isApple({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X)', maxTouchPoints: 5 })).toBe(true);
   expect(isApple({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X)', maxTouchPoints: 0 })).toBe(false);
 });

@@ -15,7 +15,7 @@ const DIMENSIONS: Record<Dimension, { label: string; one: string }> = words({
   file: { label: 'Fichiers', one: 'Fichier' }, editor: { label: 'Éditeurs', one: 'Éditeur' }, machine: { label: 'Machines', one: 'Machine' },
 });
 const ALL = 'tous';
-/** Une activité arrive avec son code du contrat : on montre son nom. */
+/** An activity comes with its code from the contract: we show its name. */
 const named = (by: Dimension, items: BreakdownItem[]) => (by === 'category' ? items.map((item) => ({ ...item, label: CATEGORY_NAMES[item.key as Category] ?? item.label })) : items);
 
 export function Explore() {

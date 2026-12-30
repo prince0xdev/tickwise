@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { translate } from '@tickwise/core';
 import { requestLocale } from '@/lib/server/locale';
 
-/** Permet d'installer le site comme une application, sur téléphone et ordinateur. */
+/** Lets people install the website as an app, on phones and computers. */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const language = await requestLocale();
   const icons = [{ src: '/app-192.png', sizes: '192x192', type: 'image/png' }];

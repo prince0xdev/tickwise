@@ -19,7 +19,7 @@ export class ApiError extends Error {
 }
 
 export interface ClientOptions {
-  /** Racine de l'instance, par exemple https://tickwise.example.com. */
+  /** Root of the instance, for example https://tickwise.example.com. */
   baseUrl: string;
   apiKey?: () => Promise<string | undefined> | string | undefined;
   fetch?: typeof fetch;
@@ -30,7 +30,7 @@ export interface Period { from: string; to: string }
 type Query = Record<string, string | number | boolean | undefined>;
 export interface RequestOptions { query?: Query; body?: unknown; form?: FormData }
 
-/** Client de l'API Tickwise, utilisable dans Node, VS Code et le navigateur. */
+/** Tickwise API client, usable in Node, VS Code and the browser. */
 export class TickwiseClient {
   readonly #options: ClientOptions;
 
@@ -51,7 +51,7 @@ export class TickwiseClient {
     const response = await (this.#options.fetch ?? fetch)(url, {
       method,
       headers,
-      // Le navigateur écrit lui-même l'en-tête d'un formulaire. Un gros fichier a droit à plus de temps.
+      // The browser writes the header of a form itself. A large file gets more time.
       body: options.form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
       signal: AbortSignal.timeout(options.form ? 180_000 : timeoutMs),
     });
@@ -82,7 +82,7 @@ export async function toApiError(response: Response): Promise<ApiError> {
   try {
     problem = (await response.json()) as Partial<Problem>;
   } catch {
-    // Réponse sans corps JSON : le statut suffit.
+    // An answer without a JSON body: the status is enough.
   }
   const retryAfter = Number(response.headers.get('Retry-After'));
   return new ApiError(

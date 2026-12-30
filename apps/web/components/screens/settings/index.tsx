@@ -23,7 +23,7 @@ const SCREENS: Record<string, ComponentType> = {
   rapports: ReportSettingsScreen, profil: ProfileSettingsScreen, applications: AppSettings, integrations: IntegrationSettings, assistant: AssistantSettings, developpeurs: DeveloperSettings,
 };
 
-/** Sans rubrique : la liste sur mobile, la première rubrique sur ordinateur. */
+/** Without a section: the list on a phone, the first section on a computer. */
 export function SettingsScreen({ section }: { section?: string }) {
   const current = SETTINGS.find((item) => item.id === section) ?? SETTINGS[0]!;
   const Content = SCREENS[current.id]!;

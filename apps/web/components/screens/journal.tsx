@@ -66,7 +66,7 @@ export function Journal() {
   );
 }
 
-/** Trois pistes sur la même règle : toi, tes agents, tes réunions. */
+/** Three tracks on the same ruler: you, your agents, your meetings. */
 function Day({ spans }: { spans: TimeSpan[] }) {
   const zone = useTimeZone();
   const hour = 3_600_000;
@@ -98,7 +98,7 @@ function Day({ spans }: { spans: TimeSpan[] }) {
 function Blocks({ spans }: { spans: TimeSpan[] }) {
   const zone = useTimeZone();
   const [all, setAll] = useState(false);
-  // Sous une minute, un bloc reste visible dans le déroulé mais encombre la liste.
+  // Under a minute, a block stays visible in the timeline but clutters the list.
   const long = spans.filter((span) => span.seconds >= 60);
   return (
     <>

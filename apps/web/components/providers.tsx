@@ -11,7 +11,7 @@ import { ApiSource, DemoSource, type Source } from '@/lib/source';
 
 const LocaleContext = createContext<Locale>('fr');
 addEnglish(ENGLISH);
-// Dans le navigateur, la page porte sa langue. Sur le serveur, deux visiteurs peuvent lire deux langues en même temps : chaque rendu a la sienne.
+// In the browser, the page carries its language. On the server, two visitors can read two languages at once: each render has its own.
 readLocaleFrom(() => {
   if (typeof document !== 'undefined') return document.documentElement.lang === 'en' ? 'en' : 'fr';
   try { return use(LocaleContext); } catch { return 'fr'; }

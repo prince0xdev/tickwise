@@ -10,7 +10,7 @@ interface FieldProps {
   label: string; value: string; onChange: (value: string) => void; hint?: ReactNode; error?: string; type?: string; placeholder?: string; autoComplete?: string;
   required?: boolean; mono?: boolean; lines?: number; autoFocus?: boolean; name?: string; inputMode?: 'decimal' | 'email' | 'url'; maxLength?: number;
 }
-/** Un champ avec son nom, son aide et son erreur. */
+/** A field with its name, its help and its error. */
 export function Field({ label, value, onChange, hint, error, placeholder, required, mono, lines, ...props }: FieldProps) {
   const style = mono ? 'mono' : '';
   return (
@@ -34,10 +34,10 @@ export function Choice<K extends string>({ label, name, value, options, onChange
 
 interface FormDialogProps {
   open: boolean; onClose: () => void; title: string; submit: string; ready?: boolean; done?: string; children: ReactNode; size?: 'sm' | 'md' | 'lg';
-  /** Renvoie `false` pour garder la fenêtre ouverte. */
+  /** Returns `false` to keep the window open. */
   onSubmit: () => Promise<unknown>;
 }
-/** Fenêtre avec un formulaire. Elle se ferme quand l'écriture a réussi. */
+/** A window with a form. It closes once the writing succeeded. */
 export function FormDialog({ open, onClose, title, submit, ready = true, done, children, size = 'md', onSubmit }: FormDialogProps) {
   const [busy, setBusy] = useState(false);
   const send = async (event: FormEvent) => {
@@ -53,7 +53,7 @@ export function FormDialog({ open, onClose, title, submit, ready = true, done, c
       <Modal.Backdrop isOpen={open} onOpenChange={(value) => !value && onClose()}>
         <Modal.Container size={size}>
           <Modal.Dialog>
-            {/* Sans hauteur limitée, le bas d’une longue fenêtre serait hors d’atteinte sur téléphone. */}
+            {/* Without a height limit, the bottom of a long window would be out of reach on a phone. */}
             <Form onSubmit={send} className="flex min-h-0 flex-col">
               <Modal.CloseTrigger aria-label={t('Fermer')} />
               <Modal.Header><Modal.Heading className="text-2xl">{title}</Modal.Heading></Modal.Header>
@@ -68,10 +68,10 @@ export function FormDialog({ open, onClose, title, submit, ready = true, done, c
 }
 
 export interface Question { title: string; text: ReactNode; action: string; done?: string; run: () => Promise<unknown> }
-/** Demande une confirmation avant ce qui ne se rattrape pas. */
+/** Asks to confirm what can't be undone. */
 export function useConfirm() {
   const [question, setQuestion] = useState<Question | null>(null);
-  // La dernière question reste affichée pendant que la fenêtre se ferme.
+  // The last question stays on screen while the window closes.
   const [shown, setShown] = useState<Question | null>(null);
   const [busy, setBusy] = useState(false);
   const ask = (next: Question) => { setShown(next); setQuestion(next); };
@@ -110,12 +110,12 @@ export function CopyButton({ text, label = t('Copier') }: { text: string; label?
   return <Button variant="outline" size="sm" onPress={copy} aria-label={copied ? t('Copié') : label} className="shrink-0">{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? t('Copié') : t('Copier')}</Button>;
 }
 
-/** Texte à recopier ailleurs. */
+/** Text to copy elsewhere. */
 export function Snippet({ text, label }: { text: string; label: string }) {
   return <div className="flex items-start gap-3 rounded-xl bg-surface-secondary p-3 pl-4"><code className="mono min-w-0 flex-1 self-center whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{text}</code><CopyButton text={text} label={label} /></div>;
 }
 
-/** Un secret montré une seule fois, juste après sa création. */
+/** A secret shown only once, right after it is created. */
 export function SecretDialog({ secret, title, children, onClose }: { secret: string | null; title: string; children: ReactNode; onClose: () => void }) {
   return (
     <Modal>
@@ -132,7 +132,7 @@ export function SecretDialog({ secret, title, children, onClose }: { secret: str
   );
 }
 
-/** Lignes aérées : un titre, un détail, des actions. */
+/** Airy rows: a title, a detail, actions. */
 export function Rows({ children }: { children: ReactNode }) { return <ul className="divide-y divide-border">{children}</ul>; }
 export function RowItem({ icon, title, detail, children }: { icon?: ReactNode; title: ReactNode; detail?: ReactNode; children?: ReactNode }) {
   return (

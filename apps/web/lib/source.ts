@@ -7,7 +7,7 @@ export type GoalWithProgress = Goal & { progress: GoalProgress | null };
 export interface TeamView { teams: Team[]; team: Team; dashboards: TeamDashboard[]; dashboard: TeamDashboard | null; stats: TeamStats | null; budget: AiBudget | null; consent: Consent }
 export interface AnswerHandlers { onDelta(text: string): void; onEvidence(evidence: Evidence): void }
 
-/** Tout ce que l'interface sait lire et modifier. Deux versions : démonstration et vraie API. */
+/** Everything the interface can read and change. Two versions: sample data and the real API. */
 export interface Source {
   currentDate(): string;
   today(): Promise<Today>;
@@ -27,22 +27,22 @@ export interface Source {
   updateSettings(patch: Partial<Settings>): Promise<Settings>;
   privacy(): Promise<Privacy>;
   updatePrivacy(patch: Partial<Privacy>): Promise<Privacy>;
-  /** L'équipe et le tableau demandés, ou les premiers. */
+  /** The requested team and dashboard, or the first ones. */
   team(period: Period, id?: string, dashboardId?: string): Promise<TeamView | null>;
   updateConsent(teamId: string, consent: Consent): Promise<Consent>;
   ask(question: string, handlers: AnswerHandlers, signal: AbortSignal): Promise<void>;
   approveDevice(userCode: string, approve: boolean): Promise<void>;
-  /** Reprend une ancienne conversation, ou en commence une neuve avec `null`. */
+  /** Resumes an old conversation, or starts a new one with `null`. */
   openConversation(id: string | null): Promise<ConversationDetail | null>;
-  /** Toute autre route du contrat, sans `/api/v1`. La démonstration y répond avec un compte en mémoire. */
+  /** Any other route of the contract, without `/api/v1`. The sample version answers with an account in memory. */
   request<T>(method: string, path: string, options?: RequestOptions): Promise<T>;
   list<T>(path: string, query?: RequestOptions['query']): Promise<T[]>;
-  /** Adresse d'un fichier à ouvrir ou à enregistrer. */
+  /** Address of a file to open or save. */
   fileUrl(path: string): Promise<string>;
   embedImage(embed: Embed, theme: EmbedTheme): string;
 }
 
-/** Les listes du contrat arrivent par pages : on suit le curseur, avec une limite de sécurité. */
+/** The contract's lists come in pages: we follow the cursor, with a safety limit. */
 async function everyPage<T>(read: (cursor?: string) => Promise<Page<T>>): Promise<T[]> {
   const rows: T[] = [];
   let cursor: string | undefined;
@@ -124,7 +124,7 @@ export class DemoSource implements Source {
     const team = teams.find((item) => item.id === id) ?? teams[0];
     if (!team) return null;
     const budget = this.#account.budgetOf(team.id);
-    // Une équipe que tu viens de créer est vide : seule l'équipe d'exemple a des chiffres.
+    // A team you just created is empty: only the sample team has figures.
     const sample = team.id === demoTeam.id;
     const [dashboards, members] = await Promise.all([this.list<TeamDashboard>(`/teams/${team.id}/dashboards`), this.list<Member>(`/teams/${team.id}/members`)]);
     const dashboard = dashboards.find((item) => item.id === dashboardId) ?? dashboards[0] ?? null;
@@ -138,7 +138,7 @@ export class DemoSource implements Source {
     return id ? this.request<ConversationDetail>('GET', `/assistant/conversations/${id}`) : null;
   }
 
-  /** Réponses calculées sur les données de démonstration, sans modèle d'IA. */
+  /** Answers computed from the sample data, without an AI model. */
   async ask(question: string, { onDelta, onEvidence: show }: AnswerHandlers, signal: AbortSignal) {
     const evidence: Evidence[] = [];
     const onEvidence = (item: Evidence) => { evidence.push(item); show(item); };
@@ -219,7 +219,7 @@ export class ApiSource implements Source {
     const team = teams.find((item) => item.id === id) ?? teams[0];
     if (!team) return null;
     const path = `/teams/${encodeURIComponent(team.id)}`;
-    // Une équipe neuve n'a pas encore de budget ni de tableau.
+    // A new team has no budget or dashboard yet.
     const orNull = <T>(request: Promise<T>) => request.catch((cause: unknown) => { if (cause instanceof ApiError && cause.status === 404) return null; throw cause; });
     const [dashboards, budget, consent] = await Promise.all([
       this.list<TeamDashboard>(`${path}/dashboards`),
@@ -251,7 +251,7 @@ export class ApiSource implements Source {
   }
 }
 
-/** Lit un flux text/event-stream, même quand un événement arrive en plusieurs morceaux. */
+/** Reads a text/event-stream, even when an event arrives in several pieces. */
 export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<{ event: string; data: string }> {
   const reader = body.pipeThrough(new TextDecoderStream() as unknown as TransformStream<Uint8Array, string>).getReader();
   let buffer = '';

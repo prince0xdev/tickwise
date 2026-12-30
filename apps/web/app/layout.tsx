@@ -34,7 +34,7 @@ export const generateMetadata = async (): Promise<Metadata> => ({
 export const viewport: Viewport = { themeColor: '#f7f5ee', colorScheme: 'light' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // L'adresse de l'API est lue au démarrage du serveur, pas à la compilation.
+  // The API's address is read when the server starts, not at build time.
   await connection();
   const language = await requestLocale();
   return (

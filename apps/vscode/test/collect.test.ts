@@ -10,36 +10,36 @@ const typed = { external: false, undo: false };
 const change = (text: string, startLine = 0, removedLines = 0) => ({ text, startLine, removedLines });
 const activity: Activity = { path: '/w/app/src/a.ts', entity: 'src/a.ts', project: 'app', branch: 'main', language: 'TypeScript', category: 'coding', machine: 'poste', editor: 'VS Code', lines: 10, line: 3, column: 4, isWrite: false };
 
-describe('attribution des lignes', () => {
-  it('compte une seule fois une ligne tapée caractère par caractère', () => {
+describe('crediting lines', () => {
+  it('counts a line typed character by character only once', () => {
     const lines = new LineCounter();
     for (const letter of 'const') lines.add('a', [change(letter, 4)], typed);
     lines.add('a', [change('\n    ', 4)], typed);
     expect(lines.take('a')).toEqual({ human: 2, unknown: 0 });
     expect(lines.take('a')).toEqual({ human: 0, unknown: 0 });
   });
-  it('classe en inconnu une insertion de plusieurs lignes, un collage et une réécriture externe', () => {
+  it('files an insertion of several lines, a paste and an outside rewrite as unknown', () => {
     const lines = new LineCounter();
     lines.add('a', [change('if (a) {\n  b();\n}', 2)], typed);
     lines.add('b', [change('return total + taxes;', 2)], typed);
     lines.add('c', [change('x', 2)], { external: true, undo: false });
     expect([lines.take('a'), lines.take('b'), lines.take('c')]).toEqual([{ human: 0, unknown: 3 }, { human: 0, unknown: 1 }, { human: 0, unknown: 1 }]);
   });
-  it('ignore l’annulation et accepte les curseurs multiples', () => {
+  it('ignores undo and accepts multiple cursors', () => {
     const lines = new LineCounter();
     lines.add('a', [change('x', 1)], { external: false, undo: true });
     lines.add('b', [change('x', 1), change('x', 5)], typed);
     lines.add('c', [change('x', 1), change('  ', 5)], typed);
     expect([lines.take('a'), lines.take('b'), lines.take('c')]).toEqual([{ human: 0, unknown: 0 }, { human: 2, unknown: 0 }, { human: 0, unknown: 2 }]);
   });
-  it('reconnaît une frappe', () => {
+  it('recognizes a keystroke', () => {
     expect(['a', '()', '\n  ', 'getElementById', ''].every(looksTyped)).toBe(true);
     expect(['const total = 12', 'a\nb\nc', 'x'.repeat(80)].some(looksTyped)).toBe(false);
   });
 });
 
 describe('heartbeats', () => {
-  it('part au changement de fichier, à l’enregistrement, ou après 2 minutes', () => {
+  it('leaves when the file changes, on save, or after 2 minutes', () => {
     const tracker = new Tracker();
     expect(tracker.isDue('a', false, 0)).toBe(true);
     tracker.record({ ...activity, path: 'a' }, { human: 1, unknown: 0 }, 0);
@@ -50,13 +50,13 @@ describe('heartbeats', () => {
     tracker.reset();
     expect(tracker.isDue('a', false, 1)).toBe(true);
   });
-  it('n’attribue jamais de ligne à l’IA et n’envoie pas le chemin complet', () => {
+  it('never credits a line to AI and doesn’t send the full path', () => {
     const { beat } = new Tracker().record(activity, { human: 2, unknown: 5 }, 1000);
     expect(beat).toMatchObject({ entity: 'src/a.ts', human_lines_changed: 2, unknown_lines_changed: 5 });
     expect(beat).not.toHaveProperty('ai_lines_changed');
     expect(JSON.stringify(beat)).not.toContain('/w/app');
   });
-  it('devine la catégorie', () => {
+  it('guesses the category', () => {
     expect(categoryOf('src/a.ts', 'typescript', true)).toBe('debugging');
     expect(categoryOf('tests/Feature/LoginTest.php', 'php', false)).toBe('writing_tests');
     expect(categoryOf('test_api.py', 'python', false)).toBe('writing_tests');
@@ -72,8 +72,8 @@ describe('heartbeats', () => {
   });
 });
 
-describe('git et chemins', () => {
-  it('lit la branche d’un dépôt et d’un worktree', async () => {
+describe('git and paths', () => {
+  it('reads the branch of a repository and of a worktree', async () => {
     const root = mkdtempSync(join(tmpdir(), 'tickwise-git-'));
     mkdirSync(join(root, 'app/.git/worktrees/w'), { recursive: true });
     mkdirSync(join(root, 'app/src/deep'), { recursive: true });
@@ -84,7 +84,7 @@ describe('git et chemins', () => {
     expect(await findGit(join(root, 'app/src/deep'))).toEqual({ root: join(root, 'app'), branch: 'feat/file' });
     expect(await findGit(join(root, 'w'))).toEqual({ root: join(root, 'w'), branch: null });
   });
-  it('rend les chemins relatifs, Windows compris', () => {
+  it('makes paths relative, Windows included', () => {
     expect(relativeEntity('/home/ada/app/src/a.ts', '/home/ada/app')).toBe('src/a.ts');
     expect(relativeEntity('C:\\Users\\ada\\app\\src\\a.ts', 'C:\\Users\\ada\\app')).toBe('src/a.ts');
     expect(relativeEntity('/home/ada/notes.md', '/home/ada/app')).toBe('notes.md');

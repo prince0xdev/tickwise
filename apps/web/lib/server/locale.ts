@@ -7,11 +7,11 @@ import { LOCALE_COOKIE } from '@/lib/locale';
 
 addEnglish(ENGLISH);
 
-/** La langue choisie sur le site, sinon celle du navigateur. */
+/** The language chosen on the website, otherwise the browser's. */
 export async function requestLocale(): Promise<Locale> {
   const chosen = (await cookies()).get(LOCALE_COOKIE)?.value;
   return chosen === 'fr' || chosen === 'en' ? chosen : pickLocale((await headers()).get('accept-language'));
 }
 
-/** Le titre d'une page, dans la langue de la personne. */
+/** A page's title, in the person's language. */
 export const titled = (title: string, rest: Metadata = {}) => async (): Promise<Metadata> => ({ ...rest, title: translate(await requestLocale(), title) });

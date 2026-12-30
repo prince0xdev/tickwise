@@ -55,7 +55,7 @@ function PrivacySection({ initial }: { initial: Privacy }) {
   );
 }
 
-// Minutes d'une heure d'exemple où l'éditeur a donné signe de vie.
+// Minutes of a sample hour when the editor gave a sign of life.
 const EXAMPLE = [0, 2, 4, 6, 13, 15, 17, 30, 32, 34, 36, 55, 57, 60].map((minute) => ({ time: minute * 60, project: 'exemple' }));
 
 function IdleSection({ initial }: { initial: Settings }) {
@@ -91,7 +91,7 @@ function Clock({ settings }: { settings: Settings }) {
   const [zone, setZone] = useState(settings.timezone);
   const [saved, setSaved] = useState(settings.timezone);
   const [start, setStart] = useState(settings.week_start);
-  // Le fuseau enregistré reste proposé, même si ce navigateur ne le liste pas.
+  // The saved time zone stays available, even if this browser doesn't list it.
   const zones = useMemo(() => [...new Set([settings.timezone, ...Intl.supportedValuesOf('timeZone')])].map((id) => ({ id })), [settings.timezone]);
   const save = async () => { if (await attempt(() => source.updateSettings({ timezone: zone }), t('Fuseau enregistré. Les heures seront à jour au prochain chargement.'))) setSaved(zone); };
   const change = async (next: Settings['week_start']) => { const before = start; setStart(next); if (!await attempt(() => source.updateSettings({ week_start: next }))) setStart(before); };

@@ -3,14 +3,14 @@ import { inspect, link, readSettings, settingsPath, unlink } from './claude-sett
 import { codexPath, inspectCodex, linkCodex, unlinkCodex } from './codex-settings.ts';
 import { readText } from './private-file.ts';
 
-/** Un agent que l'extension sait relier : elle règle son export OpenTelemetry, rien d'autre. */
+/** An agent the extension can link: it sets up its OpenTelemetry export, nothing else. */
 export interface Agent {
   name: string;
   path: () => string;
   look: (path: string, server: string) => Promise<{ linked: boolean; warnings: string[] }>;
   link: (path: string, server: string, key: string) => Promise<void>;
   unlink: (path: string) => Promise<void>;
-  /** Ce qui partira, dit avant d'accepter. */
+  /** What will be sent, said before accepting. */
   sends: (server: string) => string;
 }
 

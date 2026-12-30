@@ -4,7 +4,7 @@ import { previewPrivacy } from '@/lib/view';
 
 const NAMES: Record<string, string> = words({ entity: 'Fichier', project: 'Projet', branch: 'Branche', language: 'Langage', editor: 'Éditeur', machine: 'Machine' });
 
-/** Même fonction de masquage que l'extension : l'aperçu montre ce qui part vraiment. */
+/** The same masking function as the extension: the preview shows what really leaves. */
 export function PrivacyPreview({ privacy }: { privacy: Privacy }) {
   const lines = previewPrivacy(privacy);
   return (

@@ -5,15 +5,15 @@ import type { LineCount } from './lines.ts';
 export const SAME_FILE_SECONDS = 120;
 
 export interface Activity {
-  /** Chemin complet, utilisé sur le poste pour les exclusions. Il ne part jamais. */
+  /** Full path, used on the computer for exclusions. It never leaves. */
   path: string;
-  /** Chemin depuis la racine du projet. C'est lui qui part, après masquage. */
+  /** Path from the project's root. This is the one that leaves, after masking. */
   entity: string;
   project: string | null; branch: string | null; language: string | null; category: Category;
   machine: string | null; editor: string; lines: number; line: number; column: number; isWrite: boolean;
 }
 
-/** Décide quand une activité mérite un heartbeat : autre fichier, enregistrement, ou 2 minutes passées. */
+/** Decides when an activity deserves a heartbeat: another file, a save, or 2 minutes gone by. */
 export class Tracker {
   #last: { path: string; time: number } | null = null;
 
@@ -34,7 +34,7 @@ export class Tracker {
     };
   }
 
-  /** Après une pause, le même fichier doit repartir tout de suite. */
+  /** After a pause, the same file must start again right away. */
   reset(): void { this.#last = null; }
 }
 

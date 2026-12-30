@@ -69,7 +69,7 @@ function Sentence({ rule }: { rule: Rule }) {
   return <>{t('Si {0} {1} ', FIELDS[rule.field].replace(/^L/, 'l'), OPERATORS[rule.operator])}<Word>{rule.field === 'category' ? shownValue('category', rule.value) : rule.value}</Word>, {rule.action === 'exclude' ? <strong>{t('ne pas compter')}</strong> : <>{t('alors {0} devient ', TARGETS[rule.target_field!])}<Word>{shownValue(rule.target_field, rule.target_value)}</Word></>}.</>;
 }
 
-/** L'effet est montré pendant que tu écris, avant d'enregistrer quoi que ce soit. */
+/** The effect shows while you type, before anything is saved. */
 function NewRule({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
   const { source } = useSource();
   const [field, setField] = useState<RuleField>('entity');

@@ -20,7 +20,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = words([
   ] },
 ]);
 export const NAV: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
-/** Les quatre écrans du bas sur mobile. Le reste est dans le menu. */
+/** The four screens at the bottom on a phone. The rest is in the menu. */
 const DOCK_PATHS = ['/app', '/app/projets', '/app/agents', '/app/objectifs'];
 export const DOCK = NAV.filter((item) => DOCK_PATHS.includes(item.href));
 export const BEYOND_DOCK = NAV.filter((item) => !DOCK_PATHS.includes(item.href));

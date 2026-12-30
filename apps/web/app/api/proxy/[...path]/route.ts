@@ -8,7 +8,7 @@ const problem = async (status: number, code: string, french: string) => {
   return Response.json({ type: 'about:blank', title: detail, status, code, detail }, { status });
 };
 
-/** Relaie /api/proxy/api/v1/… vers l'API, en ajoutant le jeton du cookie. */
+/** Relays /api/proxy/api/v1/… to the API, adding the token from the cookie. */
 async function relay(request: Request, context: { params: Promise<{ path: string[] }> }) {
   const base = apiUrl();
   if (!base) return problem(503, 'demo_mode', 'Aucune API n’est configurée.');
@@ -30,7 +30,7 @@ async function relay(request: Request, context: { params: Promise<{ path: string
   }).catch(() => null);
   if (!response) return problem(502, 'api_unreachable', 'L’API est injoignable.');
 
-  // Rien de ce qui vient de l'API ne doit s'exécuter comme une page du site.
+  // Nothing that comes from the API may run as a page of the website.
   const out = new Headers({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" });
   for (const name of ['content-type', 'content-disposition', 'retry-after']) {
     const value = response.headers.get(name);

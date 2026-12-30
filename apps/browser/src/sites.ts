@@ -1,17 +1,17 @@
 import type { Category } from '@tickwise/core';
 
-/** Ce que Tickwise retient d'une page. Ni l'adresse complète, ni le titre, ni le contenu. */
+/** What Tickwise keeps from a page. Never the full address, the title or the content. */
 export interface Visit {
-  /** Le site, tel que la personne l'a écrit dans sa liste. */
+  /** The site, as written in the person's list. */
   site: string;
   project: string | null;
   category: Category;
 }
 
-/** Proposés au départ. Aucun n'est mesuré sans l'accord de la personne. */
+/** Suggested at first. None is measured without the person's agreement. */
 export const SUGGESTED = ['github.com', 'gitlab.com', 'stackoverflow.com', 'developer.mozilla.org', 'npmjs.com', 'localhost'];
 
-/** Pages qui ressemblent à un compte, mais n'en sont pas un (par site pour éviter les collisions). */
+/** Pages that look like an account but aren't one (per site, to avoid collisions). */
 const COMMON_NOT_OWNERS = [
   'about', 'account', 'admin', 'apps', 'codespaces', 'collections', 'contact', 'customer-stories', 'dashboard', 'enterprise', 'events', 'explore', 'features', 'groups', 'help', 'issues',
   'login', 'logout', 'marketplace', 'new', 'notifications', 'organizations', 'orgs', 'pricing', 'profile', 'projects', 'pulls', 'readme', 'search', 'security', 'settings', 'signup', 'site',
@@ -26,7 +26,7 @@ const NOT_OWNERS: Record<string, ReadonlySet<string>> = {
 const FORGES = new Set(['github.com', 'gitlab.com', 'bitbucket.org', 'codeberg.org']);
 const ADDRESS = /^(\d{1,3}(\.\d{1,3}){3}|\[[\da-f:]+\])$/;
 
-/** « https://www.GitHub.com/x » devient « github.com ». Renvoie `null` si ce n'est pas un site. */
+/** "https://www.GitHub.com/x" becomes "github.com". Returns `null` if it isn't a site. */
 export function normalizeSite(input: string): string | null {
   const text = input.trim();
   if (!text || /\s/.test(text)) return null;
@@ -38,23 +38,23 @@ export function normalizeSite(input: string): string | null {
   } catch { return null; }
 }
 
-/** Accès demandé au navigateur pour ce site, et pour lui seul. */
+/** The access asked from the browser, for this site alone. */
 export function originOf(site: string): string {
   return site.includes('.') && !ADDRESS.test(site) ? `*://*.${site}/*` : `*://${site}/*`;
 }
 
-/** Accès au serveur Tickwise. Un motif n'a pas de port : Firefox le refuse. */
+/** Access to the Tickwise server. A pattern has no port: Firefox refuses it. */
 export function serverOrigin(server: string): string {
   const url = new URL(server);
   return `${url.protocol}//${url.hostname}/*`;
 }
 
-/** Le site de la liste qui couvre cette adresse, le plus précis d'abord. */
+/** The site of the list that covers this address, most precise first. */
 export function measuredSite(host: string, sites: readonly string[]): string | null {
   return sites.filter((site) => host === site || (site.includes('.') && !ADDRESS.test(site) && host.endsWith(`.${site}`))).sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
-/** Lit une adresse sur le poste et n'en garde que le site, le projet et le genre de travail. */
+/** Reads an address on the computer and only keeps the site, the project and the kind of work. */
 export function visitOf(address: string, sites: readonly string[]): Visit | null {
   let url: URL;
   try { url = new URL(address); } catch { return null; }
@@ -68,7 +68,7 @@ export function visitOf(address: string, sites: readonly string[]): Visit | null
 }
 
 function projectOf(host: string, pathname: string): string | null {
-  // GitLab range ses projets dans des groupes : le projet est juste avant « /-/ ».
+  // GitLab puts its projects in groups: the project comes right before "/-/".
   const [before = '', after] = host === 'gitlab.com' ? pathname.split('/-/') : [pathname];
   const parts = before.split('/').filter(Boolean);
   if (parts.length < 2 || NOT_OWNERS[host]?.has(parts[0]!.toLowerCase())) return null;

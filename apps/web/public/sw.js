@@ -1,6 +1,6 @@
 /**
- * Affiche une page claire quand le serveur est injoignable.
- * Aucune donnée du compte n'est gardée : seule cette page l'est.
+ * Shows a clear page when the server can't be reached.
+ * No account data is kept: only this page is.
  */
 const CACHE = 'tickwise-1';
 const PAGE = '/hors-ligne.html';

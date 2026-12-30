@@ -8,7 +8,7 @@ const HUMAN = 2.98, AGENT = 2.52, FLOOR = THICK + 0.18;
 const angle = (hour: number) => (hour / 24) * Math.PI * 2;
 const ease = (value: number) => 1 - (1 - Math.min(1, Math.max(0, value))) ** 3;
 
-/** Dessine la couronne dans `box`. Renvoie la fonction qui libère tout. */
+/** Draws the crown in `box`. Returns the function that frees everything. */
 export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: () => void, close = false): () => void {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -45,7 +45,7 @@ export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: ()
   ring.castShadow = ring.receiveShadow = true;
   crown.add(ring);
 
-  // Le plateau crème porte les plots, pour qu'ils se détachent de la règle orange.
+  // The cream tray carries the blocks, so they stand out from the orange ruler.
   const top = new THREE.Shape().absarc(0, 0, OUT - 0.1, 0, Math.PI * 2);
   top.holes.push(new THREE.Path().absarc(0, 0, INNER + 0.02, 0, Math.PI * 2, true));
   const plateGeometry = new THREE.ExtrudeGeometry(top, { depth: 0.1, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 4, curveSegments: 96 });
@@ -64,14 +64,14 @@ export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: ()
     mesh.setMatrixAt(index, place.matrix);
   };
 
-  // Graduations gravées sur la tranche : longues à chaque heure, courtes au quart d'heure.
+  // Marks engraved on the edge: long every hour, short every quarter hour.
   const long = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, 0.34, 0.02), ink, 24);
   const short = new THREE.InstancedMesh(new THREE.BoxGeometry(0.022, 0.17, 0.02), ink, 96);
   for (let index = 0; index < 24; index++) set(long, index, index, OUT + 0.072, THICK - 0.14);
   for (let index = 0; index < 96; index++) set(short, index, index / 4, OUT + 0.072, THICK - 0.055);
   crown.add(long, short);
 
-  // Un plot par quart d'heure, posé à sa vraie place. Sa hauteur suit les minutes travaillées.
+  // One block per quarter hour, at its true place. Its height follows the minutes worked.
   const peg = new THREE.CapsuleGeometry(0.055, 1, 6, 12).translate(0, 0.5, 0);
   const block = new RoundedBoxGeometry(0.125, 1, 0.3, 3, 0.045).translate(0, 0.5, 0);
   const human = bars.filter((bar) => bar.human > 0), agent = bars.filter((bar) => bar.agent > 0);
@@ -95,7 +95,7 @@ export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: ()
   const pointer = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
   const move = (event: PointerEvent) => { pointer.x = event.clientX / innerWidth - 0.5; pointer.y = event.clientY / innerHeight - 0.5; };
   addEventListener('pointermove', move, { passive: true });
-  // Un glissement horizontal fait tourner la couronne. Elle revient seule ensuite.
+  // A horizontal drag turns the crown. It comes back by itself afterwards.
   let held: number | null = null, turned = 0;
   const grab = (event: PointerEvent) => { held = event.clientX; box.setPointerCapture(event.pointerId); };
   const drag = (event: PointerEvent) => { if (held === null) return; turned += (event.clientX - held) * 0.011; held = event.clientX; };
@@ -116,7 +116,7 @@ export function mountCrown(box: HTMLElement, bars: Bar[], now: number, ready: ()
   });
   resize.observe(box);
 
-  // La boucle ne tourne que si la scène est à l'écran.
+  // The loop only runs while the scene is on screen.
   let start = 0, previous = 0, spin = 0, shown = false;
   const frame = (time: number) => {
     start ||= time;

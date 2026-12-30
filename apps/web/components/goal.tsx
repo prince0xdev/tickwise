@@ -7,7 +7,7 @@ import { Gauge, metricTone } from './ui';
 
 const over = (goal: GoalWithProgress) => goal.direction === 'at_most' && (goal.progress?.ratio ?? 0) > 1;
 
-/** Une ligne d'objectif dans une carte. */
+/** A goal's row inside a card. */
 export function GoalLine({ goal }: { goal: GoalWithProgress }) {
   const ratio = goal.progress?.ratio ?? 0;
   return (
@@ -18,7 +18,7 @@ export function GoalLine({ goal }: { goal: GoalWithProgress }) {
   );
 }
 
-/** Une carte d'objectif, avec sa jauge et son action. */
+/** A goal's card, with its gauge and its action. */
 export function GoalCard({ goal, action }: { goal: GoalWithProgress; action?: ReactNode }) {
   const ratio = goal.progress?.ratio ?? 0;
   const { progress } = goal;

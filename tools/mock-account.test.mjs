@@ -13,7 +13,7 @@ after(() => api.close());
 
 const beat = (minutesAgo, extra = {}) => ({ id: randomUUID(), entity: 'src/a.ts', type: 'file', time: NOW / 1000 - minutesAgo * 60, project: 'essai', language: 'TypeScript', ...extra });
 
-/** Vérifie une valeur contre un schéma du contrat. Renvoie la liste des écarts. */
+/** Checks a value against a schema of the contract. Returns the list of differences. */
 function gaps(contract, schema, value, at = '') {
   if (schema.$ref) return gaps(contract, schema.$ref.split('/').slice(1).reduce((node, key) => node[key], contract), value, at);
   const options = schema.oneOf ?? schema.anyOf;
@@ -36,7 +36,7 @@ function gaps(contract, schema, value, at = '') {
 
 const login = async (base) => (await (await fetch(`${base}/api/v1/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'demo@tickwise.test', password: 'tickwise' }) })).json()).access_token;
 
-test('chaque réponse a la forme du contrat', async () => {
+test('every answer has the shape of the contract', async () => {
   const contract = parse(readFileSync(new URL('../packages/contract/openapi.yaml', import.meta.url), 'utf8'));
   const full = createMockApi({ now: () => NOW });
   const base = await full.listen(), token = await login(base);
@@ -86,11 +86,11 @@ test('chaque réponse a la forme du contrat', async () => {
   await full.close();
 });
 
-test('une clé API n’ouvre pas les routes réservées au site', async () => {
+test('an API key doesn’t open the routes kept for the website', async () => {
   for (const path of ['/api-keys', '/integrations', '/assistant/conversations', '/oauth/apps']) await assert.rejects(client.request('GET', path), { status: 403 }, path);
 });
 
-test('un export WakaTime importé deux fois ne compte qu’une fois', async () => {
+test('a WakaTime export imported twice counts only once', async () => {
   const fresh = createMockApi({ empty: true, now: () => NOW });
   const base = await fresh.listen(), token = await login(base);
   const start = NOW / 1000 - 3600;
@@ -103,7 +103,7 @@ test('un export WakaTime importé deux fois ne compte qu’une fois', async () =
   await fresh.close();
 });
 
-test('filtre par projet et par langage', async () => {
+test('filters by project and by language', async () => {
   const fresh = createMockApi({ empty: true, now: () => NOW });
   const mine = new TickwiseClient({ baseUrl: await fresh.listen(), apiKey: () => 'tw_test_demo' });
   await mine.sendHeartbeats([beat(60), beat(50), beat(30, { project: 'autre', branch: 'essai', language: 'PHP' }), beat(20, { project: 'autre', branch: 'essai', language: 'PHP' })]);

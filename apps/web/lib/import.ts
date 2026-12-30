@@ -2,7 +2,7 @@ import { t } from '@tickwise/core';
 
 export interface WakatimeCount { days: number; heartbeats: number; first: string | null; last: string | null }
 
-/** Lit un export WakaTime sur le poste, pour dire ce qu'il contient avant de l'envoyer. */
+/** Reads a WakaTime export on the computer, to say what it contains before sending it. */
 export function countWakatime(text: string): WakatimeCount {
   let file: { days?: { date?: string; heartbeats?: unknown[] }[] };
   try { file = JSON.parse(text) as typeof file; } catch { throw new Error(t('Ce fichier n’est pas du JSON.')); }
@@ -13,7 +13,7 @@ export function countWakatime(text: string): WakatimeCount {
   return { days: days.length, heartbeats: days.reduce((sum, day) => sum + day.heartbeats!.length, 0), first: dates[0] ?? null, last: dates.at(-1) ?? null };
 }
 
-/** Un lien d'export vient du serveur : seuls un fichier ou une adresse web sont acceptés, jamais du code. */
+/** An export link comes from the server: only a file or a web address is accepted, never code. */
 export function isSafeDownload(url: string): boolean {
   return /^https?:\/\//i.test(url) || /^data:(text\/csv|application\/json)[;,]/i.test(url);
 }

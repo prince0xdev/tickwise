@@ -13,7 +13,7 @@ export function Legend({ human = t('Toi'), className = '' }: { human?: string; c
   return <p className={`flex items-center gap-4 text-sm text-muted ${className}`}><span className="flex items-center gap-1.5"><Mark who="human" />{human}</span><span className="flex items-center gap-1.5"><Mark who="agent" />{t('Agents')}</span></p>;
 }
 
-/** Barres par quart d'heure ou par jour, posées sur la règle orange. Se lit à la souris, au doigt et au clavier. */
+/** Bars per quarter hour or per day, standing on the orange ruler. Works with a mouse, a finger and the keyboard. */
 export function ActivityChart({ points, interval, timeZone, now }: { points: TimelinePoint[]; interval: Interval; timeZone: string; now?: string }) {
   const stage = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -93,7 +93,7 @@ export function ActivityChart({ points, interval, timeZone, now }: { points: Tim
 const polar = (radius: number, hour: number) => { const angle = (hour / 24) * 2 * Math.PI - Math.PI / 2; return [100 + radius * Math.cos(angle), 100 + radius * Math.sin(angle)] as const; };
 const arc = (radius: number, from: number, to: number) => { const [x1, y1] = polar(radius, from); const [x2, y2] = polar(radius, to); return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${radius} ${radius} 0 ${to - from > 12 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`; };
 
-/** La journée sur un cadran de 24 h : ton temps à l'extérieur, celui des agents à l'intérieur. */
+/** The day on a 24 h dial: your time outside, the agents' inside. */
 export function DayDial({ points, timeZone, now, value }: { points: TimelinePoint[]; timeZone: string; now: string; value: string }) {
   const current = hourOfDay(now, timeZone);
   const [hx, hy] = polar(90, current);
@@ -116,7 +116,7 @@ export function DayDial({ points, timeZone, now, value }: { points: TimelinePoin
 
 const HEAT = ['var(--default)', '#ffd9c9', '#ffb193', '#ff8656', '#ff5a1f'];
 
-/** Trente jours en cases : plus l'orange est plein, plus la journée a été longue. */
+/** Thirty days as squares: the fuller the orange, the longer the day. */
 export function MonthHeat({ points }: { points: TimelinePoint[] }) {
   const [hover, setHover] = useState<TimelinePoint | null>(null);
   const top = Math.max(1, ...points.map((point) => point.human_seconds));
@@ -137,7 +137,7 @@ export function MonthHeat({ points }: { points: TimelinePoint[] }) {
   );
 }
 
-/** Petite courbe d'une carte de chiffre. Le détail se lit dans le graphique principal. */
+/** Small curve of a figure card. The detail is in the main chart. */
 export function Spark({ values, tone }: { values: number[]; tone: 'human' | 'agent' }) {
   const id = useId();
   if (values.length < 2) return null;
@@ -158,10 +158,10 @@ export function Spark({ values, tone }: { values: number[]; tone: 'human' | 'age
   );
 }
 
-// Ordre vérifié pour le daltonisme. Ni orange ni bleu : ces deux couleurs disent qui travaille.
+// Order checked for color blindness. Neither orange nor blue: these two say who works.
 const SLICES = ['#1f9d6b', '#d99a00', '#c2417c', '#6a5acd', '#b9b6aa'];
 
-/** Anneau avec son total au centre. Au-delà de quatre parts, le reste est regroupé. */
+/** A ring with its total in the center. Beyond four parts, the rest is grouped. */
 export function Donut({ rows, unit }: { rows: BreakdownItem[]; unit: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const sorted = rows.filter((row) => row.human_seconds > 0).sort((a, b) => b.human_seconds - a.human_seconds);
@@ -189,15 +189,15 @@ export function Donut({ rows, unit }: { rows: BreakdownItem[]; unit: string }) {
   );
 }
 
-/** Un chemin long se coupe après une barre, pas au milieu d'un mot. */
+/** A long path breaks after a slash, not in the middle of a word. */
 const Name = ({ children }: { children: string }) => children.split('/').map((part, index) => <Fragment key={index}>{index > 0 && <>/<wbr /></>}{part}</Fragment>);
 
 type Row = Pick<BreakdownItem, 'key' | 'label' | 'human_seconds' | 'agent_seconds'> & { note?: string; color?: string | null };
 
-/** Tableau du temps : une barre double par ligne, puis les chiffres. */
+/** Time table: a double bar per row, then the figures. */
 export function TimeTable({ rows, first, href, human = t('Toi'), note }: { rows: Row[]; first: string; href?: (key: string) => string; human?: string; note?: string }) {
   const top = Math.max(1, ...rows.flatMap((row) => [row.human_seconds, row.agent_seconds]));
-  // Sur mobile, chaque ligne devient un petit bloc.
+  // On a phone, each row becomes a small block.
   return (
     <Table variant="secondary" className="plain-table">
       <Table.Content aria-label={t('Temps par {0}', first.toLowerCase())} className="table-fixed max-sm:block">
@@ -222,7 +222,7 @@ export function TimeTable({ rows, first, href, human = t('Toi'), note }: { rows:
   );
 }
 
-/** Anneau de progression d'un objectif. */
+/** Progress ring of a goal. */
 export function Ring({ ratio, tone, label }: { ratio: number; tone: 'human' | 'agent'; label: string }) {
   return (
     <svg viewBox="0 0 64 64" role="img" aria-label={label} className="size-16 shrink-0">

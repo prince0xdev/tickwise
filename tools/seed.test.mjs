@@ -25,12 +25,12 @@ write('ai-sessions.json', [
 write('goals.json', [{ title: 'Essai', metric: 'human_time', direction: 'at_least', target: 1200, period: 'day', projects: ['essai'] }]);
 write('team.json', { name: 'Test', shared_projects: ['essai'], members: [{ name: 'Ana', project: 'essai', human_minutes: 60, agent_minutes: 10 }], budget: { monthly_limit_usd: 10, spent_usd: 5 } });
 
-test('convertit une heure locale, heure d’été comprise', () => {
+test('converts a local time, summer time included', () => {
   assert.equal(localTime('2027-07-01', '09:00', 'Europe/Paris'), Date.parse('2027-07-01T07:00:00Z') / 1000);
   assert.equal(localTime('2027-01-15', '09:00', 'Europe/Paris'), Date.parse('2027-01-15T08:00:00Z') / 1000);
 });
 
-test('les chiffres viennent des données de base', async () => {
+test('the figures come from the sample data', async () => {
   const api = createMockApi({ data: folder, now: () => NOW });
   const client = new TickwiseClient({ baseUrl: await api.listen(), apiKey: () => 'tw_test_demo' });
   const get = async (path) => (await fetch(`http://127.0.0.1:${api.server.address().port}${path}`, { headers: { 'X-Api-Key': 'tw_test_demo' } })).json();
@@ -62,7 +62,7 @@ test('les chiffres viennent des données de base', async () => {
   } finally { await api.close(); }
 });
 
-test('la journée s’élargit pour montrer le travail de nuit', async () => {
+test('the day widens to show night work', async () => {
   const api = createMockApi({ data: folder, now: () => Date.parse('2027-02-10T04:30:00Z') });
   const client = new TickwiseClient({ baseUrl: await api.listen(), apiKey: () => 'tw_test_demo' });
   try {
@@ -72,7 +72,7 @@ test('la journée s’élargit pour montrer le travail de nuit', async () => {
   } finally { await api.close(); }
 });
 
-test('une ligne incomplète est expliquée', () => {
+test('an incomplete line is explained', () => {
   const broken = mkdtempSync(join(tmpdir(), 'tickwise-'));
   try {
     writeFileSync(join(broken, 'activity.json'), '[{ "project": "x", "file": "a.ts", "minutes": 5 }]');
@@ -81,7 +81,7 @@ test('une ligne incomplète est expliquée', () => {
 });
 
 const shipped = fileURLToPath(new URL('../data', import.meta.url));
-test('le dossier data/ se charge en entier', { skip: !existsSync(shipped) && 'présent seulement sur la branche demo' }, () => {
+test('the data/ folder loads completely', { skip: !existsSync(shipped) && 'only on the demo branch' }, () => {
   const api = createMockApi({ data: shipped });
   assert.ok(api.state.heartbeats.size > 100);
   assert.ok(api.state.aiSessions.size > 5);

@@ -25,7 +25,7 @@ const QUESTIONS = words([
   ['Mon équipe verra tout ?', 'Non. Chaque personne choisit ce qu’elle partage, projet par projet. Il n’y a ni score ni classement.'],
 ]);
 
-/** Anime la page au défilement. Sans JavaScript ou en mouvement réduit, tout est déjà visible. */
+/** Animates the page on scroll. Without JavaScript or with reduced motion, everything is already visible. */
 function useMotion() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {

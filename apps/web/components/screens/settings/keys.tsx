@@ -13,7 +13,7 @@ const DOMAINS: Record<string, string> = words({
   heartbeats: 'Activité', stats: 'Statistiques', projects: 'Projets', ai: 'Agents IA', goals: 'Objectifs', rules: 'Corrections', sharing: 'Partage public', teams: 'Équipes', invoices: 'Factures',
   integrations: 'Intégrations', exports: 'Exports', webhooks: 'Webhooks', account: 'Compte',
 });
-/** « stats:read » devient « Statistiques, lire ». */
+/** "stats:read" becomes "Statistics, read". */
 export const scopeName = (scope: string) => { const [domain = '', right] = scope.split(':'); return `${DOMAINS[domain] ?? domain}, ${right === 'read' ? 'lire' : t('écrire')}`; };
 const PROFILES = words({ editeur: 'Un éditeur ou un terminal', lecture: 'Lecture seule, pour un agent', choix: 'Je choisis les droits' } as const);
 type Profile = keyof typeof PROFILES;

@@ -1,15 +1,15 @@
-/** Types du contrat packages/contract/openapi.yaml. Les durées sont en secondes. */
+/** Types of the contract packages/contract/openapi.yaml. Durations are in seconds. */
 
 export type Category =
   | 'coding' | 'ai_coding' | 'debugging' | 'building' | 'running_tests' | 'writing_tests'
   | 'code_reviewing' | 'writing_docs' | 'browsing' | 'meeting' | 'other';
 
 export interface Heartbeat {
-  /** UUID créé par le client : le serveur s'en sert pour ignorer les doublons. */
+  /** A UUID created by the client: the server uses it to ignore duplicates. */
   id: string;
   entity: string;
   type: 'file' | 'app' | 'domain';
-  /** Secondes Unix, avec décimales. */
+  /** Unix seconds, with decimals. */
   time: number;
   category?: Category;
   project?: string | null;
@@ -31,9 +31,9 @@ export interface HeartbeatBatchResult { accepted: number; duplicates: number; re
 
 export interface Totals {
   human_seconds: number;
-  /** Somme des sessions : trois agents pendant une heure font trois heures. */
+  /** The sum of the sessions: three agents for one hour make three hours. */
   agent_seconds: number;
-  /** Temps au calendrier où au moins un agent travaillait. */
+  /** Calendar time when at least one agent was working. */
   agent_wall_seconds: number;
   ai_cost_usd: number;
 }
@@ -111,14 +111,14 @@ export interface ApiKey {
 export interface Page<T> { data: T[]; next_cursor: string | null }
 export interface Problem { type: string; title: string; status: number; detail?: string; code: string; request_id: string }
 
-/* Compte, clés et machines */
+/* Account, keys and machines */
 export interface User { id: string; username: string; email: string; name: string | null; avatar_url: string | null; email_verified: boolean; created_at: string }
 export interface Machine { id: string; name: string; os: string; editor: string | null; last_seen_at: string }
 export interface Meta { version: string; min_extension_version: string; public_instance: boolean; registration_open: boolean }
 export type DurationSource = 'human' | 'agent' | 'external';
 export interface TimeSpan { start: string; end: string; seconds: number; project: string | null; category: Category; source: DurationSource }
 
-/* Import, export et tâches longues */
+/* Import, export and long jobs */
 export interface Job {
   id: string; kind: 'import' | 'export' | 'rules_apply' | 'recompute'; status: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
   progress: number; error?: string | null; created_at: string; finished_at: string | null;
@@ -139,7 +139,7 @@ export interface DailySummary { date: string; markdown: string; evidence: Eviden
 export interface Conversation { id: string; title: string; created_at: string; updated_at: string }
 export interface ConversationDetail { conversation: Conversation; messages: Message[] }
 
-/* Règles et durées externes */
+/* Rules and external durations */
 export type RuleField = 'entity' | 'project' | 'branch' | 'language' | 'category' | 'editor';
 export type RuleTarget = 'project' | 'language' | 'category' | 'branch';
 export interface RuleInput {
@@ -151,7 +151,7 @@ export interface RulePreview { matched_heartbeats: number; seconds_affected: num
 export interface ExternalDurationInput { external_id: string; source: string; category: Category; start: string; end: string; title?: string | null; project?: string | null }
 export interface ExternalDuration extends Required<ExternalDurationInput> { id: string }
 
-/* Intégrations */
+/* Integrations */
 export type IntegrationProvider = 'github' | 'gitlab' | 'slack' | 'google_calendar' | 'microsoft_calendar';
 export interface Integration {
   id: string; provider: IntegrationProvider; account: string; status: 'connected' | 'expired' | 'error'; scopes: string[]; settings: Record<string, unknown>; connected_at: string;
@@ -159,7 +159,7 @@ export interface Integration {
 export interface Commit { sha: string; message: string; author: string; committed_at: string; branch: string | null; human_seconds: number; agent_seconds: number }
 export interface PullRequest { number: number; title: string; state: 'open' | 'closed' | 'merged'; url: string; human_seconds: number; agent_seconds: number; commits: number }
 
-/* Rapports et partage public */
+/* Reports and public sharing */
 export interface ReportSettings { daily: boolean; weekly: boolean; monthly: boolean; hour: number }
 export type ReportFrequency = 'daily' | 'weekly' | 'monthly';
 export interface ReportPreview { subject: string; html: string; text: string }
@@ -175,7 +175,7 @@ export interface Embed extends Required<EmbedInput> { id: string; token: string;
 export interface Leaderboard { id: string; name: string; owner_id: string; metric: 'human_time' | 'agent_time'; members: number; created_at: string }
 export interface RankEntry { rank: number; username: string; avatar_url: string | null; seconds: number; languages: string[] }
 
-/* Équipes, factures et outils pour développeurs */
+/* Teams, invoices and developer tools */
 export type Role = Team['role'];
 export interface Member { user_id: string; username: string; role: Role; consent_status: 'pending' | 'granted' | 'revoked'; joined_at: string }
 export interface TeamInvite { id: string; email: string; role: Exclude<Role, 'owner'>; expires_at: string }
@@ -184,7 +184,7 @@ export interface InvoiceInput {
   client_name: string; client_address?: string | null; currency: string; from: string; to: string; project_ids: string[]; hourly_rate: string;
   tax_rate?: number; due_at?: string | null;
 }
-/** Les montants sont des chaînes décimales, pour ne jamais perdre un centime. */
+/** Amounts are decimal strings, so no cent is ever lost. */
 export interface Invoice {
   id: string; number: string | null; status: 'draft' | 'issued' | 'paid' | 'void'; client_name: string; client_address: string | null; currency: string;
   from: string; to: string; lines: InvoiceLine[]; tax_rate: number; subtotal: string; tax: string; total: string; issued_at: string | null; due_at: string | null;

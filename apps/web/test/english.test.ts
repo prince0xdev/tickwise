@@ -16,15 +16,15 @@ const PARTS = [
   { name: 'plugin Neovim', folders: ['../../neovim/src'], own: NEOVIM },
   { name: 'extension', folders: ['../../vscode/src'], own: EDITOR },
 ];
-/** Un texte de constante est à traduire s'il ressemble à du français, pas à un identifiant. */
+/** A constant's text needs a translation if it looks like French, not like an identifier. */
 const FRENCH = /[À-ÿ’«]|^[a-zà-ÿ]+ (de|du|le|la|les|est|par|suit|un|une) /i;
-/** Ces textes restent en français : ils partent au serveur, ou sont un nom propre. */
+/** These texts stay in French: they go to the server, or are a proper noun. */
 const KEPT = ['Projet masqué', 'masqué', '’', 'Inès', 'Français', 'useSource doit être utilisé dans Providers.', 'Ctrl+K'];
 
-/** Pareils dans les deux langues : identifiants, dates, adresses et noms propres. */
+/** The same in both languages: identifiers, dates, addresses and proper nouns. */
 const SAME = /^[a-z0-9_-]+$|[/@]|\.md$|^(TypeScript|JavaScript|PHP|S?CSS|HTML|JSON|YAML|SQL|Markdown|VS Code|Terminal|Studio|Claude Code|Codex|Cursor|OpenAI|GitHub|GitLab|Slack|Copilot)$/;
 
-/** Les phrases passées à t(), words(), titled() et problem(), et le français laissé dehors. */
+/** The sentences given to t(), words(), titled() and problem(), and the French left outside. */
 function read(folder: string) {
   const root = fileURLToPath(new URL(folder, import.meta.url));
   const used = new Set<string>(), forgotten: string[] = [];
@@ -52,7 +52,7 @@ function read(folder: string) {
   return { used, forgotten };
 }
 
-describe('l’anglais est complet', () => {
+describe('the English is complete', () => {
   for (const { name, folders, own } of PARTS) it(name, () => {
     const found = folders.map(read);
     const used = new Set(found.flatMap((item) => [...item.used]));
@@ -61,14 +61,14 @@ describe('l’anglais est complet', () => {
     expect([...used].filter((text) => /[A-Za-zÀ-ÿ]{2}/.test(text.replace(/\{\d\}/g, '')) && !(text in known) && !KEPT.includes(text) && !SAME.test(text)), 'phrases sans anglais').toEqual([]);
     if (own !== CORE) expect(Object.keys(own).filter((text) => !used.has(text)), 'phrases en trop').toEqual([]);
   });
-  it('garde les mêmes trous que le français', () => {
+  it('keeps the same holes as the French', () => {
     const holes = (text: string) => [...new Set(text.match(/\{\d\}/g))].sort().join();
     expect([CORE, SITE, EDITOR, BROWSER].flatMap(Object.entries).filter(([french, english]) => holes(french) !== holes(english))).toEqual([]);
   });
 });
 
-describe('la langue', () => {
-  it('traduit au moment de lire, même une constante', () => {
+describe('the language', () => {
+  it('translates when read, even a constant', () => {
     addEnglish(SITE);
     const names = words({ save: 'Enregistrer', deep: [['x', 'Annuler']] });
     expect(names.save).toBe('Enregistrer');

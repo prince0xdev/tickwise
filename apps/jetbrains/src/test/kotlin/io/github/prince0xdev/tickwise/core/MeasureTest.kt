@@ -15,7 +15,7 @@ class MeasureTest {
     private val activity = Activity("/w/app/src/a.ts", "src/a.ts", "app", "main", "TypeScript", "coding", "poste", "IntelliJ IDEA", 10, 3, 4, false)
     private fun change(text: String, startLine: Int = 0, removed: Int = 0) = Change(text, removed, startLine)
 
-    @Test fun `compte une seule fois une ligne tapee`() {
+    @Test fun `counts a typed line only once`() {
         val lines = LineCounter()
         "const".forEach { lines.add("a", listOf(change("$it", 4))) }
         lines.add("a", listOf(change("\n    ", 4)))
@@ -23,7 +23,7 @@ class MeasureTest {
         assertEquals(LineCount(0, 0), lines.take("a"))
     }
 
-    @Test fun `classe en inconnu un collage, une grosse insertion et une reecriture externe`() {
+    @Test fun `files a paste, a large insertion and an outside rewrite as unknown`() {
         val lines = LineCounter()
         lines.add("a", listOf(change("if (a) {\n  b();\n}", 2)))
         lines.add("b", listOf(change("return total + taxes;", 2)))
@@ -31,7 +31,7 @@ class MeasureTest {
         assertEquals(listOf(LineCount(0, 3), LineCount(0, 1), LineCount(0, 1)), listOf("a", "b", "c").map(lines::take))
     }
 
-    @Test fun `ignore l annulation, accepte les curseurs multiples, pas une mise en forme`() {
+    @Test fun `ignores undo, accepts multiple cursors, not a reformat`() {
         val lines = LineCounter()
         lines.add("a", listOf(change("x", 1)), undo = true)
         lines.add("b", listOf(change("x", 1), change("x", 5)))
@@ -55,7 +55,7 @@ class MeasureTest {
         assertFalse(beat.contains("ai_lines") || beat.contains("/w/app"))
     }
 
-    @Test fun `devine la categorie et le langage`() {
+    @Test fun `guesses the category and the language`() {
         assertEquals("debugging", categoryOf("src/a.ts", true))
         assertEquals("writing_tests", categoryOf("tests/Feature/LoginTest.php", false))
         for (name in listOf("test_api.py", "pkg/conftest.py", "UserServiceTest.java", "FooTest.kt", "UserTests.cs", "login.cy.ts")) assertEquals(name, "writing_tests", categoryOf(name, false))
@@ -64,7 +64,7 @@ class MeasureTest {
         assertEquals(listOf("TypeScript", "Blade", "PHP", "Haskell", null), listOf(languageOf("a.TSX", "x"), languageOf("v/a.blade.php", null), languageOf("a.php", null), languageOf("a.hs", "Haskell"), languageOf("a", "")))
     }
 
-    @Test fun `lit la branche d un depot et d un worktree`() {
+    @Test fun `reads the branch of a repository and of a worktree`() {
         val root = folder.root.toPath()
         Files.createDirectories(root.resolve("app/.git/worktrees/w")); Files.createDirectories(root.resolve("app/src/deep")); Files.createDirectories(root.resolve("w"))
         Files.writeString(root.resolve("app/.git/HEAD"), "ref: refs/heads/feat/file\n")
@@ -74,13 +74,13 @@ class MeasureTest {
         assertEquals(GitInfo(root.resolve("w"), null), findGit(root.resolve("w")))
     }
 
-    @Test fun `rend les chemins relatifs, Windows compris`() {
+    @Test fun `makes paths relative, Windows included`() {
         assertEquals("src/a.ts", relativeEntity("C:\\Users\\ada\\app\\src\\a.ts", "C:\\Users\\ada\\app"))
         assertEquals("notes.md", relativeEntity("/home/ada/notes.md", "/home/ada/app"))
         assertEquals("x.ts", relativeEntity("/home/ada/app2/x.ts", "/home/ada/app"))
     }
 
-    @Test fun `calcule le temps comme le serveur`() {
+    @Test fun `computes time like the server`() {
         assertEquals(1000.0, secondsOf(listOf(1000.0, 0.0, 5000.0, 100.0 + 0)) , 0.0)
         assertEquals("2027-02-10", dayOf(1802214000.0, ZoneId.of("Europe/Paris")).toString())
     }
@@ -94,5 +94,5 @@ class MeasureTest {
         assertEquals("src/a.ts", mask(entry, Privacy(exclude = listOf("app"), include = listOf("a\\.ts$")))!!.entity)
     }
 
-    @Test(expected = UnreadableRule::class) fun `une exclusion illisible bloque au lieu de laisser passer`() { mask(Tracker().record(activity, LineCount(0, 0), 0.0), Privacy(exclude = listOf("*.env"))) }
+    @Test(expected = UnreadableRule::class) fun `an unreadable exclusion blocks instead of letting through`() { mask(Tracker().record(activity, LineCount(0, 0), 0.0), Privacy(exclude = listOf("*.env"))) }
 }

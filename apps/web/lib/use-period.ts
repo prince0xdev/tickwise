@@ -11,7 +11,7 @@ export type PeriodChoice = PeriodKey | 'dates';
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DAYS = 366;
 
-/** Dates libres lues dans l'URL. Tout ce qui est impossible est ramené dans les limites, ou ignoré. */
+/** Free dates read from the URL. Anything impossible is brought back within limits, or ignored. */
 export function readDates(from: string | null, to: string | null, today: string): Period | null {
   if (!from || !to || !DATE.test(from) || !DATE.test(to) || Number.isNaN(Date.parse(from)) || Number.isNaN(Date.parse(to))) return null;
   let [start, end] = from <= to ? [from, to] : [to, from];
@@ -21,13 +21,13 @@ export function readDates(from: string | null, to: string | null, today: string)
   return { from: start, to: end };
 }
 
-/** Un graphique garde au plus une centaine de barres : quarts d'heure, jours, puis semaines. */
+/** A chart keeps about a hundred bars at most: quarter hours, days, then weeks. */
 export function intervalFor({ from, to }: Period): Interval {
   if (from === to) return '15m';
   return (Date.parse(to) - Date.parse(from)) / 86_400_000 > 92 ? 'week' : 'day';
 }
 
-/** La période vit dans l'URL : une vue se partage et se retrouve par son lien. */
+/** The period lives in the URL: a view can be shared and found again by its link. */
 export function usePeriod(fallback: PeriodKey = 'jour') {
   const router = useRouter();
   const pathname = usePathname();

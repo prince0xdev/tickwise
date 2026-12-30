@@ -44,7 +44,7 @@ function Preview() {
       <Loaded state={state}>{(report) => (
         <div className="overflow-hidden rounded-2xl border border-border">
           <p className="border-b border-border bg-surface-secondary px-5 py-3 text-sm"><span className="text-muted">{t('Objet : ')}</span><strong>{report.subject}</strong></p>
-          {/* Sans script et sans accès au site : c'est un contenu d'email. */}
+          {/* No script and no access to the website: this is the content of an email. */}
           <iframe title={t('Aperçu du rapport')} sandbox="" srcDoc={report.html} className="h-[34rem] w-full bg-white" />
         </div>
       )}</Loaded>

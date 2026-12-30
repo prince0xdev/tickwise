@@ -5,9 +5,9 @@ export const DEFAULT_IDLE_TIMEOUT_MINUTES = 15;
 export interface Duration { start: number; end: number; seconds: number; project: string | null }
 
 /**
- * Transforme des heartbeats en durées.
- * L'écart entre deux heartbeats compte s'il ne dépasse pas le délai d'inactivité.
- * Il est attribué au projet du premier des deux.
+ * Turns heartbeats into durations.
+ * The gap between two heartbeats counts if it doesn't exceed the idle timeout.
+ * It goes to the project of the first one.
  */
 export function computeDurations(
   heartbeats: readonly Pick<Heartbeat, 'time' | 'project'>[],
@@ -40,10 +40,10 @@ export function totalSeconds(durations: readonly Duration[]): number {
   return durations.reduce((sum, duration) => sum + duration.seconds, 0);
 }
 
-// Créer un formateur coûte cher : on en garde un par fuseau.
+// Creating a formatter is expensive: we keep one per time zone.
 const dayFormats = new Map<string, Intl.DateTimeFormat>();
 
-/** Jour local (AAAA-MM-JJ) d'un instant, dans un fuseau donné. */
+/** Local day (YYYY-MM-DD) of an instant, in a given time zone. */
 export function dayKey(unixSeconds: number, timeZone: string): string {
   let format = dayFormats.get(timeZone);
   if (!format) dayFormats.set(timeZone, format = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }));
