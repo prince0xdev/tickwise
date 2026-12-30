@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { files, latest, link, notes, problems, versions } from './release.mjs';
+import { files, latest, link, notes, problems, thanks, versions } from './release.mjs';
 
+const changelog = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
 const found = { 'a/package.json': '0.2.0' };
 
 test('every part has the same version', () => {
@@ -19,12 +20,20 @@ test('a version is only published when everything says so', () => {
 });
 
 test('the page of a version names each file, and opens filled in', () => {
-  const tag = 'v0.1.0-preview.1', url = new URL(link(tag));
-  for (const { name } of files(tag)) assert.ok(notes(tag).includes(name), name);
-  assert.equal(url.searchParams.get('body'), notes(tag));
+  const tag = 'v0.1.0-preview.1', url = new URL(link(tag, changelog));
+  for (const { name } of files(tag)) assert.ok(notes(tag, changelog).includes(name), name);
+  assert.equal(url.searchParams.get('body'), notes(tag, changelog));
   assert.equal(url.searchParams.get('prerelease'), '1');
-  assert.equal(new URL(link('v1.0.0')).searchParams.get('prerelease'), null);
-  assert.ok(link(tag).length < 8000);
+  assert.equal(new URL(link('v1.0.0', '')).searchParams.get('prerelease'), null);
+  assert.ok(link(tag, changelog).length < 8000);
+});
+
+test('the page of a version thanks the people of this version', () => {
+  const text = '## v2.0.0\n\n- One. Thanks to @ada.\n- Two. Thanks to @ada and @bob-b.\n- Three.\n\n## v1.0.0\n\n- Old. Thanks to @cleo.\n';
+  assert.deepEqual([...thanks(text, 'v2.0.0')], [['@ada', ['One.', 'Two.']], ['@bob-b', ['Two.']]]);
+  assert.match(notes('v2.0.0', text), /## Thank you[^]*- @ada\n  - One\.\n  - Two\.\n- @bob-b/);
+  assert.doesNotMatch(notes('v3.0.0', text), /Thank you/);
+  assert.deepEqual([...thanks(changelog, 'v0.1.0-preview.1').keys()].sort(), ['@COCOUVI', '@rajatkolhapure', '@wakashegepromax']);
 });
 
 test('the workflow only publishes from the page a person opened', () => {

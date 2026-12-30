@@ -80,7 +80,7 @@ The Laravel API goes in `apps/api`. The contract is the reference, and `tools/mo
 
 For maintainers. The number is the same everywhere: `package.json` of each app, `packages/core`, and `apps/jetbrains/gradle.properties`.
 
-1. In `CHANGELOG.md`, rename `## Unreleased` to the version, for example `## v0.1.0-preview.2`. Merge it.
+1. Check that the lines of `CHANGELOG.md` made by contributors end with `Thanks to @name.`: the page of the version thanks them from there. Then rename `## Unreleased` to the version, for example `## v0.1.0-preview.2`. Merge it.
 2. Run `pnpm release` and open the link it shows. Read the page, then click "Publish release".
 3. `release.yml` builds the extensions from that version and adds them, with their SHA-256 fingerprints. It refuses a version whose numbers don't match.
 
