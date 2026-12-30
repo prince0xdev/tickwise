@@ -49,6 +49,13 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # Only a reminder: it never blocks a pull request.
+      - name: Changelog and roadmap
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files
+        run: if files=$(gh api --paginate "$FILES" --jq '.[].filename'); then echo "$files" | node tools/news.mjs; fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       # The Neovim plugin is tested inside a real Neovim.

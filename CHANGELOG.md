@@ -1,9 +1,13 @@
 # Changelog
 
-Notable changes, newest first. There is no release yet.
+Notable changes, newest first. There is no release yet. The website shows this page at `/docs/whats-new`.
 
 ## Unreleased
 
+### 30 December 2026
+
+- Documentation at `/docs`, in English and French: getting started, privacy, hosting, the API and its routes, adding an agent. It has a search, and shows the roadmap's progress and this changelog from their own files, so they are always the ones of the version you run. With `TICKWISE_LIVE_DOCS=1`, the website reads them live from GitHub instead, with the pull requests open and just merged.
+- The website can be hosted on Vercel: the settings are in the repository, and the hosting guide explains the rest.
 - JetBrains: "Link an agent" also starts GitHub Copilot CLI and measures it, in the Run window. Only its numbers are sent.
 - VS Code: measure GitHub Copilot CLI. "Tickwise: Link an agent" starts it in its own terminal and only its numbers are sent: tokens, models, time and lines.
 - For contributors: the code now holds the English texts, and French is the translation, in `french.ts` (`French.kt` for JetBrains). A few French labels were unified, such as "Se connecter" for signing in.
@@ -15,6 +19,9 @@ Notable changes, newest first. There is no release yet.
 - Sign in with GitHub, when the server has a GitHub app.
 - OAuth apps: a page shows what an app asks for, what it could change and where you go next, before you accept or refuse.
 - The website shows English when the browser doesn't ask for a language. French browsers still get French.
+
+### 29 December 2026
+
 - Plugin for Neovim 0.9 or later: coding time, lines typed or unknown, masking, offline queue, a window with your day and the time for your status line. It needs Node.js 20. `pnpm demo:neovim` builds it and explains how to load it. Linking agents and measuring builds are not part of it yet.
 - Invoices: Central European, Vietnamese, Greek and Cyrillic names now print correctly in the PDF and can be copied. The website says beforehand which characters it can't print, such as Japanese ones.
 - Fix: on a phone, the button at the bottom of long windows, such as "New invoice", was out of reach.

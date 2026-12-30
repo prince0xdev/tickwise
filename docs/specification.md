@@ -278,7 +278,6 @@ apps/
   api/                Laravel: API, workers, MCP server
   web/                Next.js: website and dashboards
   vscode/             VS Code extension
-  docs/               Documentation website
 packages/
   ui/                 Shared components and charts
   api-client/         TypeScript client generated from OpenAPI
@@ -298,7 +297,7 @@ docs/adr/             Architecture decisions
 - [ ] `.env.example` with comments, without secrets
 - [ ] Issue and PR templates, `good first issue` label
 
-The documentation website covers installation, self-hosting, the API, privacy and creating an AI adapter. A PR that changes a behaviour updates its page.
+The documentation is part of the website, at `/docs`: each instance shows the one of its own version. It covers installation, self-hosting, the API, privacy and creating an AI adapter. A PR that changes a behaviour updates its page.
 
 ## Security, privacy and quality
 

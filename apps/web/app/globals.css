@@ -121,6 +121,8 @@
   /* On a phone, a row becomes a block: the line moves from the cells to the row. */
   @media (width < 40rem) { .plain-table .table__row.table__row .table__cell { padding-block: 0; border: 0; } .plain-table .table__row:not(:last-child) { border-bottom: 1px solid var(--border); } }
   @media (width < 48rem) { .plain-table.stack-md .table__row.table__row .table__cell { padding-block: 0; border: 0; } .plain-table.stack-md .table__row:not(:last-child) { border-bottom: 1px solid var(--border); } }
+  .doc-table .table__row.table__row .table__cell { font-size: 1rem; line-height: 1.5; border-radius: 0; }
+  .doc-table .table__row.table__row .table__cell::before, .doc-table .table__row.table__row .table__cell::after { border-radius: 0; }
   .ruler-marks { background-image: repeating-linear-gradient(90deg, #0e0f0c 0 1.5px, transparent 1.5px calc(100% / 48)); }
 }
 

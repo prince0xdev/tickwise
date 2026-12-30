@@ -16,18 +16,18 @@ const known = (address: string) => {
 describe('the addresses of the site', () => {
   it('are all in English', () => {
     const names = new Set([...pages.flatMap((page) => page.split('/')), ...SETTINGS.map((item) => item.id)]);
-    expect([...names].filter((name) => name && !name.startsWith('[')).sort()).toEqual(['access', 'account', 'agents', 'analysis', 'app', 'apps', 'assistant', 'authorize', 'corrections', 'data', 'developers', 'device', 'goals', 'integrations', 'invoices', 'journal', 'leaderboards', 'password', 'privacy', 'profile', 'projects', 'reports', 'settings', 'sign-in', 'sign-up', 'team', 'time', 'u', 'unsubscribe', 'verify-email']);
+    expect([...names].filter((name) => name && !name.startsWith('[')).sort()).toEqual(['access', 'account', 'agents', 'analysis', 'app', 'apps', 'assistant', 'authorize', 'corrections', 'data', 'developers', 'device', 'docs', 'goals', 'integrations', 'invoices', 'journal', 'leaderboards', 'password', 'privacy', 'profile', 'projects', 'reports', 'settings', 'sign-in', 'sign-up', 'team', 'time', 'u', 'unsubscribe', 'verify-email']);
   });
   it('have a page behind each link, from the site, the extensions and the test server', () => {
     const found = ['apps/web/components', 'apps/web/lib', 'apps/web/app', 'apps/web/e2e', 'packages/core/src', 'apps/vscode/src', 'apps/browser/src', 'apps/neovim/src', 'apps/jetbrains/src/main', 'tools']
-      .flatMap((folder) => filesIn(folder)).flatMap((file) => [...readFileSync(join(ROOT, file), 'utf8').matchAll(/(?:['"`]|\$\{(?:host\.)?siteUrl\})(\/(?:app|authorize|sign-in|sign-up|password|device|verify-email|unsubscribe)(?:\/[^'"`?#\s,)]*)?)(?=['"`?#])/g)].map((match) => [file, match[1]!.replace(/\$\{?[^/]*$/, '$id')] as const));
+      .flatMap((folder) => filesIn(folder)).flatMap((file) => [...readFileSync(join(ROOT, file), 'utf8').matchAll(/(?:['"`]|\$\{(?:host\.)?siteUrl\})(\/(?:app|docs|authorize|sign-in|sign-up|password|device|verify-email|unsubscribe)(?:\/[^'"`?#\s,)]*)?)(?=['"`?#])/g)].map((match) => [file, match[1]!.replace(/\$\{?[^/]*$/, '$id')] as const));
     expect(found.length).toBeGreaterThan(60);
     expect(found.filter(([, address]) => !known(address))).toEqual([]);
   });
   it('name their parameters in English', () => {
     const names = filesIn('apps/web/components').concat(filesIn('apps/web/lib'), filesIn('packages/core/src'), filesIn('tools')).flatMap((file) => [...readFileSync(join(ROOT, file), 'utf8').matchAll(/(?<=[a-z}\]])\?([a-z]+)=/g)].map((match) => match[1]!));
     expect(names.length).toBeGreaterThan(8);
-    expect([...new Set(names)].sort()).toEqual(['code', 'connected', 'day', 'error', 'for', 'next', 'project', 'request', 'team', 'theme', 'token', 'view']);
+    expect([...new Set(names)].sort()).toEqual(['code', 'connected', 'day', 'error', 'for', 'next', 'project', 'request', 'state', 'team', 'theme', 'token', 'view']);
   });
   it('gives each dynamic page the parameter of its folder', () => {
     for (const file of filesIn('apps/web/app').filter((name) => /\[\w+\]\/page\.tsx$/.test(name))) expect(readFileSync(join(ROOT, file), 'utf8'), file).toMatch(new RegExp(`params: Promise<\\{ ${/\[(\w+)\]\/page/.exec(file)![1]}`));

@@ -2,18 +2,37 @@
 
 [English](ROADMAP.md) | Français
 
-Toutes les fonctions prévues, version par version. Mis à jour le 29 décembre 2026.
+Toutes les fonctions prévues, version par version. Mis à jour le 30 décembre 2026.
 
 On passe à la version suivante quand son critère est rempli, pas à une date. Une fonction est livrée quand son « Terminé quand » est vérifié avec le vrai serveur. Le détail est dans le [cahier des charges](docs/specification.fr.md), et l'avancement dans l'[état du projet](docs/status.fr.md).
 
 ## Où on en est
 
-L'API Laravel n'est pas encore codée. Aucune fonction qui en dépend ne compte donc comme livrée. La plupart des écrans et des extensions marchent déjà avec des données d'exemple ou le serveur de test.
+**Marche aujourd'hui, avec des données d'exemple ou le serveur de test**
+
+- Le site : tous les écrans prévus jusqu'à la v1.0.
+- Les extensions pour VS Code, les IDE JetBrains, Neovim et les navigateurs.
+- Relier Claude Code, Codex et Copilot CLI.
+- Cette documentation, en anglais et en français.
+
+**En cours**
+
+- L'API Laravel v0.1, par un autre développeur. Son code n'est pas encore dans ce dépôt.
+
+**Ce que tu ne peux pas encore faire**
+
+- Mesurer ton propre temps : rien ne garde de vraies données avant l'API.
+- Installer une extension depuis une boutique : tu la construis depuis le code.
+- Héberger un Tickwise complet.
+
+## Comment lire les statuts
+
+Une fonction qui a besoin de l'API ne compte jamais comme faite avant le vrai serveur, même si son écran est prêt.
 
 | Statut | Sens |
 | --- | --- |
 | 🟢 Fait | Marche sans l'API |
-| 🟡 Attend l'API | Le côté client est construit et tourne avec des données d'exemple ou le serveur de test |
+| 🟡 Construit, attend l'API | Le côté client est construit et tourne avec des données d'exemple ou le serveur de test |
 | 🟠 Partiel | Il manque aussi une partie du côté client, précisée à côté |
 | ⚪ À faire | Pas commencé |
 
@@ -33,6 +52,7 @@ L'API Laravel n'est pas encore codée. Aucune fonction qui en dépend ne compte 
 | Confidentialité | Fichiers, dossiers, branches et projets masquables avant l'envoi | 🟡 |
 | Auto-hébergement | `docker compose up` donne une instance utilisable | 🟠 Lance le site et le serveur de test, qui ne garde rien |
 | Clients WakaTime : envoi | Les clients existants envoient leur temps et lisent le total du jour en changeant l'URL de l'API | ⚪ Contrat écrit |
+| Documentation | L'installation, l'hébergement, l'API, la vie privée et l'ajout d'un agent sont expliqués dans les deux langues | 🟢 |
 | Français et anglais | Le site et l'extension existent dans les deux langues | 🟢 |
 
 **Pour passer à la suite :** les deux mainteneurs l'utilisent 7 jours sans perte.

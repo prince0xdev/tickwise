@@ -34,6 +34,7 @@ pnpm dev
 | `pnpm test` | All the tests, except the screens |
 | `pnpm test:e2e` | Builds the site, then tries the main screens in a real browser, on a desktop and a phone size |
 | `pnpm typecheck` | Type checking |
+| `pnpm docs:api` | Updates the documentation's list of routes, after a change in the contract |
 | `pnpm build` | Builds the site and the extension |
 | `pnpm package:vscode` | Creates `apps/vscode/dist/tickwise.vsix` |
 | `pnpm demo:jetbrains` | Builds the JetBrains plugin and explains how to install it. Needs Java 21 |
@@ -51,7 +52,8 @@ pnpm dev
 2. Create a branch named after the work, for example `fix-offline-queue`.
 3. Add a test when behaviour changes.
 4. Run `pnpm typecheck`, `pnpm test` and `pnpm build`.
-5. Open the pull request, with screenshots if the interface changes. Write `Fixes #12` with the issue's number, so it closes by itself.
+5. Tell people: add a line under today's date in `CHANGELOG.md`. If a feature moves forward, change its status in `ROADMAP.md` and `ROADMAP.fr.md`. The documentation shows these files as they are. If something works differently, update its page in `apps/web/content/docs`.
+6. Open the pull request, with screenshots if the interface changes. Write `Fixes #12` with the issue's number, so it closes by itself.
 
 To run the tests of one part only: `pnpm --filter tickwise test` (VS Code), `pnpm --filter @tickwise/browser test`, `pnpm --filter @tickwise/neovim test` (part of it is skipped if Neovim isn't installed), `pnpm --filter @tickwise/web test`, `pnpm --filter @tickwise/core test`, or `node --test tools/*.test.mjs` for the test server.
 

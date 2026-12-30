@@ -82,7 +82,7 @@ On a phone or a computer, Tickwise also installs as an app: Settings, then Apps.
 | `packages/contract` | OpenAPI 3.1 contract | Reference for every part |
 | `tools` | Test server that follows the contract | Tested |
 
-What comes next is in the [roadmap](ROADMAP.md).
+What comes next is in the [roadmap](ROADMAP.md). The documentation is on the website itself, at `/docs`: run `pnpm dev`, then open <http://localhost:3000/docs>.
 
 ## Contributing
 
