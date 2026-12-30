@@ -1,4 +1,4 @@
-import { applyPrivacy, formatClock, formatDay, formatDuration, formatHour, formatPercent, formatUsd, type Goal, type GoalMetric, type GoalProgress, type Heartbeat, type Interval, type Privacy, t, type TimelinePoint } from '@tickwise/core';
+import { applyPrivacy, formatClock, formatDay, formatDuration, formatHour, formatPercent, formatUsd, type Goal, type GoalMetric, type GoalProgress, type Heartbeat, type Interval, localDay, type Privacy, t, type TimelinePoint } from '@tickwise/core';
 
 export const formatMetric = (metric: GoalMetric, value: number) => (metric === 'ai_cost' ? formatUsd(value) : formatDuration(value));
 
@@ -17,8 +17,8 @@ export function tickHeights(points: readonly TimelinePoint[]): { human: number; 
 }
 
 export function pointLabel(point: TimelinePoint, interval: Interval, timeZone: string): string {
-  if (interval === 'day') return formatDay(point.start);
-  if (interval === 'week') return t('Week of {0}', formatDay(point.start, { day: 'numeric', month: 'long' }));
+  if (interval === 'day') return formatDay(localDay(point.start, timeZone));
+  if (interval === 'week') return t('Week of {0}', formatDay(localDay(point.start, timeZone), { day: 'numeric', month: 'long' }));
   return t('{0} to {1}', formatClock(point.start, timeZone), formatClock(point.end, timeZone));
 }
 
@@ -26,7 +26,7 @@ export function pointLabel(point: TimelinePoint, interval: Interval, timeZone: s
 export function bandLabel(point: TimelinePoint, index: number, count: number, interval: Interval, timeZone: string): string {
   if (interval === 'day' || interval === 'week') {
     if (count > 10 && index % Math.ceil(count / 8) !== 0) return '';
-    return formatDay(point.start, count > 10 || interval === 'week' ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric' });
+    return formatDay(localDay(point.start, timeZone), count > 10 || interval === 'week' ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric' });
   }
   const [hour, minute] = formatClock(point.start, timeZone).split(/\D+/);
   return minute === '00' && Number(hour) % 2 === 0 ? formatHour(Number(hour)) : '';

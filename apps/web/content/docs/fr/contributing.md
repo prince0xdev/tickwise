@@ -31,6 +31,16 @@ Cela démarre le site avec des données d'exemple, sans aucun serveur.
 | `packages/contract` | Le contrat de l'API, que tout le reste suit |
 | `tools` | Le serveur de test et les outils de construction |
 
+## Vérifier un serveur
+
+Tu travailles sur l'API ? Cette commande essaie un serveur et liste ce qui suit le contrat, ce qui est à corriger et ce qui n'est pas encore écrit :
+
+```bash
+pnpm check:server http://localhost:8000
+```
+
+Elle crée deux comptes à elle, n'utilise qu'eux, puis les supprime.
+
 ## Avant d'envoyer
 
 ```bash

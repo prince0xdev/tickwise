@@ -12,6 +12,7 @@ Updated on 30 December 2026.
 - **Simulated account** (`packages/core/src/account.ts`): it answers the same routes for the site's demo and for the test server.
 - **Documentation** at `/docs`: Markdown pages in `apps/web/content/docs`, a search, the routes of the contract (`pnpm docs:api`), and the roadmap and changelog read from their own files. Each instance shows the one of its version.
 - **`tools/mock-api.mjs`**: a test server that follows the contract, with simulated failures. `pnpm dev:api` starts it.
+- **`pnpm check:server`** (`tools/check-server.mjs`): 48 checks that say if a server follows the contract for v0.1. The test server passes all of them but one: it has a single set of data for everyone.
 - **`apps/vscode`**: complete extension. Collection, durable queue, uploads, masking, sign-in by code or by key, status bar, six widgets, full tab, linking Claude Code and Codex, starting Copilot CLI with its measurements.
 - **`apps/browser`**: browser extension. Sites chosen one by one, GitHub and GitLab projects, queue kept while offline, masking, sign-in by code, popup and settings in HeroUI. Tried in Chromium against the test server. Not yet tried in Firefox, nor with the browser's real permission prompt.
 - **`apps/jetbrains`**: plugin for JetBrains IDEs (2024.3 and later). Same rules, same masking, same widgets and same agents as the VS Code extension, rewritten in Kotlin. The widget page is the one from `apps/vscode`. Tried in IntelliJ IDEA 2024.3 on Linux against the test server: sign-in by key, demo, typing, uploads, widgets, full view, log and diagnostics. Not yet tried on Windows or macOS, nor published on the JetBrains Marketplace.
@@ -67,6 +68,8 @@ Every feature, version by version: `ROADMAP.md`. Change its status when a featur
 
 ## To settle with the server developer
 
+- Start with `pnpm check:server http://localhost:8000`: it says what is done, what to fix and what isn't written yet. The time may be computed in a queue: the check waits up to 10 seconds.
+- Dates are in UTC, even for the points of a timeline by day: midnight in Paris is `23:00:00Z` the day before. The clients find the day again with the person's time zone.
 - WakaTime tools: `readWakatimeHeartbeat` (`packages/core/src/wakatime.ts`) and `tools/mock-wakatime.mjs` show the exchange, checked with wakatime-cli 1.139. Three things changed in the contract: it calls `/statusbar/today` and not only `/status_bar/today`; `heartbeats.bulk` answers with pairs `[answer, status]`; it refuses any key that isn't a UUID, so `POST /api-keys` takes `format: wakatime`. Never keep the `dependencies` it can send, nor the full address of a page.
 - PDF invoices: Latin, Greek and Cyrillic names must display and copy correctly. The site announces the other characters from `unprintable` (`packages/core/src/pdf-font.ts`): keep the same list. The Arimo fonts (OFL license) are in `packages/core/fonts`.
 - Codex: `readCodexUsage` (`packages/core/src/codex.ts`) shows how to read its metrics, with a real export in `packages/core/test/fixtures`. It sends each metric twice (`codex.turn.token_usage` and its `v2` version): read only one. It gives neither session nor project. The cost still has to be worked out from the dated prices.

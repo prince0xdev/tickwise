@@ -6,6 +6,10 @@ Notable changes, newest first. New lines go under `## Unreleased`, at the top. T
 
 ### 30 December 2026
 
+- For the server: `pnpm check:server` tries a Tickwise server and says, route by route, what follows the contract for v0.1. It uses two accounts of its own, then deletes them.
+- Fix: with a server that gives its dates in UTC, as the contract asks, the charts by day, by week and by month showed the day before in Europe, Africa and Asia.
+- Fix: in English, the calendar of the month showed French initials for the days.
+- Test server: a key only opens the routes its permissions allow, and the answers of v0.1 now follow the contract exactly. It also gives the languages, the list of heartbeats and the activity by hour.
 - The page of a version on GitHub thanks everyone who took part, with what they did.
 
 ## v0.1.0-preview.1

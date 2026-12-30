@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Table } from '@heroui/react';
 import { Fragment, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { type BreakdownItem, formatDay, formatDuration, formatPercent, type Interval, localeTag, speakDuration, t, type TimelinePoint } from '@tickwise/core';
+import { type BreakdownItem, formatDay, formatDuration, formatPercent, type Interval, localDay, localeTag, speakDuration, t, type TimelinePoint } from '@tickwise/core';
 import { axisTop, bandLabel, hourOfDay, pointLabel } from '@/lib/view';
 import { Mark } from './ui';
 
@@ -117,22 +117,23 @@ export function DayDial({ points, timeZone, now, value }: { points: TimelinePoin
 const HEAT = ['var(--default)', '#ffd9c9', '#ffb193', '#ff8656', '#ff5a1f'];
 
 /** Thirty days as squares: the fuller the orange, the longer the day. */
-export function MonthHeat({ points }: { points: TimelinePoint[] }) {
+export function MonthHeat({ points, timeZone }: { points: TimelinePoint[]; timeZone: string }) {
+  const dayOf = (point: TimelinePoint) => localDay(point.start, timeZone);
   const [hover, setHover] = useState<TimelinePoint | null>(null);
   const top = Math.max(1, ...points.map((point) => point.human_seconds));
-  const lead = points[0] ? (new Date(`${points[0].start.slice(0, 10)}T12:00Z`).getUTCDay() + 6) % 7 : 0;
+  const lead = points[0] ? (new Date(`${dayOf(points[0])}T12:00Z`).getUTCDay() + 6) % 7 : 0;
   const shown = hover ?? points.reduce((best, point) => (point.human_seconds > best.human_seconds ? point : best), points[0]!);
   return (
     <div>
-      <div aria-hidden="true" className="grid grid-cols-7 gap-1.5 text-center text-xs text-muted">{['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, index) => <span key={index}>{day}</span>)}</div>
+      <div aria-hidden="true" className="grid grid-cols-7 gap-1.5 text-center text-xs text-muted">{Array.from({ length: 7 }, (_, index) => <span key={index}>{formatDay(`2024-01-0${index + 1}`, { weekday: 'narrow' })}</span>)}</div>
       <ul className="mt-1.5 grid grid-cols-7 gap-1.5" onPointerLeave={() => setHover(null)}>
         {Array.from({ length: lead }, (_, index) => <li key={`vide-${index}`} aria-hidden="true" />)}
         {points.map((point, index) => {
           const level = point.human_seconds ? Math.min(4, 1 + Math.floor((point.human_seconds / top) * 3.99)) : 0;
-          return <li key={point.start} onPointerEnter={() => setHover(point)} className="arrive h-8 rounded-md transition-transform hover:scale-110" style={{ background: HEAT[level], ...step(index / 3) }}><span className="sr-only">{t('{0}: {1}', formatDay(point.start), speakDuration(point.human_seconds))}</span></li>;
+          return <li key={point.start} onPointerEnter={() => setHover(point)} className="arrive h-8 rounded-md transition-transform hover:scale-110" style={{ background: HEAT[level], ...step(index / 3) }}><span className="sr-only">{t('{0}: {1}', formatDay(dayOf(point)), speakDuration(point.human_seconds))}</span></li>;
         })}
       </ul>
-      <p className="mt-4 flex items-baseline justify-between gap-3 text-sm"><span className="text-muted">{hover ? formatDay(shown.start) : t('The longest, {0}', formatDay(shown.start, { weekday: 'short', day: 'numeric', month: 'short' }))}</span><strong className="">{formatDuration(shown.human_seconds)}</strong></p>
+      <p className="mt-4 flex items-baseline justify-between gap-3 text-sm"><span className="text-muted">{hover ? formatDay(dayOf(shown)) : t('The longest, {0}', formatDay(dayOf(shown), { weekday: 'short', day: 'numeric', month: 'short' }))}</span><strong className="">{formatDuration(shown.human_seconds)}</strong></p>
     </div>
   );
 }

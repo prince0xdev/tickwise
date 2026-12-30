@@ -31,6 +31,16 @@ This starts the website with sample data, without any server.
 | `packages/contract` | The API contract, which every part follows |
 | `tools` | The test server and the build tools |
 
+## Check a server
+
+Working on the API? This command tries a server and lists what follows the contract, what to fix and what isn't written yet:
+
+```bash
+pnpm check:server http://localhost:8000
+```
+
+It creates two accounts of its own, uses only them, then deletes them.
+
 ## Before you send it
 
 ```bash

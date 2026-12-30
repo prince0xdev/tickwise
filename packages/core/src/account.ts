@@ -131,7 +131,8 @@ export class Account {
     return result === undefined ? { status: 204 } : { status: 200, value: structuredClone(result) };
   }
 
-  hasSecret(secret: string): boolean { return [...this.keys.values()].some((entry) => entry.secret === secret); }
+  keyOf(secret: string | undefined): ApiKey | undefined { return [...this.keys.values()].find((entry) => entry.secret === secret)?.key; }
+  hasSecret(secret: string): boolean { return this.keyOf(secret) !== undefined; }
   addKey(name: string, scopes: string[], secret = `tw_${token(32)}`, expires: string | null = null, id = crypto.randomUUID() as string): { key: ApiKey; secret: string } {
     const key: ApiKey = { id, name, prefix: secret.slice(0, 7), scopes, last_used_at: null, expires_at: expires, created_at: this.#iso() };
     this.keys.set(id, { key, secret });
