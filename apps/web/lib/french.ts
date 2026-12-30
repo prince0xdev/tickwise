@@ -1058,8 +1058,6 @@ export const FRENCH: Record<string, string> = {
   'Measures your coding and shows your day in the editor.': 'Mesure ton code et montre ta journée dans l’éditeur.',
   'In your browser': 'Dans ton navigateur',
   'Measures your work on the sites you choose, and no others.': 'Mesure ton travail sur les sites que tu choisis, et sur aucun autre.',
-  'Install the extension': 'Installer l’extension',
-  'It isn’t in the stores yet: the guide explains how to install it.': 'Elle n’est pas encore dans les boutiques : le guide explique comment l’installer.',
   'Installed': 'Installé',
   'Look for the Tickwise icon among your apps.': 'Cherche l’icône Tickwise parmi tes applications.',
   'Install Tickwise': 'Installer Tickwise',
@@ -1143,4 +1141,9 @@ export const FRENCH: Record<string, string> = {
   'Your WakaTime settings': 'Tes réglages WakaTime',
   'Put this in the .wakatime.cfg file of your home folder, in place of the same lines, then restart your editor. The key will never be shown again.': 'Mets ceci dans le fichier .wakatime.cfg de ton dossier personnel, à la place des mêmes lignes, puis relance ton éditeur. La clé ne sera plus jamais affichée.',
   'Your masking choices are included. If you change them later, change this file too.': 'Tes choix de masquage y sont déjà. Si tu les changes plus tard, change aussi ce fichier.',
+  'How to install it': 'Comment l’installer',
+  'It isn’t in the stores yet: you install the file yourself.': 'Elle n’est pas encore dans les boutiques : tu installes le fichier toi-même.',
+  'In another editor': 'Dans un autre éditeur',
+  'JetBrains IDEs, Neovim, and any editor with a WakaTime plugin.': 'Les IDE JetBrains, Neovim, et tout éditeur qui a un plugin WakaTime.',
+  'See the editors': 'Voir les éditeurs',
 };

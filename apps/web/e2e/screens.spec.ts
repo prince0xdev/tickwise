@@ -170,7 +170,7 @@ test('shows the progress of the roadmap', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('listitem').filter({ hasText: 'v0.1: the foundation' }).filter({ hasText: /Built, waiting for the API: \d+/ })).toBeVisible();
   await expectNoSideScroll(page);
   await page.goto('/docs/whats-new');
-  await expect(page.getByRole('heading', { level: 2, name: 'Unreleased' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /^(Unreleased|v\d)/ }).first()).toBeVisible();
   await expectNoSideScroll(page);
 });
 

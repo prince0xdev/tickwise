@@ -1,11 +1,14 @@
 # Changelog
 
-Notable changes, newest first. There is no release yet. The website shows this page at `/docs/whats-new`.
+Notable changes, newest first. New lines go under `## Unreleased`, at the top. The website shows this page at `/docs/whats-new`.
 
-## Unreleased
+## v0.1.0-preview.1
+
+The first version you can download. The server that keeps real data isn't written yet: everything works with sample data.
 
 ### 30 December 2026
 
+- The extensions for VS Code, JetBrains IDEs, Neovim, Chrome, Edge, Brave and Opera can be downloaded from the versions page on GitHub, ready to install.
 - Tools made for WakaTime can send to Tickwise and read their totals. Settings, "Keys and machines", creates a key they accept and the text to copy into `.wakatime.cfg`, with your masking choices. Tried with wakatime-cli 1.139 and the test server.
 - For the server: the contract gains `/api/wakatime/v1/users/current/statusbar/today`, `format` and `wakatime_url` for keys, and the exact answer of `heartbeats.bulk`.
 - Fix: the commands of the documentation work when pasted in any terminal. Each request is shown for macOS and Linux, PowerShell or the Command Prompt, starting with yours.

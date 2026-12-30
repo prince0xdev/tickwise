@@ -8,7 +8,7 @@ import { install, type Install, useInstall } from '@/lib/use-install';
 import { Tag } from '../../forms';
 import { LinkButton, Panel } from '../../ui';
 
-const SOURCE = 'https://github.com/prince0xdev/tickwise/tree/main/apps';
+const DOWNLOADS = 'https://github.com/prince0xdev/tickwise/releases';
 
 export function AppSettings() {
   const state = useInstall();
@@ -18,19 +18,22 @@ export function AppSettings() {
         <div className="min-h-12">{state && <InstallSteps state={state} />}</div>
       </Panel>
       <Panel index={1} title={t('In VS Code')} hint={t('Measures your coding and shows your day in the editor.')}>
-        <Actions guide="vscode"><LinkButton href="/device">{t('Connect VS Code')}</LinkButton></Actions>
+        <Actions><LinkButton href="/device">{t('Connect VS Code')}</LinkButton></Actions>
       </Panel>
       <Panel index={2} title={t('In your browser')} hint={t('Measures your work on the sites you choose, and no others.')}>
-        <Actions guide="browser"><LinkButton href="/device?for=browser">{t('Connect this browser')}</LinkButton></Actions>
+        <Actions><LinkButton href="/device?for=browser">{t('Connect this browser')}</LinkButton></Actions>
+      </Panel>
+      <Panel index={3} title={t('In another editor')} hint={t('JetBrains IDEs, Neovim, and any editor with a WakaTime plugin.')}>
+        <Actions><LinkButton href="/docs/editors">{t('See the editors')}</LinkButton></Actions>
       </Panel>
     </div>
   );
 }
 
-const Actions = ({ guide, children }: { guide: 'vscode' | 'browser'; children: ReactNode }) => (
+const Actions = ({ children }: { children?: ReactNode }) => (
   <>
-    <div className="flex flex-wrap gap-3">{children}<LinkButton href={`${SOURCE}/${guide}`} target="_blank" rel="noreferrer" variant="outline">{t('Install the extension')}</LinkButton></div>
-    <p className="mt-4 text-[0.9375rem] text-muted">{t('It isn’t in the stores yet: the guide explains how to install it.')}</p>
+    <div className="flex flex-wrap gap-3">{children}<LinkButton href={DOWNLOADS} target="_blank" rel="noreferrer" variant="outline">{t('Download')}</LinkButton><LinkButton href="/docs/install" variant="ghost">{t('How to install it')}</LinkButton></div>
+    <p className="mt-4 text-[0.9375rem] text-muted">{t('It isn’t in the stores yet: you install the file yourself.')}</p>
   </>
 );
 

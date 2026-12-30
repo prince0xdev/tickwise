@@ -23,7 +23,7 @@ On passe à la version suivante quand son critère est rempli, pas à une date. 
 **Ce que tu ne peux pas encore faire**
 
 - Mesurer ton propre temps : rien ne garde de vraies données avant l'API.
-- Installer une extension depuis une boutique : tu la construis depuis le code.
+- Installer une extension depuis une boutique : tu télécharges son fichier sur la [page des versions](https://github.com/prince0xdev/tickwise/releases).
 - Héberger un Tickwise complet.
 
 ## Comment lire les statuts
