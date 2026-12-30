@@ -10,9 +10,8 @@ Sur le site, ouvre Réglages, « Clés et machines », puis « Nouvelle clé ».
 
 Le serveur de test accepte la clé `tw_test_demo`. Envoie-la dans l'en-tête `X-API-Key` :
 
-```bash
-curl -H "X-API-Key: tw_test_demo" \
-  http://localhost:8000/api/v1/stats/today
+```http
+GET /api/v1/stats/today
 ```
 
 Ne mets jamais une vraie clé dans ton code ou dans un dépôt public.
@@ -21,27 +20,27 @@ Ne mets jamais une vraie clé dans ton code ou dans un dépôt public.
 
 Envoie de 1 à 100 battements à la fois. `time` est en secondes Unix, et `id` est un UUID que tu crées. Si tu envoies deux fois le même, il compte une seule fois.
 
-```bash
-curl -H "X-API-Key: tw_test_demo" \
-  -H "Content-Type: application/json" \
-  -d "{\"heartbeats\": [{
-    \"id\": \"$(uuidgen)\",
-    \"time\": $(date +%s),
-    \"type\": \"file\",
-    \"entity\": \"src/app.ts\",
-    \"project\": \"tickwise\",
-    \"language\": \"TypeScript\"
-  }]}" \
-  http://localhost:8000/api/v1/heartbeats/batch
+```http
+POST /api/v1/heartbeats/batch
+
+{
+  "heartbeats": [{
+    "id": "{{uuid}}",
+    "time": {{now}},
+    "type": "file",
+    "entity": "src/app.ts",
+    "project": "tickwise",
+    "language": "TypeScript"
+  }]
+}
 ```
 
 `entity` est le chemin du fichier. Masque ce qui doit rester privé avant l'envoi, et n'envoie jamais son contenu.
 
 ## Lire tes statistiques
 
-```bash
-curl -H "X-API-Key: tw_test_demo" \
-  "http://localhost:8000/api/v1/stats/summary?from=2026-12-01&to=2026-12-31"
+```http
+GET /api/v1/stats/summary?from=2026-12-01&to=2026-12-31
 ```
 
 `human_seconds` est ton temps. `agent_seconds` additionne le temps de tous les agents, et `agent_wall_seconds` est leur temps au calendrier. `ai_cost_usd` est une estimation.

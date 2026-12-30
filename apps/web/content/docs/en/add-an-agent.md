@@ -29,17 +29,16 @@ If one of these fails, don't link it. Write down why, so nobody has to search ag
 
 **With a small program**, for example a hook the agent runs, use the API. First the session:
 
-```bash
-curl -X PUT -H "X-API-Key: tw_test_demo" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "external_id": "run-42",
-    "tool": "other",
-    "started_at": "2026-12-30T09:00:00Z",
-    "model": "my-model",
-    "project": "tickwise"
-  }' \
-  http://localhost:8000/api/v1/ai/sessions
+```http
+PUT /api/v1/ai/sessions
+
+{
+  "external_id": "run-42",
+  "tool": "other",
+  "started_at": "2026-12-30T09:00:00Z",
+  "model": "my-model",
+  "project": "tickwise"
+}
 ```
 
 Send it again with `ended_at` when the session ends. Tokens go to `/api/v1/ai/usage/batch`, which the test server doesn't simulate yet.

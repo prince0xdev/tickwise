@@ -5,6 +5,7 @@ import { type Block, type Heading, plain, readDoc, readRootFile, readStatus, roa
 import { DOC_PAGES } from '../lib/docs-nav';
 import { liveActivity, liveFile, readActivity } from '../lib/live';
 import { SETTINGS } from '../lib/settings-nav';
+import { requestFor, type Terminal } from '../lib/terminals';
 import { FRENCH } from '../lib/french';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), FOLDER = `${ROOT}content/docs`;
@@ -80,5 +81,33 @@ describe('the progress read live from GitHub', () => {
     vi.stubGlobal('fetch', async () => { throw new Error('offline'); });
     expect([await liveFile('ROADMAP.md'), await liveActivity()]).toEqual([null, null]);
     vi.unstubAllGlobals();
+  });
+});
+
+describe('the commands to paste', () => {
+  const codes = DOC_PAGES.flatMap(({ id }) => page('en', id).flatMap((block) => (block.kind === 'code' ? [block] : [])));
+  const requests = codes.filter(({ language }) => language === 'http').map(({ text }) => text), VALUES = { uuid: '3f2b8c1e-0000-4000-8000-000000000001', now: 1_800_000_000 };
+  it('use nothing that only one terminal understands', () => {
+    const commands = codes.filter(({ language }) => language === 'bash');
+    expect(commands.length).toBeGreaterThan(4);
+    // Continued lines, substitutions, quotes, chains, comments and variables set in front.
+    for (const { text } of commands) expect(text).not.toMatch(/\\$|\$|['"`#;|]|&&|\bcurl\b|^[A-Z_]+=/m);
+  });
+  it('send the same request from each terminal', () => {
+    expect(requests.length).toBe(4);
+    for (const source of requests) {
+      const sent = (['unix', 'powershell', 'cmd'] as Terminal[]).map((terminal) => {
+        const text = requestFor(terminal, source, VALUES);
+        if (terminal !== 'unix') expect(text).not.toContain('\n');
+        const body = terminal === 'cmd' ? / -d "(.*)" "http/.exec(text)?.[1]?.replaceAll('\\"', '"') : /(?:-d|-Body) '([^']*)'/.exec(text)?.[1];
+        return { url: /"(http[^"]+)"/.exec(text)![1], body: body && JSON.parse(body) };
+      });
+      expect(sent[1]).toEqual(sent[0]);
+      expect(sent[2]).toEqual(sent[0]);
+    }
+    expect(requestFor('powershell', 'GET /api/v1/stats/today', VALUES)).toBe('Invoke-RestMethod -Headers @{ "X-API-Key" = "tw_test_demo" } -Uri "http://127.0.0.1:8000/api/v1/stats/today" | ConvertTo-Json -Depth 10');
+  });
+  it('refuse a character a terminal would change', () => {
+    expect(() => requestFor('cmd', 'POST /x\n\n{"a": "100%"}', VALUES)).toThrow();
   });
 });
