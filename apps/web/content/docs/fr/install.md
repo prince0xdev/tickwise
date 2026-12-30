@@ -1,0 +1,51 @@
+# Essayer avec des données d'exemple
+
+Tu peux voir tout Tickwise sur ton ordinateur, avec deux mois d'activité d'exemple. Aucun compte à créer, et rien ne quitte ta machine.
+
+## Avec Node.js
+
+Il te faut [Node.js 22](https://nodejs.org) ou plus récent et [pnpm 10](https://pnpm.io/installation).
+
+```bash
+git clone -b demo https://github.com/prince0xdev/tickwise.git
+cd tickwise
+pnpm install
+pnpm demo
+```
+
+Le terminal affiche l'adresse, le compte et la suite, en anglais. Ouvre `http://localhost:3000/sign-in` et clique sur « Entrer avec le compte de démo ».
+
+La branche `demo` contient un dossier `data/` : de simples fichiers JSON. Change une ligne, relance, et les graphiques suivent.
+
+## Avec Docker
+
+Il n'y a rien d'autre à installer :
+
+```bash
+git clone -b demo https://github.com/prince0xdev/tickwise.git
+cd tickwise
+docker compose up --build
+```
+
+Ouvre ensuite `http://localhost:3000` et connecte-toi avec le compte affiché.
+
+> Cela démarre un serveur de test qui oublie tout quand il s'arrête. Il sert à essayer Tickwise, jamais à garder de vraies données.
+
+## Ajouter une extension
+
+Laisse la démo tourner, puis ouvre un second terminal dans le même dossier. Chaque commande construit l'extension et te dit quoi faire ensuite.
+
+| Outil | Commande | Il faut aussi |
+| --- | --- | --- |
+| VS Code | `pnpm demo:vscode` | Rien |
+| IDE JetBrains | `pnpm demo:jetbrains` | Java 21 |
+| Neovim | `pnpm demo:neovim` | Neovim 0.9 ou plus récent |
+| Navigateur | `pnpm demo:browser` | Chrome, Edge, Brave ou Opera |
+
+Pour un autre éditeur basé sur VS Code, ajoute le nom de sa commande : `pnpm demo:vscode cursor`.
+
+## Si ça ne démarre pas
+
+- **Le port est pris.** Arrête l'autre programme qui utilise le port 3000 ou 8000. Ou choisis-en d'autres avec les variables `SITE_PORT` et `API_PORT`.
+- **La connexion échoue.** Seul le compte de démo marche ici : `demo@tickwise.test`, avec le mot de passe `tickwise`.
+- **Autre chose ?** [Ouvre une issue](https://github.com/prince0xdev/tickwise/issues) avec ce qu'affiche le terminal.

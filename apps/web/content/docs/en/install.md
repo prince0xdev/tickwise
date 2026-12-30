@@ -1,0 +1,51 @@
+# Try it with sample data
+
+You can see all of Tickwise on your own computer, with two months of example activity. No account to create, and nothing leaves your machine.
+
+## With Node.js
+
+You need [Node.js 22](https://nodejs.org) or later and [pnpm 10](https://pnpm.io/installation).
+
+```bash
+git clone -b demo https://github.com/prince0xdev/tickwise.git
+cd tickwise
+pnpm install
+pnpm demo
+```
+
+The terminal shows the address, the account and the next steps. Open `http://localhost:3000/sign-in` and click "Enter with the demo account".
+
+The `demo` branch holds a `data/` folder: plain JSON files. Change a line, restart, and the charts follow.
+
+## With Docker
+
+There is nothing else to install:
+
+```bash
+git clone -b demo https://github.com/prince0xdev/tickwise.git
+cd tickwise
+docker compose up --build
+```
+
+Then open `http://localhost:3000` and sign in with the account shown there.
+
+> This starts a test server that forgets everything when it stops. It is for trying Tickwise, never for real data.
+
+## Add an extension
+
+Keep the demo running, then open a second terminal in the same folder. Each command builds the extension and tells you what to do next.
+
+| Tool | Command | Also needed |
+| --- | --- | --- |
+| VS Code | `pnpm demo:vscode` | Nothing |
+| JetBrains IDEs | `pnpm demo:jetbrains` | Java 21 |
+| Neovim | `pnpm demo:neovim` | Neovim 0.9 or later |
+| Browser | `pnpm demo:browser` | Chrome, Edge, Brave or Opera |
+
+For another editor based on VS Code, add its command name: `pnpm demo:vscode cursor`.
+
+## If it doesn't start
+
+- **The port is taken.** Stop the other program that uses port 3000 or 8000. Or choose others with the variables `SITE_PORT` and `API_PORT`.
+- **Signing in fails.** Only the demo account works here: `demo@tickwise.test`, with the password `tickwise`.
+- **Something else?** [Open an issue](https://github.com/prince0xdev/tickwise/issues) with what the terminal shows.

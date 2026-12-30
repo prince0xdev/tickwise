@@ -2,18 +2,37 @@
 
 English | [Français](ROADMAP.fr.md)
 
-Every planned feature, version by version. Last updated: 29 December 2026.
+Every planned feature, version by version. Last updated: 30 December 2026.
 
 We move to the next version when its exit criterion is met, not on a date. A feature is delivered when its "Done when" is verified with the real server. The full specification is in [docs/specification.md](docs/specification.md) and the detailed progress in [docs/status.md](docs/status.md).
 
 ## Where we are
 
-The Laravel API is not written yet, so no feature that needs it counts as delivered. Most screens and extensions already work with sample data or the test server.
+**Works today, with sample data or the test server**
+
+- The website: every screen planned up to v1.0.
+- The extensions for VS Code, JetBrains IDEs, Neovim and browsers.
+- Linking Claude Code, Codex and Copilot CLI.
+- This documentation, in English and French.
+
+**In progress**
+
+- The Laravel API v0.1, by another developer. Its code isn't in this repository yet.
+
+**What you can't do yet**
+
+- Track your own time: nothing stores real data before the API.
+- Install an extension from a store: you build it from the code.
+- Host a complete Tickwise.
+
+## How to read the statuses
+
+A feature that needs the API never counts as done before the real server exists, even if its screen is ready.
 
 | Status | Meaning |
 | --- | --- |
 | 🟢 Done | Works without the API |
-| 🟡 Waiting for the API | The client side is built and runs on sample data or the test server |
+| 🟡 Built, waiting for the API | The client side is built and runs on sample data or the test server |
 | 🟠 Partial | Some of the client side is missing too, as noted |
 | ⚪ To do | Not started |
 
@@ -33,6 +52,7 @@ The Laravel API is not written yet, so no feature that needs it counts as delive
 | Privacy | File, folder, branch and project names can be masked before sending | 🟡 |
 | Self-hosting | `docker compose up` gives a usable instance | 🟠 Starts the website and the test server, which keeps no data |
 | WakaTime clients: sending | Existing clients send their time and read today's total after changing the API URL | ⚪ Contract written |
+| Documentation | Installation, hosting, API, privacy and adding an agent are explained in both languages | 🟢 |
 | English and French | The website and the extension exist in both languages | 🟢 |
 
 **To move on:** both maintainers use it for 7 days with no loss.

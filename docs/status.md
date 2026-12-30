@@ -10,6 +10,7 @@ Updated on 30 December 2026.
 - **API contract**: `openapi.yaml`, 173 routes. None is written on the server side yet.
 - **`apps/web`**: every screen of `interface.md`, from v0.1 to v1.0, plus the 3D home page. Checked in Chromium on desktop, tablet and phone, in demo mode and against the test server. `pnpm test:e2e` replays signing in, the dashboard, a project, the agents, creating a goal and preparing an invoice, on desktop and phone.
 - **Simulated account** (`packages/core/src/account.ts`): it answers the same routes for the site's demo and for the test server.
+- **Documentation** at `/docs`: Markdown pages in `apps/web/content/docs`, a search, the routes of the contract (`pnpm docs:api`), and the roadmap and changelog read from their own files. Each instance shows the one of its version.
 - **`tools/mock-api.mjs`**: a test server that follows the contract, with simulated failures. `pnpm dev:api` starts it.
 - **`apps/vscode`**: complete extension. Collection, durable queue, uploads, masking, sign-in by code or by key, status bar, six widgets, full tab, linking Claude Code and Codex, starting Copilot CLI with its measurements.
 - **`apps/browser`**: browser extension. Sites chosen one by one, GitHub and GitLab projects, queue kept while offline, masking, sign-in by code, popup and settings in HeroUI. Tried in Chromium against the test server. Not yet tried in Firefox, nor with the browser's real permission prompt.

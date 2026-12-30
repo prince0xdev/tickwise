@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Avatar, Button, Drawer, Dropdown, Kbd } from '@heroui/react';
 import { Menu as MenuIcon, PlugZap, Search, type LucideIcon } from 'lucide-react';
 import { demoSettings, formatDuration, t } from '@tickwise/core';
 import { changeLocale, LANGUAGES, otherLocale } from '@/lib/locale';
 import { useData } from '@/lib/use-data';
 import { BEYOND_DOCK, DOCK, isActive, NAV_GROUPS } from './nav';
-import { Palette } from './palette';
+import { Palette, useSearchKey } from './palette';
 import { useSource } from './providers';
 import { attempt, Logo } from './ui';
 
@@ -31,16 +31,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const more = BEYOND_DOCK.some((item) => isActive(pathname, item.href));
   const live = today.data?.active_ai_sessions ?? 0;
 
-  useEffect(() => {
-    const listen = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setSearching((value) => !value);
-      }
-    };
-    window.addEventListener('keydown', listen);
-    return () => window.removeEventListener('keydown', listen);
-  }, []);
+  useSearchKey(useCallback(() => setSearching((value) => !value), []));
   useEffect(() => setMenu(false), [pathname]);
 
   const projects = (today.data?.projects ?? []).filter((project) => project.human_seconds > 0).slice(0, 3);
@@ -147,6 +138,7 @@ function Account({ demo }: { demo: boolean }) {
           <Dropdown.Item id="/app/settings" textValue={t('Settings')}>{t('Settings')}</Dropdown.Item>
           <Dropdown.Item id="/app/settings/apps" textValue={t('Apps')}>{t('Apps')}</Dropdown.Item>
           <Dropdown.Item id="/device" textValue={t('Connect VS Code')}>{t('Connect VS Code')}</Dropdown.Item>
+          <Dropdown.Item id="/docs" textValue={t('Documentation')}>{t('Documentation')}</Dropdown.Item>
           <Dropdown.Item id="language" textValue={LANGUAGES[otherLocale()]}><span lang={otherLocale()}>{LANGUAGES[otherLocale()]}</span></Dropdown.Item>
           <Dropdown.Item id="sign-out" textValue={t('Sign out')}>{demo ? t('Leave the demo') : t('Sign out')}</Dropdown.Item>
         </Dropdown.Menu>

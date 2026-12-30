@@ -27,6 +27,7 @@ Composants : `PageHeader`, `Panel`, `Stat`, `Loaded` dans `components/ui.tsx`, e
 | --- | --- |
 | `/` | Présentation du produit |
 | `/sign-in` | Email et mot de passe, ou GitHub si le serveur le propose ; entrée directe en démonstration |
+| `/docs`, `/docs/[page]` | Documentation : guides, routes de l'API, avancement, nouveautés |
 | `/device` | Approuver le code affiché par VS Code |
 | `/authorize` | Ce qu'une application peut voir et modifier, et où la personne ira ensuite, avant d'accepter ou de refuser |
 | `/sign-up`, `/password`, `/verify-email`, `/unsubscribe` | Compte : création, mot de passe oublié, liens reçus par email |

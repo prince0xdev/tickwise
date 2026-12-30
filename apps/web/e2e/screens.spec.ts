@@ -140,3 +140,42 @@ test('prepares an invoice for a Polish client and downloads it', async ({ page }
   const file = await readFile(await (await download).path(), 'latin1');
   expect(file).toContain('/FontFile2');
 });
+
+test('reads the documentation: search, copy, routes and language', async ({ page, isMobile }) => {
+  await page.goto('/docs');
+  await expect(page.getByRole('heading', { level: 1, name: 'What Tickwise is' })).toBeVisible();
+  await expectNoSideScroll(page);
+  await page.getByRole('button', { name: 'Search the documentation' }).click();
+  await page.getByRole('searchbox', { name: 'Search the documentation' }).fill('reverse proxy');
+  await page.getByRole('option', { name: 'Put https in front, Host it yourself' }).click();
+  await expect(page).toHaveURL(/\/docs\/self-hosting#put-https-in-front$/);
+  await expect(page.getByRole('heading', { name: 'Put https in front' })).toBeInViewport();
+  await expectNoSideScroll(page);
+
+  if (isMobile) await page.getByRole('button', { name: 'Documentation menu' }).click();
+  await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'API routes' }).click();
+  await page.getByRole('searchbox', { name: 'Filter the routes' }).fill('stats:read summary');
+  await expect(page.getByText('1 route', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /stats\/summary/ }).click();
+  await expect(page.getByText('project_id')).toBeVisible();
+  await expectNoSideScroll(page);
+
+  await page.context().addCookies([{ name: 'tickwise_language', value: 'fr', url: page.url() }]);
+  await page.goto('/docs/time#fix-a-mistake');
+  await expect(page.getByRole('heading', { name: 'Corriger une erreur' })).toBeInViewport();
+});
+
+test('shows the progress of the roadmap', async ({ page }) => {
+  await page.goto('/docs/roadmap');
+  await expect(page.getByRole('main').getByRole('listitem').filter({ hasText: 'v0.1: the foundation' }).filter({ hasText: /Built, waiting for the API: \d+/ })).toBeVisible();
+  await expectNoSideScroll(page);
+  await page.goto('/docs/whats-new');
+  await expect(page.getByRole('heading', { level: 2, name: 'Unreleased' })).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+test('has no documentation page for an unknown address', async ({ page, request }) => {
+  for (const address of ['/docs/nothing', '/docs/index', '/docs/..%2f..%2fpackage']) expect((await request.get(address)).status()).toBe(404);
+  await page.goto('/docs/install');
+  await expect(page.getByRole('link', { name: 'Next page' })).toHaveAttribute('href', '/docs/editors');
+});

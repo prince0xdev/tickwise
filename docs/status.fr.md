@@ -10,6 +10,7 @@ Mis à jour le 30 décembre 2026.
 - **Contrat API** : `openapi.yaml`, 173 routes. Aucune n'est codée côté serveur.
 - **`apps/web`** : tous les écrans de `interface.fr.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents, la création d'un objectif et la préparation d'une facture, sur ordinateur et téléphone.
 - **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
+- **Documentation** à l'adresse `/docs` : pages Markdown dans `apps/web/content/docs`, une recherche, les routes du contrat (`pnpm docs:api`), et la feuille de route et le journal des changements lus dans leurs propres fichiers. Chaque instance montre celle de sa version.
 - **`tools/mock-api.mjs`** : serveur de test qui suit le contrat, avec pannes simulées. `pnpm dev:api` le lance.
 - **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code et de Codex, démarrage de Copilot CLI avec ses mesures.
 - **`apps/browser`** : extension de navigateur. Sites choisis un par un, projet GitHub et GitLab, file gardée hors connexion, masquage, connexion par code, fenêtre et réglages en HeroUI. Essayée dans Chromium contre le serveur de test. Pas encore essayée dans Firefox, ni avec la vraie fenêtre d'accord du navigateur.

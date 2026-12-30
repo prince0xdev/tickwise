@@ -13,6 +13,8 @@ COPY packages/core/package.json packages/core/
 RUN pnpm install --frozen-lockfile --filter "@tickwise/web..."
 COPY packages/core packages/core
 COPY apps/web apps/web
+# The documentation shows them.
+COPY ROADMAP.md ROADMAP.fr.md CHANGELOG.md ./
 RUN TICKWISE_STANDALONE=1 pnpm --filter @tickwise/web build
 
 # Keeps everything in memory. For trying Tickwise, never for real data.

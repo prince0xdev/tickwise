@@ -5,6 +5,8 @@ const config: NextConfig = {
   transpilePackages: ['@tickwise/core'],
   // Docker: a standalone folder, without the rest of the repository.
   ...(process.env.TICKWISE_STANDALONE && { output: 'standalone' as const, outputFileTracingRoot: join(import.meta.dirname, '../..') }),
+  // The documentation is read from its files, which Docker's standalone folder must keep.
+  outputFileTracingIncludes: Object.fromEntries(['/docs', '/docs/[page]'].map((page) => [page, ['./content/**', '../../ROADMAP*.md', '../../CHANGELOG.md']])),
   poweredByHeader: false,
   // The instructions for agents are at the root: Next.js doesn't create others.
   agentRules: false,
