@@ -30,7 +30,7 @@ pnpm install
 pnpm demo
 ```
 
-Le terminal affiche tout ce qu'il faut : l'adresse, le compte et la suite. Ouvre <http://localhost:3000/connexion> et clique sur « Entrer avec le compte de démo ». Le compte est `demo@tickwise.test`, mot de passe `tickwise` ; aucun autre ne marche ici.
+Le terminal affiche tout ce qu'il faut : l'adresse, le compte et la suite. Ouvre <http://localhost:3000/sign-in> et clique sur « Entrer avec le compte de démo ». Le compte est `demo@tickwise.test`, mot de passe `tickwise` ; aucun autre ne marche ici.
 
 La branche `demo`, c'est `main` plus un dossier `data/` : deux mois d'activité d'exemple dans de simples fichiers JSON. Change une ligne, relance, et les graphiques suivent. Le format est décrit dans [docs/donnees-de-base.md](docs/donnees-de-base.md).
 

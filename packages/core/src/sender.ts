@@ -95,7 +95,7 @@ export class Sender {
       result = { accepted: 0, duplicates: 0, rejected: 1, results: [{ id: beats[0]!.id, status: 'rejected', error: error.message }] };
     }
     const answered = new Set(result.results.map((item) => item.id));
-    if (!beats.some((beat) => answered.has(beat.id))) throw new Error(t('Le serveur n’a confirmé aucun envoi.'));
+    if (!beats.some((beat) => answered.has(beat.id))) throw new Error(t('The server didn’t confirm any upload.'));
     this.#options.queue.remove(answered);
     this.#options.onSent?.({
       at: new Date(this.#now()).toISOString(), accepted: result.accepted, duplicates: result.duplicates, rejected: result.rejected,

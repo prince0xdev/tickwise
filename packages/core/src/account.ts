@@ -48,7 +48,7 @@ interface Call { id: string; sub: string; query: URLSearchParams; body: Body; ra
 type Handler = (call: Call) => unknown;
 
 const DAY = 86_400_000;
-export const DEMO_USER: User = words({ id: '0193f0a2-0000-7000-8000-0000000000aa', username: 'demo', email: 'demo@tickwise.test', name: 'Démo', avatar_url: null, email_verified: true, created_at: '2026-10-04T08:12:00Z' });
+export const DEMO_USER: User = words({ id: '0193f0a2-0000-7000-8000-0000000000aa', username: 'demo', email: 'demo@tickwise.test', name: 'Demo', avatar_url: null, email_verified: true, created_at: '2026-10-04T08:12:00Z' });
 export const SCOPES = [
   'heartbeats:write', 'heartbeats:read', 'stats:read', 'projects:read', 'projects:write', 'ai:read', 'ai:write', 'goals:read', 'goals:write', 'rules:write', 'sharing:write',
   'teams:read', 'teams:write', 'invoices:read', 'invoices:write', 'integrations:write', 'exports:write', 'webhooks:write', 'account:read', 'account:write',
@@ -58,11 +58,11 @@ export const EDITOR_SCOPES: string[] = ['heartbeats:write', 'stats:read', 'goals
 /** Read-only, for an agent connected through MCP. */
 export const READ_SCOPES: string[] = ['stats:read', 'projects:read', 'ai:read', 'goals:read'];
 export const WEBHOOK_EVENTS: WebhookEvent[] = ['goal.met', 'ai_budget.threshold_reached', 'report.ready', 'export.ready', 'import.completed', 'team.member_joined', 'ai_session.ended'];
-export const EMBED_RANGES: Record<EmbedRange, string> = words({ last_7_days: '7 derniers jours', last_30_days: '30 derniers jours', all_time: 'depuis le début' });
+export const EMBED_RANGES: Record<EmbedRange, string> = words({ last_7_days: 'last 7 days', last_30_days: 'last 30 days', all_time: 'all time' });
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const invalid = (detail: string) => new ApiError(422, 'validation_failed', detail);
-const missing = () => new ApiError(404, 'not_found', t('Ressource introuvable.'));
+const missing = () => new ApiError(404, 'not_found', t('Not found.'));
 const need = <T>(value: T | null | undefined): T => { if (value == null) throw missing(); return value; };
 const page = <T>(data: T[]): Page<T> => ({ data, next_cursor: null });
 const pick = (body: Body, keys: readonly string[]): Body => Object.fromEntries(keys.filter((key) => body[key] !== undefined).map((key) => [key, body[key]]));
@@ -167,7 +167,7 @@ export class Account {
   #at(daysAgo: number, clock: string) { return new Date(`${addDays(this.#host.today(), -daysAgo)}T${clock}:00+01:00`).toISOString(); }
   #period(query: URLSearchParams): Period {
     const from = query.get('from') ?? '', to = query.get('to') ?? '';
-    if (!/^\d{4}-\d\d-\d\d$/.test(from) || !/^\d{4}-\d\d-\d\d$/.test(to) || from > to) throw invalid(t('Les dates from et to sont obligatoires, au format AAAA-MM-JJ.'));
+    if (!/^\d{4}-\d\d-\d\d$/.test(from) || !/^\d{4}-\d\d-\d\d$/.test(to) || from > to) throw invalid(t('The from and to dates are required, in YYYY-MM-DD format.'));
     return { from, to };
   }
   #job(kind: Job['kind'], seconds: number): Job {
@@ -206,7 +206,7 @@ export class Account {
   #commits(project: Project, period: Period): Commit[] {
     if (!project.repository || !this.#filled) return [];
     const branches = this.#host.breakdown(period, 'branch', project.id).items;
-    const messages = [t('Compter les sessions qui passent minuit'), t('Garder la file après une coupure'), t('Afficher le coût par outil'), t('Corriger le fuseau des rapports'), t('Ajouter un test sur les doublons'), t('Nettoyer les noms de fichiers masqués'), t('Mettre à jour la documentation')];
+    const messages = [t('Count sessions that cross midnight'), t('Keep the queue after an outage'), t('Show the cost per tool'), t('Fix the time zone in reports'), t('Add a test for duplicates'), t('Clean up hidden file names'), t('Update the documentation')];
     const shares = [0.24, 0.19, 0.17, 0.14, 0.12, 0.09, 0.05], sums = this.#host.summary(period, project.id).totals;
     return messages.map((message, index) => ({
       sha: [...`${project.id}${index}`].reduce((hash, char) => (hash * 33 + char.charCodeAt(0)) % 0xfffffff, 5381).toString(16).padStart(7, 'a').repeat(6).slice(0, 40), message, author: this.user.username,
@@ -217,7 +217,7 @@ export class Account {
   #pulls(project: Project): PullRequest[] {
     if (!project.repository || !this.#filled) return [];
     const { totals } = project, { url, provider } = project.repository;
-    return ([[42, t('Suivre les sessions des agents'), 'open', 0.31, 5], [41, t('Garder l’activité hors ligne'), 'merged', 0.22, 4], [38, t('Rapports par email'), 'merged', 0.16, 3], [35, t('Essai d’un cache local'), 'closed', 0.06, 2]] as const)
+    return ([[42, t('Track agent sessions'), 'open', 0.31, 5], [41, t('Keep activity while offline'), 'merged', 0.22, 4], [38, t('Email reports'), 'merged', 0.16, 3], [35, t('Try a local cache'), 'closed', 0.06, 2]] as const)
       .map(([number, title, state, share, commits]) => ({ number, title, state, url: `${url}/${provider === 'gitlab' ? '-/merge_requests' : 'pull'}/${number}`, human_seconds: Math.round(totals.human_seconds * share), agent_seconds: Math.round(totals.agent_seconds * share), commits }));
   }
 
@@ -251,7 +251,7 @@ export class Account {
 
   #team(id: string, allowed: Role[] = ['owner', 'admin', 'member', 'viewer']): TeamState {
     const state = need(this.teams.find(({ team }) => team.id === id));
-    if (!allowed.includes(state.team.role)) throw new ApiError(403, 'forbidden', t('Ton rôle ne permet pas cette action.'));
+    if (!allowed.includes(state.team.role)) throw new ApiError(403, 'forbidden', t('Your role doesn’t allow this.'));
     return state;
   }
   /** Adds a sample team. You own it. */
@@ -268,7 +268,7 @@ export class Account {
     const period = { from: text(body.from), to: text(body.to) }, rate = text(body.hourly_rate), ids = (body.project_ids as string[] | undefined) ?? [];
     return ids.map((id) => {
       const project = this.#project(id);
-      return invoiceLine(t('Développement, {0}', project.name), this.#host.summary(period, id).totals.human_seconds, rate, id);
+      return invoiceLine(t('Development, {0}', project.name), this.#host.summary(period, id).totals.human_seconds, rate, id);
     }).filter((line) => line.hours > 0);
   }
 
@@ -279,8 +279,8 @@ export class Account {
       /* v0.1: account, keys, machines */
       ['GET', '/me', () => this.user],
       ['PATCH', '/me', ({ body }) => {
-        if (body.username !== undefined && !/^[a-z0-9_-]{3,30}$/i.test(text(body.username))) throw invalid(t('Le nom d’utilisateur prend 3 à 30 lettres, chiffres, tirets.'));
-        if (body.email !== undefined && !isEmail(text(body.email))) throw invalid(t('Cette adresse n’est pas valide.'));
+        if (body.username !== undefined && !/^[a-z0-9_-]{3,30}$/i.test(text(body.username))) throw invalid(t('Usernames have 3 to 30 letters, digits or hyphens.'));
+        if (body.email !== undefined && !isEmail(text(body.email))) throw invalid(t('This address isn’t valid.'));
         const email = body.email === undefined ? this.user.email : text(body.email);
         return (this.user = { ...this.user, ...pick(body, ['username', 'name']), email, email_verified: this.user.email_verified && email === this.user.email });
       }],
@@ -288,8 +288,8 @@ export class Account {
       ['GET', '/api-keys', () => page([...this.keys.values()].map(({ key }) => key))],
       ['POST', '/api-keys', ({ body }) => {
         const scopes = (Array.isArray(body.scopes) ? body.scopes : []) as string[];
-        if (!text(body.name)) throw invalid(t('Donne un nom à la clé.'));
-        if (!scopes.length || scopes.some((scope) => !SCOPES.includes(scope as never))) throw invalid(t('Choisis au moins un droit.'));
+        if (!text(body.name)) throw invalid(t('Give the key a name.'));
+        if (!scopes.length || scopes.some((scope) => !SCOPES.includes(scope as never))) throw invalid(t('Choose at least one permission.'));
         const { key, secret } = this.addKey(text(body.name), scopes, undefined, text(body.expires_at) || null);
         return reply(201, { secret, key });
       }],
@@ -297,7 +297,7 @@ export class Account {
       ['GET', '/machines', () => page(this.#machines())],
       ['PATCH', '/machines/:id', ({ id, body }) => {
         need(this.#machines().find((machine) => machine.id === id));
-        if (!text(body.name)) throw invalid(t('Le nom est vide.'));
+        if (!text(body.name)) throw invalid(t('The name is empty.'));
         this.#machineNames.set(id, text(body.name));
         return this.#machines().find((machine) => machine.id === id);
       }],
@@ -312,26 +312,26 @@ export class Account {
       }],
       ['PATCH', '/projects/:id', ({ id, body }) => {
         this.#project(id);
-        if (body.name !== undefined && !text(body.name)) throw invalid(t('Le nom est vide.'));
-        if (body.hourly_rate != null && !(Number(body.hourly_rate) >= 0)) throw invalid(t('Le taux doit être un nombre positif.'));
+        if (body.name !== undefined && !text(body.name)) throw invalid(t('The name is empty.'));
+        if (body.hourly_rate != null && !(Number(body.hourly_rate) >= 0)) throw invalid(t('The rate must be a positive number.'));
         this.#edits.set(id, { ...this.#edits.get(id), ...pick(body, ['color', 'archived', 'hourly_rate']), ...(body.name !== undefined && { name: text(body.name) }) });
         return this.#project(id);
       }],
       ['POST', '/projects/:id/merge', ({ id, body }) => {
         const source = text(body.source_project_id);
         this.#project(id); this.#project(source);
-        if (source === id) throw invalid(t('Choisis deux projets différents.'));
+        if (source === id) throw invalid(t('Choose two different projects.'));
         for (const [from, to] of this.#merged) if (to === source) this.#merged.set(from, id);
         this.#merged.set(source, id);
         return reply(202, this.#job('recompute', 1));
       }],
 
-      /* v0.2 : import, export, tarifs */
+      /* v0.2: import, export, prices */
       ['GET', '/ai/model-prices', () => page(this.#prices())],
       ['POST', '/imports/wakatime', ({ raw }) => { if (raw && host.importFile) host.importFile(raw); return reply(202, this.#job('import', 2.5)); }],
       ['GET', '/exports', () => page(this.#exports.map((entry) => this.#exportState(entry)))],
       ['POST', '/exports', ({ body }) => {
-        if (!['json', 'csv'].includes(text(body.format)) || !['heartbeats', 'daily'].includes(text(body.scope))) throw invalid(t('Choisis un format et un contenu.'));
+        if (!['json', 'csv'].includes(text(body.format)) || !['heartbeats', 'daily'].includes(text(body.scope))) throw invalid(t('Choose a format and what to include.'));
         const item: Export = { id: crypto.randomUUID(), format: body.format as Export['format'], scope: body.scope as Export['scope'], status: 'running', download_url: null, expires_at: null, created_at: this.#iso() };
         this.#exports.unshift({ item, input: body, started: Date.now() });
         return reply(202, item);
@@ -340,14 +340,14 @@ export class Account {
       ['GET', '/jobs/:id', ({ id }) => this.#advance(id)],
       ['POST', '/jobs/:id/cancel', ({ id }) => { const job = this.#advance(id); if (job.status === 'running' || job.status === 'queued') Object.assign(job, { status: 'cancelled', finished_at: this.#iso() }); return job; }],
 
-      /* v0.3 : assistant */
+      /* v0.3: assistant */
       ['GET', '/assistant/provider', () => need(this.provider)],
       ['PUT', '/assistant/provider', ({ body }) => {
         const provider = text(body.provider), base = text(body.base_url), key = text(body.api_key);
-        if (!['anthropic', 'openai', 'compatible'].includes(provider) || !text(body.model)) throw invalid(t('Choisis un fournisseur et un modèle.'));
-        if (provider === 'compatible' && !isUrl(base)) throw invalid(t('Donne l’adresse du modèle local ou compatible.'));
+        if (!['anthropic', 'openai', 'compatible'].includes(provider) || !text(body.model)) throw invalid(t('Choose a provider and a model.'));
+        if (provider === 'compatible' && !isUrl(base)) throw invalid(t('Enter the address of the local or compatible model.'));
         const kept = this.provider?.provider === provider ? this.provider.key_hint : null;
-        if (provider !== 'compatible' && !key && !kept) throw invalid(t('Colle ta clé.'));
+        if (provider !== 'compatible' && !key && !kept) throw invalid(t('Paste your key.'));
         return (this.provider = { provider: provider as AssistantProvider['provider'], model: text(body.model), base_url: base || null, key_hint: key ? `…${key.slice(-4)}` : kept });
       }],
       ['DELETE', '/assistant/provider', () => { this.provider = null; }],
@@ -361,7 +361,7 @@ export class Account {
       ['DELETE', '/assistant/conversations/:id', ({ id }) => { if (!this.conversations.delete(id)) throw missing(); }],
       ['POST', '/assistant/daily-summary', ({ body }) => {
         const date = text(body.date);
-        if (!/^\d{4}-\d\d-\d\d$/.test(date)) throw invalid(t('Choisis un jour.'));
+        if (!/^\d{4}-\d\d-\d\d$/.test(date)) throw invalid(t('Choose a day.'));
         const day = { from: date, to: date }, projects = this.fold(host.breakdown(day, 'project').items);
         const commits = this.dress(host.projects()).flatMap((project) => this.#commits(project, this.#days(30))).filter((commit) => commit.committed_at.startsWith(date));
         const meetings = this.external.filter((item) => item.start.startsWith(date)).map((item) => ({ title: item.title, seconds: (Date.parse(item.end) - Date.parse(item.start)) / 1000 }));
@@ -375,7 +375,7 @@ export class Account {
         if (!['github', 'gitlab', 'slack', 'google_calendar', 'microsoft_calendar'].includes(provider)) throw missing();
         // The real server returns the provider's address. Here, we come back at once, connected.
         this.integrations = [...this.integrations.filter((item) => item.provider !== provider), { id: crypto.randomUUID(), provider, account: provider === 'slack' ? 'studio.slack.com' : provider.endsWith('calendar') ? this.user.email : 'studio', status: 'connected', scopes: ['read'], settings: {}, connected_at: this.#iso() }];
-        return { authorize_url: `${host.siteUrl}/app/reglages/integrations?connecte=${provider}` };
+        return { authorize_url: `${host.siteUrl}/app/settings/integrations?connected=${provider}` };
       }],
       ['PATCH', '/integrations/:id', ({ id, body }) => { const item = need(this.integrations.find((candidate) => candidate.id === id)); Object.assign(item.settings, body.settings); return item; }],
       ['DELETE', '/integrations/:id', ({ id }) => { const before = this.integrations.length; this.integrations = this.integrations.filter((item) => item.id !== id); if (before === this.integrations.length) throw missing(); }],
@@ -387,7 +387,7 @@ export class Account {
       ['PUT', '/projects/:id/repository', ({ id, body }) => {
         this.#project(id);
         const { provider } = need(this.integrations.find((item) => item.id === body.integration_id)), full_name = text(body.full_name);
-        if (!/^[\w.-]+(\/[\w.-]+)+$/.test(full_name)) throw invalid(t('Choisis un dépôt.'));
+        if (!/^[\w.-]+(\/[\w.-]+)+$/.test(full_name)) throw invalid(t('Choose a repository.'));
         this.#edits.set(id, { ...this.#edits.get(id), repository: { id, provider: provider === 'gitlab' ? 'gitlab' : 'github', full_name, url: `https://${provider}.com/${full_name}` } });
         return this.#project(id);
       }],
@@ -408,7 +408,7 @@ export class Account {
       }],
       ['POST', '/external-durations/batch', ({ body }) => {
         const durations = (Array.isArray(body.durations) ? body.durations : []) as ExternalDuration[];
-        if (!durations.length) throw invalid(t('Aucune durée à ajouter.'));
+        if (!durations.length) throw invalid(t('No duration to add.'));
         const count = { accepted: 0, duplicates: 0, rejected: 0 };
         for (const item of durations) {
           if (!text(item.external_id) || !(Date.parse(item.end) > Date.parse(item.start))) count.rejected += 1;
@@ -422,22 +422,22 @@ export class Account {
       /* v0.3: reports and sharing */
       ['GET', '/reports/settings', () => this.reports],
       ['PATCH', '/reports/settings', ({ body }) => {
-        if (body.hour !== undefined && !(Number.isInteger(body.hour) && Number(body.hour) >= 0 && Number(body.hour) <= 23)) throw invalid(t('L’heure va de 0 à 23.'));
+        if (body.hour !== undefined && !(Number.isInteger(body.hour) && Number(body.hour) >= 0 && Number(body.hour) <= 23)) throw invalid(t('The hour goes from 0 to 23.'));
         return Object.assign(this.reports, pick(body, ['daily', 'weekly', 'monthly', 'hour']));
       }],
       ['POST', '/reports/preview', ({ body }) => {
         const days = { daily: 1, weekly: 7, monthly: 30 }[text(body.frequency) as ReportFrequency];
-        if (!days) throw invalid(t('Fréquence inconnue.'));
+        if (!days) throw invalid(t('Unknown frequency.'));
         const period = this.#days(days);
-        return buildReport(body.frequency as ReportFrequency, host.summary(period), this.fold(host.breakdown(period, 'project').items), `${host.siteUrl}/desabonnement?jeton=exemple`);
+        return buildReport(body.frequency as ReportFrequency, host.summary(period), this.fold(host.breakdown(period, 'project').items), `${host.siteUrl}/unsubscribe?token=example`);
       }],
-      ['POST', '/reports/unsubscribe', ({ body }) => { if (!text(body.token)) throw invalid(t('Ce lien est incomplet.')); Object.assign(this.reports, { daily: false, weekly: false, monthly: false }); }],
+      ['POST', '/reports/unsubscribe', ({ body }) => { if (!text(body.token)) throw invalid(t('This link is incomplete.')); Object.assign(this.reports, { daily: false, weekly: false, monthly: false }); }],
       ['GET', '/me/public-profile', () => this.profile],
-      ['PATCH', '/me/public-profile', ({ body }) => { if (text(body.bio).length > 280) throw invalid(t('La présentation dépasse 280 caractères.')); return Object.assign(this.profile, pick(body, Object.keys(this.profile))); }],
+      ['PATCH', '/me/public-profile', ({ body }) => { if (text(body.bio).length > 280) throw invalid(t('The bio is longer than 280 characters.')); return Object.assign(this.profile, pick(body, Object.keys(this.profile))); }],
       ['GET', '/public/users/:id', ({ id }) => this.publicProfile(id)],
       ['GET', '/embeds', () => page(this.embeds)],
       ['POST', '/embeds', ({ body }) => {
-        if (!['badge', 'languages', 'activity', 'projects'].includes(text(body.kind)) || !(text(body.range) in EMBED_RANGES)) throw invalid(t('Choisis une image et une période.'));
+        if (!['badge', 'languages', 'activity', 'projects'].includes(text(body.kind)) || !(text(body.range) in EMBED_RANGES)) throw invalid(t('Choose an image and a period.'));
         if (body.project_id) this.#project(text(body.project_id));
         const value = token();
         const embed: Embed = { id: crypto.randomUUID(), kind: body.kind as Embed['kind'], project_id: text(body.project_id) || null, range: body.range as EmbedRange, token: value, url: `${host.apiUrl()}/api/v1/public/embeds/${value}.svg`, created_at: this.#iso() };
@@ -447,60 +447,60 @@ export class Account {
       ['DELETE', '/embeds/:id', ({ id }) => { const before = this.embeds.length; this.embeds = this.embeds.filter((embed) => embed.id !== id); if (before === this.embeds.length) throw missing(); }],
       ['GET', '/public/embeds/:id.svg', ({ id, query }) => new Reply({ status: 200, raw: { type: 'image/svg+xml', body: this.embedImage(id, query.get('theme') === 'dark' ? 'dark' : 'light') } })],
 
-      /* v0.3 : classements */
+      /* v0.3: leaderboards */
       ['GET', '/leaderboards/public', ({ query }) => page(this.#ranking(this.#filled ? ['lune-rousse', 'marteau', 'kofi_dev', 'petit-octet', 'sarcelle', 'brindille', 'zinc'] : [], 'human_time', query.get('language'), this.participating))],
       ['GET', '/leaderboards/public/participation', () => ({ enabled: this.participating })],
       ['PUT', '/leaderboards/public/participation', ({ body }) => ({ enabled: (this.participating = body.enabled === true) })],
       ['GET', '/leaderboards', () => page(this.boards)],
       ['POST', '/leaderboards', ({ body }) => {
-        if (!text(body.name)) throw invalid(t('Donne un nom au classement.'));
+        if (!text(body.name)) throw invalid(t('Give the leaderboard a name.'));
         const board: Leaderboard = { id: crypto.randomUUID(), name: text(body.name), owner_id: this.user.id, metric: body.metric === 'agent_time' ? 'agent_time' : 'human_time', members: 1, created_at: this.#iso() };
         this.boards.push(board);
         return reply(201, board);
       }],
       ['POST', '/leaderboards/join', ({ body }) => {
-        if (!text(body.token)) throw invalid(t('Cette invitation est incomplète.'));
-        const board: Leaderboard = { id: crypto.randomUUID(), name: t('Classement rejoint'), owner_id: uid(8, 1), metric: 'human_time', members: 3, created_at: this.#iso() };
+        if (!text(body.token)) throw invalid(t('This invitation is incomplete.'));
+        const board: Leaderboard = { id: crypto.randomUUID(), name: t('Joined leaderboard'), owner_id: uid(8, 1), metric: 'human_time', members: 3, created_at: this.#iso() };
         this.boards.push(board);
         return board;
       }],
-      ['DELETE', '/leaderboards/:id', ({ id }) => { const board = need(this.boards.find((item) => item.id === id)); if (board.owner_id !== this.user.id) throw new ApiError(403, 'forbidden', t('Seul son créateur peut le supprimer.')); this.boards = this.boards.filter((item) => item !== board); }],
+      ['DELETE', '/leaderboards/:id', ({ id }) => { const board = need(this.boards.find((item) => item.id === id)); if (board.owner_id !== this.user.id) throw new ApiError(403, 'forbidden', t('Only its creator can delete it.')); this.boards = this.boards.filter((item) => item !== board); }],
       ['GET', '/leaderboards/:id/ranking', ({ id, query }) => { const board = need(this.boards.find((item) => item.id === id)); return page(this.#ranking(['camille', 'noah', 'ines', 'yao', 'lea'].slice(0, board.members - 1), board.metric, query.get('language'))); }],
-      ['POST', '/leaderboards/:id/invitations', ({ id, body }) => { need(this.boards.find((item) => item.id === id)); if (!isEmail(text(body.email))) throw invalid(t('Cette adresse n’est pas valide.')); }],
+      ['POST', '/leaderboards/:id/invitations', ({ id, body }) => { need(this.boards.find((item) => item.id === id)); if (!isEmail(text(body.email))) throw invalid(t('This address isn’t valid.')); }],
       ['DELETE', '/leaderboards/:id/members/me', ({ id }) => { need(this.boards.find((item) => item.id === id)); this.boards = this.boards.filter((item) => item.id !== id); }],
 
       /* v1.0: teams */
       ['GET', '/teams', () => page(this.teams.map(({ team, members }) => ({ ...team, members: members.length })))],
       ['POST', '/teams', ({ body }) => {
-        if (!text(body.name)) throw invalid(t('Donne un nom à l’équipe.'));
+        if (!text(body.name)) throw invalid(t('Give the team a name.'));
         const team: Team = { id: crypto.randomUUID(), name: text(body.name), slug: text(body.name).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'equipe', role: 'owner', members: 1, created_at: this.#iso() };
         this.teams.push({ team, invites: [], dashboards: [], budget: null, members: [{ user_id: this.user.id, username: this.user.username, role: 'owner', consent_status: 'pending', joined_at: this.#iso() }] });
         return reply(201, team);
       }],
-      ['POST', '/teams/join', ({ body }) => { if (!text(body.token)) throw invalid(t('Cette invitation est incomplète.')); throw invalid(t('Cette invitation est inconnue ou a expiré.')); }],
+      ['POST', '/teams/join', ({ body }) => { if (!text(body.token)) throw invalid(t('This invitation is incomplete.')); throw invalid(t('This invitation is unknown or has expired.')); }],
       ['GET', '/teams/:id', ({ id }) => { const { team, members } = this.#team(id); return { ...team, members: members.length }; }],
-      ['PATCH', '/teams/:id', ({ id, body }) => { const state = this.#team(id, ['owner', 'admin']); if (!text(body.name)) throw invalid(t('Le nom est vide.')); state.team.name = text(body.name); return { ...state.team, members: state.members.length }; }],
+      ['PATCH', '/teams/:id', ({ id, body }) => { const state = this.#team(id, ['owner', 'admin']); if (!text(body.name)) throw invalid(t('The name is empty.')); state.team.name = text(body.name); return { ...state.team, members: state.members.length }; }],
       ['DELETE', '/teams/:id', ({ id }) => { const state = this.#team(id, ['owner']); this.teams = this.teams.filter((item) => item !== state); }],
       ['GET', '/teams/:id/members', ({ id }) => page(this.#team(id).members)],
       ['PATCH', '/teams/:id/members/:sub', ({ id, sub, body }) => {
         const member = need(this.#team(id, ['owner', 'admin']).members.find((item) => item.user_id === sub));
-        if (!['admin', 'member', 'viewer'].includes(text(body.role))) throw invalid(t('Ce rôle est inconnu.'));
-        if (member.role === 'owner') throw new ApiError(403, 'forbidden', t('Le rôle du propriétaire ne change pas.'));
+        if (!['admin', 'member', 'viewer'].includes(text(body.role))) throw invalid(t('This role is unknown.'));
+        if (member.role === 'owner') throw new ApiError(403, 'forbidden', t('The owner’s role can’t change.'));
         member.role = body.role as Role;
         return member;
       }],
       ['DELETE', '/teams/:id/members/:sub', ({ id, sub }) => {
         const state = this.#team(id, sub === this.user.id ? undefined : ['owner', 'admin']), member = need(state.members.find((item) => item.user_id === sub));
-        if (member.role === 'owner') throw new ApiError(403, 'forbidden', t('Le propriétaire ne peut pas être retiré.'));
+        if (member.role === 'owner') throw new ApiError(403, 'forbidden', t('The owner can’t be removed.'));
         state.members = state.members.filter((item) => item !== member);
         if (sub === this.user.id) this.teams = this.teams.filter((item) => item !== state);
       }],
       ['GET', '/teams/:id/invitations', ({ id }) => page(this.#team(id, ['owner', 'admin']).invites)],
       ['POST', '/teams/:id/invitations', ({ id, body }) => {
         const state = this.#team(id, ['owner', 'admin']);
-        if (!isEmail(text(body.email))) throw invalid(t('Cette adresse n’est pas valide.'));
-        if (!['admin', 'member', 'viewer'].includes(text(body.role))) throw invalid(t('Ce rôle est inconnu.'));
-        if (state.invites.some((invite) => invite.email === text(body.email))) throw new ApiError(409, 'conflict', t('Cette personne est déjà invitée.'));
+        if (!isEmail(text(body.email))) throw invalid(t('This address isn’t valid.'));
+        if (!['admin', 'member', 'viewer'].includes(text(body.role))) throw invalid(t('This role is unknown.'));
+        if (state.invites.some((invite) => invite.email === text(body.email))) throw new ApiError(409, 'conflict', t('This person is already invited.'));
         const invite: TeamInvite = { id: crypto.randomUUID(), email: text(body.email), role: body.role as TeamInvite['role'], expires_at: this.#iso(7 * DAY) };
         state.invites.push(invite);
         return reply(201, invite);
@@ -508,7 +508,7 @@ export class Account {
       ['DELETE', '/teams/:id/invitations/:sub', ({ id, sub }) => { const state = this.#team(id, ['owner', 'admin']); need(state.invites.find((item) => item.id === sub)); state.invites = state.invites.filter((item) => item.id !== sub); }],
       ['PUT', '/teams/:id/ai/budget', ({ id, body }) => {
         const state = this.#team(id, ['owner', 'admin']), limit = Number(body.monthly_limit_usd), thresholds = (body.alert_thresholds as number[] | undefined) ?? [80, 100];
-        if (!(limit > 0) || thresholds.some((value) => !(value > 0 && value <= 100))) throw invalid(t('Donne un budget positif et des seuils entre 1 et 100.'));
+        if (!(limit > 0) || thresholds.some((value) => !(value > 0 && value <= 100))) throw invalid(t('Enter a positive budget and thresholds between 1 and 100.'));
         state.budget = { monthly_limit_usd: limit, alert_thresholds: [...thresholds].sort((a, b) => a - b) };
         const spent = Math.round(host.summary({ from: `${host.today().slice(0, 8)}01`, to: host.today() }).totals.ai_cost_usd * 100) / 100;
         return { ...state.budget, spent_usd: spent, ratio: spent / limit };
@@ -518,16 +518,16 @@ export class Account {
       ['PUT', '/teams/:id/dashboards/:sub', ({ id, sub, body }) => { const board = need(this.#team(id, ['owner', 'admin']).dashboards.find((item) => item.id === sub)); return Object.assign(board, this.#dashboard(body), { id: board.id, created_at: board.created_at }); }],
       ['DELETE', '/teams/:id/dashboards/:sub', ({ id, sub }) => { const state = this.#team(id, ['owner', 'admin']); need(state.dashboards.find((item) => item.id === sub)); state.dashboards = state.dashboards.filter((item) => item.id !== sub); }],
 
-      /* v1.0 : factures */
+      /* v1.0: invoices */
       ['GET', '/invoices', ({ query }) => { const status = query.get('status'); return page(this.invoices.filter((invoice) => !status || invoice.status === status)); }],
       ['POST', '/invoices', ({ body }) => {
         const period = this.#period(new URLSearchParams({ from: text(body.from), to: text(body.to) })), tax = Number(body.tax_rate ?? 0);
-        if (!text(body.client_name)) throw invalid(t('Écris le nom du client.'));
-        if (!isAmount(text(body.hourly_rate)) || !toCents(text(body.hourly_rate))) throw invalid(t('Le taux doit ressembler à 45 ou 45.50.'));
-        if (!(tax >= 0 && tax <= 100)) throw invalid(t('La taxe va de 0 à 100 %.'));
-        if (!/^[A-Z]{3}$/.test(text(body.currency))) throw invalid(t('La devise prend trois lettres, comme EUR.'));
+        if (!text(body.client_name)) throw invalid(t('Enter the client’s name.'));
+        if (!isAmount(text(body.hourly_rate)) || !toCents(text(body.hourly_rate))) throw invalid(t('The rate should look like 45 or 45.50.'));
+        if (!(tax >= 0 && tax <= 100)) throw invalid(t('Tax goes from 0 to 100%.'));
+        if (!/^[A-Z]{3}$/.test(text(body.currency))) throw invalid(t('The currency has three letters, like EUR.'));
         const lines = this.#invoiceLines(body);
-        if (!lines.length) throw invalid(t('Aucun temps à facturer sur ces projets et ces dates.'));
+        if (!lines.length) throw invalid(t('There is no time to bill for these projects and dates.'));
         const invoice: Invoice = { id: crypto.randomUUID(), number: null, status: 'draft', client_name: text(body.client_name), client_address: text(body.client_address) || null, currency: text(body.currency), ...period, lines, tax_rate: tax, ...invoiceTotals(lines, tax), issued_at: null, due_at: text(body.due_at) || null };
         this.invoices.unshift(invoice);
         return reply(201, invoice);
@@ -536,22 +536,22 @@ export class Account {
       ['PATCH', '/invoices/:id', ({ id, body }) => {
         const invoice = need(this.invoices.find((item) => item.id === id));
         if (body.status !== undefined) {
-          if (invoice.status !== 'issued' || !['paid', 'void'].includes(text(body.status))) throw new ApiError(409, 'conflict', t('Seule une facture émise peut être payée ou annulée.'));
+          if (invoice.status !== 'issued' || !['paid', 'void'].includes(text(body.status))) throw new ApiError(409, 'conflict', t('Only an issued invoice can be paid or cancelled.'));
           return Object.assign(invoice, { status: body.status });
         }
-        if (invoice.status !== 'draft') throw new ApiError(409, 'conflict', t('Une facture émise ne se modifie plus.'));
+        if (invoice.status !== 'draft') throw new ApiError(409, 'conflict', t('An issued invoice can no longer be changed.'));
         const lines = ((body.lines as InvoiceLine[] | undefined) ?? invoice.lines).map((line) => {
-          if (!text(line.description) || !(Number(line.hours) >= 0) || !isAmount(String(line.rate))) throw invalid(t('Une ligne est incomplète.'));
+          if (!text(line.description) || !(Number(line.hours) >= 0) || !isAmount(String(line.rate))) throw invalid(t('A line is incomplete.'));
           return invoiceLine(text(line.description), Number(line.hours) * 3600, String(line.rate), line.project_id ?? null);
         });
         const tax = Number(body.tax_rate ?? invoice.tax_rate);
-        if (!(tax >= 0 && tax <= 100)) throw invalid(t('La taxe va de 0 à 100 %.'));
+        if (!(tax >= 0 && tax <= 100)) throw invalid(t('Tax goes from 0 to 100%.'));
         return Object.assign(invoice, pick(body, ['client_name', 'client_address', 'due_at']), { lines, tax_rate: tax, ...invoiceTotals(lines, tax) });
       }],
-      ['DELETE', '/invoices/:id', ({ id }) => { const invoice = need(this.invoices.find((item) => item.id === id)); if (invoice.status !== 'draft') throw new ApiError(409, 'conflict', t('Une facture émise ne se supprime pas. Annule-la.')); this.invoices = this.invoices.filter((item) => item !== invoice); }],
+      ['DELETE', '/invoices/:id', ({ id }) => { const invoice = need(this.invoices.find((item) => item.id === id)); if (invoice.status !== 'draft') throw new ApiError(409, 'conflict', t('An issued invoice can’t be deleted. Cancel it instead.')); this.invoices = this.invoices.filter((item) => item !== invoice); }],
       ['POST', '/invoices/:id/issue', ({ id }) => {
         const invoice = need(this.invoices.find((item) => item.id === id));
-        if (invoice.status !== 'draft') throw new ApiError(409, 'conflict', t('Cette facture est déjà émise.'));
+        if (invoice.status !== 'draft') throw new ApiError(409, 'conflict', t('This invoice has already been issued.'));
         const year = host.today().slice(0, 4), count = this.invoices.filter((item) => item.number?.startsWith(year)).length + 1;
         return Object.assign(invoice, { status: 'issued', number: `${year}-${String(count).padStart(3, '0')}`, issued_at: this.#iso() });
       }],
@@ -588,7 +588,7 @@ export class Account {
       }],
       ['PATCH', '/oauth/apps/:id', ({ id, body }) => { const app = need(this.apps.find((item) => item.id === id)); return Object.assign(app, this.#app({ ...app, ...body })); }],
       ['DELETE', '/oauth/apps/:id', ({ id }) => { const before = this.apps.length; this.apps = this.apps.filter((app) => app.id !== id); if (before === this.apps.length) throw missing(); }],
-      ['POST', '/oauth/apps/:id/secret', ({ id }) => { const app = need(this.apps.find((item) => item.id === id)); if (!app.confidential) throw invalid(t('Une application publique n’a pas de secret.')); return { app, client_secret: `twsec_${token(32)}` }; }],
+      ['POST', '/oauth/apps/:id/secret', ({ id }) => { const app = need(this.apps.find((item) => item.id === id)); if (!app.confidential) throw invalid(t('A public app has no secret.')); return { app, client_secret: `twsec_${token(32)}` }; }],
       ['GET', '/oauth/grants', () => page(this.grants)],
       ['DELETE', '/oauth/grants/:id', ({ id }) => { const before = this.grants.length; this.grants = this.grants.filter((grant) => grant.id !== id); if (before === this.grants.length) throw missing(); }],
     ];
@@ -601,7 +601,7 @@ export class Account {
   }
   #prices(): ModelPrice[] {
     if (!this.#filled) return [];
-    return ([[t('Modèle avancé'), 5, 25, 0.5, 6.25], [t('Modèle rapide'), 1, 5, 0.1, 1.25], [t('Modèle local'), 0, 0, null, null]] as const).map(([model, input, output, read, write], index) => ({
+    return ([[t('Advanced model'), 5, 25, 0.5, 6.25], [t('Fast model'), 1, 5, 0.1, 1.25], [t('Local model'), 0, 0, null, null]] as const).map(([model, input, output, read, write], index) => ({
       id: uid(10, index), model, input_per_million_usd: input, output_per_million_usd: output, cache_read_per_million_usd: read, cache_write_per_million_usd: write, effective_from: '2026-10-01', effective_to: null,
     }));
   }
@@ -613,18 +613,18 @@ export class Account {
   }
   #hook(body: Body): { url: string; events: WebhookEvent[] } {
     const events = (body.events as WebhookEvent[] | undefined) ?? [];
-    if (!isUrl(text(body.url), ['https:'])) throw invalid(t('L’adresse doit commencer par https://.'));
-    if (!events.length || events.some((event) => !WEBHOOK_EVENTS.includes(event))) throw invalid(t('Choisis au moins un événement.'));
+    if (!isUrl(text(body.url), ['https:'])) throw invalid(t('The address must start with https://.'));
+    if (!events.length || events.some((event) => !WEBHOOK_EVENTS.includes(event))) throw invalid(t('Choose at least one event.'));
     return { url: text(body.url), events };
   }
   #app(body: Body): { name: string; redirect_uris: string[] } {
     const uris = ((body.redirect_uris as string[] | undefined) ?? []).map((uri) => text(uri)).filter(Boolean);
-    if (!text(body.name)) throw invalid(t('Donne un nom à l’application.'));
-    if (!uris.length || uris.some((uri) => !isUrl(uri, ['https:']) && !/^http:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(uri))) throw invalid(t('Chaque adresse de retour commence par https://, sauf en local.'));
+    if (!text(body.name)) throw invalid(t('Give the app a name.'));
+    if (!uris.length || uris.some((uri) => !isUrl(uri, ['https:']) && !/^http:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(uri))) throw invalid(t('Every redirect address starts with https://, except on localhost.'));
     return { name: text(body.name), redirect_uris: uris };
   }
   #dashboard(body: Body): TeamDashboard {
-    if (!text(body.name)) throw invalid(t('Donne un nom au tableau.'));
+    if (!text(body.name)) throw invalid(t('Give the dashboard a name.'));
     return { id: crypto.randomUUID(), name: text(body.name), project_names: (body.project_names as string[] | undefined) ?? [], member_ids: (body.member_ids as string[] | undefined) ?? [], anonymous: body.anonymous === true, created_at: this.#iso() };
   }
 
@@ -634,17 +634,17 @@ export class Account {
     const names = this.#host.projects().map((project) => project.name), first = names[0] ?? 'tickwise', second = names[1] ?? first;
     this.integrations = [{ id: uid(11, 1), provider: 'github', account: 'studio', status: 'connected', scopes: ['repo:read'], settings: {}, connected_at: this.#at(40, '09:20') }];
     this.rules = [{ id: uid(12, 1), position: 1, field: 'entity', operator: 'contains', value: '.test.', action: 'set', target_field: 'category', target_value: 'writing_tests', enabled: true }];
-    this.external = ([[0, '11:15', '11:45', t('Point d’équipe'), second], [1, '14:00', '15:00', t('Démo client'), second], [4, '10:00', '10:30', t('Point d’équipe'), null]] as const).map(([ago, start, end, title, project], index) => ({ id: uid(13, index), external_id: `exemple-${index}`, source: 'google_calendar', title, category: 'meeting', project, start: this.#at(ago, start), end: this.#at(ago, end) }));
+    this.external = ([[0, '11:15', '11:45', t('Team stand-up'), second], [1, '14:00', '15:00', t('Client demo'), second], [4, '10:00', '10:30', t('Team stand-up'), null]] as const).map(([ago, start, end, title, project], index) => ({ id: uid(13, index), external_id: `exemple-${index}`, source: 'google_calendar', title, category: 'meeting', project, start: this.#at(ago, start), end: this.#at(ago, end) }));
     this.reports = { daily: false, weekly: true, monthly: false, hour: 8 };
     this.embeds = [];
-    this.boards = [{ id: uid(14, 1), name: t('Les copains du code'), owner_id: this.user.id, metric: 'human_time', members: 5, created_at: this.#at(60, '20:00') }];
-    this.webhooks = [{ hook: { id: uid(15, 1), url: 'https://exemple.test/tickwise', events: ['goal.met', 'export.ready'], team_id: null, enabled: true, created_at: this.#at(20, '10:00') }, deliveries: [
+    this.boards = [{ id: uid(14, 1), name: t('Code buddies'), owner_id: this.user.id, metric: 'human_time', members: 5, created_at: this.#at(60, '20:00') }];
+    this.webhooks = [{ hook: { id: uid(15, 1), url: 'https://example.test/tickwise', events: ['goal.met', 'export.ready'], team_id: null, enabled: true, created_at: this.#at(20, '10:00') }, deliveries: [
       { id: uid(16, 1), event: 'goal.met', status: 'delivered', response_code: 200, attempts: 1, created_at: this.#at(1, '18:04') }, { id: uid(16, 2), event: 'export.ready', status: 'failed', response_code: 500, attempts: 3, created_at: this.#at(3, '09:31') }] }];
-    this.grants = [{ id: uid(17, 1), app_name: t('Barre de menus'), scopes: ['stats:read'], created_at: this.#at(12, '11:00'), last_used_at: this.#at(0, '09:00') }];
+    this.grants = [{ id: uid(17, 1), app_name: t('Menu bar'), scopes: ['stats:read'], created_at: this.#at(12, '11:00'), last_used_at: this.#at(0, '09:00') }];
     const project = this.#host.projects().find((item) => item.hourly_rate) ?? this.#host.projects()[0];
-    if (project) for (const [index, [client, status, back]] of ([[t('Atelier Nord'), 'issued', 0], [t('Atelier Nord'), 'paid', 1]] as const).entries()) {
-      const line = invoiceLine(t('Développement, {0}', project.name), (index ? 41.5 : 36.25) * 3600, fromCents(Math.round((project.hourly_rate ?? 45) * 100)), project.id);
-      this.invoices.push({ id: uid(18, index), number: `${this.#at(back * 30, '10:00').slice(0, 4)}-${String(2 - index).padStart(3, '0')}`, status, client_name: client, client_address: t('12 rue des Ateliers\n44000 Nantes'), currency: 'EUR', from: addDays(this.#host.today(), -(back + 1) * 30), to: addDays(this.#host.today(), -back * 30 - 1), lines: [line], tax_rate: 20, ...invoiceTotals([line], 20), issued_at: this.#at(back * 30, '10:00'), due_at: addDays(this.#host.today(), 30 - back * 30) });
+    if (project) for (const [index, [client, status, back]] of ([[t('Northside Studio'), 'issued', 0], [t('Northside Studio'), 'paid', 1]] as const).entries()) {
+      const line = invoiceLine(t('Development, {0}', project.name), (index ? 41.5 : 36.25) * 3600, fromCents(Math.round((project.hourly_rate ?? 45) * 100)), project.id);
+      this.invoices.push({ id: uid(18, index), number: `${this.#at(back * 30, '10:00').slice(0, 4)}-${String(2 - index).padStart(3, '0')}`, status, client_name: client, client_address: t('12 Workshop Street\n44000 Nantes'), currency: 'EUR', from: addDays(this.#host.today(), -(back + 1) * 30), to: addDays(this.#host.today(), -back * 30 - 1), lines: [line], tax_rate: 20, ...invoiceTotals([line], 20), issued_at: this.#at(back * 30, '10:00'), due_at: addDays(this.#host.today(), 30 - back * 30) });
     }
     return this;
   }

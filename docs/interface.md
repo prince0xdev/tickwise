@@ -24,22 +24,22 @@ Composants : `PageHeader`, `Panel`, `Stat`, `Loaded` dans `components/ui.tsx`, e
 | Route | Contenu |
 | --- | --- |
 | `/` | Présentation du produit |
-| `/connexion` | Email et mot de passe ; entrée directe en démonstration |
-| `/appareil` | Approuver le code affiché par VS Code |
-| `/inscription`, `/mot-de-passe`, `/verifier-email`, `/desabonnement` | Compte : création, mot de passe oublié, liens reçus par email |
+| `/sign-in` | Email et mot de passe ; entrée directe en démonstration |
+| `/device` | Approuver le code affiché par VS Code |
+| `/sign-up`, `/password`, `/verify-email`, `/unsubscribe` | Compte : création, mot de passe oublié, liens reçus par email |
 | `/u/[username]` | Profil public, seulement si la personne l'a activé |
 | `/app` | Accueil : chiffres clés, activité, cadran ou calendrier, projets, langages, objectifs, agents |
 | `/app/journal` | Une journée : déroulé, blocs de travail, réunions, résumé à relire |
-| `/app/analyse` | Une période libre, par projet, branche, fichier, langage, catégorie ou machine |
-| `/app/projets` et `/app/projets/[id]` | Recherche, tri, détail, branches, fichiers, modification, dépôt relié, archivage, fusion |
+| `/app/analysis` | Une période libre, par projet, branche, fichier, langage, catégorie ou machine |
+| `/app/projects` et `/app/projects/[id]` | Recherche, tri, détail, branches, fichiers, modification, dépôt relié, archivage, fusion |
 | `/app/agents` | Coûts par modèle, projet ou outil ; attribution ; sessions du jour sur une ligne de temps |
-| `/app/objectifs` | Progression, création, suppression |
+| `/app/goals` | Progression, création, suppression |
 | `/app/assistant` | Questions, réponse en flux, chiffres utilisés affichés |
-| `/app/classements` | Classement public et classements privés, sur inscription volontaire |
-| `/app/equipe` | Temps d'équipe, budget IA, ce que je partage, membres et rôles, tableaux |
-| `/app/factures` et `/app/factures/[id]` | Brouillon depuis le temps mesuré, lignes modifiables, émission, PDF |
-| `/app/reglages/[rubrique]` | Compte, clés et machines, import et export, corrections, rapports, profil et badges, intégrations, assistant et MCP, développeurs |
-| `/app/reglages` | Masquage avec aperçu réel de ce qui part ; délai d'inactivité avec exemple recalculé |
+| `/app/leaderboards` | Classement public et classements privés, sur inscription volontaire |
+| `/app/team` | Temps d'équipe, budget IA, ce que je partage, membres et rôles, tableaux |
+| `/app/invoices` et `/app/invoices/[id]` | Brouillon depuis le temps mesuré, lignes modifiables, émission, PDF |
+| `/app/settings/[section]` | Compte, clés et machines, import et export, corrections, rapports, profil et badges, intégrations, assistant et MCP, développeurs |
+| `/app/settings` | Masquage avec aperçu réel de ce qui part ; délai d'inactivité avec exemple recalculé |
 
 Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vides donnent l'étape suivante. Les données de démonstration sont signalées.
 
@@ -57,7 +57,7 @@ Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vide
 
 ## Langues
 
-- Français et anglais. Le français est écrit dans le code, l'anglais dans `english.ts`.
+- Français et anglais. L'anglais est écrit dans le code, le français dans `french.ts`.
 - La langue se change sur l'accueil public, la connexion, le menu du compte et la page Compte. Son nom est toujours écrit dans sa propre langue.
 - Les captures de l'accueil existent dans les deux langues : `apercu*` et `vscode*` en français, `overview*` et `vscode*-en` en anglais.
 - Formats : `4 h 32`, `16 h 31`, `45 %` en français ; `4h 32m`, `16:31`, `45%` en anglais. Toujours par les fonctions de `packages/core/src/format.ts`.

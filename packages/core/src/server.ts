@@ -22,7 +22,7 @@ export function isInsecure(server: string): boolean {
 /** The approval page, with the code already filled in. Refuses anything that isn't a web page. */
 export function approvalUrl(verificationUri: string, code: string): string {
   const url = new URL(verificationUri);
-  if (!/^https?:$/.test(url.protocol)) throw new Error(t('L’adresse d’approbation du serveur est invalide.'));
+  if (!/^https?:$/.test(url.protocol)) throw new Error(t('The server’s approval address isn’t valid.'));
   url.searchParams.set('code', code);
   return url.toString();
 }

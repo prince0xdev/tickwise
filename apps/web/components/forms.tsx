@@ -24,7 +24,7 @@ export function Field({ label, value, onChange, hint, error, placeholder, requir
 
 export function Choice<K extends string>({ label, name, value, options, onChange, className }: { label: string; name?: string; value: K; options: Partial<Record<K, string>>; onChange: (value: K) => void; className?: string }) {
   return (
-    <Select placeholder={t('Choisir')} selectedKey={value} onSelectionChange={(key) => key && onChange(key as K)} fullWidth className={className} aria-label={label ? undefined : name}>
+    <Select placeholder={t('Choose')} selectedKey={value} onSelectionChange={(key) => key && onChange(key as K)} fullWidth className={className} aria-label={label ? undefined : name}>
       {label && <Label>{label}</Label>}
       <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
       <Select.Popover><ListBox>{(Object.entries(options) as [K, string][]).map(([id, text]) => <ListBox.Item key={id} id={id} textValue={text}>{text}<ListBox.ItemIndicator /></ListBox.Item>)}</ListBox></Select.Popover>
@@ -55,10 +55,10 @@ export function FormDialog({ open, onClose, title, submit, ready = true, done, c
           <Modal.Dialog>
             {/* Without a height limit, the bottom of a long window would be out of reach on a phone. */}
             <Form onSubmit={send} className="flex min-h-0 flex-col">
-              <Modal.CloseTrigger aria-label={t('Fermer')} />
+              <Modal.CloseTrigger aria-label={t('Close')} />
               <Modal.Header><Modal.Heading className="text-2xl">{title}</Modal.Heading></Modal.Header>
               <Modal.Body className="grid gap-5 py-4">{children}</Modal.Body>
-              <Modal.Footer><Button variant="ghost" onPress={onClose}>{t('Annuler')}</Button><Button type="submit" isDisabled={busy || !ready}>{submit}</Button></Modal.Footer>
+              <Modal.Footer><Button variant="ghost" onPress={onClose}>{t('Cancel')}</Button><Button type="submit" isDisabled={busy || !ready}>{submit}</Button></Modal.Footer>
             </Form>
           </Modal.Dialog>
         </Modal.Container>
@@ -89,7 +89,7 @@ export function useConfirm() {
           <AlertDialog.Dialog>
             <AlertDialog.Header><AlertDialog.Heading className="text-2xl">{shown?.title}</AlertDialog.Heading></AlertDialog.Header>
             <AlertDialog.Body className="text-base">{shown?.text}</AlertDialog.Body>
-            <AlertDialog.Footer><Button variant="ghost" onPress={() => setQuestion(null)}>{t('Annuler')}</Button><Button variant="danger" isDisabled={busy} onPress={accept}>{shown?.action}</Button></AlertDialog.Footer>
+            <AlertDialog.Footer><Button variant="ghost" onPress={() => setQuestion(null)}>{t('Cancel')}</Button><Button variant="danger" isDisabled={busy} onPress={accept}>{shown?.action}</Button></AlertDialog.Footer>
           </AlertDialog.Dialog>
         </AlertDialog.Container>
       </AlertDialog.Backdrop>
@@ -98,16 +98,16 @@ export function useConfirm() {
   return { ask, dialog };
 }
 
-export function CopyButton({ text, label = t('Copier') }: { text: string; label?: string }) {
+export function CopyButton({ text, label = t('Copy') }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch { toast.danger(t('La copie a échoué'), { description: t('Sélectionne le texte et copie-le à la main.') }); }
+    } catch { toast.danger(t('Couldn’t copy'), { description: t('Select the text and copy it by hand.') }); }
   };
-  return <Button variant="outline" size="sm" onPress={copy} aria-label={copied ? t('Copié') : label} className="shrink-0">{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? t('Copié') : t('Copier')}</Button>;
+  return <Button variant="outline" size="sm" onPress={copy} aria-label={copied ? t('Copied') : label} className="shrink-0">{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? t('Copied') : t('Copy')}</Button>;
 }
 
 /** Text to copy elsewhere. */
@@ -123,8 +123,8 @@ export function SecretDialog({ secret, title, children, onClose }: { secret: str
         <Modal.Container size="md">
           <Modal.Dialog>
             <Modal.Header><Modal.Heading className="text-2xl">{title}</Modal.Heading></Modal.Header>
-            <Modal.Body className="grid gap-4 py-4 text-base">{children}<Snippet text={secret ?? ''} label={t('Copier le secret')} /></Modal.Body>
-            <Modal.Footer><Button onPress={onClose}>{t('Je l’ai copié')}</Button></Modal.Footer>
+            <Modal.Body className="grid gap-4 py-4 text-base">{children}<Snippet text={secret ?? ''} label={t('Copy the secret')} /></Modal.Body>
+            <Modal.Footer><Button onPress={onClose}>{t('I’ve copied it')}</Button></Modal.Footer>
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>

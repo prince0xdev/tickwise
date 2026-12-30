@@ -43,18 +43,18 @@ object Keys {
 class SettingsPage : BoundConfigurable("Tickwise") {
     private val settings = Settings.get()
     override fun createPanel() = panel {
-        row(t("Serveur")) {
-            label(settings.server.ifEmpty { t("aucun") })
-            button(t("Connecter Tickwise")) { Connection.connect(null) }
+        row(t("Server")) {
+            label(settings.server.ifEmpty { t("none") })
+            button(t("Connect Tickwise")) { Connection.connect(null) }
         }
-        row(t("Nom de cette machine")) {
-            textField().align(AlignX.FILL).bindText(settings::machine).comment(t("Vide : le nom du système."))
+        row(t("Name of this machine")) {
+            textField().align(AlignX.FILL).bindText(settings::machine).comment(t("Empty: the system’s name."))
         }
-        row(t("Chemins jamais suivis")) {
+        row(t("Paths never tracked")) {
             textArea().align(AlignX.FILL).rows(4)
                 .bindText({ settings.exclude.joinToString("\n") }, { text -> settings.exclude = text.lines().map { it.trim() }.filter { it.isNotEmpty() }.toMutableList() })
-                .validationOnApply { area -> area.text.lines().map { it.trim() }.firstOrNull { rule -> runCatching { Regex(rule) }.isFailure }?.let { error(t("« {0} » n’est pas une expression régulière valide.", it)) } }
-                .comment(t("Un morceau de chemin ou une expression régulière par ligne, en plus de ceux du site."))
+                .validationOnApply { area -> area.text.lines().map { it.trim() }.firstOrNull { rule -> runCatching { Regex(rule) }.isFailure }?.let { error(t("“{0}” is not a valid regular expression.", it)) } }
+                .comment(t("Part of a path or a regular expression, one per line, on top of those set on the website."))
         }
     }
     override fun apply() { super.apply(); Tickwise.get().reconnect() }

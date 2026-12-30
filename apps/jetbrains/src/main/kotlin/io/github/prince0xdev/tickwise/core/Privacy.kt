@@ -15,7 +15,7 @@ data class Privacy(
 }
 
 /** An unreadable exclusion blocks uploads instead of being ignored: the file to hide would leave silently. */
-class UnreadableRule(rule: String) : Exception(t("L’exclusion « {0} » n’est pas une expression régulière valide. Rien ne part tant qu’elle n’est pas corrigée.", rule))
+class UnreadableRule(rule: String) : Exception(t("The exclusion “{0}” is not a valid regular expression. Nothing is sent until it is fixed.", rule))
 
 private fun pattern(rule: String): Regex? = runCatching { Regex(rule, RegexOption.IGNORE_CASE) }.getOrNull()
 

@@ -1,11 +1,11 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
 import type { Metadata } from 'next';
-import { addEnglish, type Locale, pickLocale, translate } from '@tickwise/core';
-import { ENGLISH } from '@/lib/english';
+import { addFrench, type Locale, pickLocale, translate } from '@tickwise/core';
+import { FRENCH } from '@/lib/french';
 import { LOCALE_COOKIE } from '@/lib/locale';
 
-addEnglish(ENGLISH);
+addFrench(FRENCH);
 
 /** The language chosen on the website, otherwise the browser's. */
 export async function requestLocale(): Promise<Locale> {

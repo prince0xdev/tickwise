@@ -15,7 +15,7 @@ export const test = base.extend<{ expected: RegExp | null; watch: void }>({
 export { expect };
 
 export async function signIn(page: Page): Promise<void> {
-  await page.goto('/connexion');
+  await page.goto('/sign-in');
   await page.getByRole('button', { name: 'Enter with the demo account' }).click();
   await expect(page).toHaveURL(/\/app$/);
 }

@@ -12,7 +12,7 @@ The owner wants a real product dashboard and a truly professional landing page. 
 - The site is light. No dark mode. The VS Code extension follows the active editor theme.
 - Orange is human work. Blue is agent work. Never swap them, never use them for anything else in a chart.
 - The signature is a ruler: ticks, a graduated band, a 24-hour dial. Use it where it measures something, not as wallpaper.
-- The interface is in French, informal (`tu`), short sentences, no slogans.
+- The interface is written in English first, then French, informal (`tu`), with short sentences and no slogans.
 - Numbers must be true. Landing and demo figures come from `packages/core/src/demo.ts` and the page says they are an example. AI cost is always labelled as an estimate.
 - Avoid: purple gradients, glass effects, neon, emoji, cards with a coloured side border.
 

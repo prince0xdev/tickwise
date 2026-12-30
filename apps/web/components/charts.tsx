@@ -9,7 +9,7 @@ import { Mark } from './ui';
 
 const step = (index: number) => ({ '--i': index }) as CSSProperties;
 
-export function Legend({ human = t('Toi'), className = '' }: { human?: string; className?: string }) {
+export function Legend({ human = t('You'), className = '' }: { human?: string; className?: string }) {
   return <p className={`flex items-center gap-4 text-sm text-muted ${className}`}><span className="flex items-center gap-1.5"><Mark who="human" />{human}</span><span className="flex items-center gap-1.5"><Mark who="agent" />{t('Agents')}</span></p>;
 }
 
@@ -48,9 +48,9 @@ export function ActivityChart({ points, interval, timeZone, now }: { points: Tim
         {[1, 2 / 3, 1 / 3].map((level) => <span key={level} className="absolute right-0 -translate-y-1/2" style={{ top: `${(1 - level) * 100}%` }}>{interval === '15m' || (interval === 'hour' && top <= 3600) ? `${Math.round((top / 60) * level)} min` : `${(Math.round((top / 3600) * level * 10) / 10).toLocaleString(localeTag())} h`}</span>)}
       </div>
       <div
-        ref={stage} role="slider" tabIndex={0} aria-label={t('Activité de la période')} aria-orientation="horizontal"
+        ref={stage} role="slider" tabIndex={0} aria-label={t('Activity over the period')} aria-orientation="horizontal"
         aria-valuemin={0} aria-valuemax={count - 1} aria-valuenow={index}
-        aria-valuetext={t('{0} : toi {1}, agents {2}', pointLabel(point, interval, timeZone), speakDuration(point.human_seconds), speakDuration(point.agent_seconds))}
+        aria-valuetext={t('{0}: you {1}, agents {2}', pointLabel(point, interval, timeZone), speakDuration(point.human_seconds), speakDuration(point.agent_seconds))}
         onPointerMove={follow} onPointerDown={follow} onPointerLeave={(event) => event.pointerType === 'mouse' && setChosen(null)}
         onKeyDown={move} onFocus={(event) => event.currentTarget.matches(':focus-visible') && setChosen(index)} onBlur={() => setChosen(null)}
         className="ruler relative cursor-crosshair touch-pan-y"
@@ -64,11 +64,11 @@ export function ActivityChart({ points, interval, timeZone, now }: { points: Tim
               <span className="tick w-[36%] max-w-7 rounded-t-[4px] bg-agent" style={{ height: `${Math.min(1, item.agent_seconds / top) * 100}%`, ...step(position + 6) }} />
             </div>
           ))}
-          {clock > 0 && clock < 1 && <span aria-hidden="true" className="absolute inset-y-0 border-l-2 border-dashed border-foreground/40" style={{ left: `${clock * 100}%` }}><span className={`absolute top-0 whitespace-nowrap rounded-md bg-white px-1.5 text-xs text-muted ${clock > 0.8 ? 'right-1' : 'left-1'}`}>{t('maintenant')}</span></span>}
+          {clock > 0 && clock < 1 && <span aria-hidden="true" className="absolute inset-y-0 border-l-2 border-dashed border-foreground/40" style={{ left: `${clock * 100}%` }}><span className={`absolute top-0 whitespace-nowrap rounded-md bg-white px-1.5 text-xs text-muted ${clock > 0.8 ? 'right-1' : 'left-1'}`}>{t('now')}</span></span>}
           {chosen !== null && (
             <div className="pointer-events-none absolute -top-3 z-10 w-max -translate-x-1/2 rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm shadow-lg" style={{ left: `clamp(5.5rem, ${center}%, calc(100% - 5.5rem))` }}>
               <p className="font-semibold first-letter:uppercase">{pointLabel(point, interval, timeZone)}</p>
-              <p className="mt-1 flex items-center gap-2"><Mark who="human" />{t('Toi')}<span className="ml-auto pl-5 font-bold">{formatDuration(point.human_seconds)}</span></p>
+              <p className="mt-1 flex items-center gap-2"><Mark who="human" />{t('You')}<span className="ml-auto pl-5 font-bold">{formatDuration(point.human_seconds)}</span></p>
               <p className="flex items-center gap-2"><Mark who="agent" />{t('Agents')}<span className="ml-auto pl-5 font-bold">{formatDuration(point.agent_seconds)}</span></p>
             </div>
           )}
@@ -99,7 +99,7 @@ export function DayDial({ points, timeZone, now, value }: { points: TimelinePoin
   const [hx, hy] = polar(90, current);
   const [ix, iy] = polar(50, current);
   return (
-    <svg viewBox="0 0 200 200" role="img" aria-label={t('Cadran de la journée. {0} de code.', value)} className="mx-auto block w-full max-w-[17rem]">
+    <svg viewBox="0 0 200 200" role="img" aria-label={t('The day as a dial. {0} of coding.', value)} className="mx-auto block w-full max-w-[17rem]">
       <circle cx="100" cy="100" r="78" fill="none" stroke="var(--default)" strokeWidth="15" /><circle cx="100" cy="100" r="60" fill="none" stroke="var(--default)" strokeWidth="9" />
       {points.map((point) => {
         const from = hourOfDay(point.start, timeZone);
@@ -109,7 +109,7 @@ export function DayDial({ points, timeZone, now, value }: { points: TimelinePoin
       {Array.from({ length: 24 }, (_, hour) => { const [x1, y1] = polar(88, hour); const [x2, y2] = polar(hour % 6 ? 91 : 94, hour); return <line key={hour} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--foreground)" strokeWidth={hour % 6 ? 0.7 : 1.6} opacity={hour % 6 ? 0.4 : 1} />; })}
       <line x1={ix} y1={iy} x2={hx} y2={hy} stroke="var(--foreground)" strokeWidth="2" strokeLinecap="round" />
       <text x="100" y="103" textAnchor="middle" fontSize="23" fontWeight="800" letterSpacing="-0.8" fill="var(--foreground)">{value}</text>
-      <text x="100" y="118" textAnchor="middle" fontSize="9.5" fill="var(--muted)">{t('de code')}</text>
+      <text x="100" y="118" textAnchor="middle" fontSize="9.5" fill="var(--muted)">{t('of coding')}</text>
     </svg>
   );
 }
@@ -129,10 +129,10 @@ export function MonthHeat({ points }: { points: TimelinePoint[] }) {
         {Array.from({ length: lead }, (_, index) => <li key={`vide-${index}`} aria-hidden="true" />)}
         {points.map((point, index) => {
           const level = point.human_seconds ? Math.min(4, 1 + Math.floor((point.human_seconds / top) * 3.99)) : 0;
-          return <li key={point.start} onPointerEnter={() => setHover(point)} className="arrive h-8 rounded-md transition-transform hover:scale-110" style={{ background: HEAT[level], ...step(index / 3) }}><span className="sr-only">{t('{0} : {1}', formatDay(point.start), speakDuration(point.human_seconds))}</span></li>;
+          return <li key={point.start} onPointerEnter={() => setHover(point)} className="arrive h-8 rounded-md transition-transform hover:scale-110" style={{ background: HEAT[level], ...step(index / 3) }}><span className="sr-only">{t('{0}: {1}', formatDay(point.start), speakDuration(point.human_seconds))}</span></li>;
         })}
       </ul>
-      <p className="mt-4 flex items-baseline justify-between gap-3 text-sm"><span className="text-muted">{hover ? formatDay(shown.start) : t('Le plus long, {0}', formatDay(shown.start, { weekday: 'short', day: 'numeric', month: 'short' }))}</span><strong className="">{formatDuration(shown.human_seconds)}</strong></p>
+      <p className="mt-4 flex items-baseline justify-between gap-3 text-sm"><span className="text-muted">{hover ? formatDay(shown.start) : t('The longest, {0}', formatDay(shown.start, { weekday: 'short', day: 'numeric', month: 'short' }))}</span><strong className="">{formatDuration(shown.human_seconds)}</strong></p>
     </div>
   );
 }
@@ -166,9 +166,9 @@ export function Donut({ rows, unit }: { rows: BreakdownItem[]; unit: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const sorted = rows.filter((row) => row.human_seconds > 0).sort((a, b) => b.human_seconds - a.human_seconds);
   const rest = sorted.slice(4).reduce((sum, row) => sum + row.human_seconds, 0);
-  const slices = [...sorted.slice(0, 4).map((row) => ({ label: row.label, seconds: row.human_seconds })), ...(rest ? [{ label: t('Autres'), seconds: rest }] : [])];
+  const slices = [...sorted.slice(0, 4).map((row) => ({ label: row.label, seconds: row.human_seconds })), ...(rest ? [{ label: t('Others'), seconds: rest }] : [])];
   const total = slices.reduce((sum, slice) => sum + slice.seconds, 0);
-  if (!total) return <p className="text-muted">{t('Rien sur cette période.')}</p>;
+  if (!total) return <p className="text-muted">{t('Nothing in this period.')}</p>;
   const focus = hover === null ? null : slices[hover]!;
   let turn = 0;
   return (
@@ -195,14 +195,14 @@ const Name = ({ children }: { children: string }) => children.split('/').map((pa
 type Row = Pick<BreakdownItem, 'key' | 'label' | 'human_seconds' | 'agent_seconds'> & { note?: string; color?: string | null };
 
 /** Time table: a double bar per row, then the figures. */
-export function TimeTable({ rows, first, href, human = t('Toi'), note }: { rows: Row[]; first: string; href?: (key: string) => string; human?: string; note?: string }) {
+export function TimeTable({ rows, first, href, human = t('You'), note }: { rows: Row[]; first: string; href?: (key: string) => string; human?: string; note?: string }) {
   const top = Math.max(1, ...rows.flatMap((row) => [row.human_seconds, row.agent_seconds]));
   // On a phone, each row becomes a small block.
   return (
     <Table variant="secondary" className="plain-table">
-      <Table.Content aria-label={t('Temps par {0}', first.toLowerCase())} className="table-fixed max-sm:block">
+      <Table.Content aria-label={t('Time by {0}', first.toLowerCase())} className="table-fixed max-sm:block">
         <Table.Header className="max-sm:sr-only">
-          <Table.Column isRowHeader className="sm:w-[30%]">{first}</Table.Column><Table.Column><span className="sr-only">{t('Proportion')}</span></Table.Column>
+          <Table.Column isRowHeader className="sm:w-[30%]">{first}</Table.Column><Table.Column><span className="sr-only">{t('Share')}</span></Table.Column>
           {note ? <Table.Column className="w-32 max-md:hidden">{note}</Table.Column> : null}
           <Table.Column className="text-right sm:w-24">{human}</Table.Column><Table.Column className="text-right sm:w-24">{t('Agents')}</Table.Column>
         </Table.Header>
@@ -213,7 +213,7 @@ export function TimeTable({ rows, first, href, human = t('Toi'), note }: { rows:
               <Table.Cell className="max-sm:order-2 max-sm:col-span-2 sm:pr-8"><span aria-hidden="true" className="tape block h-2.5 rounded-full bg-human" style={{ width: `${(row.human_seconds / top) * 100}%`, ...step(index) }} /><span aria-hidden="true" className="tape mt-1 block h-1.5 rounded-full bg-agent" style={{ width: `${(row.agent_seconds / top) * 100}%`, ...step(index + 1) }} /></Table.Cell>
               {note ? <Table.Cell className="truncate text-muted max-md:hidden">{row.note}</Table.Cell> : null}
               <Table.Cell className="whitespace-nowrap text-right font-semibold max-sm:order-1 max-sm:text-xl max-sm:font-extrabold max-sm:tracking-[-0.03em]">{formatDuration(row.human_seconds)}</Table.Cell>
-              <Table.Cell className="whitespace-nowrap text-muted max-sm:order-3 max-sm:col-span-2 max-sm:text-sm sm:text-right">{formatDuration(row.agent_seconds)}<span aria-hidden="true" className="sm:hidden">{t(' d’agents')}</span></Table.Cell>
+              <Table.Cell className="whitespace-nowrap text-muted max-sm:order-3 max-sm:col-span-2 max-sm:text-sm sm:text-right">{formatDuration(row.agent_seconds)}<span aria-hidden="true" className="sm:hidden">{t(' of agents')}</span></Table.Cell>
             </Table.Row>
           ))}
         </Table.Body>

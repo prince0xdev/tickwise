@@ -16,7 +16,7 @@ import { readFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import * as core from '../packages/core/src/index.ts';
-import { ENGLISH } from './english.mjs';
+import { FRENCH } from './french.mjs';
 import { loadSeed, localTime, stableId } from './seed.mjs';
 import { fail, hello, painter } from './terminal.mjs';
 
@@ -35,15 +35,15 @@ class HttpError extends Error {
   constructor(status, code, detail, headers = {}) { super(detail); Object.assign(this, { status, code, headers }); }
 }
 const invalid = (detail) => new HttpError(422, 'validation_failed', detail);
-const notFound = () => new HttpError(404, 'not_found', 'Ressource introuvable.');
+const notFound = () => new HttpError(404, 'not_found', 'Not found.');
 
 // Each request has its language: the website or the extension sends it in Accept-Language.
 const spoken = new AsyncLocalStorage();
-core.addEnglish(ENGLISH);
-core.readLocaleFrom(() => spoken.getStore() ?? 'fr');
+core.addFrench(FRENCH);
+core.readLocaleFrom(() => spoken.getStore() ?? 'en');
 
 /** @param {{ empty?: boolean, data?: string | null, siteUrl?: string, now?: () => number }} options */
-export const createMockApi = (options = {}) => spoken.run('fr', () => build(options));
+export const createMockApi = (options = {}) => spoken.run('en', () => build(options));
 
 function build({ data = null, empty = data !== null, siteUrl = 'http://localhost:3000', now = Date.now }) {
   const seed = data === null ? null : loadSeed(data, now());
@@ -67,7 +67,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 
   const received = (from, to, project) => [...state.heartbeats.values()].filter((beat) => {
     const day = core.dayKey(beat.time, state.settings.timezone);
-    return day >= from && day <= to && (!project || projectId(beat.project ?? 'Inconnu') === project);
+    return day >= from && day <= to && (!project || projectId(beat.project ?? 'Unknown') === project);
   });
   const secondsOf = (beats) => core.totalSeconds(core.computeDurations(beats, state.settings.idle_timeout_minutes));
   const projectId = (name) => {
@@ -103,7 +103,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     const field = keyOf[by];
     const seconds = new Map();
     // Each gap goes to the value of the first heartbeat, as for projects.
-    for (const duration of core.computeDurations(received(from, to, project).map((beat) => ({ time: beat.time, project: beat[field] ?? 'Inconnu' })), state.settings.idle_timeout_minutes)) {
+    for (const duration of core.computeDurations(received(from, to, project).map((beat) => ({ time: beat.time, project: beat[field] ?? 'Unknown' })), state.settings.idle_timeout_minutes)) {
       seconds.set(duration.project, (seconds.get(duration.project) ?? 0) + duration.seconds);
     }
     const itemFor = (label) => {
@@ -212,7 +212,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     return account.dress(breakdown(from, today(), 'project').map((item) => {
       const base = demo.find((project) => project.id === item.key);
       const known = seed?.projects.find((project) => projectId(project.name) === item.key);
-      const times = [...state.heartbeats.values()].filter((beat) => projectId(beat.project ?? 'Inconnu') === item.key).map((beat) => beat.time);
+      const times = [...state.heartbeats.values()].filter((beat) => projectId(beat.project ?? 'Unknown') === item.key).map((beat) => beat.time);
       const own = sessionsBetween(from, today(), true).filter((session) => session.project && projectId(session.project) === item.key);
       const sums = base?.totals ?? zero();
       const stamp = (pickTime) => new Date(times.length ? times.reduce((a, b) => pickTime(a, b)) * 1000 : now()).toISOString();
@@ -231,11 +231,11 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
   /** A project's branches or files over 30 days, from what was received. */
   function detail(id, field) {
     const from = core.addDays(today(), -29);
-    const beats = received(from, today()).filter((beat) => projectId(beat.project ?? 'Inconnu') === id);
+    const beats = received(from, today()).filter((beat) => projectId(beat.project ?? 'Unknown') === id);
     const rows = new Map();
     const rowFor = (name) => rows.get(name) ?? rows.set(name, { human_seconds: 0, agent_seconds: 0, last: 0 }).get(name);
-    for (const beat of beats) { const row = rowFor(beat[field] ?? 'Inconnu'); row.last = Math.max(row.last, beat.time); row.language = beat.language ?? null; }
-    for (const part of core.computeDurations(beats.map((beat) => ({ time: beat.time, project: beat[field] ?? 'Inconnu' })), state.settings.idle_timeout_minutes)) rowFor(part.project).human_seconds += part.seconds;
+    for (const beat of beats) { const row = rowFor(beat[field] ?? 'Unknown'); row.last = Math.max(row.last, beat.time); row.language = beat.language ?? null; }
+    for (const part of core.computeDurations(beats.map((beat) => ({ time: beat.time, project: beat[field] ?? 'Unknown' })), state.settings.idle_timeout_minutes)) rowFor(part.project).human_seconds += part.seconds;
     if (field === 'branch') for (const session of sessionsBetween(from, today(), true)) if (session.project && session.branch && projectId(session.project) === id) {
       const row = rowFor(session.branch);
       row.agent_seconds += lengthOf(session); row.last = Math.max(row.last, span(session)[1]);
@@ -248,8 +248,8 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     const items = new Map();
     if (by === 'day') for (let day = from; day <= to && items.size < 400; day = core.addDays(day, 1)) items.set(day, { key: day, label: day, cost_usd: 0, tokens: { input: 0, output: 0, cache_read: 0, cache_write: 0 }, price_ids: [] });
     for (const session of sessionsBetween(from, to, true)) {
-      const label = by === 'project' ? session.project ?? 'Inconnu' : by === 'tool' ? TOOL_NAMES[session.tool] ?? session.tool
-        : by === 'day' ? core.dayKey(span(session)[0], state.settings.timezone) : session.model ?? 'Modèle inconnu';
+      const label = by === 'project' ? session.project ?? 'Unknown' : by === 'tool' ? TOOL_NAMES[session.tool] ?? session.tool
+        : by === 'day' ? core.dayKey(span(session)[0], state.settings.timezone) : session.model ?? 'Unknown model';
       const key = by === 'project' ? projectId(label) : by === 'tool' ? session.tool : label;
       const item = items.get(key) ?? items.set(key, { key, label, cost_usd: 0, tokens: { input: 0, output: 0, cache_read: 0, cache_write: 0 }, price_ids: [] }).get(key);
       item.cost_usd += session.cost_usd;
@@ -274,7 +274,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     });
     const days = points.filter((point) => point.works).length;
     const row = (key, human_seconds, agent_seconds) => ({ key, label: key, human_seconds, agent_seconds, share: 0 });
-    const members = [row('Toi', total(mine, 'human_seconds'), total(mine, 'agent_seconds')), ...mates.map((mate) => row(mate.name, mate.human_minutes * 60 * days, mate.agent_minutes * 60 * days))];
+    const members = [row('You', total(mine, 'human_seconds'), total(mine, 'agent_seconds')), ...mates.map((mate) => row(mate.name, mate.human_minutes * 60 * days, mate.agent_minutes * 60 * days))];
     const projects = shared.map((name) => {
       const own = mine.filter((item) => item.label === name), others = mates.filter((mate) => mate.project === name);
       return row(name, total(own, 'human_seconds') + total(others, 'human_minutes') * 60 * days, total(own, 'agent_seconds') + total(others, 'agent_minutes') * 60 * days);
@@ -291,7 +291,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
   function acceptHeartbeat(beat) {
     const id = String(beat?.id ?? '');
     const reject = (error) => ({ id, status: 'rejected', error });
-    if (!UUID.test(id)) return reject('L’identifiant doit être un UUID.');
+    if (!UUID.test(id)) return reject('The identifier must be a UUID.');
     if (state.heartbeats.has(id)) return { id, status: 'duplicate' };
     if (typeof beat.entity !== 'string' || !beat.entity || beat.entity.length > 2048) return reject('Le champ entity est invalide.');
     if (!['file', 'app', 'domain'].includes(beat.type)) return reject('Le champ type est invalide.');
@@ -335,8 +335,8 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
   function importWakatime(raw) {
     const text = raw.toString('utf8');
     let file;
-    try { file = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { throw invalid('Ce fichier n’est pas un export WakaTime en JSON.'); }
-    if (!Array.isArray(file.days)) throw invalid('Ce fichier n’est pas un export WakaTime en JSON.');
+    try { file = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { throw invalid('This file isn’t a WakaTime export in JSON.'); }
+    if (!Array.isArray(file.days)) throw invalid('This file isn’t a WakaTime export in JSON.');
     for (const { heartbeats = [] } of file.days) for (const beat of heartbeats) {
       const hash = createHash('sha256').update(`${beat.time}|${beat.entity}|${beat.type}`).digest('hex');
       acceptHeartbeat({
@@ -373,11 +373,11 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       }
     },
   });
-  account.addKey('Clé de test', [...core.SCOPES], DEFAULT_KEY, null, '0193f0a2-0000-7000-8000-000000000501');
+  account.addKey('Test key', [...core.SCOPES], DEFAULT_KEY, null, '0193f0a2-0000-7000-8000-000000000501');
 
   for (const beat of seed?.heartbeats ?? []) {
     const result = acceptHeartbeat(beat);
-    if (result.status !== 'accepted') throw new Error(`Donnée de base refusée : ${result.error ?? result.status} (${beat.entity})`);
+    if (result.status !== 'accepted') throw new Error(`Sample data refused: ${result.error ?? result.status} (${beat.entity})`);
   }
 
   // The account's examples start from the projects: they come after the sample data.
@@ -389,12 +389,12 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     state.sessions.add(token);
     return { access_token: token, token_type: 'Bearer', expires_at: new Date(now() + 7 * DAY).toISOString(), user: account.user };
   };
-  const strong = (password) => { if (String(password ?? '').length < 12) throw invalid('Le mot de passe fait au moins 12 caractères.'); };
+  const strong = (password) => { if (String(password ?? '').length < 12) throw invalid('The password needs at least 12 characters.'); };
 
   const page = (data) => ({ data, next_cursor: null });
   const period = (query) => {
     const from = query.get('from'), to = query.get('to');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(from ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(to ?? '') || from > to) throw invalid('Les dates from et to sont obligatoires, au format AAAA-MM-JJ.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(to ?? '') || from > to) throw invalid('The from and to dates are required, in YYYY-MM-DD format.');
     return [from, to];
   };
 
@@ -402,15 +402,15 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     ['GET', '/api/v1/health', () => ({ status: 'ok' }), 'public'],
     ['GET', '/api/v1/meta', () => ({ version: '0.1.0-test', min_extension_version: '0.1.0', public_instance: false, registration_open: true }), 'public'],
     ['POST', '/api/v1/auth/login', ({ body }) => {
-      if (state.logins.get(body.email) !== body.password || body.password === undefined) throw new HttpError(401, 'invalid_credentials', 'Adresse ou mot de passe incorrect.');
+      if (state.logins.get(body.email) !== body.password || body.password === undefined) throw new HttpError(401, 'invalid_credentials', 'Wrong address or password.');
       return openSession();
     }, 'public'],
     // There is a single set of measurements here: a new account changes the name and the address, not the figures.
     ['POST', '/api/v1/auth/register', ({ body }) => {
       strong(body.password);
-      if (!/^[a-z0-9_-]{3,30}$/i.test(body.username ?? '')) throw invalid('Le nom d’utilisateur prend 3 à 30 lettres, chiffres, tirets.');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email ?? '')) throw invalid('Cette adresse n’est pas valide.');
-      if (state.logins.has(body.email)) throw invalid('Un compte existe déjà avec cette adresse.');
+      if (!/^[a-z0-9_-]{3,30}$/i.test(body.username ?? '')) throw invalid('Usernames have 3 to 30 letters, digits or hyphens.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email ?? '')) throw invalid('This address isn’t valid.');
+      if (state.logins.has(body.email)) throw invalid('An account already exists with this address.');
       state.logins.set(body.email, body.password);
       account.user = { ...account.user, username: body.username, email: body.email, name: null, email_verified: false, created_at: new Date(now()).toISOString() };
       return [201, openSession()];
@@ -420,43 +420,43 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       if (!state.logins.has(body.email)) return;
       const token = randomBytes(16).toString('hex');
       state.resets.set(token, body.email);
-      console.log(`Lien pour changer de mot de passe : ${siteUrl}/mot-de-passe?jeton=${token}`);
+      console.log(`Link to change the password: ${siteUrl}/password?token=${token}`);
     }, 'public'],
     ['POST', '/api/v1/auth/password/reset', ({ body }) => {
       strong(body.password);
-      if (!state.resets.has(body.token)) throw invalid('Ce lien est inconnu ou a déjà servi.');
+      if (!state.resets.has(body.token)) throw invalid('This link is unknown or has already been used.');
       state.logins.set(state.resets.get(body.token), body.password);
       state.resets.delete(body.token);
     }, 'public'],
-    ['POST', '/api/v1/auth/email/verify', ({ body }) => { if (!body.token) throw invalid('Ce lien est incomplet.'); account.user = { ...account.user, email_verified: true }; }, 'public'],
+    ['POST', '/api/v1/auth/email/verify', ({ body }) => { if (!body.token) throw invalid('This link is incomplete.'); account.user = { ...account.user, email_verified: true }; }, 'public'],
     ['POST', '/api/v1/auth/logout', ({ token }) => { state.sessions.delete(token); }],
     ['POST', '/api/v1/auth/device', ({ body }) => {
-      if (!body.client_name) throw invalid('Le champ client_name est obligatoire.');
+      if (!body.client_name) throw invalid('The client_name field is required.');
       const letters = 'BCDFGHJKLMNPQRSTVWXZ';
       const bytes = randomBytes(8);
       const user_code = [...bytes.subarray(0, 4)].map((byte) => letters[byte % 20]).join('') + '-' + [...bytes.subarray(4)].map((byte) => byte % 10).join('');
       const device_code = randomBytes(24).toString('hex');
       state.devices.set(device_code, { user_code, status: 'pending', name: `${body.client_name}, ${body.machine_name ?? hostname()}`, expires: now() + 600_000 });
-      return [201, { device_code, user_code, verification_uri: `${siteUrl}/appareil`, expires_in: 600, interval: 1 }];
+      return [201, { device_code, user_code, verification_uri: `${siteUrl}/device`, expires_in: 600, interval: 1 }];
     }, 'public'],
     ['POST', '/api/v1/auth/device/approve', ({ body }) => {
       const device = [...state.devices.values()].find((candidate) => candidate.user_code === String(body.user_code ?? '').toUpperCase() && candidate.status === 'pending' && candidate.expires > now());
-      if (!device) throw invalid('Ce code est inconnu ou expiré.');
+      if (!device) throw invalid('This code is unknown or has expired.');
       device.status = body.approve ? 'approved' : 'denied';
     }, 'session'],
     ['POST', '/api/v1/auth/device/token', ({ body }) => {
       const device = state.devices.get(body.device_code);
       if (!device) throw notFound();
-      if (device.expires < now()) throw invalid('Ce code a expiré.');
-      if (device.status === 'denied') throw new HttpError(422, 'device_denied', 'La demande a été refusée.');
-      if (device.status === 'pending') throw new HttpError(428, 'authorization_pending', 'En attente de l’approbation.');
+      if (device.expires < now()) throw invalid('This code has expired.');
+      if (device.status === 'denied') throw new HttpError(422, 'device_denied', 'The request was refused.');
+      if (device.status === 'pending') throw new HttpError(428, 'authorization_pending', 'Waiting for approval.');
       state.devices.delete(body.device_code);
       const { key, secret: api_key } = account.addKey(device.name, core.EDITOR_SCOPES);
       return { api_key, key };
     }, 'public'],
 
     ['POST', '/api/v1/heartbeats/batch', ({ body }) => {
-      if (!Array.isArray(body.heartbeats) || body.heartbeats.length < 1 || body.heartbeats.length > 100) throw invalid('Un lot contient de 1 à 100 heartbeats.');
+      if (!Array.isArray(body.heartbeats) || body.heartbeats.length < 1 || body.heartbeats.length > 100) throw invalid('A batch holds 1 to 100 heartbeats.');
       const results = body.heartbeats.map(acceptHeartbeat);
       const count = (status) => results.filter((result) => result.status === status).length;
       return [202, { accepted: count('accepted'), duplicates: count('duplicate'), rejected: count('rejected'), results }];
@@ -475,7 +475,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     ['GET', '/api/v1/stats/timeline', ({ query }) => timeline(...period(query), query.get('interval') ?? 'day', query.get('project_id') ?? undefined)],
     ['GET', '/api/v1/stats/breakdown', ({ query }) => {
       const by = query.get('by');
-      if (!(by in keyOf)) throw invalid('Le paramètre by est invalide.');
+      if (!(by in keyOf)) throw invalid('The by parameter is invalid.');
       return { by, items: breakdown(...period(query), by, query.get('project_id') ?? undefined) };
     }],
 
@@ -503,7 +503,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     }],
     ['GET', '/api/v1/ai/sessions', ({ query }) => page(query.get('from') ? sessionsBetween(...period(query)) : sessionsBetween('0000-01-01', '9999-12-31'))],
     ['PUT', '/api/v1/ai/sessions', ({ body }) => {
-      if (!body.external_id || !body.tool || !body.started_at) throw invalid('external_id, tool et started_at sont obligatoires.');
+      if (!body.external_id || !body.tool || !body.started_at) throw invalid('external_id, tool and started_at are required.');
       const session = {
         id: randomUUID(), model: null, project: null, branch: null, ended_at: null, cost_usd: 0, lines_changed: 0,
         tokens: { input: 0, output: 0, cache_read: 0, cache_write: 0 }, ...state.aiSessions.get(body.external_id), ...body, status: body.ended_at ? 'ended' : 'active',
@@ -515,7 +515,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     ['GET', '/api/v1/goals', () => page(state.goals)],
     ['POST', '/api/v1/goals', ({ body }) => {
       if (!String(body.title ?? '').trim() || !(body.target > 0) || !['human_time', 'agent_time', 'ai_cost'].includes(body.metric)
-        || !['at_least', 'at_most'].includes(body.direction) || !['day', 'week', 'month'].includes(body.period)) throw invalid('L’objectif est incomplet.');
+        || !['at_least', 'at_most'].includes(body.direction) || !['day', 'week', 'month'].includes(body.period)) throw invalid('The goal is incomplete.');
       const { title, metric, direction, target, period: span, project_ids = [], languages = [] } = body;
       const goal = { id: randomUUID(), title, metric, direction, target, period: span, project_ids, languages, active: true, created_at: new Date(now()).toISOString() };
       state.goals.push(goal);
@@ -530,8 +530,8 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     ['GET', '/api/v1/me/settings', () => state.settings],
     ['PATCH', '/api/v1/me/settings', ({ body }) => {
       const minutes = body.idle_timeout_minutes;
-      if (minutes !== undefined && !(Number.isInteger(minutes) && minutes >= 1 && minutes <= 60)) throw invalid('Le délai va de 1 à 60 minutes.');
-      if (body.timezone !== undefined) try { new Intl.DateTimeFormat('fr', { timeZone: body.timezone }); } catch { throw invalid('Ce fuseau horaire est inconnu.'); }
+      if (minutes !== undefined && !(Number.isInteger(minutes) && minutes >= 1 && minutes <= 60)) throw invalid('The timeout goes from 1 to 60 minutes.');
+      if (body.timezone !== undefined) try { new Intl.DateTimeFormat('en', { timeZone: body.timezone }); } catch { throw invalid('This time zone is unknown.'); }
       return Object.assign(state.settings, pick(body, Object.keys(state.settings)));
     }],
     ['GET', '/api/v1/me/privacy', () => state.privacy],
@@ -548,13 +548,13 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 
     ['POST', '/api/v1/assistant/conversations/:id/messages', async ({ id, body, response }) => {
       if (!account.conversations.has(id)) throw notFound();
-      if (!String(body.content ?? '').trim()) throw invalid('Le message est vide.');
+      if (!String(body.content ?? '').trim()) throw invalid('The message is empty.');
       const items = breakdown(today(), today(), 'project');
       const send = (event, data) => response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
       response.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
       const evidence = { tool: 'get_today', from: today(), to: today(), filters: { by: 'project' }, result: Object.fromEntries(items.map((item) => [item.label, core.formatDuration(item.human_seconds)])) };
       send('evidence', evidence);
-      const answer = core.t('Aujourd’hui, tu as codé {0}{1}. Réponse du serveur de test, sans modèle d’IA.', core.formatDuration(totals(today(), today()).human_seconds), items[0] && core.t(', surtout sur {0}', items[0].label));
+      const answer = core.t('Today you coded {0}{1}. Answer from the test server, without an AI model.', core.formatDuration(totals(today(), today()).human_seconds), items[0] && core.t(', mostly on {0}', items[0].label));
       for (const text of answer.split(/(?<= )/)) { send('delta', { text }); await new Promise((resolve) => setTimeout(resolve, 15)); }
       account.remember(id, body.content, answer, [evidence]);
       send('done', { message_id: randomUUID() });
@@ -582,32 +582,32 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     const candidates = routes.filter((route) => route.pattern.test(url.pathname));
     const route = candidates.find((candidate) => candidate.method === request.method);
     const path = url.pathname.replace(/^\/api\/v1/, '');
-    if (!route && !accountKnows(request.method, path)) throw candidates.length ? new HttpError(405, 'method_not_allowed', 'Méthode refusée.') : new HttpError(501, 'not_implemented', 'Cette route du contrat n’est pas simulée.');
+    if (!route && !accountKnows(request.method, path)) throw candidates.length ? new HttpError(405, 'method_not_allowed', 'Method not allowed.') : new HttpError(501, 'not_implemented', 'This route of the contract isn’t simulated.');
     const access = route?.access ?? (PUBLIC.test(path) ? 'public' : SESSION_ONLY.test(`${request.method} ${path}`) ? 'session' : 'any');
 
     const chunks = [];
     let size = 0;
     for await (const chunk of request) {
       size += chunk.length;
-      if (size > (path.startsWith('/imports/') ? MAX_IMPORT : MAX_BODY)) throw new HttpError(413, 'too_large', 'La requête est trop grande.');
+      if (size > (path.startsWith('/imports/') ? MAX_IMPORT : MAX_BODY)) throw new HttpError(413, 'too_large', 'The request is too large.');
       chunks.push(chunk);
     }
     const raw = Buffer.concat(chunks);
     const contentType = request.headers['content-type'] ?? '';
     let body = {};
-    if (raw.length && contentType.includes('json')) try { body = JSON.parse(raw.toString()) ?? {}; } catch { throw new HttpError(400, 'invalid_json', 'Le JSON est invalide.'); }
+    if (raw.length && contentType.includes('json')) try { body = JSON.parse(raw.toString()) ?? {}; } catch { throw new HttpError(400, 'invalid_json', 'The JSON is invalid.'); }
 
     if (state.failure) {
       const { status, retryAfter } = state.failure;
       if (state.failure.times !== undefined && --state.failure.times <= 0) state.failure = null;
-      throw new HttpError(status, 'simulated_failure', 'Panne simulée.', retryAfter ? { 'Retry-After': String(retryAfter) } : {});
+      throw new HttpError(status, 'simulated_failure', 'Simulated failure.', retryAfter ? { 'Retry-After': String(retryAfter) } : {});
     }
 
     const token = request.headers.authorization?.replace(/^Bearer /, '');
     const isSession = state.sessions.has(token);
     const isKey = account.hasSecret(request.headers['x-api-key'] ?? token);
-    if (access === 'session' && !isSession) throw new HttpError(isKey ? 403 : 401, isKey ? 'session_required' : 'unauthenticated', 'Connecte-toi sur le site.');
-    if (access === 'any' && !isSession && !isKey) throw new HttpError(401, 'unauthenticated', 'Clé ou session absente.');
+    if (access === 'session' && !isSession) throw new HttpError(isKey ? 403 : 401, isKey ? 'session_required' : 'unauthenticated', 'Sign in on the website.');
+    if (access === 'any' && !isSession && !isKey) throw new HttpError(401, 'unauthenticated', 'Missing key or session.');
 
     state.requests.push({ method: request.method, path: url.pathname, body });
     if (!route) {
@@ -630,7 +630,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       const known = error instanceof HttpError || error instanceof core.ApiError;
       if (!known) console.error(error);
       const status = known ? error.status : 500;
-      const detail = core.t(known ? error.message : 'Erreur du serveur de test.');
+      const detail = core.t(known ? error.message : 'Test server error.');
       response.writeHead(status, { 'Content-Type': 'application/problem+json', ...error.headers });
       response.end(JSON.stringify({ type: 'about:blank', title: detail, status, detail, code: known ? error.code : 'internal', request_id: randomUUID() }));
     }));
@@ -647,7 +647,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 }
 
 const TOOL_NAMES = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor' };
-/** The examples are kept in French, then translated when sent. A text written by the person isn't in the list: it doesn't change. */
+/** The examples are kept in English, then translated when sent. A text written by the person isn't in the list: it doesn't change. */
 const inLanguage = (key, value) => (typeof value === 'string' && ['title', 'name', 'description', 'client_name', 'client_details'].includes(key) ? core.t(value) : value);
 const STREAMED = Symbol('streamed');
 const PUBLIC = /^\/(public\/|reports\/unsubscribe$)/;
@@ -659,7 +659,7 @@ const pick = (source, keys) => Object.fromEntries(keys.filter((key) => source[ke
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   // The French names came first: they still work.
   const empty = process.argv.includes('--empty') || process.argv.includes('--vide');
-  const at = Math.max(process.argv.indexOf('--data'), process.argv.indexOf('--donnees'));
+  const at = process.argv.indexOf('--data');
   const data = at > 0 ? process.argv[at + 1] : null;
   if (at > 0 && !existsSync(data ?? '')) fail(`${process.argv[at]} needs an existing folder.`);
   const port = Number(process.env.PORT ?? 8000);

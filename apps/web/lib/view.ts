@@ -4,10 +4,10 @@ export const formatMetric = (metric: GoalMetric, value: number) => (metric === '
 
 /** Short sentence under a goal: what is left, or what goes over. */
 export function goalStatus(goal: Pick<Goal, 'metric' | 'direction'>, progress: GoalProgress | null): string {
-  if (!progress) return t('Pas encore de mesure sur cette période.');
+  if (!progress) return t('Nothing measured in this period yet.');
   const gap = formatMetric(goal.metric, Math.abs(progress.target - progress.value));
-  if (goal.direction === 'at_least') return progress.value >= progress.target ? t('Objectif atteint') : t('Encore {0}', gap);
-  return progress.value > progress.target ? t('Dépassé de {0}', gap) : t('Il reste {0}', gap);
+  if (goal.direction === 'at_least') return progress.value >= progress.target ? t('Goal reached') : t('{0} to go', gap);
+  return progress.value > progress.target ? t('Over by {0}', gap) : t('{0} left', gap);
 }
 
 /** Heights between 0 and 1, on a scale shared by you and the agents. */
@@ -18,8 +18,8 @@ export function tickHeights(points: readonly TimelinePoint[]): { human: number; 
 
 export function pointLabel(point: TimelinePoint, interval: Interval, timeZone: string): string {
   if (interval === 'day') return formatDay(point.start);
-  if (interval === 'week') return t('Semaine du {0}', formatDay(point.start, { day: 'numeric', month: 'long' }));
-  return t('{0} à {1}', formatClock(point.start, timeZone), formatClock(point.end, timeZone));
+  if (interval === 'week') return t('Week of {0}', formatDay(point.start, { day: 'numeric', month: 'long' }));
+  return t('{0} to {1}', formatClock(point.start, timeZone), formatClock(point.end, timeZone));
 }
 
 /** Text on the strip: a round hour, or a day. Empty if the mark carries nothing. */

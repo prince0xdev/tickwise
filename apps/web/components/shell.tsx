@@ -46,22 +46,22 @@ export function Shell({ children }: { children: ReactNode }) {
   const projects = (today.data?.projects ?? []).filter((project) => project.human_seconds > 0).slice(0, 3);
   return (
     <ZoneContext value={zone}>
-      <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-3 focus:text-white">{t('Aller au contenu')}</a>
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-3 focus:text-white">{t('Skip to content')}</a>
       <div className="min-h-dvh bg-frame lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh lg:block"><Sidebar pathname={pathname} projects={projects} /></aside>
         <div className="flex min-h-dvh min-w-0 flex-col">
           <header className="sticky top-0 z-20 flex h-16 items-center gap-2 bg-frame px-5 sm:gap-3 sm:px-6 lg:pl-1 lg:pr-5">
-            <Link href="/app" aria-label={t('Tickwise, accueil')} className="lg:hidden"><Logo className="h-[1.1rem]" /></Link>
-            <Button variant="outline" onPress={() => setSearching(true)} className="ml-auto justify-start gap-2.5 bg-white px-3 font-normal text-muted lg:ml-0 lg:w-96" aria-label={t('Chercher un écran ou un projet')}>
-              <Search size={17} aria-hidden="true" /><span className="max-sm:sr-only">{t('Chercher un écran, un projet')}</span><Kbd className="ml-auto max-lg:hidden">Ctrl+K</Kbd>
+            <Link href="/app" aria-label={t('Tickwise, home')} className="lg:hidden"><Logo className="h-[1.1rem]" /></Link>
+            <Button variant="outline" onPress={() => setSearching(true)} className="ml-auto justify-start gap-2.5 bg-white px-3 font-normal text-muted lg:ml-0 lg:w-96" aria-label={t('Search for a screen or a project')}>
+              <Search size={17} aria-hidden="true" /><span className="max-sm:sr-only">{t('Search screens and projects')}</span><Kbd className="ml-auto max-lg:hidden">Ctrl+K</Kbd>
             </Button>
             <div className="flex items-center gap-2 sm:gap-3 lg:ml-auto">
               {live > 0 && (
                 <Link href="/app/agents" className="hidden items-center gap-2 rounded-full bg-glacier px-3 py-1.5 text-sm font-semibold sm:flex">
-                  <span aria-hidden="true" className="pulse size-2 rounded-full bg-agent" />{t('{0} agent{1} au travail', live, live > 1 ? 's' : '')}
+                  <span aria-hidden="true" className="pulse size-2 rounded-full bg-agent" />{t('{0} agent{1} working', live, live > 1 ? 's' : '')}
                 </Link>
               )}
-              {demo && <span className="rounded-full border border-border bg-white px-3 py-1.5 text-sm font-semibold max-md:order-first max-md:border-0 max-md:bg-transparent max-md:px-1 max-md:font-medium max-md:text-muted">{t('Démo')}<span className="max-md:sr-only">{t('nstration')}</span></span>}
+              {demo && <span className="rounded-full border border-border bg-white px-3 py-1.5 text-sm font-semibold max-md:order-first max-md:border-0 max-md:bg-transparent max-md:px-1 max-md:font-medium max-md:text-muted">{t('Demo')}<span className="max-md:sr-only">{t('')}</span></span>}
               <Account demo={demo} />
             </div>
           </header>
@@ -70,7 +70,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </main>
         </div>
       </div>
-      <nav aria-label={t('Navigation rapide')} className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-md grid-cols-5 rounded-[1.75rem] border border-border bg-white px-1.5 shadow-[0_18px_40px_-14px_rgb(20_21_15/0.35)] lg:hidden">
+      <nav aria-label={t('Quick navigation')} className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-md grid-cols-5 rounded-[1.75rem] border border-border bg-white px-1.5 shadow-[0_18px_40px_-14px_rgb(20_21_15/0.35)] lg:hidden">
         {DOCK.map((item) => {
           const current = isActive(pathname, item.href);
           return <Link key={item.href} href={item.href} aria-current={current ? 'page' : undefined} className={dock(current)}><DockIcon icon={item.icon} current={current} />{item.label}</Link>;
@@ -90,8 +90,8 @@ export function Shell({ children }: { children: ReactNode }) {
 function Sidebar({ pathname, projects }: { pathname: string; projects: { key: string; label: string; human_seconds: number }[] }) {
   return (
     <div className="flex h-full flex-col gap-y-4 overflow-y-auto px-3 pb-4">
-      <Link href="/app" aria-label={t('Tickwise, accueil')} className="flex h-16 shrink-0 items-center px-3"><Logo className="h-[1.35rem]" /></Link>
-      <nav aria-label={t('Navigation principale')} className="-mt-3 grid gap-5">
+      <Link href="/app" aria-label={t('Tickwise, home')} className="flex h-16 shrink-0 items-center px-3"><Logo className="h-[1.35rem]" /></Link>
+      <nav aria-label={t('Main navigation')} className="-mt-3 grid gap-5">
         {NAV_GROUPS.map((group) => (
           <div key={group.title}>
             <p className="px-3 pb-1.5 text-[0.8125rem] font-medium text-muted">{group.title}</p>
@@ -112,19 +112,19 @@ function Sidebar({ pathname, projects }: { pathname: string; projects: { key: st
         ))}
         {projects.length > 0 && (
           <div>
-            <p className="px-3 pb-1.5 text-[0.8125rem] font-medium text-muted">{t('Aujourd’hui')}</p>
+            <p className="px-3 pb-1.5 text-[0.8125rem] font-medium text-muted">{t('Today')}</p>
             <ul className="grid gap-0.5">
               {projects.map((project) => (
-                <li key={project.key}><Link href={`/app/projets/${project.key}`} className="flex h-9 items-center justify-between gap-3 rounded-xl px-3 text-[0.9375rem] hover:bg-white/60"><span className="truncate">{project.label}</span><span className="shrink-0 text-sm text-muted">{formatDuration(project.human_seconds)}</span></Link></li>
+                <li key={project.key}><Link href={`/app/projects/${project.key}`} className="flex h-9 items-center justify-between gap-3 rounded-xl px-3 text-[0.9375rem] hover:bg-white/60"><span className="truncate">{project.label}</span><span className="shrink-0 text-sm text-muted">{formatDuration(project.human_seconds)}</span></Link></li>
               ))}
             </ul>
           </div>
         )}
       </nav>
-      <Link href="/appareil" className="group mt-auto block shrink-0 overflow-hidden rounded-2xl bg-human p-4 text-[0.9375rem] leading-snug transition-transform hover:-translate-y-0.5">
+      <Link href="/device" className="group mt-auto block shrink-0 overflow-hidden rounded-2xl bg-human p-4 text-[0.9375rem] leading-snug transition-transform hover:-translate-y-0.5">
         <span aria-hidden="true" className="ruler-marks -mx-4 -mt-4 mb-3 block h-3" />
-        <span className="flex items-center gap-2 font-bold"><PlugZap size={17} aria-hidden="true" />{t('Connecter VS Code')}</span>
-        <span className="mt-1 block">{t('Ton temps arrive en moins d’une minute.')}</span>
+        <span className="flex items-center gap-2 font-bold"><PlugZap size={17} aria-hidden="true" />{t('Connect VS Code')}</span>
+        <span className="mt-1 block">{t('Your time shows up in under a minute.')}</span>
       </Link>
     </div>
   );
@@ -134,21 +134,21 @@ function Account({ demo }: { demo: boolean }) {
   const { source } = useSource();
   const router = useRouter();
   const act = async (key: string) => {
-    if (key === 'langue') return void attempt(async () => { await source.updateSettings({ locale: otherLocale() }); changeLocale(otherLocale()); });
-    if (key !== 'sortir') return router.push(key);
+    if (key === 'language') return void attempt(async () => { await source.updateSettings({ locale: otherLocale() }); changeLocale(otherLocale()); });
+    if (key !== 'sign-out') return router.push(key);
     if (demo) return router.push('/');
-    if (await attempt(async () => { const response = await fetch('/api/session', { method: 'DELETE' }); if (!response.ok) throw new Error(t('La déconnexion a échoué.')); })) router.push('/');
+    if (await attempt(async () => { const response = await fetch('/api/session', { method: 'DELETE' }); if (!response.ok) throw new Error(t('Couldn’t sign out.')); })) router.push('/');
   };
   return (
     <Dropdown>
-      <Button isIconOnly variant="ghost" aria-label={t('Mon compte')} className="rounded-full"><Avatar className="size-9"><Avatar.Fallback className="bg-foreground text-sm font-bold text-white">{demo ? 'D' : 'T'}</Avatar.Fallback></Avatar></Button>
+      <Button isIconOnly variant="ghost" aria-label={t('My account')} className="rounded-full"><Avatar className="size-9"><Avatar.Fallback className="bg-foreground text-sm font-bold text-white">{demo ? 'D' : 'T'}</Avatar.Fallback></Avatar></Button>
       <Dropdown.Popover placement="bottom end">
         <Dropdown.Menu onAction={(key) => act(String(key))}>
-          <Dropdown.Item id="/app/reglages" textValue={t('Réglages')}>{t('Réglages')}</Dropdown.Item>
-          <Dropdown.Item id="/app/reglages/applications" textValue={t('Applications')}>{t('Applications')}</Dropdown.Item>
-          <Dropdown.Item id="/appareil" textValue={t('Connecter VS Code')}>{t('Connecter VS Code')}</Dropdown.Item>
-          <Dropdown.Item id="langue" textValue={LANGUAGES[otherLocale()]}><span lang={otherLocale()}>{LANGUAGES[otherLocale()]}</span></Dropdown.Item>
-          <Dropdown.Item id="sortir" textValue={t('Sortir')}>{demo ? t('Quitter la démonstration') : t('Se déconnecter')}</Dropdown.Item>
+          <Dropdown.Item id="/app/settings" textValue={t('Settings')}>{t('Settings')}</Dropdown.Item>
+          <Dropdown.Item id="/app/settings/apps" textValue={t('Apps')}>{t('Apps')}</Dropdown.Item>
+          <Dropdown.Item id="/device" textValue={t('Connect VS Code')}>{t('Connect VS Code')}</Dropdown.Item>
+          <Dropdown.Item id="language" textValue={LANGUAGES[otherLocale()]}><span lang={otherLocale()}>{LANGUAGES[otherLocale()]}</span></Dropdown.Item>
+          <Dropdown.Item id="sign-out" textValue={t('Sign out')}>{demo ? t('Leave the demo') : t('Sign out')}</Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>

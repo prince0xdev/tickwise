@@ -29,7 +29,7 @@ const commit = localFont({
 
 export const generateMetadata = async (): Promise<Metadata> => ({
   title: { default: 'Tickwise', template: '%s | Tickwise' },
-  description: translate(await requestLocale(), 'Le temps de code et le travail des agents IA, sur une seule règle. Open source et auto-hébergeable.'),
+  description: translate(await requestLocale(), 'Coding time and AI agent work, on a single ruler. Open source and self-hostable.'),
 });
 export const viewport: Viewport = { themeColor: '#f7f5ee', colorScheme: 'light' };
 

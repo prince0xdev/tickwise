@@ -1,6 +1,6 @@
 import { type Locale, locale } from '@tickwise/core';
 
-export const LOCALE_COOKIE = 'tickwise_langue';
+export const LOCALE_COOKIE = 'tickwise_language';
 export const LANGUAGES: Record<Locale, string> = { fr: 'Français', en: 'English' };
 export const otherLocale = (): Locale => (locale() === 'fr' ? 'en' : 'fr');
 

@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { addDays, type Interval, type Period, words } from '@tickwise/core';
 import { useToday } from '@/components/providers';
 
-export const PERIODS = words({ jour: { label: 'Aujourd’hui', days: 1 }, semaine: { label: '7 jours', days: 7 }, mois: { label: '30 jours', days: 30 } } as const);
+export const PERIODS = words({ day: { label: 'Today', days: 1 }, week: { label: '7 days', days: 7 }, month: { label: '30 days', days: 30 } } as const);
 export type PeriodKey = keyof typeof PERIODS;
 
 export type PeriodChoice = PeriodKey | 'dates';
@@ -28,13 +28,13 @@ export function intervalFor({ from, to }: Period): Interval {
 }
 
 /** The period lives in the URL: a view can be shared and found again by its link. */
-export function usePeriod(fallback: PeriodKey = 'jour') {
+export function usePeriod(fallback: PeriodKey = 'day') {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const raw = params.get('periode');
+  const raw = params.get('period');
   const today = useToday();
-  const dates = readDates(params.get('du'), params.get('au'), today);
+  const dates = readDates(params.get('from'), params.get('to'), today);
   const known: PeriodKey = raw && raw in PERIODS ? (raw as PeriodKey) : fallback;
   const key: PeriodChoice = dates ? 'dates' : known;
   const period: Period = dates ?? { from: addDays(today, 1 - PERIODS[known].days), to: today };
@@ -45,7 +45,7 @@ export function usePeriod(fallback: PeriodKey = 'jour') {
   };
   return {
     key, period, today, interval: intervalFor(period), params, set,
-    setKey: (next: PeriodKey) => set({ periode: next, du: null, au: null }),
-    setDates: ({ from, to }: Period) => set({ periode: null, du: from, au: to }),
+    setKey: (next: PeriodKey) => set({ period: next, from: null, to: null }),
+    setDates: ({ from, to }: Period) => set({ period: null, from, to }),
   };
 }

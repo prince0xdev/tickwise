@@ -12,19 +12,19 @@ function Options() {
   const connected = state.status !== 'none' && state.status !== 'waiting';
   return (
     <div className="mx-auto grid max-w-3xl grid-cols-1 gap-5 px-5 py-8 sm:py-12">
-      <header className="mb-3"><Logo /><h1 className="mt-8 text-4xl sm:text-5xl">{t('Tickwise dans ton navigateur')}</h1><p className="mt-3 max-w-[52ch] text-lg text-muted">{t('Tu choisis les sites à mesurer. Le navigateur ne laisse Tickwise voir aucun autre site.')}</p></header>
+      <header className="mb-3"><Logo /><h1 className="mt-8 text-4xl sm:text-5xl">{t('Tickwise in your browser')}</h1><p className="mt-3 max-w-[52ch] text-lg text-muted">{t('You choose the sites to measure. The browser doesn’t let Tickwise see any other site.')}</p></header>
       {error && connected && <Problem>{error}</Problem>}
-      <Card title={connected ? t('Connecté') : t('1. Connecte ton serveur')}>
+      <Card title={connected ? t('Connected') : t('1. Connect your server')}>
         {connected
-          ? <div className="flex flex-wrap items-center justify-between gap-4"><p className="mono [overflow-wrap:anywhere]">{state.server}</p><Button variant="outline" onPress={() => send({ type: 'disconnect' })}>{t('Déconnecter')}</Button></div>
+          ? <div className="flex flex-wrap items-center justify-between gap-4"><p className="mono [overflow-wrap:anywhere]">{state.server}</p><Button variant="outline" onPress={() => send({ type: 'disconnect' })}>{t('Disconnect')}</Button></div>
           : <div className="max-w-md"><Connect engine={engine} /></div>}
       </Card>
-      <Sites engine={engine} title={connected ? t('Sites mesurés') : t('2. Choisis tes sites')} />
-      <Card title={t('Ce qui part de ton navigateur')}>
-        <ul className="grid list-disc gap-1.5 pl-5"><li>{t('Le nom du site de ta liste, et l’heure.')}</li><li>{t('Le nom du projet, sur GitHub, GitLab, Bitbucket et Codeberg.')}</li><li>{t('Le nom du navigateur, et celui de l’ordinateur si tu l’écris.')}</li></ul>
-        <p className="mt-4">{t('Jamais l’adresse complète, le titre, le contenu de la page, ta navigation privée ou un site hors de ta liste. Le masquage réglé dans ton compte s’applique ici, avant l’envoi.')}</p>
-        <h3 className="mb-2 mt-7 text-lg">{t('Derniers envois, mot pour mot')}</h3>
-        {state.sent.length ? <pre tabIndex={0} className="mono max-h-80 overflow-auto rounded-xl bg-frame p-4 text-[0.8125rem] leading-relaxed">{JSON.stringify(state.sent.flatMap((batch) => batch.heartbeats), null, 2)}</pre> : <p className="text-muted">{t('Rien n’est encore parti.')}</p>}
+      <Sites engine={engine} title={connected ? t('Measured sites') : t('2. Choose your sites')} />
+      <Card title={t('What leaves your browser')}>
+        <ul className="grid list-disc gap-1.5 pl-5"><li>{t('The name of the site from your list, and the time.')}</li><li>{t('The project name, on GitHub, GitLab, Bitbucket and Codeberg.')}</li><li>{t('The browser’s name, and the computer’s name if you write one.')}</li></ul>
+        <p className="mt-4">{t('Never the full address, the title, the page’s content, your private windows or a site outside your list. The masking set in your account applies here, before sending.')}</p>
+        <h3 className="mb-2 mt-7 text-lg">{t('Recent uploads, word for word')}</h3>
+        {state.sent.length ? <pre tabIndex={0} className="mono max-h-80 overflow-auto rounded-xl bg-frame p-4 text-[0.8125rem] leading-relaxed">{JSON.stringify(state.sent.flatMap((batch) => batch.heartbeats), null, 2)}</pre> : <p className="text-muted">{t('Nothing has been sent yet.')}</p>}
       </Card>
       {connected && <Machine key={state.machine} engine={engine} />}
     </div>
@@ -44,15 +44,15 @@ function Sites({ engine: { state, send, ask }, title }: { engine: Engine; title:
       {sites.length > 0 ? (
         <ul className="mb-6 divide-y divide-border">{sites.map((item) => (
           <li key={item} className="flex min-h-14 items-center gap-3"><span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{item}</span>
-            {blocked.includes(item) && <Button size="sm" variant="outline" onPress={() => ask({ type: 'site', sites: [item] })}>{t('Autoriser à nouveau')}</Button>}
-            <Button isIconOnly size="sm" variant="ghost" aria-label={t('Retirer {0}', item)} onPress={() => send({ type: 'removeSite', site: item })}><Trash2 size={17} /></Button>
+            {blocked.includes(item) && <Button size="sm" variant="outline" onPress={() => ask({ type: 'site', sites: [item] })}>{t('Allow again')}</Button>}
+            <Button isIconOnly size="sm" variant="ghost" aria-label={t('Remove {0}', item)} onPress={() => send({ type: 'removeSite', site: item })}><Trash2 size={17} /></Button>
           </li>
         ))}</ul>
-      ) : <p className="mb-6 text-muted">{t('Aucun site pour l’instant. Rien n’est mesuré tant que la liste est vide.')}</p>}
-      {left.length > 0 && <div className="mb-6"><p className="mb-2.5 text-sm font-medium text-muted">{t('Souvent utiles')}</p><div className="flex flex-wrap gap-2">{left.map((item) => <Button key={item} size="sm" variant="outline" onPress={() => ask({ type: 'site', sites: [item] })}><Plus size={15} aria-hidden="true" />{item}</Button>)}</div></div>}
+      ) : <p className="mb-6 text-muted">{t('No site yet. Nothing is measured while the list is empty.')}</p>}
+      {left.length > 0 && <div className="mb-6"><p className="mb-2.5 text-sm font-medium text-muted">{t('Often useful')}</p><div className="flex flex-wrap gap-2">{left.map((item) => <Button key={item} size="sm" variant="outline" onPress={() => ask({ type: 'site', sites: [item] })}><Plus size={15} aria-hidden="true" />{item}</Button>)}</div></div>}
       <Form onSubmit={add} className="flex items-end gap-2">
-        <TextField value={address} onChange={setAddress} fullWidth autoComplete="off"><Label>{t('Ajouter un site')}</Label><Input placeholder="docs.example.com" spellCheck={false} /></TextField>
-        <Button type="submit" className="h-11" isDisabled={!site}>{t('Ajouter')}</Button>
+        <TextField value={address} onChange={setAddress} fullWidth autoComplete="off"><Label>{t('Add a site')}</Label><Input placeholder="docs.example.com" spellCheck={false} /></TextField>
+        <Button type="submit" className="h-11" isDisabled={!site}>{t('Add')}</Button>
       </Form>
     </Card>
   );
@@ -61,10 +61,10 @@ function Sites({ engine: { state, send, ask }, title }: { engine: Engine; title:
 function Machine({ engine: { state, send } }: { engine: Engine }) {
   const [name, setName] = useState(state!.machine);
   return (
-    <Card title={t('Cet ordinateur')}>
+    <Card title={t('This computer')}>
       <Form onSubmit={(event: FormEvent) => { event.preventDefault(); void send({ type: 'machine', name }); }} className="flex items-end gap-2">
-        <TextField value={name} onChange={setName} fullWidth autoComplete="off"><Label>{t('Nom, si tu veux séparer tes machines')}</Label><Input /></TextField>
-        <Button type="submit" variant="outline" className="h-11" isDisabled={name.trim() === state!.machine}>{t('Enregistrer')}</Button>
+        <TextField value={name} onChange={setName} fullWidth autoComplete="off"><Label>{t('Name, if you want to tell your machines apart')}</Label><Input /></TextField>
+        <Button type="submit" variant="outline" className="h-11" isDisabled={name.trim() === state!.machine}>{t('Save')}</Button>
       </Form>
     </Card>
   );

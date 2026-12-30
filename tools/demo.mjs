@@ -30,5 +30,5 @@ process.on('SIGTERM', stop);
 site.on('exit', (code) => { api.close(); process.exitCode = code ?? 0; });
 
 // The guide comes last, once the website is ready, so it stays in view.
-while (site.exitCode === null && !(await fetch(`${siteUrl}/connexion`).then((response) => response.ok, () => false))) await new Promise((resolve) => setTimeout(resolve, 400));
+while (site.exitCode === null && !(await fetch(`${siteUrl}/sign-in`).then((response) => response.ok, () => false))) await new Promise((resolve) => setTimeout(resolve, 400));
 if (site.exitCode === null) console.log(demoGuide({ siteUrl, apiUrl: url, account: ACCOUNT, key: DEFAULT_KEY, data }, painter()));

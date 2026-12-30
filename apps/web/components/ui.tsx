@@ -19,7 +19,7 @@ export function LinkButton({ variant = 'primary', size = 'md', className = '', .
   return <Link {...props} className={`${buttonVariants({ variant, size })} ${className}`} />;
 }
 
-export const TOOL_NAMES: Record<AiTool, string> = words({ claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor', copilot: 'Copilot', other: 'Autre agent' });
+export const TOOL_NAMES: Record<AiTool, string> = words({ claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor', copilot: 'Copilot', other: 'Other agent' });
 
 /** Color key: a thin orange line for you, a wide blue bar for the agents, as in the logo. */
 export function Mark({ who }: { who: 'human' | 'agent' | 'unknown' }) {
@@ -40,7 +40,7 @@ export function PeriodPicker({ choice }: { choice: PeriodPickerProps }) {
     <div className="flex w-full items-center gap-2 sm:w-auto">
       <Tabs selectedKey={free ? 'aucune' : key} onSelectionChange={(next) => next && setKey(next as PeriodKey)} className="min-w-0 flex-1 sm:flex-none">
         <Tabs.ListContainer>
-          <Tabs.List aria-label={t('Période')}>
+          <Tabs.List aria-label={t('Period')}>
             {Object.entries(PERIODS).map(([id, { label }]) => (
               <Tabs.Tab key={id} id={id} className="whitespace-nowrap">{label}<Tabs.Indicator /></Tabs.Tab>
             ))}
@@ -48,13 +48,13 @@ export function PeriodPicker({ choice }: { choice: PeriodPickerProps }) {
         </Tabs.ListContainer>
       </Tabs>
       <Popover isOpen={open} onOpenChange={(value) => { setOpen(value); if (value) setDraft(period); }}>
-        <Button variant={free ? 'primary' : 'outline'} aria-label={free ? t('Dates : du {0} au {1}', short(period.from), short(period.to)) : t('Choisir des dates')} className="shrink-0 whitespace-nowrap max-sm:px-3"><CalendarRange size={18} aria-hidden="true" /><span className="max-sm:sr-only">{free ? t('{0} au {1}', short(period.from), short(period.to)) : t('Dates')}</span></Button>
+        <Button variant={free ? 'primary' : 'outline'} aria-label={free ? t('Dates: {0} to {1}', short(period.from), short(period.to)) : t('Choose dates')} className="shrink-0 whitespace-nowrap max-sm:px-3"><CalendarRange size={18} aria-hidden="true" /><span className="max-sm:sr-only">{free ? t('{0} – {1}', short(period.from), short(period.to)) : t('Dates')}</span></Button>
         <Popover.Content placement="bottom end" className="w-auto">
           <Popover.Dialog className="p-5">
             <Form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); if (ready) { setDates(draft); setOpen(false); } }}>
               <RangeInput from={draft.from} to={draft.to} max={today} onChange={(from, to) => setDraft({ from, to })} />
-              <Button type="submit" fullWidth isDisabled={!ready}>{t('Voir ces dates')}</Button>
-              <p className="text-sm text-muted">{t('Choisis le premier jour, puis le dernier.')}</p>
+              <Button type="submit" fullWidth isDisabled={!ready}>{t('Show these dates')}</Button>
+              <p className="text-sm text-muted">{t('Pick the first day, then the last.')}</p>
             </Form>
           </Popover.Dialog>
         </Popover.Content>
@@ -131,7 +131,7 @@ export function KeyFigures({ items, hero }: { items: Figure[]; hero?: 'human' | 
   );
 }
 
-export function Loading({ label = t('Chargement') }: { label?: string }) {
+export function Loading({ label = t('Loading') }: { label?: string }) {
   return (
     <div role="status" aria-label={label} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-40 rounded-2xl" />)}<Skeleton className="h-80 rounded-2xl sm:col-span-2 xl:col-span-4" />
@@ -142,8 +142,8 @@ export function Loading({ label = t('Chargement') }: { label?: string }) {
 export function LoadError({ error, retry }: { error: Error; retry: () => void }) {
   return (
     <div role="alert" className="grid justify-items-start gap-4 py-8">
-      <p className="max-w-[60ch] text-lg"><strong>{t('Les données n’ont pas pu être chargées.')}</strong> {error.message}</p>
-      <Button variant="outline" onPress={retry}>{t('Réessayer')}</Button>
+      <p className="max-w-[60ch] text-lg"><strong>{t('The data couldn’t be loaded.')}</strong> {error.message}</p>
+      <Button variant="outline" onPress={retry}>{t('Try again')}</Button>
     </div>
   );
 }
@@ -199,7 +199,7 @@ export async function attempt(action: () => Promise<unknown>, success?: string):
     if (success) toast.success(success);
     return true;
   } catch (cause) {
-    toast.danger(t('Le changement n’a pas été enregistré'), { description: cause instanceof Error ? cause.message : t('Réessaie dans un instant.') });
+    toast.danger(t('The change wasn’t saved'), { description: cause instanceof Error ? cause.message : t('Try again in a moment.') });
     return false;
   }
 }

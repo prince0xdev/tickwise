@@ -17,27 +17,27 @@ export interface Agent {
 export const AGENTS: Agent[] = [
   {
     name: 'Claude Code', path: settingsPath, link, unlink,
-    sends: (server) => t('Claude Code enverra ses sessions, ses tokens et ses coûts à {0}. Ni prompt, ni réponse, ni code.', server),
+    sends: (server) => t('Claude Code will send its sessions, tokens and costs to {0}. No prompts, no answers, no code.', server),
     look: async (path, server) => {
       const { linked, otherEndpoint, sendsContent } = inspect(await readSettings(path), server);
       return { linked, warnings: [
-        otherEndpoint && t('Attention : cet export part aujourd’hui vers {0}. Il sera remplacé.', otherEndpoint),
-        sendsContent.length && t('Attention : {0} est actif dans ce fichier. Du contenu partirait aussi. Retire-le avant de continuer.', sendsContent.join(', ')),
+        otherEndpoint && t('Warning: this export currently goes to {0}. It will be replaced.', otherEndpoint),
+        sendsContent.length && t('Warning: {0} is enabled in this file. Content would be sent too. Remove it before you continue.', sendsContent.join(', ')),
       ].filter((text) => typeof text === 'string' && text !== '') as string[] };
     },
   },
   {
     name: 'Codex', path: codexPath, link: linkCodex, unlink: unlinkCodex,
     sends: (server) => [
-      t('Codex enverra ses tokens, ses modèles et ses durées à {0}, avec quelques mesures techniques. Ni prompt, ni commande, ni code.', server),
-      t('Codex ne dit pas sur quel projet il travaille : son temps apparaîtra sans projet.'),
+      t('Codex will send its tokens, models and durations to {0}, along with a few technical measurements. No prompts, no commands, no code.', server),
+      t('Codex doesn’t say which project it’s working on, so its time will show up without a project.'),
     ].join(' '),
     look: async (path, server) => {
       const { linked, ours, other, sendsContent } = inspectCodex(await readText(path), server);
       return { linked, warnings: [
-        ...(ours && !linked ? [t('L’ancienne adresse de Tickwise sera remplacée.')] : []),
-        ...(other ? [t('Attention : « metrics_exporter » est déjà réglé vers {0}. Retire cette ligne du fichier avant de continuer.', other)] : []),
-        ...(sendsContent ? [t('Attention : les journaux de Codex partent aussi vers Tickwise, avec tes commandes et leur résultat. Retire « exporter » du fichier.')] : []),
+        ...(ours && !linked ? [t('The old Tickwise address will be replaced.')] : []),
+        ...(other ? [t('Warning: “metrics_exporter” is already set to {0}. Remove that line from the file before you continue.', other)] : []),
+        ...(sendsContent ? [t('Warning: Codex logs also go to Tickwise, with your commands and their output. Remove “exporter” from the file.')] : []),
       ] };
     },
   },

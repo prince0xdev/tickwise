@@ -33,7 +33,7 @@ class Page(private val project: Project, private val full: Boolean, parent: Disp
 
     init {
         if (!JBCefApp.isSupported()) {
-            component = JBLabel("<html><center>${t("Cet IDE ne peut pas afficher les widgets ici. Ton temps est quand même mesuré : ouvre le site pour le voir.")}</center></html>", SwingConstants.CENTER).apply { border = JBUI.Borders.empty(16) }
+            component = JBLabel("<html><center>${t("This IDE can’t show the widgets here. Your time is still measured: open the website to see it.")}</center></html>", SwingConstants.CENTER).apply { border = JBUI.Borders.empty(16) }
         } else {
             val browser = JBCefBrowser().also { Disposer.register(parent, it) }
             val query = JBCefJSQuery.create(browser as JBCefBrowserBase).also { Disposer.register(browser, it) }

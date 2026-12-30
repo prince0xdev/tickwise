@@ -147,7 +147,7 @@ class Watcher(private val tickwise: Tickwise) {
     private fun describe(project: Project, editor: Editor, file: VirtualFile, isWrite: Boolean): () -> Activity {
         val caret = editor.caretModel.logicalPosition
         val language = (file.fileType as? LanguageFileType)?.language
-        val ideName = if (language == PlainTextLanguage.INSTANCE) t("Texte") else language?.displayName?.takeUnless { it.contains("textmate", ignoreCase = true) }
+        val ideName = if (language == PlainTextLanguage.INSTANCE) t("Text") else language?.displayName?.takeUnless { it.contains("textmate", ignoreCase = true) }
         val debugging = XDebuggerManager.getInstance(project).currentSession != null
         val base = project.basePath; val lineCount = editor.document.lineCount; val path = file.path
         return {

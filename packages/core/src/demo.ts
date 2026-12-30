@@ -81,7 +81,7 @@ function tokensFor(cost: number): Tokens {
   return { input: Math.round(cost * 41_000), output: Math.round(cost * 9_200), cache_read: Math.round(cost * 310_000), cache_write: Math.round(cost * 22_000) };
 }
 
-export const demoSettings: Settings = { timezone: 'Africa/Porto-Novo', locale: 'fr', idle_timeout_minutes: 15, week_start: 'monday', currency: 'USD' };
+export const demoSettings: Settings = { timezone: 'Africa/Porto-Novo', locale: 'en', idle_timeout_minutes: 15, week_start: 'monday', currency: 'USD' };
 export const demoPrivacy: Privacy = { hide_file_names: false, hide_folder_names: false, hide_branch_names: false, hide_project_names: false, include: [], exclude: ['/node_modules/'] };
 
 /** Spreads a day's minutes over the quarter hours of the typical day, never above 15 min per quarter hour. */
@@ -227,14 +227,15 @@ export function demoFiles(projectId: string): ProjectFile[] {
   return files.map(([path, language], index) => ({ path, language, human_seconds: human[index] ?? 0, agent_seconds: agent[index] ?? 0 }));
 }
 
-const goal = (id: number, input: Pick<Goal, 'title' | 'metric' | 'direction' | 'target' | 'period'>, projects: string[] = []): Goal => ({
+/** Only the title is translated: `period: 'day'` is a code of the contract, not a word to show. */
+const goal = (id: number, title: { title: string }, input: Pick<Goal, 'metric' | 'direction' | 'target' | 'period'>, projects: string[] = []): Goal => Object.assign(title, {
   id: `0193f0a2-0000-7000-8000-0000000001${String(id).padStart(2, '0')}`, active: true, project_ids: projects, languages: [], created_at: '2026-12-01T09:00:00Z', ...input,
 });
-export const demoGoals: Goal[] = words([
-  goal(1, { title: 'Coder 4 h par jour', metric: 'human_time', direction: 'at_least', target: 4 * 3600, period: 'day' }),
-  goal(2, { title: 'Avancer tickwise 8 h par semaine', metric: 'human_time', direction: 'at_least', target: 8 * 3600, period: 'week' }, [PROJECTS[0].id]),
-  goal(3, { title: 'Garder les agents sous 60 $ par mois', metric: 'ai_cost', direction: 'at_most', target: 60, period: 'month' }),
-]);
+export const demoGoals: Goal[] = [
+  goal(1, words({ title: 'Code 4 h a day' }), { metric: 'human_time', direction: 'at_least', target: 4 * 3600, period: 'day' }),
+  goal(2, words({ title: 'Move tickwise forward 8 h a week' }), { metric: 'human_time', direction: 'at_least', target: 8 * 3600, period: 'week' }, [PROJECTS[0].id]),
+  goal(3, words({ title: 'Keep agents under $60 a month' }), { metric: 'ai_cost', direction: 'at_most', target: 60, period: 'month' }),
+];
 
 export function demoGoalProgress(target: Goal): GoalProgress {
   const weekday = (new Date(`${DEMO_TODAY}T12:00Z`).getUTCDay() + 6) % 7;
@@ -272,7 +273,7 @@ export function demoToday(): Today {
 
 const TOOLS = words([['claude_code', 'Claude Code', 0.62], ['codex', 'Codex', 0.27], ['cursor', 'Cursor', 0.11]] as const);
 // Neutral names: the sample data doesn't invent a price for a real model.
-const MODELS = words([['modele-avance', 'Modèle avancé', 0.71], ['modele-rapide', 'Modèle rapide', 0.24], ['modele-local', 'Modèle local', 0.05]] as const);
+const MODELS = words([['modele-avance', 'Advanced model', 0.71], ['modele-rapide', 'Fast model', 0.24], ['modele-local', 'Local model', 0.05]] as const);
 
 export function demoAiCosts(from: string, to: string, by: AiCosts['by']): AiCosts {
   const total = totalsFor(from, to).ai_cost_usd;
@@ -324,7 +325,7 @@ export function demoTeamStats(from: string, to: string): TeamStats {
   const totals = { ...mine, human_seconds: Math.round((mine.human_seconds * 3.2) / 60) * 60, agent_seconds: Math.round((mine.agent_seconds * 2.6) / 60) * 60 };
   return {
     totals,
-    members: items([['1', t('Toi'), 0.31, 0.38], ['2', 'Camille', 0.28, 0.32], ['3', 'Noah', 0.24, 0.12], ['4', 'Inès', 0.17, 0.18]], totals),
+    members: items([['1', t('You'), 0.31, 0.38], ['2', 'Camille', 0.28, 0.32], ['3', 'Noah', 0.24, 0.12], ['4', 'Inès', 0.17, 0.18]], totals),
     projects: items([['1', 'boutique-api', 0.56, 0.5], ['2', 'tickwise', 0.44, 0.5]], totals),
     timeline: demoTimeline(from, to, 'day'),
   };
@@ -360,6 +361,6 @@ export function demoDashboardStats(from: string, to: string, board: Pick<TeamDas
   return {
     totals: { ...scale(all.totals), agent_wall_seconds: Math.round(all.totals.agent_wall_seconds * agent), ai_cost_usd: Math.round(all.totals.ai_cost_usd * agent * 100) / 100 },
     timeline: { ...all.timeline, points: all.timeline.points.map((point) => scale(point)) },
-    projects: fit(projects), members: board.anonymous ? fit(members).map((member, index) => ({ ...member, key: `anonyme-${index}`, label: t('Membre {0}', index + 1) })) : fit(members),
+    projects: fit(projects), members: board.anonymous ? fit(members).map((member, index) => ({ ...member, key: `anonyme-${index}`, label: t('Member {0}', index + 1) })) : fit(members),
   };
 }

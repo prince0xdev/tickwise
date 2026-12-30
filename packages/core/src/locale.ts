@@ -1,17 +1,17 @@
 /**
- * The interface's language. The French in the code is the key, English comes from the dictionaries.
- * A sentence without a translation stays in French, so a test refuses missing ones.
+ * The interface's language. The English in the code is the key, French comes from the dictionaries.
+ * A sentence without a translation stays in English, so a test refuses missing ones.
  */
-import { ENGLISH } from './english.ts';
+import { FRENCH } from './french.ts';
 
 export type Locale = 'fr' | 'en';
 
-const english = new Map(Object.entries(ENGLISH));
-let read: () => Locale = () => 'fr';
+const french = new Map(Object.entries(FRENCH));
+let read: () => Locale = () => 'en';
 
 /** Says where to read the language: the page, the request or VS Code. */
 export function readLocaleFrom(reader: () => Locale): void { read = reader; }
-export function addEnglish(dictionary: Record<string, string>): void { for (const [french, text] of Object.entries(dictionary)) english.set(french, text); }
+export function addFrench(dictionary: Record<string, string>): void { for (const [english, text] of Object.entries(dictionary)) french.set(english, text); }
 
 export const locale = (): Locale => read();
 /** Language and country, for dates and numbers. */
@@ -25,7 +25,7 @@ export function pickLocale(header: string | null | undefined): Locale {
 
 export function translate(language: Locale, text: string, ...values: unknown[]): string {
   const key = text.trim();
-  const found = language === 'en' ? english.get(key) : undefined;
+  const found = language === 'fr' ? french.get(key) : undefined;
   const sentence = found === undefined ? text : text.replace(key, () => found);
   return sentence.replace(/\{(\d+)\}/g, (hole, index) => {
     if (Number(index) >= values.length) return hole;
@@ -34,7 +34,7 @@ export function translate(language: Locale, text: string, ...values: unknown[]):
   });
 }
 
-/** Translates a sentence and fills its holes: `t('Supprimer {0} ?', name)`. */
+/** Translates a sentence and fills its holes: `t('Delete {0}?', name)`. */
 export function t(text: string, ...values: unknown[]): string { return translate(read(), text, ...values); }
 
 /** For constants: each text is translated when it is read, not when the file loads. */

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   addDays, ApiError, applyPrivacy, computeDurations, dayKey, DEFAULT_PRIVACY, DEMO_TODAY, demoAiCosts, demoBreakdown, demoSummary, demoTimeline, demoToday,
-  formatDuration, speakDuration, TickwiseClient, totalSeconds, type Heartbeat,
+  formatDuration, readLocaleFrom, speakDuration, TickwiseClient, totalSeconds, type Heartbeat,
 } from '../src/index.ts';
 
 const at = (minute: number, project = 'tickwise') => ({ time: minute * 60, project });
@@ -47,15 +47,14 @@ describe('privacy', () => {
 });
 
 describe('formats', () => {
-  it('writes durations', () => {
-    expect(formatDuration(16_320)).toBe('4\u00a0h\u00a032');
-    expect(formatDuration(3_599)).toBe('1\u00a0h\u00a000');
-    expect(speakDuration(3_660)).toBe('1 heure 1 minute');
+  it.each([['en', '4h\u00a032m', '1h\u00a000m', '1 hour 1 minute'], ['fr', '4\u00a0h\u00a032', '1\u00a0h\u00a000', '1 heure 1 minute']] as const)('writes durations (%s)', (language, long, round, spoken) => {
+    readLocaleFrom(() => language);
+    try { expect([formatDuration(16_320), formatDuration(3_599), speakDuration(3_660)]).toEqual([long, round, spoken]); } finally { readLocaleFrom(() => 'en'); }
   });
 });
 
 describe('sample data', () => {
-  it.each([[0, '15m'], [6, 'day'], [29, 'day']] as const)('garde des totaux cohérents sur %i jours', (days, interval) => {
+  it.each([[0, '15m'], [6, 'day'], [29, 'day']] as const)('keeps consistent totals over %i days', (days, interval) => {
     const from = addDays(DEMO_TODAY, -days);
     const { totals } = demoSummary(from, DEMO_TODAY);
     const add = (list: { human_seconds: number; agent_seconds: number }[]) => list.reduce((sum, item) => [sum[0]! + item.human_seconds, sum[1]! + item.agent_seconds], [0, 0]);
@@ -68,7 +67,7 @@ describe('sample data', () => {
     const labels = (by: 'model' | 'tool') => demoAiCosts(DEMO_TODAY, DEMO_TODAY, by).items.map((item) => item.label);
     expect(labels('model')).not.toEqual(labels('tool'));
   });
-  it('donne 4 h 32 aujourd’hui', () => expect(formatDuration(demoToday().totals.human_seconds)).toBe('4\u00a0h\u00a032'));
+  it('gives 4h 32m today', () => expect(formatDuration(demoToday().totals.human_seconds)).toBe('4h\u00a032m'));
 });
 
 describe('client', () => {

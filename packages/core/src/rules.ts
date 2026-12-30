@@ -6,11 +6,11 @@ export type RuleSubject = Partial<Record<RuleField, string | null>>;
 
 /** Explains what keeps a rule from working, or `null` if it is correct. */
 export function ruleProblem(rule: RuleInput): string | null {
-  if (!rule.value.trim()) return t('Écris la valeur à chercher.');
-  if (rule.value.length > 500) return t('La valeur dépasse 500 caractères.');
-  if (rule.operator === 'regex') try { new RegExp(rule.value); } catch { return t('Cette expression régulière n’est pas valide.'); }
-  if (rule.action === 'set' && !rule.target_field) return t('Choisis ce qu’il faut changer.');
-  if (rule.action === 'set' && !rule.target_value?.trim()) return t('Écris la nouvelle valeur.');
+  if (!rule.value.trim()) return t('Enter the value to look for.');
+  if (rule.value.length > 500) return t('The value is longer than 500 characters.');
+  if (rule.operator === 'regex') try { new RegExp(rule.value); } catch { return t('This regular expression isn’t valid.'); }
+  if (rule.action === 'set' && !rule.target_field) return t('Choose what to change.');
+  if (rule.action === 'set' && !rule.target_value?.trim()) return t('Enter the new value.');
   return null;
 }
 

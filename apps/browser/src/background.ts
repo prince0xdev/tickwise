@@ -1,11 +1,11 @@
-import { addEnglish, ApiError, approvalUrl, type Backoff, type Breakdown, DEFAULT_PRIVACY, type Entry, pickLocale, type Privacy, readLocaleFrom, Sender, type SentBatch, type Settings, t, TickwiseClient } from '@tickwise/core';
+import { addFrench, ApiError, approvalUrl, type Backoff, type Breakdown, DEFAULT_PRIVACY, type Entry, pickLocale, type Privacy, readLocaleFrom, Sender, type SentBatch, type Settings, t, TickwiseClient } from '@tickwise/core';
 import { Collector } from './collector.ts';
-import { ENGLISH } from './english.ts';
+import { FRENCH } from './french.ts';
 import { Queue } from './queue.ts';
 import { measuredSite, originOf, serverOrigin, visitOf } from './sites.ts';
 import { DEMO, type Answer, type Message, type Snapshot, type State, type Status, type Want } from './view.ts';
 
-addEnglish(ENGLISH);
+addFrench(FRENCH);
 readLocaleFrom(() => pickLocale(chrome.i18n.getUILanguage()));
 
 const IDLE_SECONDS = 120, FRESH = 60_000, PRIVACY_AGE = 5 * 60_000, KEPT_BATCHES = 20;
@@ -143,7 +143,7 @@ class Engine {
     const names: Partial<Record<typeof os, string>> = { win: 'Windows', mac: 'macOS', linux: 'Linux', cros: 'ChromeOS', android: 'Android' };
     const device = await new TickwiseClient({ baseUrl: server }).startDevice(this.#browser, this.#saved.machine || names[os] || os);
     const url = new URL(approvalUrl(device.verification_uri, device.user_code));
-    url.searchParams.set('pour', 'navigateur');
+    url.searchParams.set('for', 'browser');
     this.#save({ site: url.origin, device: { server, device_code: device.device_code, user_code: device.user_code, end: Date.now() + device.expires_in * 1000, interval: Math.max(1, device.interval) } });
     this.#problem = null;
     await chrome.tabs.create({ url: url.toString() });
@@ -157,7 +157,7 @@ class Engine {
       let wait = (this.#saved.device?.interval ?? 1) * 1000;
       while (this.#saved.device) {
         const device = this.#saved.device;
-        if (Date.now() > device.end) throw new Error(t('Le code a expiré. Relance la connexion.'));
+        if (Date.now() > device.end) throw new Error(t('The code has expired. Start again.'));
         await new Promise((resolve) => setTimeout(resolve, wait));
         await chrome.alarms.get('tick'); // A call to the browser keeps the worker awake.
         if (this.#saved.device?.device_code !== device.device_code) continue;
@@ -232,7 +232,7 @@ class Engine {
   /** An orange dot when the current site is measured: this is never done in secret. */
   #badge(measured: boolean): void {
     const { status } = this.state();
-    const [text, title] = status === 'paused' ? ['II', t('Tickwise est en pause')] : status === 'auth' ? ['!', t('Tickwise : reconnecte-toi')] : measured ? ['●', t('Tickwise mesure ce site')] : ['', 'Tickwise'];
+    const [text, title] = status === 'paused' ? ['II', t('Tickwise is paused')] : status === 'auth' ? ['!', t('Tickwise: sign in again')] : measured ? ['●', t('Tickwise is measuring this site')] : ['', 'Tickwise'];
     void chrome.action.setBadgeText({ text });
     void chrome.action.setBadgeBackgroundColor({ color: status === 'auth' ? '#c92a2a' : status === 'paused' ? '#62645a' : '#ff5a1f' });
     void chrome.action.setTitle({ title });
@@ -243,7 +243,7 @@ class Engine {
 }
 
 const messageOf = (error: unknown) => error instanceof ApiError ? error.message
-  : error instanceof TypeError || (error instanceof Error && error.name === 'TimeoutError') ? t('Le serveur est injoignable.')
+  : error instanceof TypeError || (error instanceof Error && error.name === 'TimeoutError') ? t('The server can’t be reached.')
   : error instanceof Error ? error.message : String(error);
 
 function browserName(): string {
