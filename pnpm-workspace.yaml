@@ -1,5 +1,7 @@
 packages:
   - "apps/*"
+  # Laravel has its own npm packages and lock file.
+  - "!apps/api"
   - "packages/*"
 allowBuilds:
   esbuild: true
