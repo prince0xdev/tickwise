@@ -192,3 +192,17 @@ test('the documentation gives commands for the reader’s terminal', async ({ br
   await expect(page.getByRole('tab', { name: 'Command Prompt' }).first()).toHaveAttribute('aria-selected', 'true');
   await context.close();
 });
+
+test('a key for a WakaTime tool comes with its settings', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/app/settings/access');
+  await page.getByRole('button', { name: 'New key' }).click();
+  await page.getByLabel('Name').fill('Vim');
+  await page.getByRole('button', { name: /What it’s for/ }).click();
+  await page.getByRole('option', { name: 'A tool made for WakaTime' }).click();
+  await page.getByRole('button', { name: 'Create the key' }).click();
+  const settings = page.getByRole('dialog').locator('code');
+  await expect(settings).toContainText('/api/wakatime/v1');
+  await expect(settings).toContainText(/api_key = [0-9a-f]{8}-[0-9a-f]{4}-4/);
+  await expect(settings).toContainText('hide_project_folder = true');
+});

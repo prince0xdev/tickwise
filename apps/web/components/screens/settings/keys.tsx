@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button, Checkbox, CheckboxGroup, Label } from '@heroui/react';
 import { AppWindow, KeyRound, Laptop, Plus } from 'lucide-react';
-import { type ApiKey, EDITOR_SCOPES, formatDay, type Grant, type Machine, READ_SCOPES, SCOPES, t, words } from '@tickwise/core';
+import { type ApiKey, EDITOR_SCOPES, formatDay, type Grant, type Machine, READ_SCOPES, SCOPES, t, WAKATIME_SCOPES, wakatimeConfig, words } from '@tickwise/core';
 import { useData } from '@/lib/use-data';
 import { Choice, Field, FormDialog, RowItem, Rows, SecretDialog, Tag, useConfirm } from '../../forms';
 import { useSource } from '../../providers';
@@ -16,8 +16,9 @@ const DOMAINS: Record<string, string> = words({
 export const domainName = (scope: string) => { const domain = scope.split(':')[0]!; return DOMAINS[domain] ?? domain; };
 /** "stats:read" becomes "Statistics, read". */
 export const scopeName = (scope: string) => `${domainName(scope)}, ${scope.endsWith(':read') ? t('read') : t('write')}`;
-const PROFILES = words({ editeur: 'An editor or a terminal', lecture: 'Read only, for an agent', choix: 'I’ll choose the permissions' } as const);
+const PROFILES = words({ editeur: 'An editor or a terminal', lecture: 'Read only, for an agent', wakatime: 'A tool made for WakaTime', choix: 'I’ll choose the permissions' } as const);
 type Profile = keyof typeof PROFILES;
+interface Created { secret: string; wakatime_url: string | null }
 const LIFETIMES = words({ jamais: 'Never', '30': 'In 30 days', '90': 'In 90 days', '365': 'In one year' } as const);
 const short = (date: string) => formatDay(date, { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -30,6 +31,7 @@ export function KeySettings() {
   const { ask, dialog } = useConfirm();
   const [creating, setCreating] = useState(false);
   const [secret, setSecret] = useState<string | null>(null);
+  const [config, setConfig] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<Machine | null>(null);
   const [name, setName] = useState('');
   return (
@@ -64,8 +66,16 @@ export function KeySettings() {
         )}
       </Loaded>
       {dialog}
-      <NewKey open={creating} onClose={() => setCreating(false)} onCreated={(value) => { setSecret(value); state.reload(); }} />
+      <NewKey open={creating} onClose={() => setCreating(false)} onCreated={async ({ secret: value, wakatime_url: address }) => {
+        // The masking chosen here goes into their file: their tools don't read ours.
+        if (address) setConfig(wakatimeConfig(address, value, await source.privacy())); else setSecret(value);
+        state.reload();
+      }} />
       <SecretDialog secret={secret} title={t('Your new key')} onClose={() => setSecret(null)}><p>{t('Copy it now: it will never be shown again.')}</p></SecretDialog>
+      <SecretDialog secret={config} title={t('Your WakaTime settings')} onClose={() => setConfig(null)}>
+        <p>{t('Put this in the .wakatime.cfg file of your home folder, in place of the same lines, then restart your editor. The key will never be shown again.')}</p>
+        <p className="text-muted">{t('Your masking choices are included. If you change them later, change this file too.')}</p>
+      </SecretDialog>
       <FormDialog open={renaming !== null} onClose={() => setRenaming(null)} title={t('Rename the machine')} submit={t('Rename')} size="sm" ready={name.trim() !== ''} done={t('Machine renamed')} onSubmit={async () => { await source.request('PATCH', `/machines/${renaming!.id}`, { body: { name: name.trim() } }); state.reload(); }}>
         <Field label={t('Name')} value={name} onChange={setName} required autoFocus />
       </FormDialog>
@@ -73,19 +83,19 @@ export function KeySettings() {
   );
 }
 
-function NewKey({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (secret: string) => void }) {
+function NewKey({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (created: Created) => Promise<void> }) {
   const { source } = useSource();
   const [name, setName] = useState('');
   const [profile, setProfile] = useState<Profile>('editeur');
   const [scopes, setScopes] = useState<string[]>([]);
   const [life, setLife] = useState<keyof typeof LIFETIMES>('jamais');
-  const wanted = profile === 'editeur' ? EDITOR_SCOPES : profile === 'lecture' ? READ_SCOPES : scopes;
+  const wanted = profile === 'editeur' ? EDITOR_SCOPES : profile === 'lecture' ? READ_SCOPES : profile === 'wakatime' ? WAKATIME_SCOPES : scopes;
   return (
     <FormDialog open={open} onClose={onClose} title={t('New key')} submit={t('Create the key')} ready={name.trim() !== '' && wanted.length > 0} onSubmit={async () => {
       const expires_at = life === 'jamais' ? null : new Date(Date.now() + Number(life) * 86_400_000).toISOString();
-      const { secret } = await source.request<{ secret: string }>('POST', '/api-keys', { body: { name: name.trim(), scopes: wanted, expires_at } });
+      const created = await source.request<Created>('POST', '/api-keys', { body: { name: name.trim(), scopes: wanted, expires_at, ...(profile === 'wakatime' && { format: 'wakatime' }) } });
       setName('');
-      onCreated(secret);
+      await onCreated(created);
     }}>
       <Field label={t('Name')} value={name} onChange={setName} required autoFocus placeholder={t('Build server')} />
       <Choice label={t('What it’s for')} value={profile} options={PROFILES} onChange={setProfile} />

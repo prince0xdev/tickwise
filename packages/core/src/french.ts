@@ -21,6 +21,7 @@ export const FRENCH: Record<string, string> = {
   'Development, {0}': 'Développement, {0}',
   'Usernames have 3 to 30 letters, digits or hyphens.': 'Le nom d’utilisateur prend 3 à 30 lettres, chiffres, tirets.',
   'This address isn’t valid.': 'Cette adresse n’est pas valide.',
+  'Unknown key format.': 'Format de clé inconnu.',
   'Give the key a name.': 'Donne un nom à la clé.',
   'Choose at least one permission.': 'Choisis au moins un droit.',
   'The name is empty.': 'Le nom est vide.',

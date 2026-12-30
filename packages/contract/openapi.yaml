@@ -6257,6 +6257,26 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       security:
       - wakatimeBasic: []
+  /api/wakatime/v1/users/current/statusbar/today:
+    get:
+      tags:
+      - WakaTime compatibility
+      summary: Today's time, at the address wakatime-cli calls
+      operationId: getWakatimeUsersCurrentStatusbarToday
+      x-tickwise-version: v0.1
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WkToday'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+      - wakatimeBasic: []
   /api/wakatime/v1/users/current/status_bar/today:
     get:
       tags:
@@ -6270,7 +6290,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WkData'
+                $ref: '#/components/schemas/WkToday'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
@@ -6428,7 +6448,7 @@ components:
     wakatimeBasic:
       type: http
       scheme: basic
-      description: API key in the format WakaTime clients expect.
+      description: "The key alone, in Base64: `Basic base64(key)`. Also accept `base64(key + ':')`. Give the key the `wakatime` format when you create it."
     oauth2:
       type: oauth2
       flows:
@@ -6931,6 +6951,13 @@ components:
           - string
           - 'null'
           format: date-time
+        format:
+          type: string
+          enum:
+          - tickwise
+          - wakatime
+          default: tickwise
+          description: "`wakatime`: the secret is a UUID, version 4, in lower case. The tools of WakaTime refuse any other shape before sending anything."
       required:
       - name
       - scopes
@@ -6941,9 +6968,16 @@ components:
           type: string
         key:
           $ref: '#/components/schemas/ApiKey'
+        wakatime_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: For a `wakatime` key, the address to put in `api_url`, as seen from outside the server.
       required:
       - secret
       - key
+      - wakatime_url
     Machine:
       type: object
       properties:
@@ -9631,6 +9665,14 @@ components:
           type:
           - integer
           - 'null'
+        human_line_changes:
+          type:
+          - integer
+          - 'null'
+        ai_line_changes:
+          type:
+          - integer
+          - 'null'
         lineno:
           type:
           - integer
@@ -9668,10 +9710,56 @@ components:
       properties:
         responses:
           type: array
+          description: One pair per heartbeat, in the same order, the answer then its status. `[{"data":{"id":"…"}}, 201]`, or `[{"error":"…"}, 400]`.
           items:
-            type: object
+            type: array
+            minItems: 2
+            maxItems: 2
       required:
       - responses
+    WkTime:
+      type: object
+      description: Always in English, as wakatime-cli shows it without changing it.
+      properties:
+        total_seconds:
+          type: number
+        text:
+          type: string
+          description: '"4 hrs 32 mins"'
+        digital:
+          type: string
+          description: '"4:32"'
+        decimal:
+          type: string
+          description: '"4.53", a string'
+        hours:
+          type: integer
+        minutes:
+          type: integer
+      required:
+      - total_seconds
+      - text
+      - digital
+      - decimal
+      - hours
+      - minutes
+    WkToday:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            grand_total:
+              $ref: '#/components/schemas/WkTime'
+            categories:
+              type: array
+              items:
+                type: object
+          required:
+          - grand_total
+          - categories
+      required:
+      - data
     Scope:
       type: string
       enum:

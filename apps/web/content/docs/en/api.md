@@ -51,7 +51,7 @@ GET /api/v1/stats/summary?from=2026-12-01&to=2026-12-31
 - **Durations** are in whole seconds.
 - **Lists** come page by page. Pass `next_cursor` back as `cursor`, until it is `null`.
 - **Too many requests?** The answer is a 429, and `Retry-After` says how long to wait.
-- **Coming from WakaTime?** Some of its routes are planned under `/api/wakatime/v1`, so that its tools can send to Tickwise.
+- **Coming from WakaTime?** Its tools can send to `/api/wakatime/v1`. See [how to set them up](/docs/integrations).
 
 ## When something goes wrong
 

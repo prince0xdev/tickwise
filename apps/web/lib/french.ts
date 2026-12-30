@@ -1139,4 +1139,8 @@ export const FRENCH: Record<string, string> = {
   'PowerShell': 'PowerShell',
   'Command Prompt': 'Invite de commandes',
   'Your terminal': 'Ton terminal',
+  'A tool made for WakaTime': 'Un outil fait pour WakaTime',
+  'Your WakaTime settings': 'Tes réglages WakaTime',
+  'Put this in the .wakatime.cfg file of your home folder, in place of the same lines, then restart your editor. The key will never be shown again.': 'Mets ceci dans le fichier .wakatime.cfg de ton dossier personnel, à la place des mêmes lignes, puis relance ton éditeur. La clé ne sera plus jamais affichée.',
+  'Your masking choices are included. If you change them later, change this file too.': 'Tes choix de masquage y sont déjà. Si tu les changes plus tard, change aussi ce fichier.',
 };

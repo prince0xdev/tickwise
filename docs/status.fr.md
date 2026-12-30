@@ -7,7 +7,7 @@ Mis à jour le 30 décembre 2026.
 ## Fait
 
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
-- **Contrat API** : `openapi.yaml`, 173 routes. Aucune n'est codée côté serveur.
+- **Contrat API** : `openapi.yaml`, 174 routes. Aucune n'est codée côté serveur.
 - **`apps/web`** : tous les écrans de `interface.fr.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents, la création d'un objectif et la préparation d'une facture, sur ordinateur et téléphone.
 - **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
 - **Documentation** à l'adresse `/docs` : pages Markdown dans `apps/web/content/docs`, une recherche, les routes du contrat (`pnpm docs:api`), et la feuille de route et le journal des changements lus dans leurs propres fichiers. Chaque instance montre celle de sa version.
@@ -46,7 +46,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut quand une fonction avance.
 
-1. Coder l'API Laravel v0.1, soit 45 routes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
+1. Coder l'API Laravel v0.1, soit 46 routes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
 2. Recevoir et vérifier l'export OpenTelemetry réel de Claude Code. Les noms des mesures viennent de sa documentation.
 3. Essayer l'extension dans VS Code de bureau et le plugin JetBrains sous Windows et macOS.
 4. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.
@@ -65,6 +65,7 @@ Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut q
 
 ## À régler avec le développeur du serveur
 
+- Outils WakaTime : `readWakatimeHeartbeat` (`packages/core/src/wakatime.ts`) et `tools/mock-wakatime.mjs` montrent l'échange, vérifié avec wakatime-cli 1.139. Trois choses ont changé dans le contrat : il appelle `/statusbar/today` et pas seulement `/status_bar/today` ; `heartbeats.bulk` répond par des paires `[réponse, statut]` ; il refuse toute clé qui n'est pas un UUID, donc `POST /api-keys` accepte `format: wakatime`. Ne garde jamais les `dependencies` qu'il peut envoyer, ni l'adresse complète d'une page.
 - Factures en PDF : les noms latins, grecs et cyrilliques doivent s'afficher et se copier. Le site annonce les autres caractères d'après `unprintable` (`packages/core/src/pdf-font.ts`) : garder la même liste. Les polices Arimo (licence OFL) sont dans `packages/core/fonts`.
 - Codex : `readCodexUsage` (`packages/core/src/codex.ts`) montre comment lire ses mesures, avec un export réel dans `packages/core/test/fixtures`. Il envoie chaque mesure deux fois (`codex.turn.token_usage` et sa version `v2`) : n'en lire qu'une. Il ne donne ni session ni projet. Le coût reste à calculer avec les tarifs datés.
 - Copilot CLI : `readCopilotTotals` et `copilotSince` (`packages/core/src/copilot.ts`) montrent comment lire ses mesures, avec un export réel dans les fixtures. Chaque export répète les totaux du processus (`service.instance.id`) : garder les derniers et ne compter que la différence. Il ne donne ni projet ni coût.

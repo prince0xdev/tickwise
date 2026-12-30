@@ -7,7 +7,7 @@ Updated on 30 December 2026.
 ## Done
 
 - **`packages/core`**: time calculation, masking, API client, sample data. Tested.
-- **API contract**: `openapi.yaml`, 173 routes. None is written on the server side yet.
+- **API contract**: `openapi.yaml`, 174 routes. None is written on the server side yet.
 - **`apps/web`**: every screen of `interface.md`, from v0.1 to v1.0, plus the 3D home page. Checked in Chromium on desktop, tablet and phone, in demo mode and against the test server. `pnpm test:e2e` replays signing in, the dashboard, a project, the agents, creating a goal and preparing an invoice, on desktop and phone.
 - **Simulated account** (`packages/core/src/account.ts`): it answers the same routes for the site's demo and for the test server.
 - **Documentation** at `/docs`: Markdown pages in `apps/web/content/docs`, a search, the routes of the contract (`pnpm docs:api`), and the roadmap and changelog read from their own files. Each instance shows the one of its version.
@@ -46,7 +46,7 @@ To connect the site to the test server: `TICKWISE_API_URL=http://127.0.0.1:8000 
 
 Every feature, version by version: `ROADMAP.md`. Change its status when a feature moves forward.
 
-1. Write the Laravel API v0.1, which is 45 routes. Another developer is in charge of it. Nothing stores real data yet.
+1. Write the Laravel API v0.1, which is 46 routes. Another developer is in charge of it. Nothing stores real data yet.
 2. Receive and check the real OpenTelemetry export of Claude Code. The metric names come from its documentation.
 3. Try the extension in desktop VS Code and the JetBrains plugin on Windows and macOS.
 4. Connect the screens to real services: emails, GitHub, GitLab, Slack, calendars, the assistant's model and MCP. They have only been tried with the test server.
@@ -65,6 +65,7 @@ Every feature, version by version: `ROADMAP.md`. Change its status when a featur
 
 ## To settle with the server developer
 
+- WakaTime tools: `readWakatimeHeartbeat` (`packages/core/src/wakatime.ts`) and `tools/mock-wakatime.mjs` show the exchange, checked with wakatime-cli 1.139. Three things changed in the contract: it calls `/statusbar/today` and not only `/status_bar/today`; `heartbeats.bulk` answers with pairs `[answer, status]`; it refuses any key that isn't a UUID, so `POST /api-keys` takes `format: wakatime`. Never keep the `dependencies` it can send, nor the full address of a page.
 - PDF invoices: Latin, Greek and Cyrillic names must display and copy correctly. The site announces the other characters from `unprintable` (`packages/core/src/pdf-font.ts`): keep the same list. The Arimo fonts (OFL license) are in `packages/core/fonts`.
 - Codex: `readCodexUsage` (`packages/core/src/codex.ts`) shows how to read its metrics, with a real export in `packages/core/test/fixtures`. It sends each metric twice (`codex.turn.token_usage` and its `v2` version): read only one. It gives neither session nor project. The cost still has to be worked out from the dated prices.
 - Copilot CLI: `readCopilotTotals` and `copilotSince` (`packages/core/src/copilot.ts`) show how to read its metrics, with a real export in the fixtures. Each export repeats the totals of the process (`service.instance.id`): keep the last ones and only count the difference. It gives neither project nor cost.

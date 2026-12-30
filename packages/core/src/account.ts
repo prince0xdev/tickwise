@@ -55,6 +55,8 @@ export const SCOPES = [
 ] as const;
 /** What the extension asks for. */
 export const EDITOR_SCOPES: string[] = ['heartbeats:write', 'stats:read', 'goals:read', 'goals:write', 'ai:read', 'ai:write', 'projects:read', 'account:read'];
+/** What a tool made for WakaTime needs: send time, read totals. */
+export const WAKATIME_SCOPES: string[] = ['heartbeats:write', 'stats:read', 'projects:read'];
 /** Read-only, for an agent connected through MCP. */
 export const READ_SCOPES: string[] = ['stats:read', 'projects:read', 'ai:read', 'goals:read'];
 export const WEBHOOK_EVENTS: WebhookEvent[] = ['goal.met', 'ai_budget.threshold_reached', 'report.ready', 'export.ready', 'import.completed', 'team.member_joined', 'ai_session.ended'];
@@ -321,8 +323,11 @@ export class Account {
         const scopes = (Array.isArray(body.scopes) ? body.scopes : []) as string[];
         if (!text(body.name)) throw invalid(t('Give the key a name.'));
         if (!scopes.length || scopes.some((scope) => !SCOPES.includes(scope as never))) throw invalid(t('Choose at least one permission.'));
-        const { key, secret } = this.addKey(text(body.name), scopes, undefined, text(body.expires_at) || null);
-        return reply(201, { secret, key });
+        if (body.format !== undefined && body.format !== 'tickwise' && body.format !== 'wakatime') throw invalid(t('Unknown key format.'));
+        // The tools of WakaTime only accept a UUID.
+        const wakatime = body.format === 'wakatime';
+        const { key, secret } = this.addKey(text(body.name), scopes, wakatime ? crypto.randomUUID() : undefined, text(body.expires_at) || null);
+        return reply(201, { secret, key, wakatime_url: wakatime ? `${host.apiUrl()}/api/wakatime/v1` : null });
       }],
       ['DELETE', '/api-keys/:id', ({ id }) => { if (!this.keys.delete(id)) throw missing(); }],
       ['GET', '/machines', () => page(this.#machines())],

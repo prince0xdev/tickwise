@@ -6,6 +6,8 @@ Notable changes, newest first. There is no release yet. The website shows this p
 
 ### 30 December 2026
 
+- Tools made for WakaTime can send to Tickwise and read their totals. Settings, "Keys and machines", creates a key they accept and the text to copy into `.wakatime.cfg`, with your masking choices. Tried with wakatime-cli 1.139 and the test server.
+- For the server: the contract gains `/api/wakatime/v1/users/current/statusbar/today`, `format` and `wakatime_url` for keys, and the exact answer of `heartbeats.bulk`.
 - Fix: the commands of the documentation work when pasted in any terminal. Each request is shown for macOS and Linux, PowerShell or the Command Prompt, starting with yours.
 - Documentation at `/docs`, in English and French: getting started, privacy, hosting, the API and its routes, adding an agent. It has a search, and shows the roadmap's progress and this changelog from their own files, so they are always the ones of the version you run. With `TICKWISE_LIVE_DOCS=1`, the website reads them live from GitHub instead, with the pull requests open and just merged.
 - `pnpm demo` brings the latest version before it starts, on the `main` and `demo` branches, and shows the documentation's address. It never overwrites your files.
