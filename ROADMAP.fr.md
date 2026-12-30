@@ -64,7 +64,7 @@ C'est la version qui distingue Tickwise. Elle passe donc avant les équipes.
 
 | Fonction | Terminé quand | Statut |
 | --- | --- | --- |
-| Sessions d'agents IA | Une session Claude Code affiche durée, modèle, tokens et projet | 🟡 Pas essayé avec de vraies données de Claude Code |
+| Sessions d'agents IA | Une session Claude Code affiche durée, modèle, tokens et projet | 🟡 Essayé avec le vrai Claude Code et un faux modèle |
 | Coûts IA estimés | Le coût se lit par modèle, projet et jour, avec le tarif utilisé | 🟡 |
 | Code IA ou humain | Les lignes sont attribuées, ou marquées « inconnu » | 🟡 |
 | Widgets VS Code | Six widgets se réordonnent et se masquent | 🟡 |
@@ -81,7 +81,7 @@ Claude Code d'abord, puis un adaptateur par outil, selon ce que chacun expose. L
 
 | Agent | Statut |
 | --- | --- |
-| Claude Code | 🟡 Se relie depuis VS Code et JetBrains |
+| Claude Code | 🟡 Se relie depuis VS Code et JetBrains, qui ajoutent le projet |
 | Codex | 🟡 Se relie depuis VS Code et JetBrains ; ne donne ni session ni projet |
 | Copilot | 🟡 Copilot CLI se démarre et se mesure depuis VS Code et JetBrains ; ne donne pas le projet |
 | Cursor | ⚪ Aucun export OpenTelemetry trouvé ; il faut un programme à part |

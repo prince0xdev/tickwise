@@ -17,13 +17,13 @@ export interface Agent {
 export const AGENTS: Agent[] = [
   {
     name: 'Claude Code', path: settingsPath, link, unlink,
-    sends: (server) => t('Claude Code will send its sessions, tokens and costs to {0}. No prompts, no answers, no code.', server),
+    sends: (server) => [
+      t('Claude Code will send its sessions, tokens, costs, working time and line counts to {0}, along with your account’s email and a few technical measurements. No prompts, no answers, no code.', server),
+      t('Tickwise adds the name of the project, masked if you asked for it.'),
+    ].join(' '),
     look: async (path, server) => {
-      const { linked, otherEndpoint, sendsContent } = inspect(await readSettings(path), server);
-      return { linked, warnings: [
-        otherEndpoint && t('Warning: this export currently goes to {0}. It will be replaced.', otherEndpoint),
-        sendsContent.length && t('Warning: {0} is enabled in this file. Content would be sent too. Remove it before you continue.', sendsContent.join(', ')),
-      ].filter((text) => typeof text === 'string' && text !== '') as string[] };
+      const { linked, otherEndpoint } = inspect(await readSettings(path), server);
+      return { linked, warnings: otherEndpoint ? [t('Warning: this export currently goes to {0}. It will be replaced.', otherEndpoint)] : [] };
     },
   },
   {

@@ -6,6 +6,9 @@ Notable changes, newest first. New lines go under `## Unreleased`, at the top. T
 
 ### 30 December 2026
 
+- Claude Code: its sessions now show their project, their real working time and their lines. The extensions for VS Code and JetBrains find the project from the name of the session's file, without opening it. Tried with Claude Code 2.1.358, a fake model and the test server.
+- Privacy: linking Claude Code no longer links its logs, only its numbers, and your Tickwise key no longer goes to other exports you may have. If you linked it with 0.1.0-preview.1, link it again.
+- For the server: the contract gains `agent_seconds` on agent sessions, and says how `PUT /ai/sessions` completes a session.
 - For the server: `pnpm check:server` tries a Tickwise server and says, route by route, what follows the contract for v0.1. It uses two accounts of its own, then deletes them.
 - Fix: with a server that gives its dates in UTC, as the contract asks, the charts by day, by week and by month showed the day before in Europe, Africa and Asia.
 - Fix: in English, the calendar of the month showed French initials for the days.

@@ -171,6 +171,26 @@ test('counts Copilot’s totals once, even when an export is repeated', async ()
   } finally { await local.close(); }
 });
 
+test('adds up the exports of a Claude Code session, then takes its project', async () => {
+  const exported = readFileSync(new URL('../packages/core/test/fixtures/claude-code-2.1.358-metrics.json', import.meta.url), 'utf8');
+  const shift = BigInt(Date.now() - 1798648822788 - 1000) * 1_000_000n;
+  const bodies = JSON.parse(exported.replaceAll(/"((?:startT|t)imeUnixNano)":"(\d+)"/g, (_, name, time) => `"${name}":"${BigInt(time) + shift}"`));
+  const local = createMockApi({ empty: true });
+  const base = await local.listen();
+  const call = async (method, path, body) => (await fetch(`${base}/api/v1${path}`, { method, headers: { 'Content-Type': 'application/json', 'X-API-Key': 'tw_test_demo' }, body: body && JSON.stringify(body) })).json();
+  try {
+    for (const body of bodies) await call('POST', '/otlp/v1/metrics', body);
+    const [session, ...others] = (await call('GET', '/ai/sessions')).data;
+    assert.equal(others.length, 0);
+    assert.deepEqual([session.tool, session.model, session.project, session.status, session.lines_changed, session.agent_seconds], ['claude_code', 'claude-sonnet-5-6', null, 'active', 4, 6]);
+    assert.deepEqual(session.tokens, { input: 4200, output: 350, cache_read: 2800, cache_write: 210 });
+    // The session was open for 24 seconds, but the agent only worked for 6.
+    assert.equal(Math.round((await call('GET', '/stats/today')).totals.agent_seconds), 6);
+    const named = await call('PUT', '/ai/sessions', { external_id: session.external_id, tool: 'claude_code', started_at: new Date().toISOString(), project: 'tickwise' });
+    assert.deepEqual(named, { ...session, project: 'tickwise' });
+  } finally { await local.close(); }
+});
+
 test('shows Codex’s work received through OpenTelemetry', async () => {
   const [body] = JSON.parse(readFileSync(new URL('../packages/core/test/fixtures/codex-0.180-metrics.json', import.meta.url), 'utf8'));
   const at = Date.now(), text = JSON.stringify(body).replaceAll(/"timeUnixNano":"\d+"/g, `"timeUnixNano":"${at}000000"`);

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  addDays, ApiError, applyPrivacy, computeDurations, dayKey, DEFAULT_PRIVACY, DEMO_TODAY, demoAiCosts, demoBreakdown, demoSummary, demoTimeline, demoToday,
+  addDays, ApiError, applyPrivacy, maskProject, computeDurations, dayKey, DEFAULT_PRIVACY, DEMO_TODAY, demoAiCosts, demoBreakdown, demoSummary, demoTimeline, demoToday,
   formatDuration, readLocaleFrom, speakDuration, TickwiseClient, totalSeconds, type Heartbeat,
 } from '../src/index.ts';
 
@@ -10,6 +10,11 @@ const beat = (over: Partial<Heartbeat> = {}): Heartbeat => ({ id: '1', entity: '
 describe('computing time', () => {
   // The specification's example: 2 min of code, 13 of pause, 1 of code.
   const beats = [at(0), at(2), at(15), at(16)];
+  it('masks the name of a project, and keeps an excluded one', () => {
+    expect(maskProject('/w/app', 'app', DEFAULT_PRIVACY)).toBe('app');
+    expect(maskProject('/w/app', 'app', { ...DEFAULT_PRIVACY, hide_project_names: true })).toBe('Projet masqué');
+    expect(maskProject('C:\\acme\\app', 'app', { ...DEFAULT_PRIVACY, exclude: ['/acme/'] })).toBeNull();
+  });
   it('counts the pause with a 15-minute timeout', () => expect(totalSeconds(computeDurations(beats, 15))).toBe(16 * 60));
   it('ignores the pause with a 10-minute timeout', () => expect(totalSeconds(computeDurations(beats, 10))).toBe(3 * 60));
   it('doesn’t depend on the order of arrival', () => expect(totalSeconds(computeDurations([...beats].reverse(), 15))).toBe(16 * 60));

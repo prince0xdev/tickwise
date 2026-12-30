@@ -79,7 +79,10 @@ export interface Tokens { input: number; output: number; cache_read: number; cac
 export interface AiSession {
   id: string; external_id: string; tool: AiTool; model: string | null; project: string | null; branch: string | null;
   status: 'active' | 'ended'; started_at: string; ended_at: string | null; tokens: Tokens; cost_usd: number; lines_changed: number;
+  /** Time at work. Shorter than from start to end when the agent waited for the person. */
+  agent_seconds: number;
 }
+export interface AiSessionUpsert { external_id: string; tool: AiTool; started_at: string; ended_at?: string | null; model?: string | null; project?: string | null; branch?: string | null }
 export interface Attribution { human_lines: number; ai_lines: number; unknown_lines: number }
 export interface AiSummary { totals: Totals; sessions: number; tokens: Tokens; attribution: Attribution }
 export interface AiCost { key: string; label: string; tokens: Tokens; cost_usd: number; price_ids: string[] }

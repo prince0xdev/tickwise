@@ -1,6 +1,6 @@
 import { locale, t } from './locale.ts';
 import type {
-  AiCosts, AiSession, AiSummary, Breakdown, Dimension, DeviceCode, ApiKey, Goal, GoalProgress, Heartbeat, HeartbeatBatchResult,
+  AiCosts, AiSession, AiSessionUpsert, AiSummary, Breakdown, Dimension, DeviceCode, ApiKey, Goal, GoalProgress, Heartbeat, HeartbeatBatchResult,
   Interval, Page, Problem, Summary, Timeline, Today,
 } from './types.ts';
 
@@ -68,6 +68,7 @@ export class TickwiseClient {
   aiSummary(period: Period) { return this.request<AiSummary>('GET', '/ai/summary', { query: { ...period } }); }
   aiCosts(period: Period, by: AiCosts['by']) { return this.request<AiCosts>('GET', '/ai/costs', { query: { ...period, by } }); }
   aiSessions(period: Period) { return this.request<Page<AiSession>>('GET', '/ai/sessions', { query: { ...period } }); }
+  saveAiSession(session: AiSessionUpsert) { return this.request<AiSession>('PUT', '/ai/sessions', { body: session }); }
   sendHeartbeats(heartbeats: Heartbeat[]) { return this.request<HeartbeatBatchResult>('POST', '/heartbeats/batch', { body: { heartbeats } }); }
   startDevice(clientName: string, machineName: string) {
     return this.request<DeviceCode>('POST', '/auth/device', { body: { client_name: clientName, machine_name: machineName } });
