@@ -1,5 +1,5 @@
-# Données d'exemple / Sample data
+# Sample data
 
-Tout est inventé. Change une ligne, relance `pnpm demo`, et le site suit. Le format est dans [docs/donnees-de-base.md](../docs/donnees-de-base.md).
+Everything here is made up. Change a line, restart `pnpm demo`, and the site follows. The format is described in [docs/donnees-de-base.md](../docs/donnees-de-base.md) (French).
 
-Everything here is made up. Change a line, restart `pnpm demo`, and the site follows.
+**Français** : tout est inventé. Change une ligne, relance `pnpm demo`, et le site suit.

@@ -1,5 +1,5 @@
 [
-  {"title": "Coder 4 h par jour", "metric": "human_time", "direction": "at_least", "target": 14400, "period": "day"},
-  {"title": "Avancer tickwise 8 h par semaine", "metric": "human_time", "direction": "at_least", "target": 28800, "period": "week", "projects": ["tickwise"]},
-  {"title": "Garder les agents sous 60 $ par mois", "metric": "ai_cost", "direction": "at_most", "target": 60, "period": "month"}
+  {"title": "Code 4 h a day", "metric": "human_time", "direction": "at_least", "target": 14400, "period": "day"},
+  {"title": "Move tickwise forward 8 h a week", "metric": "human_time", "direction": "at_least", "target": 28800, "period": "week", "projects": ["tickwise"]},
+  {"title": "Keep agents under $60 a month", "metric": "ai_cost", "direction": "at_most", "target": 60, "period": "month"}
 ]

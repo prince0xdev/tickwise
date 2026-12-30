@@ -1,6 +1,6 @@
 {
   "timezone": "Africa/Porto-Novo",
-  "locale": "fr",
+  "locale": "en",
   "idle_timeout_minutes": 15,
   "week_start": "monday",
   "currency": "USD"
