@@ -26,6 +26,13 @@ export const versions = () => Object.fromEntries([
 /** The first version of the changelog, for example "v0.1.0-preview.1". `null` while lines wait under "Unreleased". */
 export const latest = (changelog) => TAG.exec(/^## (.+)$/m.exec(changelog)?.[1] ?? '')?.[0] ?? null;
 
+/** Who to thank for a version: each person the changelog names with "Thanks to @name.", and what they did. */
+export function thanks(changelog, tag) {
+  const [, section = ''] = changelog.split(/^## /m).map((part) => part.split(/\n([^]*)/)).find(([title]) => title === tag) ?? [], people = new Map();
+  for (const [, work, names] of section.matchAll(/^- (.+?) Thanks to (@.+)\.$/gm)) for (const [name] of names.matchAll(/@[\w-]+/g)) people.set(name, [...(people.get(name) ?? []), work]);
+  return people;
+}
+
 /** What stops this version from being published. */
 export function problems(tag, { changelog, found }) {
   const number = TAG.exec(tag)?.[1];
@@ -47,7 +54,8 @@ export const files = (tag) => {
   ];
 };
 
-export function notes(tag) {
+export function notes(tag, changelog) {
+  const people = [...thanks(changelog, tag)];
   const [vscode, jetbrains, chrome, neovim] = files(tag).map(({ name }) => `\`${name}\``);
   return `The extensions, ready to install.
 ${tag.includes('-') ? "\n**This is a preview.** The server that keeps real data isn't written yet. You can try everything with sample data, but not track your own time.\n" : ''}
@@ -61,11 +69,11 @@ ${tag.includes('-') ? "\n**This is a preview.** The server that keeps real data 
 The files appear below about ten minutes after the version is published, with their SHA-256 fingerprints.
 
 To try them, [start the demo](${REPOSITORY}/blob/${tag}/README.md), then choose "Try the demo" in the extension.
-
+${people.length ? `\n## Thank you\n\nThese people gave their time to this version:\n\n${people.map(([name, works]) => `- ${name}\n${works.map((work) => `  - ${work}`).join('\n')}`).join('\n')}\n` : ''}
 [What's in this version](${REPOSITORY}/blob/${tag}/CHANGELOG.md) · [Where the project is](${REPOSITORY}/blob/${tag}/ROADMAP.md)`;
 }
 
-export const link = (tag) => `${REPOSITORY}/releases/new?${Object.entries({ tag, target: 'main', title: `Tickwise ${tag.slice(1)}`, body: notes(tag), ...(tag.includes('-') && { prerelease: '1' }) })
+export const link = (tag, changelog) => `${REPOSITORY}/releases/new?${Object.entries({ tag, target: 'main', title: `Tickwise ${tag.slice(1)}`, body: notes(tag, changelog), ...(tag.includes('-') && { prerelease: '1' }) })
   .map(([key, value]) => `${key}=${encodeURIComponent(value).replace(/[()'*]/g, (mark) => `%${mark.charCodeAt(0).toString(16).toUpperCase()}`)}`).join('&')}`;
 
 function collect(tag, folder) {
@@ -93,5 +101,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const found = problems(tag, { changelog, found: versions() });
   if (found.length) fail(found.join('\n     '));
   if (command === 'collect') collect(tag, folder);
-  else if (command !== 'check') console.log(`\n${painter().section(`Publish ${tag}`)}\n${painter().note('Open this link, read the page, then click "Publish release":')}\n\n${link(tag)}\n`);
+  else if (command !== 'check') console.log(`\n${painter().section(`Publish ${tag}`)}\n${painter().note('Open this link, read the page, then click "Publish release":')}\n\n${link(tag, changelog)}\n`);
 }

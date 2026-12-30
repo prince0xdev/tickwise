@@ -2,6 +2,12 @@
 
 Notable changes, newest first. New lines go under `## Unreleased`, at the top. The website shows this page at `/docs/whats-new`.
 
+## Unreleased
+
+### 30 December 2026
+
+- The page of a version on GitHub thanks everyone who took part, with what they did.
+
 ## v0.1.0-preview.1
 
 The first version you can download. The server that keeps real data isn't written yet: everything works with sample data.
@@ -12,6 +18,7 @@ The first version you can download. The server that keeps real data isn't writte
 - Tools made for WakaTime can send to Tickwise and read their totals. Settings, "Keys and machines", creates a key they accept and the text to copy into `.wakatime.cfg`, with your masking choices. Tried with wakatime-cli 1.139 and the test server.
 - For the server: the contract gains `/api/wakatime/v1/users/current/statusbar/today`, `format` and `wakatime_url` for keys, and the exact answer of `heartbeats.bulk`.
 - Fix: the commands of the documentation work when pasted in any terminal. Each request is shown for macOS and Linux, PowerShell or the Command Prompt, starting with yours.
+- The roadmap says, for each planned feature, where it is, in English and French. Thanks to @COCOUVI.
 - Documentation at `/docs`, in English and French: getting started, privacy, hosting, the API and its routes, adding an agent. It has a search, and shows the roadmap's progress and this changelog from their own files, so they are always the ones of the version you run. With `TICKWISE_LIVE_DOCS=1`, the website reads them live from GitHub instead, with the pull requests open and just merged.
 - `pnpm demo` brings the latest version before it starts, on the `main` and `demo` branches, and shows the documentation's address. It never overwrites your files.
 - The `demo` branch receives each push to `main` by itself.
@@ -33,7 +40,7 @@ The first version you can download. The server that keeps real data isn't writte
 - Plugin for Neovim 0.9 or later: coding time, lines typed or unknown, masking, offline queue, a window with your day and the time for your status line. It needs Node.js 20. `pnpm demo:neovim` builds it and explains how to load it. Linking agents and measuring builds are not part of it yet.
 - Invoices: Central European, Vietnamese, Greek and Cyrillic names now print correctly in the PDF and can be copied. The website says beforehand which characters it can't print, such as Japanese ones.
 - Fix: on a phone, the button at the bottom of long windows, such as "New invoice", was out of reach.
-- Fix: around midnight, or when the server is in another time zone, the website no longer starts with the wrong day.
+- Fix: around midnight, or when the server is in another time zone, the website no longer starts with the wrong day. Thanks to @COCOUVI.
 - VS Code extension and JetBrains plugin: builds and tests count as building and running tests, at most 15 minutes each and only while the window is in front of you. Commands and output are never read.
 - Browser extension: menu pages of GitHub, Codeberg and Bitbucket no longer create fake projects. Thanks to @wakashegepromax.
 - Tests of the main screens in a real browser, on a desktop and a phone size: `pnpm test:e2e`. They also run on every pull request.
