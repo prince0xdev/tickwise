@@ -35,7 +35,7 @@
       <action id="Tickwise.Demo" class="io.github.prince0xdev.tickwise.ide.DemoAction" text="Try the Demo" description="Connect to the server started by pnpm demo"/>
       <action id="Tickwise.Open" class="io.github.prince0xdev.tickwise.ide.OpenAction" text="Open the Full View" description="Open Tickwise in a tab"/>
       <action id="Tickwise.Site" class="io.github.prince0xdev.tickwise.ide.SiteAction" text="Open the Website" description="Open the Tickwise website"/>
-      <action id="Tickwise.Link" class="io.github.prince0xdev.tickwise.ide.LinkAction" text="Link an Agent" description="Measure Claude Code or Codex"/>
+      <action id="Tickwise.Link" class="io.github.prince0xdev.tickwise.ide.LinkAction" text="Link an Agent" description="Measure Claude Code, Codex or Copilot CLI"/>
       <separator/>
       <action id="Tickwise.Pause" class="io.github.prince0xdev.tickwise.ide.PauseAction" text="Pause" description="Stop measuring"/>
       <action id="Tickwise.Resume" class="io.github.prince0xdev.tickwise.ide.ResumeAction" text="Resume" description="Start measuring again"/>
