@@ -9748,6 +9748,8 @@ components:
       properties:
         data:
           type: object
+          description: WakaTime also gives the projects, languages, editors and machines of the day. The tools do without them.
+          additionalProperties: true
           properties:
             grand_total:
               $ref: '#/components/schemas/WkTime'

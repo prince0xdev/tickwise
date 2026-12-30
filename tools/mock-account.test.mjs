@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { readFileSync } from 'node:fs';
-import { parse } from 'yaml';
+import { gaps, readContract } from './contract.mjs';
 import { createMockApi } from './mock-api.mjs';
 import { TickwiseClient } from '../packages/core/src/index.ts';
 
@@ -13,31 +12,10 @@ after(() => api.close());
 
 const beat = (minutesAgo, extra = {}) => ({ id: randomUUID(), entity: 'src/a.ts', type: 'file', time: NOW / 1000 - minutesAgo * 60, project: 'essai', language: 'TypeScript', ...extra });
 
-/** Checks a value against a schema of the contract. Returns the list of differences. */
-function gaps(contract, schema, value, at = '') {
-  if (schema.$ref) return gaps(contract, schema.$ref.split('/').slice(1).reduce((node, key) => node[key], contract), value, at);
-  const options = schema.oneOf ?? schema.anyOf;
-  if (options) return options.some((option) => gaps(contract, option, value, at).length === 0) ? [] : [`${at} : aucune forme ne convient`];
-  const types = [schema.type ?? []].flat();
-  const type = value === null ? 'null' : Array.isArray(value) ? 'array' : Number.isInteger(value) && types.includes('integer') ? 'integer' : typeof value;
-  if (types.length && !types.includes(type)) return [`${at} : ${type} au lieu de ${types.join(' ou ')}`];
-  if (value === null) return [];
-  if (schema.enum && !schema.enum.includes(value)) return [`${at} : ${value} est hors de la liste`];
-  if (schema.pattern && !new RegExp(schema.pattern).test(value)) return [`${at} : ${value} n’a pas la bonne forme`];
-  if (schema.format === 'uuid' && !/^[0-9a-f-]{36}$/.test(value)) return [`${at} : ${value} n’est pas un UUID`];
-  if (type === 'array') return value.flatMap((item, index) => gaps(contract, schema.items ?? {}, item, `${at}[${index}]`));
-  if (type !== 'object' || !schema.properties) return [];
-  return [
-    ...(schema.required ?? []).filter((key) => value[key] === undefined).map((key) => `${at}.${key} manque`),
-    ...Object.entries(value).filter(([key]) => !schema.properties[key]).map(([key]) => `${at}.${key} n’est pas dans le contrat`),
-    ...Object.entries(value).flatMap(([key, item]) => (schema.properties[key] && item !== undefined ? gaps(contract, schema.properties[key], item, `${at}.${key}`) : [])),
-  ];
-}
-
 const login = async (base) => (await (await fetch(`${base}/api/v1/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'demo@tickwise.test', password: 'tickwise' }) })).json()).access_token;
 
 test('every answer has the shape of the contract', async () => {
-  const contract = parse(readFileSync(new URL('../packages/contract/openapi.yaml', import.meta.url), 'utf8'));
+  const contract = readContract();
   const full = createMockApi({ now: () => NOW });
   const base = await full.listen(), token = await login(base);
   const call = async (method, path, body, template = path) => {

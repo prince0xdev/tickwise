@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRIVACY, DEMO_TODAY, demoGoals, demoGoalProgress, demoTimeline } from '@tickwise/core';
-import { groupByHour, appAddress, axisTop, change, hourOfDay, bandLabel, goalStatus, placeOnDay, previewPrivacy, safeReturn, tickHeights } from '../lib/view';
+import { groupByHour, appAddress, axisTop, change, hourOfDay, bandLabel, pointLabel, goalStatus, placeOnDay, previewPrivacy, safeReturn, tickHeights } from '../lib/view';
 import { readEvents } from '../lib/source';
 
 describe('ruler', () => {
@@ -14,6 +14,17 @@ describe('ruler', () => {
   it('writes every other hour', () => {
     const labels = points.map((point, index) => bandLabel(point, index, points.length, '15m', 'Africa/Porto-Novo')).filter(Boolean);
     expect(labels).toEqual(['8:00', '10:00', '12:00', '14:00', '16:00', '18:00']);
+  });
+});
+
+describe('days given in UTC', () => {
+  // As the contract asks: midnight in Paris is 23:00 the day before, in New York 05:00 the same day.
+  const point = (start: string) => ({ start, end: start, human_seconds: 60, agent_seconds: 0 });
+  it('keep the name they have where the person is', () => {
+    expect(pointLabel(point('2027-02-09T23:00:00Z'), 'day', 'Europe/Paris')).toBe('Wednesday 10 February');
+    expect(pointLabel(point('2027-02-10T05:00:00Z'), 'day', 'America/New_York')).toBe('Wednesday 10 February');
+    expect(pointLabel(point('2027-02-07T23:00:00Z'), 'week', 'Europe/Paris')).toContain('8 February');
+    expect(bandLabel(point('2027-02-09T23:00:00Z'), 0, 7, 'day', 'Europe/Paris')).toContain('10');
   });
 });
 

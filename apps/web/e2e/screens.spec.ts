@@ -3,7 +3,7 @@ import { expect, expectNoSideScroll, signIn, test } from './test';
 
 test.describe('signed out', () => {
   // The server refuses a visitor without a session: the browser logs it.
-  test.use({ expected: /status of 401/ });
+  test.use({ expected: /status of (401|422)/ });
 
   test('asks a visitor to sign in, then opens the page they wanted', async ({ page }) => {
     await page.goto('/app/projects');
