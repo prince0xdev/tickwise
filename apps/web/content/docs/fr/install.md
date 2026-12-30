@@ -17,6 +17,8 @@ Le terminal affiche l'adresse, le compte et la suite, en anglais. Ouvre `http://
 
 La branche `demo` contient un dossier `data/` : de simples fichiers JSON. Change une ligne, relance, et les graphiques suivent.
 
+Sur les branches `main` et `demo`, `pnpm demo` récupère d'abord la dernière version. Il n'écrase jamais tes fichiers : si l'un d'eux gêne, il dit quoi faire. `TICKWISE_NO_UPDATE=1` coupe cette mise à jour.
+
 ## Avec Docker
 
 Il n'y a rien d'autre à installer :

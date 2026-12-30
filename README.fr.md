@@ -34,6 +34,8 @@ Le terminal affiche tout ce qu'il faut : l'adresse, le compte et la suite. Ouvre
 
 La branche `demo`, c'est `main` plus un dossier `data/` : deux mois d'activité d'exemple dans de simples fichiers JSON. Change une ligne, relance, et les graphiques suivent. Le format est décrit dans [docs/donnees-de-base.md](docs/donnees-de-base.md).
 
+Sur les branches `main` et `demo`, `pnpm demo` récupère d'abord la dernière version. Il n'écrase jamais tes fichiers : si l'un d'eux gêne, il dit quoi faire. `TICKWISE_NO_UPDATE=1` coupe cette mise à jour.
+
 Pour essayer l'extension VS Code, garde `pnpm demo` lancé et ouvre un deuxième terminal :
 
 ```bash

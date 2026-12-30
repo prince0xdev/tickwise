@@ -17,6 +17,8 @@ The terminal shows the address, the account and the next steps. Open `http://loc
 
 The `demo` branch holds a `data/` folder: plain JSON files. Change a line, restart, and the charts follow.
 
+On the `main` and `demo` branches, `pnpm demo` first brings the latest version. It never overwrites your files: if one is in the way, it says what to do. `TICKWISE_NO_UPDATE=1` turns this off.
+
 ## With Docker
 
 There is nothing else to install:

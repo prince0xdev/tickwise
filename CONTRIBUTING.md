@@ -44,7 +44,7 @@ pnpm dev
 ## Which branch?
 
 - **`main`** is the project. Start your branch from it and open your pull request against it.
-- **`demo`** is `main` plus the `data/` folder of sample data. Target it only to improve that data. It receives `main` through merges and is never merged back.
+- **`demo`** is `main` plus the `data/` folder of sample data. Target it only to improve that data. It receives each push to `main` by itself (`.github/workflows/demo.yml`) and is never merged back.
 
 ## Send a change
 

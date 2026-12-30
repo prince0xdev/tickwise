@@ -36,7 +36,7 @@ Les identifiants sont stables d'un lancement à l'autre. Les dates, elles, suive
 
 ## Tenir la branche à jour
 
-`demo` reçoit `main` par fusion. Elle n'est jamais fusionnée dans `main`.
+`demo` reçoit `main` par fusion, toute seule, à chaque envoi sur `main`. Elle n'est jamais fusionnée dans `main`.
 
 ```bash
 git switch demo

@@ -40,6 +40,8 @@ The terminal shows everything you need: the address, the account and the next st
 
 The `demo` branch is `main` plus a `data/` folder: two months of sample activity in plain JSON files. Change a line, restart, and the charts follow. The format is described in [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
 
+On the `main` and `demo` branches, `pnpm demo` first brings the latest version. It never overwrites your files: if one is in the way, it says what to do. `TICKWISE_NO_UPDATE=1` turns this off.
+
 To try the VS Code extension, keep `pnpm demo` running and open a second terminal:
 
 ```bash
