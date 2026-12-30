@@ -76,6 +76,16 @@ Les règles d'interface sont dans [docs/interface.fr.md](docs/interface.fr.md).
 
 L'API Laravel va dans `apps/api`. Le contrat fait foi, et `tools/mock-api.mjs` montre le comportement que le site et l'extension attendent. Les fichiers JSON de la branche `demo` peuvent nourrir ses seeders : voir [docs/donnees-de-base.md](docs/donnees-de-base.md).
 
+## Publier une version
+
+Pour les mainteneurs. Le numéro est le même partout : `package.json` de chaque application, `packages/core`, et `apps/jetbrains/gradle.properties`.
+
+1. Dans `CHANGELOG.md`, remplace `## Unreleased` par la version, par exemple `## v0.1.0-preview.2`. Fusionne.
+2. Lance `pnpm release` et ouvre le lien affiché. Relis la page, puis clique sur « Publish release ».
+3. `release.yml` construit les extensions depuis cette version et les ajoute, avec leurs empreintes SHA-256. Il refuse une version dont les numéros ne correspondent pas.
+
+Le changement suivant ouvre un nouveau `## Unreleased` en haut du changelog.
+
 ## Côté légal
 
 - **Tu gardes tes droits d'auteur.** Ta contribution est publiée sous la licence du dossier qu'elle touche : MIT pour `apps/vscode`, `apps/browser`, `apps/jetbrains`, `apps/neovim`, `packages/core` et `packages/contract`, AGPL-3.0 pour le reste.

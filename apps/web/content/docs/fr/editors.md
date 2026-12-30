@@ -56,6 +56,10 @@ Pour voir le temps du jour dans ta ligne d'état :
 vim.o.statusline = "%f %m%= Tickwise %{v:lua.require'tickwise'.status()} "
 ```
 
+## Un autre éditeur
+
+S'il a un plugin WakaTime, il peut envoyer à Tickwise. Voir [comment le régler](/docs/integrations).
+
 ## Navigateur
 
 L'extension de navigateur mesure seulement les sites que tu choisis, un par un. Elle envoie le nom du site, l'heure et, sur un site qui héberge du code, le nom du projet. Jamais l'adresse complète, le titre ou le contenu d'une page.

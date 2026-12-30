@@ -23,7 +23,7 @@ We move to the next version when its exit criterion is met, not on a date. A fea
 **What you can't do yet**
 
 - Track your own time: nothing stores real data before the API.
-- Install an extension from a store: you build it from the code.
+- Install an extension from a store: you download its file from the [versions page](https://github.com/prince0xdev/tickwise/releases).
 - Host a complete Tickwise.
 
 ## How to read the statuses

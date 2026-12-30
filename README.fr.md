@@ -44,6 +44,8 @@ pnpm demo:vscode
 
 Cette commande construit l'extension et l'installe. Dans VS Code, fais Ctrl+Maj+P (Cmd+Maj+P sur Mac) et lance « Tickwise : Essayer la démo ». Pour un autre éditeur, ajoute le nom de sa commande, par exemple `pnpm demo:vscode cursor`.
 
+Pour installer une extension sans la construire, télécharge-la sur la [page des versions](https://github.com/prince0xdev/tickwise/releases).
+
 Pour un IDE JetBrains, lance `pnpm demo:jetbrains` (il faut Java 21) et suis les étapes affichées.
 
 Pour Neovim, lance `pnpm demo:neovim`. Voir [son guide](apps/neovim/README.md).

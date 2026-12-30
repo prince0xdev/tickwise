@@ -20,6 +20,7 @@ Mis à jour le 30 décembre 2026.
 - **Application installable** : manifeste, icônes et page hors ligne (`public/sw.js`), qui ne garde aucune donnée du compte. Rubrique Réglages, Applications. Pas encore essayée sur un vrai téléphone ; hors de `localhost`, il faut https.
 - **Anglais et français** : site, extensions, factures, rapports et serveur de test. L'anglais est écrit dans le code, le français en est la traduction. Les outils du terminal et les adresses du site sont en anglais seulement. Le site suit le navigateur, puis le choix de la personne (cookie `tickwise_language` et réglage `locale` du compte). L'extension suit la langue de VS Code.
 - **Dépôt open source** : licences AGPL-3.0 et MIT, guides en anglais et en français, modèles d'issue et de PR, vérifications automatiques.
+- **Versions** : `pnpm release` ouvre la page GitHub d'une nouvelle version, déjà remplie. Quand une personne la publie, `release.yml` construit les quatre extensions et les ajoute. Ce workflow n'a pas encore tourné sur GitHub.
 - **Branche `demo`** : `main` plus le dossier `data/`, des données de base modifiables. Voir `donnees-de-base.md`.
 - **Design mobile et extension** : la journée se lit sur une couronne, avec des blocs plus aérés.
 
@@ -37,6 +38,7 @@ pnpm demo:browser        # construit l'extension de navigateur
 pnpm demo:jetbrains      # construit le plugin JetBrains (Java 21)
 pnpm demo:neovim         # construit le plugin Neovim
 pnpm dev:api             # le serveur de test seul, port 8000
+pnpm release             # affiche le lien qui publie une nouvelle version
 pnpm package:vscode      # crée apps/vscode/dist/tickwise.vsix
 ```
 
