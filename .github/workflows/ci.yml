@@ -84,6 +84,52 @@ jobs:
           path: apps/browser/dist
           if-no-files-found: error
 
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_DB: tickwise, POSTGRES_PASSWORD: tickwise }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.5"
+          extensions: pdo_pgsql, pdo_sqlite
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - name: Tests on SQLite
+        run: vendor/bin/pest
+      # A real instance uses PostgreSQL.
+      - name: Tests on PostgreSQL
+        run: vendor/bin/pest
+        env: { DB_CONNECTION: pgsql, DB_HOST: 127.0.0.1, DB_PORT: "5432", DB_DATABASE: tickwise, DB_USERNAME: postgres, DB_PASSWORD: tickwise }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        working-directory: .
+      - name: The server against the contract
+        env: { DB_CONNECTION: pgsql, DB_HOST: 127.0.0.1, DB_PORT: "5432", DB_DATABASE: tickwise, DB_USERNAME: postgres, DB_PASSWORD: tickwise }
+        run: |
+          php artisan migrate:fresh --force
+          php artisan serve --port=8000 > server.log 2>&1 &
+          php artisan queue:work --sleep=0.2 > worker.log 2>&1 &
+          for i in $(seq 20); do curl -fs http://localhost:8000/api/v1/health && break; sleep 0.5; done
+          node ../../tools/check-server.mjs http://localhost:8000 || { tail -50 server.log worker.log storage/logs/laravel.log; exit 1; }
+
   jetbrains:
     runs-on: ubuntu-latest
     timeout-minutes: 25
