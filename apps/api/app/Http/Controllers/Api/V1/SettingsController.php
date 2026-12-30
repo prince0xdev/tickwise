@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Jobs\RecalculateTime;
 use App\Models\UserSetting;
+use App\Services\TimeZones;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -27,6 +28,9 @@ class SettingsController extends Controller
      */
     public function update(Request $request): JsonResponse
     {
+        if ($request->has('timezone')) {
+            $request->merge(['timezone' => TimeZones::current($request->input('timezone'))]);
+        }
         $given = $request->validate([
             'timezone' => ['sometimes', 'required', 'string', 'max:64', 'timezone:all_with_bc'],
             'locale' => ['sometimes', 'required', 'in:fr,en'],

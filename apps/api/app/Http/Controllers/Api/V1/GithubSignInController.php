@@ -6,6 +6,7 @@ use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Services\GithubSignIn;
 use App\Services\Sessions;
+use App\Services\TimeZones;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,10 +24,11 @@ class GithubSignInController extends Controller
         if (! $github->isOn()) {
             throw ApiException::notFound();
         }
-        $zone = Validator::make($request->query(), ['timezone' => ['required', 'string', 'max:64', 'timezone:all_with_bc']]);
+        $timezone = TimeZones::current($request->query('timezone'));
+        $zone = Validator::make(['timezone' => $timezone], ['timezone' => ['required', 'string', 'max:64', 'timezone:all_with_bc']]);
 
         // An unknown time zone must not stop someone from signing in.
-        return redirect()->away($github->start($zone->passes() ? $request->query('timezone') : null));
+        return redirect()->away($github->start($zone->passes() ? $timezone : null));
     }
 
     /**

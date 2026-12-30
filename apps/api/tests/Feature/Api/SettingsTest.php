@@ -2,15 +2,22 @@
 
 use App\Jobs\RecalculateTime;
 use App\Models\User;
+use App\Services\TimeZones;
 use Illuminate\Support\Facades\Queue;
 
 it('gives the settings of a new account, then keeps the changes', function () {
     $session = sessionOf(User::factory()->create());
 
     $this->getJson('/api/v1/me/settings', $session)->assertOk()->assertExactJson(['timezone' => 'UTC', 'locale' => 'en', 'idle_timeout_minutes' => 15, 'week_start' => 'monday', 'currency' => 'USD']);
-    // Browsers still give the former name of some zones.
-    $this->patchJson('/api/v1/me/settings', ['timezone' => 'Asia/Calcutta', 'currency' => 'EUR'], $session)->assertOk();
-    $this->getJson('/api/v1/me/settings', $session)->assertJson(['timezone' => 'Asia/Calcutta', 'currency' => 'EUR', 'idle_timeout_minutes' => 15]);
+    $this->patchJson('/api/v1/me/settings', ['timezone' => 'Asia/Tokyo', 'currency' => 'EUR'], $session)->assertOk();
+    $this->getJson('/api/v1/me/settings', $session)->assertJson(['timezone' => 'Asia/Tokyo', 'currency' => 'EUR', 'idle_timeout_minutes' => 15]);
+});
+
+it('accepts the former names browsers still give, on every system', function () {
+    $session = sessionOf(User::factory()->create());
+
+    $this->patchJson('/api/v1/me/settings', ['timezone' => 'Asia/Calcutta'], $session)->assertOk()->assertJson(['timezone' => 'Asia/Kolkata']);
+    expect(array_diff(TimeZones::RENAMED, DateTimeZone::listIdentifiers()))->toBe([]);
 });
 
 it('refuses impossible settings', function (array $body) {

@@ -30,8 +30,8 @@ it('creates an account the first time, then finds it again', function () {
     fakeGithub();
     User::factory()->create(['username' => 'Ada']);
 
-    $made = $this->getJson('/api/v1/auth/github/callback?code=abc&state='.githubState('?timezone=Europe/Paris'))->assertOk()->assertJson(['user' => ['email' => 'ada@example.com', 'email_verified' => true]]);
-    expect($made['user']['username'])->toStartWith('ada-')->and(User::query()->findOrFail($made['user']['id'])->settings->timezone)->toBe('Europe/Paris');
+    $made = $this->getJson('/api/v1/auth/github/callback?code=abc&state='.githubState('?timezone=Europe/Kiev'))->assertOk()->assertJson(['user' => ['email' => 'ada@example.com', 'email_verified' => true]]);
+    expect($made['user']['username'])->toStartWith('ada-')->and(User::query()->findOrFail($made['user']['id'])->settings->timezone)->toBe('Europe/Kyiv');
 
     $this->getJson('/api/v1/auth/github/callback?code=abc&state='.githubState())->assertOk()->assertJsonPath('user.id', $made['user']['id']);
 });
