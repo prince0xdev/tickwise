@@ -68,7 +68,7 @@ Les tests des écrans demandent un navigateur, une seule fois : `pnpm --filter @
 - Les auteurs des commits sont des personnes. N'ajoute pas un outil d'IA comme auteur ou coauteur.
 - Ne commite jamais un mot de passe, une clé ou un fichier `.env`.
 
-Les règles d'interface sont dans [docs/interface.md](docs/interface.md).
+Les règles d'interface sont dans [docs/interface.fr.md](docs/interface.fr.md).
 
 ## Travailler sur l'API
 

@@ -68,7 +68,7 @@ The screen tests need a browser once: `pnpm --filter @tickwise/web exec playwrig
 - Commits are authored by people. Don't add an AI tool as author or co-author.
 - Never commit a password, key or `.env` file.
 
-The interface rules are in [docs/interface.md](docs/interface.md) (French).
+The interface rules are in [docs/interface.md](docs/interface.md).
 
 ## Working on the API
 

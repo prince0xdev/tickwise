@@ -1,22 +1,23 @@
 # État du projet
 
-Mis à jour le 29 décembre 2026.
+[English](status.md) | Français
+
+Mis à jour le 30 décembre 2026.
 
 ## Fait
 
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
 - **Contrat API** : `openapi.yaml`, 171 routes. Aucune n'est codée côté serveur.
-- **`apps/web`** : tous les écrans de `interface.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents et la création d'un objectif, sur ordinateur et téléphone.
+- **`apps/web`** : tous les écrans de `interface.fr.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents, la création d'un objectif et la préparation d'une facture, sur ordinateur et téléphone.
 - **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
 - **`tools/mock-api.mjs`** : serveur de test qui suit le contrat, avec pannes simulées. `pnpm dev:api` le lance.
 - **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code et de Codex.
-
 - **`apps/browser`** : extension de navigateur. Sites choisis un par un, projet GitHub et GitLab, file gardée hors connexion, masquage, connexion par code, fenêtre et réglages en HeroUI. Essayée dans Chromium contre le serveur de test. Pas encore essayée dans Firefox, ni avec la vraie fenêtre d'accord du navigateur.
 - **`apps/jetbrains`** : plugin pour les IDE JetBrains (2024.3 et plus). Mêmes règles, même masquage, mêmes widgets et mêmes agents que l'extension VS Code, réécrits en Kotlin. La page des widgets est celle de `apps/vscode`. Essayé dans IntelliJ IDEA 2024.3 sous Linux contre le serveur de test : connexion par clé, démo, frappe, envoi, widgets, vue complète, journal et diagnostic. Pas encore essayé sous Windows ni macOS, ni publié sur le JetBrains Marketplace.
 - **`apps/neovim`** : plugin pour Neovim 0.9 et plus, avec Node.js 20 ou plus récent. Activité, lignes, file durable, masquage, connexion par code ou par clé, fenêtre de la journée, journal des envois et temps pour la ligne d'état. Essayé sous Linux avec Neovim 0.9.5 et 0.11.5 contre le serveur de test. Pas encore essayé sous Windows ni macOS. Il ne relie pas les agents et ne mesure pas les compilations.
 - **Docker** : `Dockerfile` et `compose.yaml` lancent le site et le serveur de test. L'image du site marche aussi seule, avec `TICKWISE_API_URL`. Essayé, et vérifié par la CI. Quand l'API Laravel existera, elle remplace le service `api`, avec Postgres et Redis.
 - **Application installable** : manifeste, icônes et page hors ligne (`public/sw.js`), qui ne garde aucune donnée du compte. Rubrique Réglages, Applications. Pas encore essayée sur un vrai téléphone ; hors de `localhost`, il faut https.
-- **Français et anglais** : site, extension, factures, rapports et serveur de test. Les outils du terminal sont en anglais seulement. Le site suit le navigateur, puis le choix de la personne (cookie `tickwise_language` et réglage `locale` du compte). L'extension suit la langue de VS Code.
+- **Anglais et français** : site, extensions, factures, rapports et serveur de test. L'anglais est écrit dans le code, le français en est la traduction. Les outils du terminal et les adresses du site sont en anglais seulement. Le site suit le navigateur, puis le choix de la personne (cookie `tickwise_language` et réglage `locale` du compte). L'extension suit la langue de VS Code.
 - **Dépôt open source** : licences AGPL-3.0 et MIT, guides en anglais et en français, modèles d'issue et de PR, vérifications automatiques.
 - **Branche `demo`** : `main` plus le dossier `data/`, des données de base modifiables. Voir `donnees-de-base.md`.
 - **Design mobile et extension** : la journée se lit sur une couronne, avec des blocs plus aérés.
@@ -67,7 +68,8 @@ Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut q
 - Codex : `readCodexUsage` (`packages/core/src/codex.ts`) montre comment lire ses mesures, avec un export réel dans `packages/core/test/fixtures`. Il envoie chaque mesure deux fois (`codex.turn.token_usage` et sa version `v2`) : n'en lire qu'une. Il ne donne ni session ni projet. Le coût reste à calculer avec les tarifs datés.
 - OpenTelemetry : les deux agents envoient à `/api/v1/otlp/v1/…`, comme dans le contrat. Sur `/logs`, ne jamais garder de texte de prompt, de commande ou de résultat, même si un client en envoie.
 - Docker : fournir l'image de l'API, puis remplacer le service `api` de `compose.yaml`.
-- L'extension de navigateur envoie des heartbeats `type: domain`, sans langage ni branche. Ne pas les montrer comme un langage inconnu. La page d'approbation reçoit `pour=navigateur` ou `pour=neovim`.
+- L'extension de navigateur envoie des heartbeats `type: domain`, sans langage ni branche. Ne pas les montrer comme un langage inconnu. La page d'approbation reçoit `for=browser` ou `for=neovim`.
+- Liens envoyés par email : `/password?token=`, `/verify-email?token=` et `/unsubscribe?token=`. L'adresse pour approuver un appareil est `/device`.
 - Langue : le site et l'extension envoient `Accept-Language` (`fr` ou `en`). Les messages d'erreur, factures et emails du serveur doivent suivre. Pour un email, c'est le réglage `locale` du compte.
 - Les noms masqués (`masqué.ts`, `Projet masqué`) restent en français dans les deux langues : ils partent au serveur et doivent rester identiques.
 - Connexion avec GitHub : le contrat ne dit pas comment le site reçoit la session au retour. Le bouton n'est donc pas proposé.
