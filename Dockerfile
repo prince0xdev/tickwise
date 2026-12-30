@@ -22,7 +22,7 @@ WORKDIR /tickwise
 COPY . .
 USER node
 EXPOSE 8000
-CMD ["sh", "-c", "if [ -d data ]; then exec node tools/mock-api.mjs --donnees data; else exec node tools/mock-api.mjs; fi"]
+CMD ["sh", "-c", "if [ -d data ]; then exec node tools/mock-api.mjs --data data; else exec node tools/mock-api.mjs; fi"]
 
 FROM ${NODE_IMAGE} AS web
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000

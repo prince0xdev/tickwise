@@ -1,8 +1,8 @@
-/** Écrit les licences des paquets réellement livrés dans une extension. Un paquet sans licence arrête la construction. */
+/** Writes the licenses of the packages that really ship in an extension. A package without a license stops the build. */
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-/** Le dossier du paquet qui contient ce fichier, ou `null` si le fichier est à nous. */
+/** The folder of the package that holds this file, or `null` if the file is ours. */
 export function packageOf(file) {
   const parts = file.replaceAll('\\', '/').split('/'), at = parts.lastIndexOf('node_modules');
   return at < 0 ? null : parts.slice(0, at + (parts[at + 1]?.startsWith('@') ? 3 : 2)).join('/');
@@ -11,11 +11,11 @@ export function packageOf(file) {
 function noticeOf(folder) {
   const { name, version, license } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'));
   const files = readdirSync(folder).filter((file) => /^(licen[cs]e|copying|notice)/i.test(file)).sort();
-  if (!license && !files.length) throw new Error(`${name} : aucune licence trouvée. Ce paquet ne peut pas être livré.`);
-  return { id: `${name}@${version}`, license: license ?? 'voir le texte', text: files.map((file) => readFileSync(join(folder, file), 'utf8').trim()).join('\n\n') };
+  if (!license && !files.length) throw new Error(`${name}: no license found. This package cannot ship.`);
+  return { id: `${name}@${version}`, license: license ?? 'see the text', text: files.map((file) => readFileSync(join(folder, file), 'utf8').trim()).join('\n\n') };
 }
 
-/** `metafiles` : ce qu'esbuild a mis dans les fichiers. `extra` : textes à joindre, comme ceux des polices. */
+/** `metafiles`: what esbuild put in the files. `extra`: texts to add, such as font licenses. */
 export function writeNotices(output, metafiles, extra = {}, more = []) {
   const folders = new Set(more.map((folder) => realpathSync(folder)));
   for (const { outputs } of metafiles) for (const { inputs } of Object.values(outputs)) for (const [file, { bytesInOutput }] of Object.entries(inputs)) {

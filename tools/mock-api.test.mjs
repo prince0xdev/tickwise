@@ -133,7 +133,7 @@ test('le serveur répond dans la langue de la requête', async () => {
   try {
     const base = await localApi.listen();
     const detail = async (language) => (await (await fetch(`${base}/api/v1/me`, { headers: { 'Accept-Language': language } })).json()).detail;
-    assert.deepEqual(await Promise.all(['fr-FR,fr;q=0.9', 'en-GB', '*'].map(detail)), ['Clé ou session absente.', 'Missing key or session.', 'Clé ou session absente.']);
+    assert.deepEqual(await Promise.all(['fr-FR,fr;q=0.9', 'en-GB', '*'].map(detail)), ['Clé ou session absente.', 'Missing key or session.', 'Missing key or session.']);
   } finally { await localApi.close(); }
 });
 

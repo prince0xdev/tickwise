@@ -20,5 +20,5 @@ test('joint la licence des paquets livrés et refuse un paquet sans licence', ()
   const output = join(root, 'NOTICES.txt');
   assert.deepEqual(writeNotices(output, meta({ livre: 10, retire: 0 })), ['livre@1.0.0']);
   assert.match(readFileSync(output, 'utf8'), /livre@1\.0\.0\nLicense: MIT\n\nCopyright Ada/);
-  assert.throws(() => writeNotices(output, meta({ inconnu: 5 })), /aucune licence/);
+  assert.throws(() => writeNotices(output, meta({ inconnu: 5 })), /no license found/);
 });

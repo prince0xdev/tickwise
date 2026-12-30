@@ -78,7 +78,7 @@ describe('la langue', () => {
       expect([formatDuration(16_320), formatClock('2026-12-29T07:05:00Z', 'UTC')]).toEqual(['4h\u00a032m', '07:05']);
     } finally { readLocaleFrom(() => 'fr'); }
   });
-  it('suit le navigateur', () => {
-    expect([pickLocale('fr-CA,fr;q=0.9,en;q=0.8'), pickLocale('de,en;q=0.7,fr;q=0.3'), pickLocale('es'), pickLocale(null), pickLocale('*')]).toEqual(['fr', 'en', 'en', 'fr', 'fr']);
+  it('follows the browser, and speaks English when nothing is said', () => {
+    expect([pickLocale('fr-CA,fr;q=0.9,en;q=0.8'), pickLocale('de,en;q=0.7,fr;q=0.3'), pickLocale('es'), pickLocale(null), pickLocale('*')]).toEqual(['fr', 'en', 'en', 'en', 'en']);
   });
 });

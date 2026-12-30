@@ -1,4 +1,4 @@
-/** Les textes anglais du serveur de test. */
+/** English texts of the test server. */
 export const ENGLISH = {
   'Ce fichier n’est pas un export WakaTime en JSON.': 'This file isn’t a WakaTime export in JSON.',
   'Le mot de passe fait au moins 12 caractères.': 'The password needs at least 12 characters.',
@@ -30,11 +30,4 @@ export const ENGLISH = {
   'Clé de test': 'Test key',
   'Aujourd’hui, tu as codé {0}{1}. Réponse du serveur de test, sans modèle d’IA.': 'Today you coded {0}{1}. Answer from the test server, without an AI model.',
   ', surtout sur {0}': ', mostly on {0}',
-  '--donnees attend un dossier qui existe.': '--donnees needs an existing folder.',
-  'API de test : {0}': 'Test API: {0}',
-  '(données de base : {0})': '(base data: {0})',
-  '(sans données d’exemple)': '(without sample data)',
-  'Compte : {0} / {1}': 'Account: {0} / {1}',
-  'Clé API : {0}': 'API key: {0}',
-  'Site branché dessus : {0}': 'Website connected to it: {0}',
 };

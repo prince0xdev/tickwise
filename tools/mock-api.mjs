@@ -1,12 +1,12 @@
 /**
- * Petit serveur de test qui suit packages/contract/openapi.yaml, sans base de données.
+ * Small test server that follows packages/contract/openapi.yaml, without a database.
  *
- *   pnpm dev:api               statistiques d'exemple, plus ce que l'extension envoie
- *   pnpm dev:api --vide        rien au départ : seuls les heartbeats reçus comptent
- *   pnpm dev:api --donnees X   part des données de base du dossier X (docs/donnees-de-base.md)
+ *   pnpm dev:api            sample statistics, plus what the extension sends
+ *   pnpm dev:api --empty    nothing at first: only the heartbeats it receives count
+ *   pnpm dev:api --data X   starts from the sample data in folder X (docs/donnees-de-base.md)
  *
- * Compte : demo@tickwise.test / tickwise     Clé API : tw_test_demo
- * Il écoute seulement sur 127.0.0.1 et garde tout en mémoire. Ne pas mettre en ligne.
+ * Account: demo@tickwise.test / tickwise     API key: tw_test_demo
+ * It only listens on 127.0.0.1 and keeps everything in memory. Never put it online.
  */
 import { createServer } from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -18,6 +18,7 @@ import { pathToFileURL } from 'node:url';
 import * as core from '../packages/core/src/index.ts';
 import { ENGLISH } from './english.mjs';
 import { loadSeed, localTime, stableId } from './seed.mjs';
+import { fail, hello, painter } from './terminal.mjs';
 
 export const ACCOUNT = { email: 'demo@tickwise.test', password: 'tickwise' };
 export const DEFAULT_KEY = 'tw_test_demo';
@@ -40,8 +41,6 @@ const notFound = () => new HttpError(404, 'not_found', 'Ressource introuvable.')
 const spoken = new AsyncLocalStorage();
 core.addEnglish(ENGLISH);
 core.readLocaleFrom(() => spoken.getStore() ?? 'fr');
-/** Langue de l'ordinateur, pour ce qui s'affiche dans le terminal. */
-export const systemLocale = () => core.pickLocale(Intl.DateTimeFormat().resolvedOptions().locale);
 
 /** @param {{ empty?: boolean, data?: string | null, siteUrl?: string, now?: () => number }} options */
 export const createMockApi = (options = {}) => spoken.run('fr', () => build(options));
@@ -481,7 +480,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     }],
 
     ['GET', '/api/v1/projects', ({ query }) => page(projects().filter((project) => (query.get('archived') === null || project.archived === (query.get('archived') === 'true')) && project.name.toLowerCase().includes((query.get('search') ?? '').toLowerCase())))],
-    ['GET', '/api/v1/projects/:id', ({ id }) => projects().find((project) => project.id === id) ?? fail(notFound())],
+    ['GET', '/api/v1/projects/:id', ({ id }) => projects().find((project) => project.id === id) ?? raise(notFound())],
     ['GET', '/api/v1/projects/:id/branches', ({ id }) => page(empty ? detail(id, 'branch') : toReal(core.demoBranches(id)))],
     ['GET', '/api/v1/projects/:id/files', ({ id }) => page(empty ? detail(id, 'entity') : core.demoFiles(id))],
 
@@ -526,7 +525,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       if (!state.goals.some((goal) => goal.id === id)) throw notFound();
       state.goals = state.goals.filter((goal) => goal.id !== id);
     }],
-    ['GET', '/api/v1/goals/:id/progress', ({ id }) => page([progress(state.goals.find((goal) => goal.id === id) ?? fail(notFound()))])],
+    ['GET', '/api/v1/goals/:id/progress', ({ id }) => page([progress(state.goals.find((goal) => goal.id === id) ?? raise(notFound()))])],
 
     ['GET', '/api/v1/me/settings', () => state.settings],
     ['PATCH', '/api/v1/me/settings', ({ body }) => {
@@ -540,7 +539,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 
     ['GET', '/api/v1/teams/:id/dashboards/:dashboard/stats', ({ query }) => { const [from, to] = period(query); return seed?.team ? teamStats(from, to) : empty ? { totals: totals(from, to), members: [], projects: breakdown(from, to, 'project'), timeline: timeline(from, to, 'day') } : toReal(core.demoTeamStats(toDemo(from), toDemo(to))); }],
     ['GET', '/api/v1/teams/:id/ai/budget', ({ id }) => {
-      const budget = account.budgetOf(id) ?? fail(notFound());
+      const budget = account.budgetOf(id) ?? raise(notFound());
       const spent = seed?.team?.budget.spent_usd ?? (empty ? totals(periodStart('month'), today()).ai_cost_usd : core.demoBudget.spent_usd);
       return { ...budget, spent_usd: spent, ratio: spent / budget.monthly_limit_usd };
     }],
@@ -654,18 +653,23 @@ const STREAMED = Symbol('streamed');
 const PUBLIC = /^\/(public\/|reports\/unsubscribe$)/;
 /** Routes réservées au site : une clé API ne suffit pas, comme dans le contrat. */
 const SESSION_ONLY = /^(\w+ \/(api-keys|assistant|oauth)|DELETE \/(me|heartbeats)$|GET \/integrations$|POST \/(integrations\/|teams\/join))/;
-const fail = (error) => { throw error; };
+const raise = (error) => { throw error; };
 const pick = (source, keys) => Object.fromEntries(keys.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const empty = process.argv.includes('--vide');
-  const at = process.argv.indexOf('--donnees');
+  // The French names came first: they still work.
+  const empty = process.argv.includes('--empty') || process.argv.includes('--vide');
+  const at = Math.max(process.argv.indexOf('--data'), process.argv.indexOf('--donnees'));
   const data = at > 0 ? process.argv[at + 1] : null;
-  const language = systemLocale(), say = (text, ...values) => core.translate(language, text, ...values);
-  if (at > 0 && !existsSync(data ?? '')) { console.error(say('--donnees attend un dossier qui existe.')); process.exit(1); }
-  const url = await createMockApi({ data, empty: empty || data !== null, siteUrl: process.env.TICKWISE_SITE_URL }).listen(Number(process.env.PORT ?? 8000), process.env.HOST);
+  if (at > 0 && !existsSync(data ?? '')) fail(`${process.argv[at]} needs an existing folder.`);
+  const port = Number(process.env.PORT ?? 8000);
+  const url = await createMockApi({ data, empty: empty || data !== null, siteUrl: process.env.TICKWISE_SITE_URL }).listen(port, process.env.HOST)
+    .catch((error) => fail(error.code === 'EADDRINUSE' ? `Port ${port} is already in use. Choose another one with PORT.` : error.message));
+  await hello('Test server. It keeps everything in memory.');
+  const paint = painter();
   console.log([
-    say('API de test : {0}', url) + (data ? say(' (données de base : {0})', data) : empty ? say(' (sans données d’exemple)') : ''),
-    say('Compte : {0} / {1}', ACCOUNT.email, ACCOUNT.password), say('Clé API : {0}', DEFAULT_KEY), say('Site branché dessus : {0}', `TICKWISE_API_URL=${url} pnpm dev`),
+    paint.section('Ready'), paint.row('Address', paint.link(url)), paint.row('Account', `${ACCOUNT.email} / ${ACCOUNT.password}`), paint.row('API key', DEFAULT_KEY),
+    paint.row('Data', data ? `folder ${data}` : empty ? 'none' : 'built-in sample'),
+    paint.row('Website', process.platform === 'win32' ? `$env:TICKWISE_API_URL='${url}'; pnpm dev` : `TICKWISE_API_URL=${url} pnpm dev`), '',
   ].join('\n'));
 }
