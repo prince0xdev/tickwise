@@ -7,6 +7,7 @@ Notable changes, newest first. New lines go under `## Unreleased`, at the top. T
 ### 31 December 2026
 
 - You can host Tickwise: `docker compose up --build` now starts the website, the real API, its worker, Postgres and Redis, and keeps your data. The demo moves to `docker compose -f compose.demo.yaml up --build`.
+- Searching the documentation now goes straight to the right heading, even far down a long page.
 - For the server: `pnpm load:server` measures a server under load, against the targets of the roadmap.
 
 ### 30 December 2026
