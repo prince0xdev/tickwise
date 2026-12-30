@@ -4,11 +4,16 @@ Notable changes, newest first. New lines go under `## Unreleased`, at the top. T
 
 ## Unreleased
 
+### 31 December 2026
+
+- You can host Tickwise: `docker compose up --build` now starts the website, the real API, its worker, Postgres and Redis, and keeps your data. The demo moves to `docker compose -f compose.demo.yaml up --build`.
+- For the server: `pnpm load:server` measures a server under load, against the targets of the roadmap.
+
 ### 30 December 2026
 
 - The roadmap now helps you pick your next task: a code for each feature, the server's work cut into ten ordered batches with how to check each one, the quality targets and what is still to decide.
 - For the server: the Laravel project starts in `apps/api`, with the database tables, the models and the 174 routes of the contract, up to v1.0. The routes answer 501 until they are written.
-- For the server: the 46 routes of v0.1 are written in `apps/api`. Accounts, signing in with GitHub or from an editor, keys, settings, heartbeats, time, projects, machines and the tools made for WakaTime. `pnpm check:server` passes its 48 checks. Docker still starts the test server.
+- For the server: the 46 routes of v0.1 are written in `apps/api`. Accounts, signing in with GitHub or from an editor, keys, settings, heartbeats, time, projects, machines and the tools made for WakaTime. `pnpm check:server` passes its 48 checks.
 
 ## v0.1.0-preview.2
 
