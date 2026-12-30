@@ -1017,6 +1017,7 @@ export const FRENCH: Record<string, string> = {
   'week': 'semaine',
   '{0}: nothing': '{0} : rien',
   ', still running': ', toujours active',
+  '{0} of work': '{0} de travail',
   '10:30': '10 h 30',
   'No. {0}': 'N° {0}',
   '{0} h at {1}': '{0} h à {1}',

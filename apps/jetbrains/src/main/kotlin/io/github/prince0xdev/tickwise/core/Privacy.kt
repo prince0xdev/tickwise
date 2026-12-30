@@ -19,11 +19,19 @@ class UnreadableRule(rule: String) : Exception(t("The exclusion “{0}” is not
 
 private fun pattern(rule: String): Regex? = runCatching { Regex(rule, RegexOption.IGNORE_CASE) }.getOrNull()
 
+private fun tracked(path: String, privacy: Privacy): Boolean {
+    val excluded = privacy.exclude.map { pattern(it) ?: throw UnreadableRule(it) }
+    return excluded.none { it.containsMatchIn(path) } || privacy.include.mapNotNull(::pattern).any { it.containsMatchIn(path) }
+}
+
+/** The name of a project that may leave this machine: masked if asked, `null` if its folder is excluded. */
+fun maskProject(folder: String, name: String, privacy: Privacy): String? =
+    if (!tracked("${folder.replace('\\', '/')}/", privacy)) null else if (privacy.hideProjects) "Projet masqué" else name
+
 /** Masks on this machine. `null`: this activity must not leave. Exclusions look at the full path. */
 fun mask(entry: Entry, privacy: Privacy): Beat? {
     val path = entry.path.replace('\\', '/')
-    val excluded = privacy.exclude.map { pattern(it) ?: throw UnreadableRule(it) }
-    if (excluded.any { it.containsMatchIn(path) } && privacy.include.mapNotNull(::pattern).none { it.containsMatchIn(path) }) return null
+    if (!tracked(path, privacy)) return null
     val beat = entry.beat
     val folder = beat.entity.substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" }
     val file = beat.entity.substringAfterLast('/')

@@ -302,6 +302,7 @@ export function demoSessions(): AiSession[] {
     status: end ? 'ended' : 'active', started_at: new Date(`${DEMO_TODAY}T${start.padStart(5, '0')}:00${OFFSET}`).toISOString(),
     ended_at: end ? new Date(`${DEMO_TODAY}T${end.padStart(5, '0')}:00${OFFSET}`).toISOString() : null,
     tokens: tokensFor(cost), cost_usd: cost, lines_changed: lines,
+    agent_seconds: (Date.parse(end ? `${DEMO_TODAY}T${end.padStart(5, '0')}:00${OFFSET}` : DEMO_NOW) - Date.parse(`${DEMO_TODAY}T${start.padStart(5, '0')}:00${OFFSET}`)) / 1000,
   }));
 }
 

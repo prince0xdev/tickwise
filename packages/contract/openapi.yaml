@@ -1471,6 +1471,9 @@ paths:
       - AI
       summary: Create or update an agent session
       operationId: putAiSessions
+      description: >-
+        The session is found by `external_id` and `tool`. A field left out keeps its value, and `started_at` never moves later. The extensions use it to give
+        a project to the sessions that OpenTelemetry sent without one: `external_id` is then the `session.id` of the export.
       x-tickwise-version: v0.2
       requestBody:
         required: true
@@ -1852,6 +1855,9 @@ paths:
       - AI
       summary: Receive OpenTelemetry metrics
       operationId: postOtlpV1Metrics
+      description: >-
+        What each agent sends, and how to count it, is in `docs/agent-exports.md`. Claude Code and Codex send what is new since their last export, Copilot CLI
+        repeats its totals. Attributes that Tickwise doesn't need, such as `user.email`, must not be stored.
       x-tickwise-version: v0.2
       requestBody:
         required: true
@@ -7527,6 +7533,9 @@ components:
           type: number
         lines_changed:
           type: integer
+        agent_seconds:
+          type: number
+          description: Time the agent worked. Shorter than from `started_at` to `ended_at` when it waited for the person.
       required:
       - id
       - external_id
@@ -7540,6 +7549,7 @@ components:
       - tokens
       - cost_usd
       - lines_changed
+      - agent_seconds
     AiSessionUpsert:
       type: object
       properties:

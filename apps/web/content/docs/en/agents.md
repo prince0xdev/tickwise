@@ -6,7 +6,7 @@ A linked agent sends its own numbers to your server: sessions, tokens, models an
 
 | Agent | How | What you get |
 | --- | --- | --- |
-| Claude Code | "Link an agent" | Sessions, tokens, models, cost |
+| Claude Code | "Link an agent" | Sessions, projects, tokens, models, durations, lines, cost |
 | Codex | "Link an agent" | Tokens, models, durations |
 | GitHub Copilot CLI | Started by the extension | Tokens, models, durations, lines |
 | Gemini CLI | Not linked | It puts your account's email on every measurement |
@@ -20,9 +20,11 @@ A linked agent sends its own numbers to your server: sessions, tokens, models an
 2. Read what will be added to its settings file, then accept.
 3. Restart the agent.
 
-The extension writes your Tickwise key in that file, readable only by you. It warns you first if an existing export would be replaced, or if a setting would send your prompts or your code. Your other settings don't change.
+The extension writes your Tickwise key in that file, readable only by you. It warns you first if an existing export would be replaced. Only numbers are linked, never the logs, where prompts and commands can be. Your other settings don't change.
 
 To undo it, run the same command again.
+
+Linked Claude Code with version 0.1.0-preview.1? Link it again: that version also linked its logs.
 
 ## GitHub Copilot CLI
 
@@ -32,7 +34,9 @@ A Copilot started elsewhere isn't measured.
 
 ## Time without a project
 
-Codex and Copilot CLI don't say which project they work on. Their time shows up without a project.
+No agent says which project it works on. For Claude Code, the extension finds it: the name of the session's file is enough, and that file is never opened. Start Claude Code in the folder that is open in your editor. The project's name follows your masking choices.
+
+The time of Codex and Copilot CLI shows up without a project.
 
 ## Agent time and calendar time
 

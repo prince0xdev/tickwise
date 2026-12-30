@@ -29,15 +29,21 @@ private fun home(variable: String, folder: String): Path = System.getenv(variabl
 
 class ClaudeCode(override val path: Path = home("CLAUDE_CONFIG_DIR", ".claude").resolve("settings.json")) : Agent {
     override val name = "Claude Code"
-    override fun sends(server: String) = t("Claude Code will send its sessions, tokens and costs to {0}. No prompts, no answers, no code.", server)
+    override fun sends(server: String) = t("Claude Code will send its sessions, tokens, costs, working time and line counts to {0}, along with your account’s email and a few technical measurements. No prompts, no answers, no code.", server) + " " +
+        t("Tickwise adds the name of the project, masked if you asked for it.")
 
+    /** Only the measurements: numbers, no text. The key goes with them alone, never to another export the person may have. */
     private fun wanted(server: String, key: String) = linkedMapOf(
-        "CLAUDE_CODE_ENABLE_TELEMETRY" to "1", "OTEL_METRICS_EXPORTER" to "otlp", "OTEL_LOGS_EXPORTER" to "otlp", "OTEL_EXPORTER_OTLP_PROTOCOL" to "http/json",
-        "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT" to "$server/api/v1/otlp/v1/metrics", "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT" to "$server/api/v1/otlp/v1/logs",
-        "OTEL_EXPORTER_OTLP_HEADERS" to "X-API-Key=$key", "OTEL_METRICS_INCLUDE_ACCOUNT_UUID" to "false",
+        "CLAUDE_CODE_ENABLE_TELEMETRY" to "1", "OTEL_METRICS_EXPORTER" to "otlp", "OTEL_EXPORTER_OTLP_METRICS_PROTOCOL" to "http/json",
+        "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT" to "$server/api/v1/otlp/v1/metrics",
+        "OTEL_EXPORTER_OTLP_METRICS_HEADERS" to "X-API-Key=$key", "OTEL_METRICS_INCLUDE_ACCOUNT_UUID" to "false",
     )
-    /** These options would send prompts, answers or code. */
-    private val content = listOf("OTEL_LOG_USER_PROMPTS", "OTEL_LOG_ASSISTANT_RESPONSES", "OTEL_LOG_TOOL_DETAILS", "OTEL_LOG_TOOL_CONTENT", "OTEL_LOG_RAW_API_BODIES")
+    /** Removes our variables, and those of 0.1.0-preview.1, which also linked the logs and shared the key with every export. */
+    private fun clean(env: JsonObject) {
+        wanted("", "").keys.forEach(env::remove)
+        if (env["OTEL_EXPORTER_OTLP_LOGS_ENDPOINT"].text()?.endsWith("/api/v1/otlp/v1/logs") == true)
+            listOf("OTEL_LOGS_EXPORTER", "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT", "OTEL_EXPORTER_OTLP_PROTOCOL", "OTEL_EXPORTER_OTLP_HEADERS").forEach(env::remove)
+    }
 
     private fun settings(): JsonObject {
         val text = readText(path)
@@ -51,18 +57,17 @@ class ClaudeCode(override val path: Path = home("CLAUDE_CONFIG_DIR", ".claude").
 
     override fun look(server: String): LinkState {
         val env = settings()["env"].obj() ?: JsonObject()
-        val current = listOf("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT", "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT", "OTEL_EXPORTER_OTLP_ENDPOINT").firstNotNullOfOrNull { env[it].text() }
+        val current = listOf("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT", "OTEL_EXPORTER_OTLP_ENDPOINT").firstNotNullOfOrNull { env[it].text() }
         val linked = current == wanted(server, "")["OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"]
-        val open = content.filter { env[it].text() !in listOf(null, "", "0", "false") }
         return LinkState(linked, listOfNotNull(
             current?.takeIf { !linked }?.let { t("Warning: this export currently goes to {0}. It will be replaced.", it) },
-            open.takeIf { it.isNotEmpty() }?.let { t("Warning: {0} is enabled in this file. Content would be sent too. Remove it before you continue.", it.joinToString(", ")) },
         ))
     }
 
     override fun link(server: String, key: String) {
         val settings = settings()
         val env = settings["env"].obj() ?: JsonObject().also { settings.add("env", it) }
+        clean(env)
         wanted(server, key).forEach(env::addProperty)
         write(settings)
     }
@@ -70,12 +75,25 @@ class ClaudeCode(override val path: Path = home("CLAUDE_CONFIG_DIR", ".claude").
     override fun unlink() {
         val settings = settings()
         val env = settings["env"].obj() ?: return
-        wanted("", "").keys.forEach(env::remove)
+        clean(env)
         if (env.size() == 0) settings.remove("env")
         write(settings)
     }
 
+    /**
+     * True if this session was started in this folder. Claude Code keeps each session in a file named after it, in a folder named after the project.
+     * We only check that the file exists: it holds the conversation, so it's never opened. Same rules as `claude-sessions.ts` in `apps/vscode`.
+     */
+    fun startedIn(folder: Path, session: String): Boolean {
+        // The identifier comes from the server: it must never lead to another folder.
+        if (!SESSION.matches(session)) return false
+        val real = runCatching { folder.toRealPath() }.getOrDefault(folder).toString()
+        return Files.exists(path.resolveSibling("projects").resolve(real.replace(Regex("[^a-zA-Z0-9]"), "-")).resolve("$session.jsonl"))
+    }
+
     private fun write(settings: JsonObject) = writePrivate(path, GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().create().toJson(settings) + "\n")
+
+    private companion object { val SESSION = Regex("(?i)[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}") }
 }
 
 /**

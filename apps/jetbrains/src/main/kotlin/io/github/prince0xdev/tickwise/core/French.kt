@@ -2,10 +2,10 @@ package io.github.prince0xdev.tickwise.core
 
 /** The key is the English phrase in the code. A test rejects missing and unused phrases. */
 val FRENCH: Map<String, String> = mapOf(
-    "Claude Code will send its sessions, tokens and costs to {0}. No prompts, no answers, no code." to "Claude Code enverra ses sessions, ses tokens et ses coûts à {0}. Ni prompt, ni réponse, ni code.",
+    "Claude Code will send its sessions, tokens, costs, working time and line counts to {0}, along with your account’s email and a few technical measurements. No prompts, no answers, no code." to "Claude Code enverra à {0} ses sessions, ses tokens, ses coûts, son temps de travail et ses nombres de lignes, avec l’email de ton compte et quelques mesures techniques. Aucun prompt, aucune réponse, aucun code.",
+    "Tickwise adds the name of the project, masked if you asked for it." to "Tickwise ajoute le nom du projet, masqué si tu l’as demandé.",
     "The settings file isn’t a JSON object." to "Le fichier de réglages n’est pas un objet JSON.",
     "Warning: this export currently goes to {0}. It will be replaced." to "Attention : cet export part aujourd’hui vers {0}. Il sera remplacé.",
-    "Warning: {0} is enabled in this file. Content would be sent too. Remove it before you continue." to "Attention : {0} est actif dans ce fichier. Du contenu partirait aussi. Retire-le avant de continuer.",
     "Codex will send its tokens, models and durations to {0}, along with a few technical measurements. No prompts, no commands, no code." to "Codex enverra ses tokens, ses modèles et ses durées à {0}, avec quelques mesures techniques. Ni prompt, ni commande, ni code.",
     "Codex doesn’t say which project it’s working on, so its time will show up without a project." to "Codex ne dit pas sur quel projet il travaille : son temps apparaîtra sans projet.",
     "The old Tickwise address will be replaced." to "L’ancienne adresse de Tickwise sera remplacée.",

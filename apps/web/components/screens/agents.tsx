@@ -145,7 +145,7 @@ function Sessions({ list }: { list: AiSession[] }) {
               <div><h3 className="text-base">{TOOL_NAMES[session.tool]}{session.status === 'active' && <span className="ml-2 rounded-full bg-glacier px-2 py-0.5 text-sm font-semibold tracking-normal">{t('running')}</span>}</h3><p className="truncate text-sm text-muted">{session.project ?? t('No project')}{session.branch && <>, <span className="mono text-[0.9em]">{session.branch}</span></>}</p></div>
               <div>
                 <div aria-hidden="true" className="relative h-7 rounded-lg bg-default"><span className="tape absolute inset-y-0 rounded-lg bg-agent" style={{ left: `${left}%`, width: `${width}%`, '--i': index } as CSSProperties} /></div>
-                <p className="mt-1.5 flex flex-wrap gap-x-5 text-sm text-muted"><span>{formatClock(session.started_at, zone)}{session.ended_at ? t(' to {0}', formatClock(session.ended_at, zone)) : t(', still running')}</span><span><span>{formatUsd(session.cost_usd)}</span>{t(' estimated')}</span><span><span>{session.lines_changed}</span>{t(' lines')}</span></p>
+                <p className="mt-1.5 flex flex-wrap gap-x-5 text-sm text-muted"><span>{formatClock(session.started_at, zone)}{session.ended_at ? t(' to {0}', formatClock(session.ended_at, zone)) : t(', still running')}</span><span>{t('{0} of work', formatDuration(session.agent_seconds))}</span><span><span>{formatUsd(session.cost_usd)}</span>{t(' estimated')}</span><span><span>{session.lines_changed}</span>{t(' lines')}</span></p>
               </div>
             </li>
           );
