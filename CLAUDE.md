@@ -9,7 +9,7 @@ Answer in French, with short sentences. The user writes fast, with typos: unders
 - `docs/status.md`: what is done and what is left. **Start there and keep it up to date**, with its translation `docs/status.fr.md`.
 - `docs/interface.md`: direction of the site and the extension. Translation in `docs/interface.fr.md`, detailed rules in the `design` skill.
 - `docs/specification.md`: features by version, with their "done when". Translation in `docs/specification.fr.md`.
-- `packages/contract/openapi.yaml`: API contract, 171 routes. It is the reference. Search in it, don't read it whole.
+- `packages/contract/openapi.yaml`: API contract. It is the reference. Search in it, don't read it whole.
 
 ## Commands
 
