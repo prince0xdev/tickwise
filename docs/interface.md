@@ -26,8 +26,9 @@ Components: `PageHeader`, `Panel`, `Stat`, `Loaded` in `components/ui.tsx`, and 
 | Route | Content |
 | --- | --- |
 | `/` | Presentation of the product |
-| `/sign-in` | Email and password; direct entry in demo mode |
+| `/sign-in` | Email and password, or GitHub when the server offers it; direct entry in demo mode |
 | `/device` | Approve the code shown by VS Code |
+| `/authorize` | What an app may see and change, and where the person goes next, before accepting or refusing |
 | `/sign-up`, `/password`, `/verify-email`, `/unsubscribe` | Account: creation, forgotten password, links received by email |
 | `/u/[username]` | Public profile, only if the person turned it on |
 | `/app` | Home: key figures, activity, dial or calendar, projects, languages, goals, agents |
@@ -82,6 +83,6 @@ A `Ctrl+K` / `Cmd+K` palette leads to every screen and project. Empty states giv
 - **The crown**: the "Today" widget draws the day in relief, in SVG and in the theme's colours. No 3D library in the extension.
 - **Space**: in the panel, widgets are separated by a line, with no box. Their controls appear on hover or with the keyboard. In the full tab, they are cards.
 - **Six widgets** to reorder (mouse and keyboard) and hide: today, current project with its branches of the day, AI agents, goals, rhythm, languages and files.
-- **Commands**: sign in, pause, open the full tab, goal, diagnostics, show recent uploads, link an agent (Claude Code or Codex).
+- **Commands**: sign in, pause, open the full tab, goal, diagnostics, show recent uploads, link an agent (Claude Code or Codex) or start Copilot CLI.
 - Colours of the active VS Code theme, webview with a strict CSP and a nonce, no notification by default, activation under 100 ms.
 - Claude Code exports its sessions, tokens and costs through OpenTelemetry. Check the variables in its documentation before writing them.

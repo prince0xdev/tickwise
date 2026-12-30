@@ -90,7 +90,7 @@ function Apps({ show }: { show: (secret: string) => void }) {
     <Panel index={1} title={t('OAuth apps')} hint={t('So another app can read a Tickwise account, with its owner’s consent.')} action={<Button size="sm" variant="outline" onPress={() => { setName(''); setUrls(''); setConfidential(true); setCreating(true); }}><Plus size={16} aria-hidden="true" />{t('New app')}</Button>}>
       <Loaded state={state}>
         {(list) => list.length ? <Rows>{list.map((app) => (
-          <RowItem key={app.id} title={<>{app.name} <Tag>{app.confidential ? t('with secret') : 'publique, PKCE'}</Tag></>} detail={app.redirect_uris.join(' ; ')}>
+          <RowItem key={app.id} title={<>{app.name} <Tag>{app.confidential ? t('with secret') : t('public, PKCE')}</Tag></>} detail={app.redirect_uris.join(' ; ')}>
             {app.confidential && <Button variant="outline" size="sm" onPress={() => ask({ title: t('Change the secret?'), text: t('The old one stops working right away.'), action: t('Change the secret'), run: async () => { const result = await source.request<{ client_secret: string }>('POST', `/oauth/apps/${app.id}/secret`); show(result.client_secret); } })}>{t('New secret')}</Button>}
             <Button variant="ghost" size="sm" onPress={() => ask({ title: t('Delete “{0}”?', app.name), text: t('All access given to this app stops.'), action: t('Delete'), done: t('App deleted'), run: async () => { await source.request('DELETE', `/oauth/apps/${app.id}`); state.reload(); } })}>{t('Delete')}</Button>
             <div className="w-full basis-full"><Snippet text={app.client_id} label={t('Copy the client ID')} /></div>

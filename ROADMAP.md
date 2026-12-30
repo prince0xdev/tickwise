@@ -4,7 +4,7 @@ English | [Français](ROADMAP.fr.md)
 
 Every planned feature, version by version. Last updated: 29 December 2026.
 
-We move to the next version when its exit criterion is met, not on a date. A feature is delivered when its "Done when" is verified with the real server. The full specification is in [docs/cahier-des-charges.md](docs/cahier-des-charges.md) (in French) and the detailed progress in [docs/status.md](docs/status.md).
+We move to the next version when its exit criterion is met, not on a date. A feature is delivered when its "Done when" is verified with the real server. The full specification is in [docs/specification.md](docs/specification.md) and the detailed progress in [docs/status.md](docs/status.md).
 
 ## Where we are
 
@@ -23,7 +23,7 @@ The Laravel API is not written yet, so no feature that needs it counts as delive
 
 | Feature | Done when | Status |
 | --- | --- | --- |
-| Account and API key | You sign in by email or GitHub, then create and revoke a key | 🟠 GitHub sign-in is missing |
+| Account and API key | You sign in by email or GitHub, then create and revoke a key | 🟡 |
 | VS Code extension | Time shows up after pasting the key, with no other setting | 🟡 |
 | Receiving heartbeats | Single and batch sending work; a duplicate counts once | 🟡 |
 | Offline mode | A day without network syncs with no loss | 🟡 |
@@ -62,7 +62,7 @@ Claude Code comes first, then one adapter per tool, depending on what each one e
 | --- | --- |
 | Claude Code | 🟡 Can be linked from VS Code and JetBrains |
 | Codex | 🟡 Can be linked from VS Code and JetBrains; gives neither session nor project |
-| Copilot | ⚪ Copilot CLI is the next candidate |
+| Copilot | 🟡 Copilot CLI can be started and measured from VS Code; gives no project |
 | Cursor | ⚪ No OpenTelemetry export found; needs its own program |
 
 ## v0.3: sharing and integrations
@@ -95,7 +95,7 @@ Each member sees and accepts what they share. There is no individual score.
 | Team AI budget | An alert is sent at 80% and 100% of the budget | 🟡 |
 | Invoices | A PDF invoice comes from a project, a period and a rate | 🟡 |
 | Slack and webhooks | A signed event is sent to a chosen URL | 🟡 |
-| OAuth 2.0 apps | A third-party app gets limited access that can be revoked | 🟠 The consent screen is missing |
+| OAuth 2.0 apps | A third-party app gets limited access that can be revoked | 🟡 |
 
 **To move on:** security audit, and a stable API.
 

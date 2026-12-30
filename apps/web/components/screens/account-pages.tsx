@@ -7,7 +7,7 @@ import { ApiError, locale, t, toApiError } from '@tickwise/core';
 import { Field } from '../forms';
 import { useSource } from '../providers';
 import { LinkButton } from '../ui';
-import { Split, useRegistration } from './access';
+import { GithubButton, Split, useMeta } from './access';
 
 const MINIMUM = 12;
 const Title = ({ children }: { children: ReactNode }) => <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{children}</h1>;
@@ -17,7 +17,7 @@ const Demo = () => <div className="mt-6 grid gap-6 text-lg"><p>{t('This instance
 
 export function Register() {
   const { demo } = useSource();
-  const open = useRegistration();
+  const meta = useMeta(), open = meta === undefined ? null : meta?.registration_open ?? false;
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -44,6 +44,7 @@ export function Register() {
           <Field label={t('Password')} type="password" value={password} onChange={setPassword} required autoComplete="new-password" hint={password.length >= MINIMUM ? t('Long enough.') : t('At least {0} characters. A sentence works well.', MINIMUM)} />
           <Problem>{error}</Problem>
           <Button type="submit" size="lg" fullWidth isDisabled={busy || !good || !email}>{busy ? t('Creating…') : t('Create my account')}</Button>
+          {meta?.github_sign_in && <GithubButton next="/device" onError={setError} />}
           <p className="text-muted">{t('Your code never leaves your computer. ')}<Link href="/sign-in" className="text-foreground underline underline-offset-4">{t('I already have an account')}</Link></p>
         </Form>
       )}

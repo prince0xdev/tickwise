@@ -159,6 +159,18 @@ test('sample goals follow the language, not the person’s own goals', async () 
   } finally { await localApi.close(); }
 });
 
+test('counts Copilot’s totals once, even when an export is repeated', async () => {
+  const body = JSON.parse(readFileSync(new URL('../packages/core/test/fixtures/copilot-1.0.129-metrics.json', import.meta.url), 'utf8'));
+  const text = JSON.stringify(body).replaceAll(/"timeUnixNano":"\d+"/g, `"timeUnixNano":"${Date.now()}000000"`);
+  const local = createMockApi({ empty: true });
+  const base = await local.listen();
+  try {
+    for (let turn = 0; turn < 3; turn++) assert.equal((await fetch(`${base}/api/v1/otlp/v1/metrics`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-Key': 'tw_test_demo' }, body: text })).status, 200);
+    const { data } = await (await fetch(`${base}/api/v1/ai/sessions`, { headers: { 'X-API-Key': 'tw_test_demo' } })).json();
+    assert.deepEqual(data.map((session) => [session.tool, session.model, session.tokens.output, session.lines_changed]), [['copilot', 'gpt-4o', 100, 1]]);
+  } finally { await local.close(); }
+});
+
 test('shows Codex’s work received through OpenTelemetry', async () => {
   const [body] = JSON.parse(readFileSync(new URL('../packages/core/test/fixtures/codex-0.180-metrics.json', import.meta.url), 'utf8'));
   const at = Date.now(), text = JSON.stringify(body).replaceAll(/"timeUnixNano":"\d+"/g, `"timeUnixNano":"${at}000000"`);

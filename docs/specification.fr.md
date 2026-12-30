@@ -1,5 +1,7 @@
 # Cahier des charges : alternative open source à WakaTime
 
+[English](specification.md) | Français
+
 29 déc. 2026
 
 ## Vision et périmètre

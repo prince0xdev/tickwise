@@ -12,6 +12,8 @@ Build and test tasks count too, for as long as VS Code is in front of you and at
 
 To measure Claude Code or Codex, run "Tickwise: Link an agent". For Codex, only numbers are sent: tokens, models, durations and a few technical measurements. Its logs are never linked, because they contain your commands and their output.
 
+To measure GitHub Copilot CLI, choose it in the same list: the extension starts it in its own terminal. Only numbers are sent, and your key isn't written to any file. A Copilot started elsewhere isn't measured.
+
 ## What leaves your computer
 
 Durations, file names relative to the project, the project, branch, language, machine and line counts. Never your code, prompts or keystrokes.
@@ -35,6 +37,8 @@ Tickwise mesure ton temps de code et celui de tes agents IA. Le temps du jour es
 Les tâches de compilation et de tests comptent aussi, tant que VS Code est devant toi, et 15 minutes au plus chacune. Range la tâche dans le groupe `build` ou `test` pour que Tickwise la reconnaisse. Sa commande et son résultat ne sont jamais lus.
 
 Pour mesurer Claude Code ou Codex, lance « Tickwise : Relier un agent ». Pour Codex, seuls des nombres partent : tokens, modèles, durées et quelques mesures techniques. Ses journaux ne sont jamais reliés, car ils contiennent tes commandes et leur résultat.
+
+Pour mesurer GitHub Copilot CLI, choisis-le dans la même liste : l'extension le démarre dans son propre terminal. Seuls des nombres partent, et ta clé n'est écrite dans aucun fichier. Un Copilot démarré ailleurs n'est pas mesuré.
 
 ## Ce qui part de ton poste
 

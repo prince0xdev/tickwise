@@ -148,4 +148,7 @@ export const FRENCH: Record<string, string> = {
   'Subtotal': 'Sous-total',
   'The server’s approval address isn’t valid.': 'L’adresse d’approbation du serveur est invalide.',
   'The server didn’t confirm any upload.': 'Le serveur n’a confirmé aucun envoi.',
+  'This app is unknown, or this redirect address isn’t one of its own.': 'Cette application est inconnue, ou cette adresse de retour n’est pas une des siennes.',
+  'Accept or refuse the request.': 'Accepte ou refuse la demande.',
+  'Team screen': 'Écran d’équipe',
 };

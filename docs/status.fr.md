@@ -7,11 +7,11 @@ Mis à jour le 30 décembre 2026.
 ## Fait
 
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
-- **Contrat API** : `openapi.yaml`, 171 routes. Aucune n'est codée côté serveur.
+- **Contrat API** : `openapi.yaml`, 173 routes. Aucune n'est codée côté serveur.
 - **`apps/web`** : tous les écrans de `interface.fr.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents, la création d'un objectif et la préparation d'une facture, sur ordinateur et téléphone.
 - **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
 - **`tools/mock-api.mjs`** : serveur de test qui suit le contrat, avec pannes simulées. `pnpm dev:api` le lance.
-- **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code et de Codex.
+- **`apps/vscode`** : extension complète. Collecte, file durable, envoi, masquage, connexion par code ou par clé, barre d'état, six widgets, onglet complet, liaison de Claude Code et de Codex, démarrage de Copilot CLI avec ses mesures.
 - **`apps/browser`** : extension de navigateur. Sites choisis un par un, projet GitHub et GitLab, file gardée hors connexion, masquage, connexion par code, fenêtre et réglages en HeroUI. Essayée dans Chromium contre le serveur de test. Pas encore essayée dans Firefox, ni avec la vraie fenêtre d'accord du navigateur.
 - **`apps/jetbrains`** : plugin pour les IDE JetBrains (2024.3 et plus). Mêmes règles, même masquage, mêmes widgets et mêmes agents que l'extension VS Code, réécrits en Kotlin. La page des widgets est celle de `apps/vscode`. Essayé dans IntelliJ IDEA 2024.3 sous Linux contre le serveur de test : connexion par clé, démo, frappe, envoi, widgets, vue complète, journal et diagnostic. Pas encore essayé sous Windows ni macOS, ni publié sur le JetBrains Marketplace.
 - **`apps/neovim`** : plugin pour Neovim 0.9 et plus, avec Node.js 20 ou plus récent. Activité, lignes, file durable, masquage, connexion par code ou par clé, fenêtre de la journée, journal des envois et temps pour la ligne d'état. Essayé sous Linux avec Neovim 0.9.5 et 0.11.5 contre le serveur de test. Pas encore essayé sous Windows ni macOS. Il ne relie pas les agents et ne mesure pas les compilations.
@@ -59,21 +59,22 @@ Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut q
 - Tâches de compilation et de tests (`apps/vscode/src/tasks.ts` et `Tasks.kt`) : 15 minutes au plus, fenêtre au premier plan. La frappe passe avant. VS Code les reconnaît par leur groupe, JetBrains par ses propres annonces.
 - Elle n'attribue jamais une ligne à l'IA. Un collage, une réécriture par un agent ou une mise en forme comptent comme « inconnu ».
 - Codex : ne relier que `metrics_exporter`. Ses journaux (`exporter`) contiennent les commandes, leur résultat et l'email du compte, même avec `log_user_prompt = false`. Vérifié avec Codex 0.180 et un faux modèle, en ligne de commande et dans le mode que lance son extension VS Code. Pas encore essayé avec un vrai compte.
-- Autres agents : `docs/agent-exports.md` dit ce que chacun envoie. Copilot CLI est le prochain candidat, avec ses mesures seules. Gemini CLI ne doit pas être relié : il met l'email du compte sur chaque mesure.
+- Autres agents : `docs/agent-exports.md` dit ce que chacun envoie. Copilot CLI n'a pas de fichier de réglages : l'extension VS Code le démarre dans son propre terminal (`apps/vscode/src/copilot.ts`), avec ses mesures seules. Essayé sous Linux avec la version 1.0.129 et un faux modèle ; pas encore sous Windows ni macOS, ni avec un vrai compte. Le plugin JetBrains ne le propose pas encore. Gemini CLI ne doit pas être relié : il met l'email du compte sur chaque mesure.
 - Relier un agent écrit la clé Tickwise en clair dans le fichier de réglages de cet agent, avec des droits limités à l'utilisateur. L'extension le dit avant.
 
 ## À régler avec le développeur du serveur
 
 - Factures en PDF : les noms latins, grecs et cyrilliques doivent s'afficher et se copier. Le site annonce les autres caractères d'après `unprintable` (`packages/core/src/pdf-font.ts`) : garder la même liste. Les polices Arimo (licence OFL) sont dans `packages/core/fonts`.
 - Codex : `readCodexUsage` (`packages/core/src/codex.ts`) montre comment lire ses mesures, avec un export réel dans `packages/core/test/fixtures`. Il envoie chaque mesure deux fois (`codex.turn.token_usage` et sa version `v2`) : n'en lire qu'une. Il ne donne ni session ni projet. Le coût reste à calculer avec les tarifs datés.
-- OpenTelemetry : les deux agents envoient à `/api/v1/otlp/v1/…`, comme dans le contrat. Sur `/logs`, ne jamais garder de texte de prompt, de commande ou de résultat, même si un client en envoie.
+- Copilot CLI : `readCopilotTotals` et `copilotSince` (`packages/core/src/copilot.ts`) montrent comment lire ses mesures, avec un export réel dans les fixtures. Chaque export répète les totaux du processus (`service.instance.id`) : garder les derniers et ne compter que la différence. Il ne donne ni projet ni coût.
+- OpenTelemetry : les agents envoient à `/api/v1/otlp/v1/…`, comme dans le contrat. Sur `/logs`, ne jamais garder de texte de prompt, de commande ou de résultat, même si un client en envoie.
 - Docker : fournir l'image de l'API, puis remplacer le service `api` de `compose.yaml`.
 - L'extension de navigateur envoie des heartbeats `type: domain`, sans langage ni branche. Ne pas les montrer comme un langage inconnu. La page d'approbation reçoit `for=browser` ou `for=neovim`.
 - Liens envoyés par email : `/password?token=`, `/verify-email?token=` et `/unsubscribe?token=`. L'adresse pour approuver un appareil est `/device`.
 - Langue : le site et l'extension envoient `Accept-Language` (`fr` ou `en`). Les messages d'erreur, factures et emails du serveur doivent suivre. Pour un email, c'est le réglage `locale` du compte.
 - Les noms masqués (`masqué.ts`, `Projet masqué`) restent en français dans les deux langues : ils partent au serveur et doivent rester identiques.
-- Connexion avec GitHub : le contrat ne dit pas comment le site reçoit la session au retour. Le bouton n'est donc pas proposé.
-- Applications OAuth : le contrat n'a pas de route pour que la personne accepte une application. L'écran d'accord manque.
+- Connexion avec GitHub : le site appelle lui-même `/auth/github/redirect` et `/auth/github/callback`, et la seconde répond maintenant avec la session, pas avec une redirection. L'adresse de retour à donner à GitHub est celle du site, `/api/session/github/callback`. `state` sert une fois, pendant 10 minutes. Ne rejoindre un compte existant que si l'adresse email est vérifiée des deux côtés. `github_sign_in` dans `/meta` montre ou cache le bouton. Essayé seulement avec le serveur de test, qui joue le rôle de GitHub.
+- Applications OAuth : `/oauth/authorize` redirige vers le site, `/authorize?request={id}`. La personne y répond, avec les deux nouvelles routes `/oauth/requests/{request_id}`. Une application ou une adresse inconnue reçoit un 422, jamais une redirection. Le serveur de test montre l'échange complet, avec PKCE, des codes à usage unique et des jetons de renouvellement. Il ne vérifie pas les permissions : le vrai serveur doit le faire.
 - L'assistant et le résumé du jour demandent une session du site : l'extension ouvre donc le site.
 
 ## Décisions ouvertes

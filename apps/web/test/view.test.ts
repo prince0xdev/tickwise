@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRIVACY, DEMO_TODAY, demoGoals, demoGoalProgress, demoTimeline } from '@tickwise/core';
-import { groupByHour, axisTop, change, hourOfDay, bandLabel, goalStatus, placeOnDay, previewPrivacy, safeReturn, tickHeights } from '../lib/view';
+import { groupByHour, appAddress, axisTop, change, hourOfDay, bandLabel, goalStatus, placeOnDay, previewPrivacy, safeReturn, tickHeights } from '../lib/view';
 import { readEvents } from '../lib/source';
 
 describe('ruler', () => {
@@ -63,6 +63,11 @@ describe('activity by hour', () => {
 describe('return after signing in', () => {
   it('keeps a path of the website', () => expect(safeReturn('/device?code=AB-12')).toBe('/device?code=AB-12'));
   it.each(['//evil.test', '/\\evil.test', 'https://evil.test', 'javascript:alert(1)', '', null, '/\t/evil.test'])('refuses %s', (value) => expect(safeReturn(value)).toBe('/app'));
+});
+
+describe('the address an app gives', () => {
+  it.each(['https://example.org/callback?a=1', 'http://localhost:4000/callback', 'http://127.0.0.1/callback'])('opens %s', (value) => expect(appAddress(value)?.href).toBe(value));
+  it.each(['javascript:alert(1)', 'data:text/html,x', 'http://example.org/callback', 'http://localhost.evil.test/', 'file:///etc/hosts', '/app', ''])('refuses %s', (value) => expect(appAddress(value)).toBeNull());
 });
 
 describe('the assistant’s stream', () => {

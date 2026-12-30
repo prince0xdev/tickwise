@@ -4,7 +4,7 @@
 
 Toutes les fonctions prévues, version par version. Mis à jour le 29 décembre 2026.
 
-On passe à la version suivante quand son critère est rempli, pas à une date. Une fonction est livrée quand son « Terminé quand » est vérifié avec le vrai serveur. Le détail est dans le [cahier des charges](docs/cahier-des-charges.md), et l'avancement dans l'[état du projet](docs/status.fr.md).
+On passe à la version suivante quand son critère est rempli, pas à une date. Une fonction est livrée quand son « Terminé quand » est vérifié avec le vrai serveur. Le détail est dans le [cahier des charges](docs/specification.fr.md), et l'avancement dans l'[état du projet](docs/status.fr.md).
 
 ## Où on en est
 
@@ -23,7 +23,7 @@ L'API Laravel n'est pas encore codée. Aucune fonction qui en dépend ne compte 
 
 | Fonction | Terminé quand | Statut |
 | --- | --- | --- |
-| Compte et clé API | On se connecte par email ou GitHub, puis on crée et révoque une clé | 🟠 La connexion GitHub manque |
+| Compte et clé API | On se connecte par email ou GitHub, puis on crée et révoque une clé | 🟡 |
 | Extension VS Code | Le temps remonte après avoir collé la clé, sans autre réglage | 🟡 |
 | Réception des heartbeats | L'envoi unitaire ou par lot fonctionne ; un doublon ne compte qu'une fois | 🟡 |
 | Mode hors ligne | Une journée sans réseau se synchronise sans perte | 🟡 |
@@ -62,7 +62,7 @@ Claude Code d'abord, puis un adaptateur par outil, selon ce que chacun expose. L
 | --- | --- |
 | Claude Code | 🟡 Se relie depuis VS Code et JetBrains |
 | Codex | 🟡 Se relie depuis VS Code et JetBrains ; ne donne ni session ni projet |
-| Copilot | ⚪ Copilot CLI est le prochain candidat |
+| Copilot | 🟡 Copilot CLI se démarre et se mesure depuis VS Code ; ne donne pas le projet |
 | Cursor | ⚪ Aucun export OpenTelemetry trouvé ; il faut un programme à part |
 
 ## v0.3 : partage et intégrations
@@ -95,7 +95,7 @@ Chaque membre voit et accepte ce qu'il partage. Il n'y a aucun score individuel.
 | Budget IA d'équipe | Une alerte part à 80 % et à 100 % du budget | 🟡 |
 | Factures | Une facture PDF sort d'un projet, d'une période et d'un taux | 🟡 |
 | Slack et webhooks | Un événement signé part vers une URL choisie | 🟡 |
-| Applications OAuth 2.0 | Une application tierce a un accès limité et révocable | 🟠 L'écran d'accord manque |
+| Applications OAuth 2.0 | Une application tierce a un accès limité et révocable | 🟡 |
 
 **Pour passer à la suite :** audit de sécurité, et API stable.
 

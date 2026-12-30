@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
@@ -78,6 +78,9 @@ test('every answer has the shape of the contract', async () => {
   await call('POST', `/teams/${team}/invitations`, { email: 'a@example.test', role: 'member' }, '/teams/{team_id}/invitations');
   await call('PUT', `/teams/${team}/ai/budget`, { monthly_limit_usd: 90, alert_thresholds: [80, 100] }, '/teams/{team_id}/ai/budget');
   await call('POST', '/webhooks', { url: 'https://example.test/a', events: ['goal.met'] });
+  const request = '0193f0a2-0000-7000-8000-001900000001';
+  await call('GET', `/oauth/requests/${request}`, undefined, '/oauth/requests/{request_id}');
+  await call('POST', `/oauth/requests/${request}`, { approve: true }, '/oauth/requests/{request_id}');
   await call('POST', '/oauth/apps', { name: 'Appli', redirect_uris: ['https://example.test/retour'], confidential: true });
   const invoice = await call('POST', '/invoices', { client_name: 'Client', currency: 'EUR', from: '2027-02-01', to: '2027-02-10', project_ids: [project], hourly_rate: '45.50', tax_rate: 20 });
   await call('POST', `/invoices/${invoice.id}/issue`, undefined, '/invoices/{invoice_id}/issue');
@@ -88,6 +91,78 @@ test('every answer has the shape of the contract', async () => {
 
 test('an API key doesn’t open the routes kept for the website', async () => {
   for (const path of ['/api-keys', '/integrations', '/assistant/conversations', '/oauth/apps']) await assert.rejects(client.request('GET', path), { status: 403 }, path);
+});
+
+/** An app, someone signed in, and the calls between them. */
+async function oauth(run) {
+  let time = NOW;
+  const server = createMockApi({ empty: true, now: () => time, siteUrl: 'https://site.test' });
+  const base = `${await server.listen()}/api/v1`, session = await login(base.replace('/api/v1', ''));
+  const me = async (method, path, body) => { const response = await fetch(base + path, { method, headers: { Authorization: `Bearer ${session}`, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) }); return response.status === 200 || response.status === 201 ? response.json() : response.status; };
+  const { app, client_secret } = await me('POST', '/oauth/apps', { name: 'Lamp', redirect_uris: ['https://lamp.test/back'], confidential: true });
+  const code_verifier = 'v'.repeat(43), code_challenge = createHash('sha256').update(code_verifier).digest('base64url');
+  const asked = { response_type: 'code', client_id: app.client_id, redirect_uri: 'https://lamp.test/back', scope: 'stats:read', state: 'abc', code_challenge, code_challenge_method: 'S256' };
+  const authorize = (extra) => fetch(`${base}/oauth/authorize?${new URLSearchParams({ ...asked, ...extra })}`, { redirect: 'manual' });
+  const ask = async () => new URL((await authorize()).headers.get('location')).searchParams.get('request');
+  const post = (path, form) => fetch(base + path, { method: 'POST', body: new URLSearchParams({ client_id: app.client_id, client_secret, ...form }) });
+  const exchange = (code, extra) => post('/oauth/token', { grant_type: 'authorization_code', code, code_verifier, redirect_uri: asked.redirect_uri, ...extra });
+  const accept = async () => new URL((await me('POST', `/oauth/requests/${await ask()}`, { approve: true })).redirect_url).searchParams.get('code');
+  const today = async (token) => (await fetch(`${base}/stats/today`, { headers: { Authorization: `Bearer ${token}` } })).status;
+  try { await run({ me, app, authorize, ask, accept, exchange, post, today, wait: (seconds) => { time += seconds * 1000; } }); } finally { await server.close(); }
+}
+
+test('an app gets an access after a yes, until it is removed', () => oauth(async ({ me, accept, exchange, post, today }) => {
+  const code = await accept();
+  const tokens = await (await exchange(code)).json();
+  assert.equal(tokens.scope, 'stats:read');
+  assert.equal(await today(tokens.access_token), 200);
+  assert.equal((await exchange(code)).status, 422, 'a code works once');
+  const next = await (await post('/oauth/token', { grant_type: 'refresh_token', refresh_token: tokens.refresh_token })).json();
+  assert.deepEqual([await today(tokens.access_token), await today(next.access_token)], [401, 200]);
+  const [grant] = (await me('GET', '/oauth/grants')).data;
+  assert.equal(grant.app_name, 'Lamp');
+  await me('DELETE', `/oauth/grants/${grant.id}`);
+  assert.equal(await today(next.access_token), 401);
+  assert.equal((await post('/oauth/token', { grant_type: 'refresh_token', refresh_token: next.refresh_token })).status, 422);
+}));
+
+test('an app gets nothing without its proof, its secret or in time', () => oauth(async ({ accept, exchange, wait }) => {
+  assert.equal((await exchange(await accept(), { code_verifier: 'w'.repeat(43) })).status, 422);
+  assert.equal((await exchange(await accept(), { client_secret: 'wrong' })).status, 422);
+  const late = await accept();
+  wait(61);
+  assert.equal((await exchange(late)).status, 422);
+}));
+
+test('a refused or old request gives no access', () => oauth(async ({ me, ask, wait }) => {
+  const id = await ask();
+  assert.equal(await me('POST', `/oauth/requests/${id}`, {}), 422);
+  assert.equal((await me('POST', `/oauth/requests/${id}`, { approve: false })).redirect_url, 'https://lamp.test/back?error=access_denied&state=abc');
+  assert.equal(await me('POST', `/oauth/requests/${id}`, { approve: true }), 404, 'a request is answered once');
+  const old = await ask();
+  wait(601);
+  assert.equal(await me('GET', `/oauth/requests/${old}`), 404);
+  assert.deepEqual((await me('GET', '/oauth/grants')).data, []);
+}));
+
+test('never redirects to an address the app didn’t register', () => oauth(async ({ me, app, authorize, accept, exchange, today }) => {
+  for (const extra of [{ redirect_uri: 'https://evil.test/' }, { redirect_uri: 'https://lamp.test/back/more' }, { client_id: 'unknown' }]) assert.equal((await authorize(extra)).status, 422);
+  for (const [extra, error] of [[{ scope: 'everything' }, 'invalid_scope'], [{ code_challenge_method: 'plain' }, 'invalid_request'], [{ response_type: 'token' }, 'unsupported_response_type']]) assert.equal((await authorize(extra)).headers.get('location'), `https://lamp.test/back?error=${error}&state=abc`);
+  const { access_token } = await (await exchange(await accept())).json();
+  await me('DELETE', `/oauth/apps/${app.id}`);
+  assert.equal(await today(access_token), 401, 'deleting the app stops its access');
+}));
+
+test('GitHub sign-in works once, with its own state', async () => {
+  const start = async () => new URL((await fetch(`http://127.0.0.1:${api.server.address().port}/api/v1/auth/github/redirect`, { redirect: 'manual' })).headers.get('location'));
+  const finish = (query) => fetch(`http://127.0.0.1:${api.server.address().port}/api/v1/auth/github/callback?${query}`);
+  const back = await start();
+  assert.equal(back.pathname, '/api/session/github/callback');
+  assert.match((await (await finish(back.searchParams)).json()).access_token, /^twsess_/);
+  assert.equal((await finish(back.searchParams)).status, 422);
+  const other = await start();
+  other.searchParams.set('state', 'x');
+  assert.equal((await finish(other.searchParams)).status, 422);
 });
 
 test('a WakaTime export imported twice counts only once', async () => {

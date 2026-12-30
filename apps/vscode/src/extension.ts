@@ -6,6 +6,7 @@ import {
   addDays, addFrench, ApiError, approvalUrl, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, type GoalInput, isInsecure, localeTag, maskEntry, normalizeServer, pickLocale, type Privacy, readLocaleFrom, Sender, type SentBatch, type Settings, t, TickwiseClient, totalSeconds, words,
 } from '@tickwise/core';
 import { AGENTS } from './agents.ts';
+import { copilotCommand, copilotEnv, findCopilot } from './copilot.ts';
 import { FRENCH } from './french.ts';
 import { findGit, relativeEntity, type GitInfo } from './git.ts';
 import { languageName } from './languages.ts';
@@ -488,11 +489,26 @@ class App implements vscode.Disposable {
     ].join('\n'));
   }
 
+  /** Copilot CLI has no settings file for its export: the extension starts it, and nothing is written. */
+  async #startCopilot(server: string, key: string): Promise<void> {
+    const path = findCopilot();
+    if (!path) throw new Error(t('Copilot CLI wasn’t found. Install it, check that “copilot” works in a terminal, then restart VS Code.'));
+    const detail = [
+      t('Copilot will send its tokens, models, durations and line counts to {0}, along with a few technical measurements. No prompts, no commands, no code.', server),
+      t('Copilot doesn’t say which project it’s working on, so its time will show up without a project.'),
+      t('Only the Copilot started here is measured. Your Tickwise key stays in this terminal and isn’t written to any file.'),
+    ].join('\n\n');
+    if (await vscode.window.showInformationMessage(t('Start Copilot CLI and measure it?'), { modal: true, detail }, t('Start')) !== t('Start')) return;
+    // Transient: VS Code must not save this terminal, nor the key with it.
+    vscode.window.createTerminal({ name: 'Copilot · Tickwise', ...copilotCommand(path), env: copilotEnv(server, key), cwd: vscode.workspace.workspaceFolders?.[0]?.uri, isTransient: true }).show();
+  }
+
   async #linkAgent(): Promise<void> {
     const server = this.#server, key = this.#key;
     if (!server || !key) { await this.#connect(); return; }
-    const choice = await vscode.window.showQuickPick(AGENTS.map((agent) => ({ label: agent.name, detail: agent.path(), agent })), { title: t('Link an agent'), placeHolder: t('Which agent do you want to measure?') });
+    const choice = await vscode.window.showQuickPick([...AGENTS.map((agent) => ({ label: agent.name, detail: agent.path(), agent })), { label: 'Copilot CLI', detail: t('Starts in its own terminal'), agent: null }], { title: t('Link an agent'), placeHolder: t('Which agent do you want to measure?') });
     if (!choice) return;
+    if (!choice.agent) { await this.#startCopilot(server, key); return; }
     const { name, path: find, look, link, unlink, sends } = choice.agent, path = find();
     const state = await look(path, server).catch((error) => { throw new Error(t('{0} can’t be read, so nothing was changed. {1}', path, messageOf(error))); });
     if (state.linked) {
