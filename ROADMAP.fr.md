@@ -4,7 +4,7 @@
 
 Toutes les fonctions prévues, version par version. Mis à jour le 29 décembre 2026.
 
-On passe à la version suivante quand son critère est rempli, pas à une date. Une fonction est livrée quand son « Terminé quand » est vérifié avec le vrai serveur. Le détail est dans le [cahier des charges](docs/cahier-des-charges.md), et l'avancement dans l'[état du projet](docs/status.fr.md).
+On passe à la version suivante quand son critère est rempli, pas à une date. Une fonction est livrée quand son « Terminé quand » est vérifié avec le vrai serveur. Le détail est dans le [cahier des charges](docs/specification.fr.md), et l'avancement dans l'[état du projet](docs/status.fr.md).
 
 ## Où on en est
 
