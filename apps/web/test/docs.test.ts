@@ -62,7 +62,7 @@ describe('the roadmap and the changelog', () => {
     expect(readStatus('🟡 Tried on Linux')).toEqual({ status: 'waiting', note: 'Tried on Linux' });
     expect(readStatus('Yes')).toBeNull();
     expect(readRootFile('# T\n\nIntro\n\n## V1\n\n[a](docs/a.md) [b](https://b.test)')).toEqual([{ kind: 'heading', text: 'V1', id: 'v1', level: 2 }, { kind: 'text', text: '[a](https://github.com/prince0xdev/tickwise/blob/main/docs/a.md) [b](https://b.test)' }]);
-    const [first, day] = root('CHANGELOG.md');
+    const [first, ...rest] = root('CHANGELOG.md'), day = rest.find(({ kind }) => kind === 'heading');
     expect(first).toMatchObject({ kind: 'heading', level: 2 });
     expect(day).toMatchObject({ kind: 'heading', level: 3, text: expect.stringMatching(/^\d+ [A-Z][a-z]+ 20\d\d$/) });
   });

@@ -56,6 +56,10 @@ To show today's time in your status line:
 vim.o.statusline = "%f %m%= Tickwise %{v:lua.require'tickwise'.status()} "
 ```
 
+## Any other editor
+
+If it has a WakaTime plugin, it can send to Tickwise. See [how to set it up](/docs/integrations).
+
 ## Browser
 
 The browser extension measures only the sites you choose, one by one. It sends the site's name and the time and, on a code hosting site, the project's name. It never sends the full address, the title or the content of a page.

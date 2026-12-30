@@ -1,0 +1,64 @@
+name: Add the files to a version
+
+# Someone publishes a version on GitHub, with the link shown by `pnpm release`. The files are built here, from its tag.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.release.tag_name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: node tools/release.mjs check "$TAG"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      # No cache here: what people download is built from nothing but the locked packages.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm package:vscode
+      - run: node build.mjs --production
+        working-directory: apps/browser
+      - run: pnpm build:neovim
+      # Java 21 is already on GitHub's machine.
+      - run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+      - run: pnpm build:jetbrains
+      - run: node tools/release.mjs collect "$TAG" release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+
+  # The only job that can write. It runs none of the project's code.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          gh run download "$RUN" --repo "$REPO" --name release --dir release
+          cd release && sha256sum --check SHA256SUMS.txt
+          gh release upload "$TAG" --repo "$REPO" --clobber ./*

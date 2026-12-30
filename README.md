@@ -50,6 +50,8 @@ pnpm demo:vscode
 
 This builds the extension and installs it. In VS Code, press Ctrl+Shift+P (Cmd+Shift+P on Mac) and run "Tickwise: Try the demo". For another editor, add its command name, for example `pnpm demo:vscode cursor`.
 
+To install an extension without building it, download it from the [versions page](https://github.com/prince0xdev/tickwise/releases).
+
 For a JetBrains IDE, run `pnpm demo:jetbrains` (it needs Java 21) and follow the steps it shows.
 
 ![Tickwise inside IntelliJ IDEA: the full tab and the side panel](apps/web/public/images/jetbrains-en.webp)

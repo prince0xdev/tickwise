@@ -35,7 +35,20 @@ Ouvre ensuite `http://localhost:3000` et connecte-toi avec le compte affiché.
 
 ## Ajouter une extension
 
-Laisse la démo tourner, puis ouvre un second terminal dans le même dossier. Chaque commande construit l'extension et te dit quoi faire ensuite.
+Télécharge le fichier de ton outil sur la [page des versions](https://github.com/prince0xdev/tickwise/releases). Tu n'as rien à construire.
+
+| Outil | Son nom contient | Comment l'installer |
+| --- | --- | --- |
+| VS Code, Cursor, Windsurf | `vscode` | Panneau Extensions, menu « … », « Installer à partir de VSIX… » |
+| IDE JetBrains, 2024.3 ou plus récent | `jetbrains` | Paramètres, Plugins, engrenage, « Install Plugin from Disk… ». Ne le décompresse pas |
+| Chrome, Edge, Brave, Opera | `chrome` | Décompresse-le. Dans `chrome://extensions`, active « Mode développeur », puis « Charger l'extension non empaquetée » |
+| Neovim 0.9 ou plus récent, avec Node.js 20 | `neovim` | Décompresse-le, puis ajoute le dossier `tickwise.nvim` à ton runtime path |
+
+Garde la démo lancée, puis choisis « Essayer la démo » dans l'extension.
+
+## Construire une extension toi-même
+
+Pour essayer le code le plus récent, ouvre un deuxième terminal dans le même dossier. Chaque commande construit l'extension et te dit quoi faire ensuite.
 
 | Outil | Commande | Il faut aussi |
 | --- | --- | --- |
