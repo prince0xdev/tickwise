@@ -1,0 +1,48 @@
+name: Update the demo branch
+
+# `demo` is `main` plus the data/ folder. Each push to `main` reaches it by itself.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-demo
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    # Not in the copies of the repository people make to contribute.
+    if: github.repository == 'prince0xdev/tickwise'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: demo
+          fetch-depth: 0
+          persist-credentials: false
+      # The merge carries the name of the person whose work arrives. A conflict stops here, and nothing is pushed.
+      - name: Merge main
+        run: |
+          git config user.name "$(git log -1 --format=%an origin/main)"
+          git config user.email "$(git log -1 --format=%ae origin/main)"
+          git merge --no-edit origin/main
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      # The sample data must still work with the new version.
+      - run: node --test tools/*.test.mjs
+      - name: Push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git push origin HEAD:demo
