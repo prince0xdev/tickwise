@@ -5,13 +5,13 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { packageOf, writeNotices } from './third-party.mjs';
 
-test('retrouve le paquet d’un fichier, même rangé par pnpm', () => {
+test('finds a file’s package, even when pnpm stores it', () => {
   assert.equal(packageOf('/w/node_modules/.pnpm/a@1/node_modules/@x/a/dist/i.js'), '/w/node_modules/.pnpm/a@1/node_modules/@x/a');
   assert.equal(packageOf('/w/node_modules/b/i.js'), '/w/node_modules/b');
   assert.equal(packageOf('/w/src/i.js'), null);
 });
 
-test('joint la licence des paquets livrés et refuse un paquet sans licence', () => {
+test('adds the license of shipped packages and refuses a package without one', () => {
   const root = mkdtempSync(join(tmpdir(), 'tickwise-licences-'));
   const add = (name, content) => { const folder = join(root, 'node_modules', name); mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, 'package.json'), JSON.stringify({ name, version: '1.0.0', ...content })); return folder; };
   writeFileSync(join(add('livre', { license: 'MIT' }), 'LICENSE'), 'Copyright Ada');
@@ -20,5 +20,5 @@ test('joint la licence des paquets livrés et refuse un paquet sans licence', ()
   const output = join(root, 'NOTICES.txt');
   assert.deepEqual(writeNotices(output, meta({ livre: 10, retire: 0 })), ['livre@1.0.0']);
   assert.match(readFileSync(output, 'utf8'), /livre@1\.0\.0\nLicense: MIT\n\nCopyright Ada/);
-  assert.throws(() => writeNotices(output, meta({ inconnu: 5 })), /aucune licence/);
+  assert.throws(() => writeNotices(output, meta({ inconnu: 5 })), /no license found/);
 });

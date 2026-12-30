@@ -4,24 +4,24 @@ import { createContext, use, useContext, useMemo, useSyncExternalStore, type Rea
 import { useRouter } from 'next/navigation';
 import { I18nProvider, Toast } from '@heroui/react';
 import { RouterProvider } from 'react-aria-components';
-import { addEnglish, type Locale, localeTag, readLocaleFrom } from '@tickwise/core';
-import { ENGLISH } from '@/lib/english';
+import { addFrench, type Locale, localeTag, readLocaleFrom } from '@tickwise/core';
+import { FRENCH } from '@/lib/french';
 import { useInstallOffer } from '@/lib/use-install';
 import { ApiSource, DemoSource, type Source } from '@/lib/source';
 
-const LocaleContext = createContext<Locale>('fr');
-addEnglish(ENGLISH);
-// Dans le navigateur, la page porte sa langue. Sur le serveur, deux visiteurs peuvent lire deux langues en même temps : chaque rendu a la sienne.
+const LocaleContext = createContext<Locale>('en');
+addFrench(FRENCH);
+// In the browser, the page carries its language. On the server, two visitors can read two languages at once: each render has its own.
 readLocaleFrom(() => {
-  if (typeof document !== 'undefined') return document.documentElement.lang === 'en' ? 'en' : 'fr';
-  try { return use(LocaleContext); } catch { return 'fr'; }
+  if (typeof document !== 'undefined') return document.documentElement.lang === 'fr' ? 'fr' : 'en';
+  try { return use(LocaleContext); } catch { return 'en'; }
 });
 
 const SourceContext = createContext<{ source: Source; demo: boolean; serverDay: string } | null>(null);
 
 export function useSource() {
   const value = useContext(SourceContext);
-  if (!value) throw new Error('useSource doit être utilisé dans Providers.');
+  if (!value) throw new Error('useSource must be used inside Providers.');
   return value;
 }
 

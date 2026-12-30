@@ -22,7 +22,7 @@ WORKDIR /tickwise
 COPY . .
 USER node
 EXPOSE 8000
-CMD ["sh", "-c", "if [ -d data ]; then exec node tools/mock-api.mjs --donnees data; else exec node tools/mock-api.mjs; fi"]
+CMD ["sh", "-c", "if [ -d data ]; then exec node tools/mock-api.mjs --data data; else exec node tools/mock-api.mjs; fi"]
 
 FROM ${NODE_IMAGE} AS web
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
@@ -33,5 +33,5 @@ COPY --from=build --chown=node:node /tickwise/apps/web/public apps/web/public
 COPY LICENSE ./
 USER node
 EXPOSE 3000
-HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/connexion`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/sign-in`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 CMD ["node", "apps/web/server.js"]

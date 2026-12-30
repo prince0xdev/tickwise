@@ -29,12 +29,12 @@ const commit = localFont({
 
 export const generateMetadata = async (): Promise<Metadata> => ({
   title: { default: 'Tickwise', template: '%s | Tickwise' },
-  description: translate(await requestLocale(), 'Le temps de code et le travail des agents IA, sur une seule règle. Open source et auto-hébergeable.'),
+  description: translate(await requestLocale(), 'Coding time and AI agent work, on a single ruler. Open source and self-hostable.'),
 });
 export const viewport: Viewport = { themeColor: '#f7f5ee', colorScheme: 'light' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // L'adresse de l'API est lue au démarrage du serveur, pas à la compilation.
+  // The API's address is read when the server starts, not at build time.
   await connection();
   const language = await requestLocale();
   return (

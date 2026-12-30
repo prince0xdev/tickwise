@@ -39,7 +39,7 @@ const TICK = 30_000, REFRESH = 60_000, PRIVACY_AGE = 5 * 60_000, KEPT_BATCHES = 
 /** Neovim's names, when they aren't VS Code's. */
 const FILETYPES: Record<string, string> = { sh: 'shellscript', bash: 'shellscript', zsh: 'shellscript', cs: 'csharp', text: 'plaintext', '': 'plaintext', tex: 'latex', plaintex: 'latex', rst: 'restructuredtext', 'markdown.mdx': 'mdx' };
 const MEASURED: ReadonlySet<FromEditor['type']> = new Set(['activity', 'change', 'focus', 'pause', 'resume']);
-const messageOf = (error: unknown) => (error instanceof TypeError ? t('Le serveur est injoignable.') : error instanceof Error ? error.message : String(error));
+const messageOf = (error: unknown) => (error instanceof TypeError ? t('The server can’t be reached.') : error instanceof Error ? error.message : String(error));
 
 export class Helper {
   readonly #options: HelperOptions;
@@ -98,12 +98,12 @@ export class Helper {
       case 'connect': case 'key': return this.#connect(message);
       case 'demo': return this.#connectDemo();
       case 'cancel': this.#approval += 1; return;
-      case 'disconnect': await writePrivate(this.#files.account, '{}\n'); this.#approval += 1; await this.#cycle(true); return this.#say(t('Tickwise est déconnecté. La clé est effacée de ce poste.'));
+      case 'disconnect': await writePrivate(this.#files.account, '{}\n'); this.#approval += 1; await this.#cycle(true); return this.#say(t('Tickwise is signed out. The key is erased from this computer.'));
       case 'pause': case 'resume': return this.#pause(message.type === 'pause');
       case 'refresh': await this.#cycle(true); return;
       case 'today': return this.#showToday();
       case 'log': return this.#showLog();
-      case 'open': if (this.#account) this.#options.emit({ type: 'open', url: `${this.#account.site ?? this.#account.server}/app` }); else this.#say(t('Lance d’abord :Tickwise connect.'), true); return;
+      case 'open': if (this.#account) this.#options.emit({ type: 'open', url: `${this.#account.site ?? this.#account.server}/app` }); else this.#say(t('Run :Tickwise connect first.'), true); return;
       case 'bye': return this.stop();
     }
   }
@@ -121,13 +121,13 @@ export class Helper {
 
   #client(): TickwiseClient {
     const account = this.#account;
-    if (!account) throw new ApiError(401, 'not_connected', t('Lance d’abord :Tickwise connect.'));
+    if (!account) throw new ApiError(401, 'not_connected', t('Run :Tickwise connect first.'));
     return new TickwiseClient({ baseUrl: account.server, apiKey: () => account.key });
   }
 
   /** An exclusion nobody can read would let a private name through: nothing leaves until it is fixed. */
   async #getPrivacy(): Promise<Privacy> {
-    for (const pattern of this.#options.exclude) try { new RegExp(pattern); } catch { throw new Error(t('L’exclusion « {0} » est illisible. Rien ne part tant qu’elle n’est pas corrigée.', pattern)); }
+    for (const pattern of this.#options.exclude) try { new RegExp(pattern); } catch { throw new Error(t('The exclusion “{0}” can’t be read. Nothing is sent until you fix it.', pattern)); }
     let privacy = this.#privacy;
     if (!privacy || Date.now() - privacy.at > PRIVACY_AGE) {
       const account = this.#account;
@@ -141,13 +141,13 @@ export class Helper {
 
   async #connect(message: Extract<FromEditor, { type: 'connect' | 'key' }>): Promise<void> {
     const server = normalizeServer(message.server);
-    if (!server) return this.#say(t('Écris une adresse web, par exemple https://tickwise.example.com.'), true);
+    if (!server) return this.#say(t('Enter a web address, for example https://tickwise.example.com.'), true);
     if (isInsecure(server) && !message.accepted) return this.#options.emit({ type: 'insecure', request: { ...message, server } });
     if (message.type === 'key') return this.#use({ server, key: message.key.trim() });
     const client = new TickwiseClient({ baseUrl: server });
     const device = await client.startDevice('Neovim', this.#options.machine);
     const url = new URL(approvalUrl(device.verification_uri, device.user_code));
-    url.searchParams.set('pour', 'neovim');
+    url.searchParams.set('for', 'neovim');
     this.#options.emit({ type: 'approve', code: device.user_code, url: url.href });
     // Waiting for the person must not hold back what they type meanwhile.
     void this.#wait(client, { server, site: url.origin }, device, this.#approval += 1).catch((error: unknown) => this.#say(messageOf(error), true));
@@ -168,12 +168,12 @@ export class Helper {
         else if (error.status !== 428) throw error;
       }
     }
-    throw new Error(t('Le code a expiré. Relance :Tickwise connect.'));
+    throw new Error(t('The code has expired. Run :Tickwise connect again.'));
   }
 
   async #connectDemo(): Promise<void> {
     const device = await new TickwiseClient({ baseUrl: DEMO.server }).startDevice('Neovim', this.#options.machine).catch(() => null);
-    if (!device) throw new Error(t('Le serveur de démonstration ne répond pas. Lance « pnpm demo » dans le dossier du projet, puis réessaie.'));
+    if (!device) throw new Error(t('The demo server doesn’t answer. Run “pnpm demo” in the project’s folder, then try again.'));
     await this.#use({ ...DEMO, site: new URL(device.verification_uri).origin });
   }
 
@@ -182,7 +182,7 @@ export class Helper {
     this.#approval += 1;
     await writePrivate(this.#files.account, `${JSON.stringify(account)}\n`);
     await this.#cycle(true);
-    this.#say(t('Tickwise est connecté.'));
+    this.#say(t('Tickwise is connected.'));
   }
 
   #pause(paused: boolean): void {
@@ -203,7 +203,7 @@ export class Helper {
     const root = git?.root ?? (inside ? cwd : null);
     const entity = relativeEntity(path, root), language = FILETYPES[filetype] ?? filetype;
     const activity: Activity = {
-      path, entity, project: root ? relativeEntity(root, null) : null, branch: git?.branch ?? null, language: language === 'plaintext' ? t('Texte') : languageName(language),
+      path, entity, project: root ? relativeEntity(root, null) : null, branch: git?.branch ?? null, language: language === 'plaintext' ? t('Text') : languageName(language),
       category: categoryOf(entity, language, debugging), machine: this.#options.machine || null, editor: 'Neovim', lines, line, column, isWrite: write,
     };
     this.#leave(path);
@@ -270,39 +270,39 @@ export class Helper {
 
   #render(): void {
     const status = this.#status(), time = this.#time();
-    const text = { setup: t('Tickwise : à connecter'), loading: 'Tickwise', ok: time, offline: t('{0} hors ligne', time), error: t('{0} erreur', time), auth: t('Tickwise : à reconnecter'), paused: t('{0} en pause', time) }[status];
+    const text = { setup: t('Tickwise: sign in'), loading: 'Tickwise', ok: time, offline: t('{0} offline', time), error: t('{0} error', time), auth: t('Tickwise: sign in again'), paused: t('{0} paused', time) }[status];
     this.#options.emit({ type: 'state', status, text, time, pending: this.#queue.size, message: this.#sender.message || this.#readError?.message || '' });
   }
 
   async #showToday(): Promise<void> {
-    if (!this.#account) return this.#say(t('Lance d’abord :Tickwise connect.'), true);
+    if (!this.#account) return this.#say(t('Run :Tickwise connect first.'), true);
     await this.#cycle(true);
     const today = this.#current(), lines: string[] = [], colors: string[] = [];
     const line = (text: string, color = '') => { lines.push(text); colors.push(color); };
     const row = (label: string, value: string, color = '') => line(`  ${label.padEnd(34)}${value.padStart(10)}`, color);
-    row(t('Ton temps de code'), this.#time(), 'TickwiseHuman');
+    row(t('Your coding time'), this.#time(), 'TickwiseHuman');
     if (today) {
-      row(t('Temps des agents'), formatDuration(today.totals.agent_seconds), 'TickwiseAgent');
-      row(t('Coût IA estimé'), formatUsd(today.totals.ai_cost_usd), 'TickwiseAgent');
+      row(t('Agent time'), formatDuration(today.totals.agent_seconds), 'TickwiseAgent');
+      row(t('Estimated AI cost'), formatUsd(today.totals.ai_cost_usd), 'TickwiseAgent');
       const goals = today.goals.length ? await this.#client().goals().then(({ data }) => data, () => []) : [];
       const section = (title: string, items: [string, string][]) => { if (items.length) { line(''); line(title, 'Title'); for (const [label, value] of items) row([...label].slice(0, 33).join(''), value); } };
-      section(t('Projets'), today.projects.filter((item) => item.human_seconds > 0).slice(0, 5).map((item) => [item.label, formatDuration(item.human_seconds)]));
-      section(t('Langages'), today.languages.filter((item) => item.human_seconds > 0).slice(0, 5).map((item) => [item.label, formatDuration(item.human_seconds)]));
-      section(t('Objectifs'), today.goals.flatMap((goal) => { const title = goals.find((item) => item.id === goal.goal_id)?.title; return title ? [[title, goal.ratio.toLocaleString(localeTag(), { style: 'percent' })] as [string, string]] : []; }));
+      section(t('Projects'), today.projects.filter((item) => item.human_seconds > 0).slice(0, 5).map((item) => [item.label, formatDuration(item.human_seconds)]));
+      section(t('Languages'), today.languages.filter((item) => item.human_seconds > 0).slice(0, 5).map((item) => [item.label, formatDuration(item.human_seconds)]));
+      section(t('Goals'), today.goals.flatMap((goal) => { const title = goals.find((item) => item.id === goal.goal_id)?.title; return title ? [[title, goal.ratio.toLocaleString(localeTag(), { style: 'percent' })] as [string, string]] : []; }));
     }
     const { message, state } = this.#sender;
-    if (this.#queue.size) { line(''); line(t('{0} envoi{1} en attente sur ce poste', this.#queue.size, this.#queue.size > 1 ? 's' : '')); }
+    if (this.#queue.size) { line(''); line(t('{0} upload{1} waiting on this computer', this.#queue.size, this.#queue.size > 1 ? 's' : '')); }
     const problem = state === 'ok' ? this.#readError?.message : message;
     if (problem) { line(''); line(problem, 'WarningMsg'); }
-    this.#options.emit({ type: 'page', title: t('Aujourd’hui'), lines, colors, filetype: '' });
+    this.#options.emit({ type: 'page', title: t('Today'), lines, colors, filetype: '' });
   }
 
   async #showLog(): Promise<void> {
     const sent: unknown = await readText(this.#files.sent).then((text) => JSON.parse(text || '[]') as unknown).catch(() => []);
     const privacy = this.#privacy && await this.#getPrivacy().catch(() => null);
     const waiting = privacy ? this.#queue.first(20).flatMap((entry) => maskEntry(entry, privacy) ?? []) : [];
-    this.#options.emit({ type: 'page', title: t('Derniers envois'), colors: [], filetype: 'jsonc', lines: [
-      t('// Tout ce que Tickwise a envoyé récemment depuis ce poste, mot pour mot.'), t('// Ni code, ni prompt, ni frappe. Les noms masqués le sont déjà ici.'), '',
+    this.#options.emit({ type: 'page', title: t('Recent uploads'), colors: [], filetype: 'jsonc', lines: [
+      t('// Everything Tickwise recently sent from this computer, word for word.'), t('// No code, prompts or keystrokes. Masked names are already masked here.'), '',
       ...JSON.stringify({ en_attente: { nombre: this.#queue.size, apercu: waiting }, envois: sent }, null, 2).split('\n'),
     ] });
   }

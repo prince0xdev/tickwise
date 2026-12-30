@@ -5,8 +5,8 @@ import type { Entry } from '@tickwise/core';
 const NAME = /^file-(\d+)-[\w-]+\.jsonl$/;
 
 /**
- * File durable sur disque. Chaque fenêtre a son fichier.
- * Une fenêtre qui démarre reprend les fichiers des fenêtres fermées.
+ * A durable queue on disk. Each window has its own file.
+ * A window that starts picks up the files of closed windows.
  */
 export class Queue {
   readonly #file: string;
@@ -23,13 +23,13 @@ export class Queue {
       if (!owner || (owner !== pid && isAlive(owner))) continue;
       const taken = join(folder, `${name}.${pid}.reprise`);
       try {
-        renameSync(join(folder, name), taken); // Une seule fenêtre réussit le renommage.
+        renameSync(join(folder, name), taken); // Only one window succeeds in renaming.
         this.#entries.push(...parse(readFileSync(taken, 'utf8')));
         this.#save();
         rmSync(taken, { force: true });
-      } catch { /* Reprise par une autre fenêtre. */ }
+      } catch { /* Picked up by another window. */ }
     }
-    // Une reprise coupée en plein milieu laisse un fichier `.reprise` : on le relit aussi.
+    // A pickup cut halfway leaves a `.reprise` file: we read it again too.
     for (const name of readdirSync(folder)) {
       const owner = Number(/\.(\d+)\.reprise$/.exec(name)?.[1]);
       if (!owner || (owner !== pid && isAlive(owner))) continue;
@@ -38,7 +38,7 @@ export class Queue {
         this.#entries.push(...parse(readFileSync(join(folder, name), 'utf8')).filter((entry) => !known.has(entry.beat.id)));
         this.#save();
         rmSync(join(folder, name), { force: true });
-      } catch { /* Fichier déjà repris. */ }
+      } catch { /* File already picked up. */ }
     }
   }
 
@@ -65,7 +65,7 @@ export class Queue {
   }
 }
 
-/** Une ligne coupée par un arrêt brutal est ignorée, les autres restent. */
+/** A line cut by a sudden stop is ignored, the others stay. */
 function parse(text: string): Entry[] {
   return text.split('\n').flatMap((line) => {
     try {

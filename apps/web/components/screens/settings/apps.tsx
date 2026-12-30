@@ -14,14 +14,14 @@ export function AppSettings() {
   const state = useInstall();
   return (
     <div className="grid gap-5">
-      <Panel title={t('Sur ton téléphone et ton ordinateur')} hint={t('Tickwise s’ouvre alors dans sa propre fenêtre, avec son icône.')}>
+      <Panel title={t('On your phone and computer')} hint={t('Tickwise then opens in its own window, with its own icon.')}>
         <div className="min-h-12">{state && <InstallSteps state={state} />}</div>
       </Panel>
-      <Panel index={1} title={t('Dans VS Code')} hint={t('Mesure ton code et montre ta journée dans l’éditeur.')}>
-        <Actions guide="vscode"><LinkButton href="/appareil">{t('Connecter VS Code')}</LinkButton></Actions>
+      <Panel index={1} title={t('In VS Code')} hint={t('Measures your coding and shows your day in the editor.')}>
+        <Actions guide="vscode"><LinkButton href="/device">{t('Connect VS Code')}</LinkButton></Actions>
       </Panel>
-      <Panel index={2} title={t('Dans ton navigateur')} hint={t('Mesure ton travail sur les sites que tu choisis, et sur aucun autre.')}>
-        <Actions guide="browser"><LinkButton href="/appareil?pour=navigateur">{t('Connecter ce navigateur')}</LinkButton></Actions>
+      <Panel index={2} title={t('In your browser')} hint={t('Measures your work on the sites you choose, and no others.')}>
+        <Actions guide="browser"><LinkButton href="/device?for=browser">{t('Connect this browser')}</LinkButton></Actions>
       </Panel>
     </div>
   );
@@ -29,20 +29,20 @@ export function AppSettings() {
 
 const Actions = ({ guide, children }: { guide: 'vscode' | 'browser'; children: ReactNode }) => (
   <>
-    <div className="flex flex-wrap gap-3">{children}<LinkButton href={`${SOURCE}/${guide}`} target="_blank" rel="noreferrer" variant="outline">{t('Installer l’extension')}</LinkButton></div>
-    <p className="mt-4 text-[0.9375rem] text-muted">{t('Elle n’est pas encore dans les boutiques : le guide explique comment l’installer.')}</p>
+    <div className="flex flex-wrap gap-3">{children}<LinkButton href={`${SOURCE}/${guide}`} target="_blank" rel="noreferrer" variant="outline">{t('Install the extension')}</LinkButton></div>
+    <p className="mt-4 text-[0.9375rem] text-muted">{t('It isn’t in the stores yet: the guide explains how to install it.')}</p>
   </>
 );
 
 function InstallSteps({ state }: { state: Install }) {
-  if (state === 'installed') return <p className="flex flex-wrap items-center gap-3"><Tag tone="good">{t('Installé')}</Tag>{t('Cherche l’icône Tickwise parmi tes applications.')}</p>;
-  if (state === 'ready') return <Button size="lg" onPress={() => void install()}><Download size={18} aria-hidden="true" />{t('Installer Tickwise')}</Button>;
-  if (state === 'insecure') return <p className="max-w-[60ch]">{t('Ton navigateur n’installe que les sites en https. Mets ton serveur derrière une adresse https, puis reviens ici.')}</p>;
+  if (state === 'installed') return <p className="flex flex-wrap items-center gap-3"><Tag tone="good">{t('Installed')}</Tag>{t('Look for the Tickwise icon among your apps.')}</p>;
+  if (state === 'ready') return <Button size="lg" onPress={() => void install()}><Download size={18} aria-hidden="true" />{t('Install Tickwise')}</Button>;
+  if (state === 'insecure') return <p className="max-w-[60ch]">{t('Your browser only installs https sites. Put your server behind an https address, then come back here.')}</p>;
   if (state === 'ios') return (
     <ol className="grid gap-3">
-      <li className="flex items-center gap-3"><Share size={20} aria-hidden="true" className="shrink-0" />{t('Touche Partager dans la barre du navigateur.')}</li>
-      <li className="flex items-center gap-3"><SquarePlus size={20} aria-hidden="true" className="shrink-0" />{t('Choisis « Sur l’écran d’accueil ».')}</li>
+      <li className="flex items-center gap-3"><Share size={20} aria-hidden="true" className="shrink-0" />{t('Tap Share in the browser bar.')}</li>
+      <li className="flex items-center gap-3"><SquarePlus size={20} aria-hidden="true" className="shrink-0" />{t('Choose “Add to Home Screen”.')}</li>
     </ol>
   );
-  return <p className="max-w-[60ch]">{t('Ouvre le menu de Chrome ou Edge et choisis « Installer Tickwise ». Dans Safari sur Mac, c’est Fichier, puis « Ajouter au Dock ».')}</p>;
+  return <p className="max-w-[60ch]">{t('Open the Chrome or Edge menu and choose “Install Tickwise”. In Safari on Mac, it’s File, then “Add to Dock”.')}</p>;
 }

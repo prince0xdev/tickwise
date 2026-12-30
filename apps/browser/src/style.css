@@ -7,7 +7,7 @@
 @font-face { font-family: "Schibsted"; src: url("../../web/app/fonts/schibsted-grotesk-latin-800-normal.woff2"); font-weight: 700 800; }
 @font-face { font-family: "Commit"; src: url("../../web/app/fonts/commit-mono-latin-400-normal.woff2"); }
 
-/* Les couleurs du site. L'orange est toujours le travail humain, le bleu celui des agents. */
+/* The website's colors. Orange is always human work, blue is always the agents'. */
 :root, [data-theme="light"] {
   --background: #fbfaf7; --foreground: #14150f; --surface: #ffffff; --overlay: #ffffff; --muted: #62645a; --default: #f0eee6;
   --accent: #ff5a1f; --accent-foreground: #0e0f0c; --danger: #c92a2a; --border: #e6e3d9; --separator: #ece9e0; --focus: #14150f;
@@ -18,7 +18,7 @@
   --font-sans: "Schibsted", system-ui, sans-serif; --font-mono: "Commit", ui-monospace, monospace;
   --color-human: var(--human); --color-agent: var(--agent); --color-frame: var(--frame);
 }
-/* Hors des couches : Chrome impose sinon sa police et une taille de 75 %. */
+/* Outside the layers: otherwise Chrome forces its own font and a 75% size. */
 html body { font-family: "Schibsted", system-ui, sans-serif; font-size: 1rem; }
 @layer base {
   body { margin: 0; background: var(--background); color: var(--foreground); line-height: 1.5; -webkit-font-smoothing: antialiased; }

@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { readText, writePrivate } from './private-file.ts';
 
-/** Réglages utilisateur de Claude Code. Ceux d'un dépôt sont ignorés pour l'export OpenTelemetry. */
+/** Claude Code's user settings. The ones of a repository are ignored for the OpenTelemetry export. */
 export const settingsPath = (env: NodeJS.ProcessEnv = process.env) => join(env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'settings.json');
 
 export function telemetryEnv(server: string, key: string): Record<string, string> {
@@ -19,7 +19,7 @@ export function telemetryEnv(server: string, key: string): Record<string, string
   };
 }
 const NAMES = Object.keys(telemetryEnv('', ''));
-/** Ces options enverraient des prompts, des réponses ou du code. */
+/** These options would send prompts, answers or code. */
 const CONTENT = ['OTEL_LOG_USER_PROMPTS', 'OTEL_LOG_ASSISTANT_RESPONSES', 'OTEL_LOG_TOOL_DETAILS', 'OTEL_LOG_TOOL_CONTENT', 'OTEL_LOG_RAW_API_BODIES'];
 
 type Settings = Record<string, unknown> & { env?: Record<string, string> };
@@ -29,7 +29,7 @@ export async function readSettings(path: string): Promise<Settings> {
   const text = await readText(path);
   if (!text.trim()) return {};
   const value: unknown = JSON.parse(text);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(t('Le fichier de réglages n’est pas un objet JSON.'));
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(t('The settings file isn’t a JSON object.'));
   return value as Settings;
 }
 

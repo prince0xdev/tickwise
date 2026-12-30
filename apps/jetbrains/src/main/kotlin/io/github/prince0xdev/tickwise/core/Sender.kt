@@ -53,7 +53,7 @@ class Sender(
         }
         val results = result["results"].list().mapNotNull { it.obj() }
         val answered = results.mapNotNull { it["id"].text() }.toSet()
-        if (beats.none { it.id in answered }) throw ApiError(200, t("Le serveur n’a confirmé aucun envoi."))
+        if (beats.none { it.id in answered }) throw ApiError(200, t("The server didn’t confirm any upload."))
         queue.remove(answered)
         onSent(json(
             "at" to Instant.ofEpochMilli(now()).toString(), "accepted" to result["accepted"], "duplicates" to result["duplicates"], "rejected" to result["rejected"],
@@ -70,4 +70,4 @@ class Sender(
     }
 }
 
-fun describe(error: Throwable): String = if (error is java.io.IOException) t("Le serveur est injoignable.") else error.message ?: error.javaClass.simpleName
+fun describe(error: Throwable): String = if (error is java.io.IOException) t("The server can’t be reached.") else error.message ?: error.javaClass.simpleName

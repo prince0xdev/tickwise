@@ -4,7 +4,7 @@ export const WIDGETS = ['today', 'project', 'agents', 'goals', 'rhythm', 'langua
 export type WidgetId = (typeof WIDGETS)[number];
 export interface Layout { order: WidgetId[]; hidden: WidgetId[]; collapsed: WidgetId[] }
 
-/** Répare un rangement ancien ou abîmé : chaque widget y est une fois, les inconnus partent. */
+/** Repairs an old or damaged layout: every widget is there once, unknown ones go. */
 export function cleanLayout(value: unknown): Layout {
   const layout = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof Layout, unknown>>;
   const list = (items: unknown) => [...new Set(Array.isArray(items) ? items : [])].filter((id): id is WidgetId => WIDGETS.includes(id as WidgetId));
@@ -19,7 +19,7 @@ export interface Report { days: Days; project: string | null; summary: Summary; 
 
 export interface ViewState {
   status: Status; message: string; pending: number;
-  /** Secondes mesurées ici mais pas encore envoyées. */
+  /** Seconds measured here but not sent yet. */
   extraSeconds: number;
   layout: Layout; snapshot: Snapshot | null; report: Report | null; now: number;
 }
@@ -31,7 +31,7 @@ export type ToHost =
   | { type: 'command'; command: 'connect' | 'resume' | 'goal' | 'open' | 'site' | 'project' | 'journal' | 'linkAgent' | 'refresh' };
 
 const COMMANDS = ['connect', 'resume', 'goal', 'open', 'site', 'project', 'journal', 'linkAgent', 'refresh'];
-/** La webview n'est pas de confiance : tout message inattendu est jeté. */
+/** The webview isn't trusted: any unexpected message is dropped. */
 export function parseMessage(value: unknown): ToHost | null {
   const message = value as { type?: unknown; layout?: unknown; days?: unknown; project?: unknown; command?: unknown } | null;
   if (message?.type === 'ready') return { type: 'ready' };

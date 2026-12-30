@@ -74,7 +74,7 @@ class Tickwise : Disposable {
     fun transport(server: String, key: String?) = Client(server, key, http)
     private fun client(): Client {
         val current = key
-        if (server.isEmpty() || current == null) throw ApiError(401, t("Connecte d’abord Tickwise à ton serveur."))
+        if (server.isEmpty() || current == null) throw ApiError(401, t("Connect Tickwise to your server first."))
         return transport(server, current)
     }
     private fun loadKey() { key = Keys.read(server); ready = true }
@@ -172,17 +172,17 @@ class Tickwise : Disposable {
     }
 
     fun diagnostic(version: String, ide: String): String {
-        fun check(action: () -> Unit): String { val start = System.currentTimeMillis(); return try { action(); t("oui, en {0} ms", System.currentTimeMillis() - start) } catch (error: Exception) { t("non : {0}", describe(error)) } }
+        fun check(action: () -> Unit): String { val start = System.currentTimeMillis(); return try { action(); t("yes, in {0} ms", System.currentTimeMillis() - start) } catch (error: Exception) { t("no: {0}", describe(error)) } }
         val at = snapshot?.get("at").number()
         val wait = sender.retryAt - System.currentTimeMillis()
         return listOf(
-            t("# Diagnostic Tickwise"), "", t("- Extension : {0}", version), t("- IDE : {0}", ide), t("- État : {0}", label(status())), t("- Serveur : {0}", server.ifEmpty { t("aucun") }),
-            t("- Serveur joignable : {0}", if (server.isEmpty()) t("non : aucune adresse") else check { transport(server, null).request("GET", "/health") }),
-            t("- Clé acceptée : {0}", if (key == null) t("non : aucune clé") else check { client().today() }),
-            t("- Envois en attente : {0}", queue.size), t("- Dernière erreur : {0}", message().ifEmpty { t("aucune") }),
-            t("- Prochain essai : {0}", if (wait > 0) t("dans {0} s", (wait + 999) / 1000) else t("dès que possible")),
-            t("- Dernière lecture : {0}", at?.let { java.time.Instant.ofEpochMilli(it.toLong()).atZone(ZoneId.systemDefault()).toLocalDateTime().withNano(0).toString().replace('T', ' ') } ?: t("jamais")), "",
-            t("Ce rapport ne contient pas ta clé. Relis-le avant de le partager : il contient l’adresse de ton serveur."),
+            t("# Tickwise diagnostics"), "", t("- Extension: {0}", version), t("- IDE: {0}", ide), t("- State: {0}", label(status())), t("- Server: {0}", server.ifEmpty { t("none") }),
+            t("- Server reachable: {0}", if (server.isEmpty()) t("no: no address") else check { transport(server, null).request("GET", "/health") }),
+            t("- Key accepted: {0}", if (key == null) t("no: no key") else check { client().today() }),
+            t("- Waiting uploads: {0}", queue.size), t("- Last error: {0}", message().ifEmpty { t("no error") }),
+            t("- Next attempt: {0}", if (wait > 0) t("in {0} s", (wait + 999) / 1000) else t("as soon as possible")),
+            t("- Last read: {0}", at?.let { java.time.Instant.ofEpochMilli(it.toLong()).atZone(ZoneId.systemDefault()).toLocalDateTime().withNano(0).toString().replace('T', ' ') } ?: t("never")), "",
+            t("This report doesn’t contain your key. Read it before sharing: it includes your server’s address."),
         ).joinToString("\n")
     }
 
@@ -213,26 +213,26 @@ class Tickwise : Disposable {
     private fun todaySeconds() = (current()?.get("today").obj()?.get("totals").obj()?.get("human_seconds").number() ?: 0.0) + extraSeconds()
 
     fun barText(): String = when (status()) {
-        "setup" -> t("Connecter Tickwise")
-        "auth" -> t("Reconnecter Tickwise")
+        "setup" -> t("Connect Tickwise")
+        "auth" -> t("Reconnect Tickwise")
         "loading" -> "Tickwise"
-        "paused" -> t("{0} en pause", formatDuration(todaySeconds()))
+        "paused" -> t("{0} paused", formatDuration(todaySeconds()))
         else -> formatDuration(todaySeconds())
     }
 
     fun tooltip(): String {
         val status = status(); val totals = current()?.get("today").obj()?.get("totals").obj()
         return listOfNotNull(
-            if (status == "setup") null else t("{0} de code aujourd’hui", formatDuration(todaySeconds())),
-            totals?.let { t("Agents : {0}, {1} estimés", formatDuration(it["agent_seconds"].number() ?: 0.0), formatUsd(it["ai_cost_usd"].number() ?: 0.0)) },
+            if (status == "setup") null else t("{0} of coding today", formatDuration(todaySeconds())),
+            totals?.let { t("Agents: {0}, {1} estimated", formatDuration(it["agent_seconds"].number() ?: 0.0), formatUsd(it["ai_cost_usd"].number() ?: 0.0)) },
             label(status) + message().let { if (it.isEmpty() || status == "ok" || status == "paused") "" else ". $it" },
-            queue.size.takeIf { it > 0 }?.let { t("{0} envoi{1} en attente sur ce poste", it, if (it > 1) "s" else "") },
+            queue.size.takeIf { it > 0 }?.let { t("{0} upload{1} waiting on this computer", it, if (it > 1) "s" else "") },
         ).joinToString("\n")
     }
 
     private fun label(status: String) = when (status) {
-        "setup" -> t("pas encore connecté"); "loading" -> t("première lecture en cours"); "ok" -> t("à jour"); "offline" -> t("hors ligne, rien n’est perdu")
-        "error" -> t("le serveur a répondu une erreur"); "auth" -> t("la clé est refusée"); else -> t("en pause")
+        "setup" -> t("not connected yet"); "loading" -> t("first read in progress"); "ok" -> t("up to date"); "offline" -> t("offline, nothing is lost")
+        "error" -> t("the server returned an error"); "auth" -> t("the key was refused"); else -> t("paused")
     }
 
     /** [action] is called on the UI thread, on every new state. */

@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Button, Form } from '@heroui/react';
-import { ApiError, t, toApiError } from '@tickwise/core';
+import { ApiError, locale, t, toApiError } from '@tickwise/core';
 import { Field } from '../forms';
 import { useSource } from '../providers';
 import { LinkButton } from '../ui';
@@ -12,8 +12,8 @@ import { Split, useRegistration } from './access';
 const MINIMUM = 12;
 const Title = ({ children }: { children: ReactNode }) => <h1 className="text-[2.25rem] tracking-[-0.04em] sm:text-5xl">{children}</h1>;
 const Problem = ({ children }: { children: ReactNode }) => (children ? <p role="alert" className="rounded-xl border border-danger bg-danger/5 px-4 py-3 font-semibold">{children}</p> : null);
-const explain = (cause: unknown) => (cause instanceof ApiError ? cause.message : t('Le site est injoignable. Vérifie ta connexion.'));
-const Demo = () => <div className="mt-6 grid gap-6 text-lg"><p>{t('Cette instance montre des données de démonstration. Aucun compte n’est nécessaire.')}</p><LinkButton href="/app" size="lg" className="justify-self-start">{t('Entrer dans la démonstration')}</LinkButton></div>;
+const explain = (cause: unknown) => (cause instanceof ApiError ? cause.message : t('The site can’t be reached. Check your connection.'));
+const Demo = () => <div className="mt-6 grid gap-6 text-lg"><p>{t('This instance shows sample data. You don’t need an account.')}</p><LinkButton href="/app" size="lg" className="justify-self-start">{t('Enter the demo')}</LinkButton></div>;
 
 export function Register() {
   const { demo } = useSource();
@@ -29,29 +29,29 @@ export function Register() {
     if (busy || !good) return;
     setBusy(true); setError('');
     try {
-      const response = await fetch('/api/session?nouveau', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, username, password, locale: 'fr' }) });
+      const response = await fetch('/api/session?new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, username, password, locale: locale() }) });
       if (!response.ok) throw await toApiError(response);
-      window.location.assign('/appareil');
+      window.location.assign('/device');
     } catch (cause) { setError(explain(cause)); setBusy(false); }
   };
   return (
     <Split>
-      <Title>{t('Créer un compte')}</Title>
-      {demo ? <Demo /> : open === false ? <div className="mt-6 grid gap-6 text-lg"><p>{t('Ce serveur n’accepte pas de nouveau compte. Demande à la personne qui l’héberge.')}</p><LinkButton href="/connexion" variant="outline" className="justify-self-start">{t('Se connecter')}</LinkButton></div> : (
+      <Title>{t('Create an account')}</Title>
+      {demo ? <Demo /> : open === false ? <div className="mt-6 grid gap-6 text-lg"><p>{t('This server doesn’t accept new accounts. Ask the person who hosts it.')}</p><LinkButton href="/sign-in" variant="outline" className="justify-self-start">{t('Sign in')}</LinkButton></div> : (
         <Form onSubmit={submit} className="mt-10 grid gap-5">
           <Field label={t('Email')} type="email" value={email} onChange={setEmail} required autoComplete="email" />
-          <Field label={t('Nom d’utilisateur')} value={username} onChange={setUsername} required autoComplete="username" hint={t('3 à 30 lettres, chiffres ou tirets.')} error={username.length > 2 && !/^[a-z0-9_-]{3,30}$/i.test(username) ? t('Seulement des lettres sans accent, des chiffres et des tirets.') : undefined} />
-          <Field label={t('Mot de passe')} type="password" value={password} onChange={setPassword} required autoComplete="new-password" hint={password.length >= MINIMUM ? t('Assez long.') : t('Au moins {0} caractères. Une phrase marche bien.', MINIMUM)} />
+          <Field label={t('Username')} value={username} onChange={setUsername} required autoComplete="username" hint={t('3 to 30 letters, digits or hyphens.')} error={username.length > 2 && !/^[a-z0-9_-]{3,30}$/i.test(username) ? t('Only unaccented letters, digits and hyphens.') : undefined} />
+          <Field label={t('Password')} type="password" value={password} onChange={setPassword} required autoComplete="new-password" hint={password.length >= MINIMUM ? t('Long enough.') : t('At least {0} characters. A sentence works well.', MINIMUM)} />
           <Problem>{error}</Problem>
-          <Button type="submit" size="lg" fullWidth isDisabled={busy || !good || !email}>{busy ? t('Création…') : t('Créer mon compte')}</Button>
-          <p className="text-muted">{t('Ton code ne quitte jamais ta machine. ')}<Link href="/connexion" className="text-foreground underline underline-offset-4">{t('J’ai déjà un compte')}</Link></p>
+          <Button type="submit" size="lg" fullWidth isDisabled={busy || !good || !email}>{busy ? t('Creating…') : t('Create my account')}</Button>
+          <p className="text-muted">{t('Your code never leaves your computer. ')}<Link href="/sign-in" className="text-foreground underline underline-offset-4">{t('I already have an account')}</Link></p>
         </Form>
       )}
     </Split>
   );
 }
 
-/** Sans jeton, on demande un lien. Avec le jeton reçu par email, on choisit un nouveau mot de passe. */
+/** Without a token, we ask for a link. With the token received by email, the person chooses a new password. */
 export function Password({ token }: { token: string | null }) {
   const { source, demo } = useSource();
   const [value, setValue] = useState('');
@@ -71,22 +71,22 @@ export function Password({ token }: { token: string | null }) {
   };
   return (
     <Split>
-      <Title>{done ? (token ? t('Mot de passe changé') : t('Regarde tes emails')) : token ? t('Nouveau mot de passe') : t('Mot de passe oublié')}</Title>
+      <Title>{done ? (token ? t('Password changed') : t('Check your email')) : token ? t('New password') : t('Forgot password')}</Title>
       {demo ? <Demo /> : done ? (
-        <div role="status" className="mt-6 grid gap-6 text-lg"><p>{token ? t('Tu peux te connecter avec.') : t('Si un compte existe avec cette adresse, un lien vient de partir. Pense aux indésirables.')}</p><LinkButton href="/connexion" variant={token ? 'primary' : 'outline'} className="justify-self-start">{t('Se connecter')}</LinkButton></div>
+        <div role="status" className="mt-6 grid gap-6 text-lg"><p>{token ? t('You can sign in with it.') : t('If an account exists with this address, a link is on its way. Check your spam folder too.')}</p><LinkButton href="/sign-in" variant={token ? 'primary' : 'outline'} className="justify-self-start">{t('Sign in')}</LinkButton></div>
       ) : (
         <Form onSubmit={submit} className="mt-10 grid gap-5">
-          {token ? <Field key="nouveau" label={t('Nouveau mot de passe')} type="password" value={value} onChange={setValue} required autoFocus autoComplete="new-password" hint={t('Au moins {0} caractères.', MINIMUM)} /> : <Field key="email" label={t('Email de ton compte')} type="email" value={value} onChange={setValue} required autoFocus autoComplete="email" />}
+          {token ? <Field key="new" label={t('New password')} type="password" value={value} onChange={setValue} required autoFocus autoComplete="new-password" hint={t('At least {0} characters.', MINIMUM)} /> : <Field key="email" label={t('Your account’s email')} type="email" value={value} onChange={setValue} required autoFocus autoComplete="email" />}
           <Problem>{error}</Problem>
-          <Button type="submit" size="lg" fullWidth isDisabled={busy || !ready}>{token ? t('Changer le mot de passe') : t('Recevoir un lien')}</Button>
-          <p><Link href="/connexion" className="underline underline-offset-4">{t('Retour à la connexion')}</Link></p>
+          <Button type="submit" size="lg" fullWidth isDisabled={busy || !ready}>{token ? t('Change the password') : t('Send me a link')}</Button>
+          <p><Link href="/sign-in" className="underline underline-offset-4">{t('Back to sign in')}</Link></p>
         </Form>
       )}
     </Split>
   );
 }
 
-/** Un clic est demandé : certains lecteurs d'emails ouvrent les liens tout seuls. */
+/** A click is required: some email readers open links on their own. */
 function Confirm({ token, path, title, text, action, done }: { token: string | null; path: string; title: string; text: string; action: string; done: { title: string; text: string } }) {
   const { source, demo } = useSource();
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
@@ -99,9 +99,9 @@ function Confirm({ token, path, title, text, action, done }: { token: string | n
     <Split>
       <Title>{state === 'done' ? done.title : title}</Title>
       <div role="status" className="mt-6 grid gap-6 text-lg">
-        {!token ? <p>{t('Ce lien est incomplet. Ouvre-le directement depuis l’email reçu.')}</p> : <p>{state === 'done' ? done.text : text}</p>}
+        {!token ? <p>{t('This link is incomplete. Open it directly from the email you received.')}</p> : <p>{state === 'done' ? done.text : text}</p>}
         <Problem>{error}</Problem>
-        <div className="flex flex-wrap gap-3">{token && state !== 'done' && <Button size="lg" isDisabled={state === 'busy'} onPress={run}>{action}</Button>}<LinkButton href={demo || state === 'done' ? '/app' : '/connexion'} size="lg" variant={state === 'done' ? 'primary' : 'outline'}>{state === 'done' ? t('Aller à l’accueil') : t('Pas maintenant')}</LinkButton></div>
+        <div className="flex flex-wrap gap-3">{token && state !== 'done' && <Button size="lg" isDisabled={state === 'busy'} onPress={run}>{action}</Button>}<LinkButton href={demo || state === 'done' ? '/app' : '/sign-in'} size="lg" variant={state === 'done' ? 'primary' : 'outline'}>{state === 'done' ? t('Go to home') : t('Not now')}</LinkButton></div>
       </div>
     </Split>
   );
@@ -109,9 +109,9 @@ function Confirm({ token, path, title, text, action, done }: { token: string | n
 
 export function VerifyEmail({ token }: { token: string | null }) {
   const { demo } = useSource();
-  if (demo) return <Split><Title>{t('Vérifier ton email')}</Title><Demo /></Split>;
-  return <Confirm token={token} path="/auth/email/verify" title={t('Vérifier ton email')} text={t('Confirme que cette adresse est bien la tienne.')} action={t('C’est la mienne')} done={{ title: t('Adresse vérifiée'), text: t('Ton compte est prêt.') }} />;
+  if (demo) return <Split><Title>{t('Verify your email')}</Title><Demo /></Split>;
+  return <Confirm token={token} path="/auth/email/verify" title={t('Verify your email')} text={t('Confirm that this address is yours.')} action={t('It’s mine')} done={{ title: t('Address verified'), text: t('Your account is ready.') }} />;
 }
 export function Unsubscribe({ token }: { token: string | null }) {
-  return <Confirm token={token} path="/reports/unsubscribe" title={t('Arrêter les rapports ?')} text={t('Tu ne recevras plus de rapport par email. Ton suivi continue.')} action={t('Ne plus rien recevoir')} done={{ title: t('C’est arrêté'), text: t('Tu peux réactiver les rapports dans tes réglages.') }} />;
+  return <Confirm token={token} path="/reports/unsubscribe" title={t('Stop the reports?')} text={t('You won’t get reports by email any more. Your tracking continues.')} action={t('Stop sending me anything')} done={{ title: t('Stopped'), text: t('You can turn reports back on in your settings.') }} />;
 }

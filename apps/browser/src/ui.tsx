@@ -1,12 +1,12 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { Button, Form, I18nProvider, Input, Label, Switch, TextField } from '@heroui/react';
-import { addEnglish, formatHour, isInsecure, localeTag, normalizeServer, pickLocale, readLocaleFrom, speakDuration, t, type TimelinePoint } from '@tickwise/core';
+import { addFrench, formatHour, isInsecure, localeTag, normalizeServer, pickLocale, readLocaleFrom, speakDuration, t, type TimelinePoint } from '@tickwise/core';
 import { createRoot } from 'react-dom/client';
-import { ENGLISH } from './english.ts';
+import { FRENCH } from './french.ts';
 import { originOf, serverOrigin } from './sites.ts';
 import { type Answer, DEMO, type Message, type State, type Want } from './view.ts';
 
-addEnglish(ENGLISH);
+addFrench(FRENCH);
 readLocaleFrom(() => pickLocale(chrome.i18n.getUILanguage()));
 
 export function mount(page: ReactNode): void {
@@ -18,11 +18,11 @@ export interface Engine {
   state: State | null;
   error: string;
   send: (message: Message) => Promise<boolean>;
-  /** Demande l'accord du navigateur, puis agit. À appeler directement dans un clic. */
+  /** Asks for the browser's permission, then acts. Call it directly from a click. */
   ask: (want: Want) => Promise<boolean>;
 }
 
-/** Parle au moteur de l'extension et suit ses changements. */
+/** Talks to the extension's worker and follows its changes. */
 export function useEngine(): Engine {
   const [state, setState] = useState<State | null>(null);
   const [error, setError] = useState('');
@@ -32,12 +32,12 @@ export function useEngine(): Engine {
       if ('error' in answer) { setError(answer.error); return false; }
       setState(answer.state);
       return true;
-    } catch { setError(t('Tickwise ne répond pas. Ferme cette fenêtre, puis rouvre-la.')); return false; }
+    } catch { setError(t('Tickwise isn’t answering. Close this window, then open it again.')); return false; }
   }, []);
   const ask = useCallback(async (want: Want) => {
     setError('');
     const origins = want.type === 'site' ? want.sites.map(originOf) : [serverOrigin(want.server)];
-    void send({ type: 'want', want }); // Sans attendre : le navigateur exige que la demande parte dans le clic.
+    void send({ type: 'want', want }); // Without waiting: the browser wants the request to start inside the click.
     const granted = await chrome.permissions.request({ origins }).catch((cause: unknown) => { setError(cause instanceof Error ? cause.message : String(cause)); return false; });
     return granted ? send({ type: 'go' }) : (await send({ type: 'forget' }), false);
   }, [send]);
@@ -64,13 +64,13 @@ export function Toggle({ label, hint, selected, onChange }: { label: ReactNode; 
   );
 }
 
-/** Ta journée, heure par heure. Orange : toi. Bleu : tes agents. */
+/** Your day, hour by hour. Orange: you. Blue: your agents. */
 export function DayStrip({ points, timezone }: { points: readonly TimelinePoint[]; timezone: string }) {
   const hours = byHour(points, timezone);
   const top = Math.max(1, ...hours.flatMap((hour) => [hour.human, hour.agent]));
   return (
     <figure>
-      <div className="flex h-14 items-end gap-[3px]" role="img" aria-label={hours.filter((hour) => hour.human || hour.agent).map((hour) => t('{0} : toi {1}, agents {2}', formatHour(hour.hour), speakDuration(hour.human), speakDuration(hour.agent))).join('. ') || t('Rien pour l’instant')}>
+      <div className="flex h-14 items-end gap-[3px]" role="img" aria-label={hours.filter((hour) => hour.human || hour.agent).map((hour) => t('{0}: you {1}, agents {2}', formatHour(hour.hour), speakDuration(hour.human), speakDuration(hour.agent))).join('. ') || t('Nothing yet')}>
         {hours.map(({ hour, human, agent }) => (
           <span key={hour} className="flex h-full flex-1 items-end gap-px">
             <span className="rise w-[45%] rounded-t-[2px] bg-human" style={{ height: `${(human / top) * 100}%` }} /><span className="rise flex-1 rounded-t-[2px] bg-agent" style={{ height: `${(agent / top) * 100}%` }} />
@@ -78,7 +78,7 @@ export function DayStrip({ points, timezone }: { points: readonly TimelinePoint[
         ))}
       </div>
       <div aria-hidden="true" className="ruler h-2.5 rounded-b-md bg-human" />
-      {hours.length > 0 && <figcaption className="mt-1.5 flex justify-between text-xs text-muted"><span>{formatHour(hours[0]!.hour)}</span><span className="flex gap-3"><span className="flex items-center gap-1.5"><i className="h-2.5 w-[3px] rounded-sm bg-human" />{t('Toi')}</span><span className="flex items-center gap-1.5"><i className="h-2.5 w-1.5 rounded-sm bg-agent" />{t('Agents')}</span></span><span>{formatHour(hours.at(-1)!.hour + 1)}</span></figcaption>}
+      {hours.length > 0 && <figcaption className="mt-1.5 flex justify-between text-xs text-muted"><span>{formatHour(hours[0]!.hour)}</span><span className="flex gap-3"><span className="flex items-center gap-1.5"><i className="h-2.5 w-[3px] rounded-sm bg-human" />{t('You')}</span><span className="flex items-center gap-1.5"><i className="h-2.5 w-1.5 rounded-sm bg-agent" />{t('Agents')}</span></span><span>{formatHour(hours.at(-1)!.hour + 1)}</span></figcaption>}
     </figure>
   );
 }
@@ -95,7 +95,7 @@ export function byHour(points: readonly TimelinePoint[], timeZone: string): { ho
   return [...hours.values()];
 }
 
-/** Connexion par code, comme dans VS Code. Coller une clé reste possible. */
+/** Sign in with a code, as in VS Code. Pasting a key still works. */
 export function Connect({ engine: { state, ask, send, error } }: { engine: Engine }) {
   const [address, setAddress] = useState('');
   const [key, setKey] = useState('');
@@ -111,21 +111,21 @@ export function Connect({ engine: { state, ask, send, error } }: { engine: Engin
   };
   if (state?.code) return (
     <div role="status" className="grid gap-4">
-      <p>{t('Vérifie que ce code est le même sur le site, puis approuve.')}</p>
+      <p>{t('Check that this code matches the one on the website, then approve.')}</p>
       <p className="mono rounded-xl bg-frame py-4 text-center text-2xl font-bold tracking-widest">{state.code}</p>
-      <Button variant="outline" fullWidth onPress={() => send({ type: 'cancel' })}>{t('Annuler')}</Button>
+      <Button variant="outline" fullWidth onPress={() => send({ type: 'cancel' })}>{t('Cancel')}</Button>
     </div>
   );
   return (
     <Form onSubmit={submit} className="grid gap-4">
-      <TextField value={address} onChange={setAddress} isRequired fullWidth autoComplete="url"><Label>{t('Adresse de ton serveur')}</Label><Input placeholder="https://tickwise.example.com" spellCheck={false} /></TextField>
-      {withKey && <TextField type="password" value={key} onChange={setKey} isRequired fullWidth autoComplete="off"><Label>{t('Clé API')}</Label><Input placeholder="tw_…" /></TextField>}
-      {exposed && <Problem>{t('Cette adresse n’est pas chiffrée. Ta clé passera en clair sur le réseau.')}</Problem>}
+      <TextField value={address} onChange={setAddress} isRequired fullWidth autoComplete="url"><Label>{t('Your server’s address')}</Label><Input placeholder="https://tickwise.example.com" spellCheck={false} /></TextField>
+      {withKey && <TextField type="password" value={key} onChange={setKey} isRequired fullWidth autoComplete="off"><Label>{t('API key')}</Label><Input placeholder="tw_…" /></TextField>}
+      {exposed && <Problem>{t('This address isn’t encrypted. Your key will travel unprotected on the network.')}</Problem>}
       {(error || state?.message) && <Problem>{error || state?.message}</Problem>}
-      <Button type="submit" size="lg" fullWidth isDisabled={!server || busy || (withKey && !key.trim())}>{busy ? t('Connexion…') : exposed ? t('Continuer quand même') : t('Se connecter')}</Button>
+      <Button type="submit" size="lg" fullWidth isDisabled={!server || busy || (withKey && !key.trim())}>{busy ? t('Signing in…') : exposed ? t('Continue anyway') : t('Sign in')}</Button>
       <div className="flex flex-wrap justify-between gap-2">
-        <Button type="button" size="sm" variant="ghost" onPress={() => setWithKey(!withKey)}>{withKey ? t('Utiliser un code') : t('Coller une clé API')}</Button>
-        <Button type="button" size="sm" variant="ghost" isDisabled={busy} onPress={() => void run({ type: 'connect', ...DEMO })}>{t('Essayer la démo')}</Button>
+        <Button type="button" size="sm" variant="ghost" onPress={() => setWithKey(!withKey)}>{withKey ? t('Use a code') : t('Paste an API key')}</Button>
+        <Button type="button" size="sm" variant="ghost" isDisabled={busy} onPress={() => void run({ type: 'connect', ...DEMO })}>{t('Try the demo')}</Button>
       </div>
     </Form>
   );

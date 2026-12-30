@@ -6,20 +6,20 @@ test.describe('signed out', () => {
   test.use({ expected: /status of 401/ });
 
   test('asks a visitor to sign in, then opens the page they wanted', async ({ page }) => {
-    await page.goto('/app/projets');
-    await expect(page).toHaveURL(/\/connexion/);
+    await page.goto('/app/projects');
+    await expect(page).toHaveURL(/\/sign-in/);
     await expectNoSideScroll(page);
     await page.getByRole('button', { name: 'Enter with the demo account' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
   });
 
   test('refuses a wrong password', async ({ page }) => {
-    await page.goto('/connexion');
+    await page.goto('/sign-in');
     await page.getByLabel('Email').fill('demo@tickwise.test');
     await page.getByLabel('Password', { exact: true }).fill('not-the-password');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByRole('alert').filter({ hasText: /\w/ })).toBeVisible();
-    await expect(page).toHaveURL(/\/connexion/);
+    await expect(page).toHaveURL(/\/sign-in/);
   });
 });
 
@@ -39,7 +39,7 @@ for (const timezoneId of ['Etc/GMT+12', 'Pacific/Kiritimati']) {
       // Five full page loads: allow for a slow computer.
       test.slow();
       await signIn(page);
-      for (const path of ['/app/agents', '/app/journal', '/app/factures', '/app/reglages/donnees', '/app']) {
+      for (const path of ['/app/agents', '/app/journal', '/app/invoices', '/app/settings/data', '/app']) {
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         // Errors of the first display are reported before the requests end.
@@ -53,7 +53,7 @@ for (const timezoneId of ['Etc/GMT+12', 'Pacific/Kiritimati']) {
 
 test('opens a project from the list', async ({ page }) => {
   await signIn(page);
-  await page.goto('/app/projets');
+  await page.goto('/app/projects');
   await page.getByRole('main').getByRole('link', { name: 'boutique-api' }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'boutique-api' })).toBeVisible();
   for (const name of ['Branches', 'Files']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
@@ -73,7 +73,7 @@ test('creates a goal and keeps it after a reload', async ({ page }, info) => {
   // Desktop and phone share the test server: each one needs its own name.
   const title = `Write more tests (${info.project.name})`;
   await signIn(page);
-  await page.goto('/app/objectifs');
+  await page.goto('/app/goals');
   await page.getByRole('button', { name: 'New goal' }).click();
   const dialog = page.getByRole('dialog', { name: 'New goal' });
   await dialog.getByLabel(/^Name/).fill(title);
@@ -88,7 +88,7 @@ test('creates a goal and keeps it after a reload', async ({ page }, info) => {
 
 test('prepares an invoice for a Polish client and downloads it', async ({ page }) => {
   await signIn(page);
-  await page.goto('/app/factures');
+  await page.goto('/app/invoices');
   await page.getByRole('button', { name: 'New invoice' }).click();
   const dialog = page.getByRole('dialog', { name: 'New invoice' });
   await dialog.getByLabel('Client').fill('Łukasz Żak 日');

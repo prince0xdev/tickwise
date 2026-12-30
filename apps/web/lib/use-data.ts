@@ -7,7 +7,7 @@ import type { Source } from './source';
 
 type State<T> = { key: string; data?: T; error?: Error };
 
-/** Charge une donnée quand `key` change. Garde l'ancienne à l'écran pendant le rechargement. */
+/** Loads data when `key` changes. Keeps the old data on screen while reloading. */
 export function useData<T>(key: string, load: (source: Source) => Promise<T>) {
   const { source } = useSource();
   const [state, setState] = useState<State<T>>({ key: '' });
@@ -20,12 +20,12 @@ export function useData<T>(key: string, load: (source: Source) => Promise<T>) {
       (data) => current && setState({ key: token, data }),
       (cause: unknown) => {
         if (!current) return;
-        if (cause instanceof ApiError && cause.status === 401) window.location.assign(`/connexion?retour=${encodeURIComponent(window.location.pathname + window.location.search)}`);
-        setState({ key: token, error: cause instanceof Error ? cause : new Error(t('Erreur inconnue.')) });
+        if (cause instanceof ApiError && cause.status === 401) window.location.assign(`/sign-in?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+        setState({ key: token, error: cause instanceof Error ? cause : new Error(t('Unknown error.')) });
       },
     );
     return () => { current = false; };
-    // `load` est recréé à chaque rendu : `token` porte tout ce dont il dépend.
+    // `load` is created again on every render: `token` carries everything it depends on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source, token]);
 

@@ -7,18 +7,18 @@ import { Gauge, metricTone } from './ui';
 
 const over = (goal: GoalWithProgress) => goal.direction === 'at_most' && (goal.progress?.ratio ?? 0) > 1;
 
-/** Une ligne d'objectif dans une carte. */
+/** A goal's row inside a card. */
 export function GoalLine({ goal }: { goal: GoalWithProgress }) {
   const ratio = goal.progress?.ratio ?? 0;
   return (
     <article className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
-      <Ring ratio={ratio} tone={metricTone(goal.metric)} label={t('{0} : {1}', goal.title, formatPercent(ratio))} />
+      <Ring ratio={ratio} tone={metricTone(goal.metric)} label={t('{0}: {1}', goal.title, formatPercent(ratio))} />
       <div className="min-w-0"><h3 className="text-base leading-snug tracking-tight sm:truncate">{goal.title}</h3><p className={`text-[0.9375rem] ${over(goal) ? 'font-semibold text-danger' : 'text-muted'}`}>{goalStatus(goal, goal.progress)}</p></div>
     </article>
   );
 }
 
-/** Une carte d'objectif, avec sa jauge et son action. */
+/** A goal's card, with its gauge and its action. */
 export function GoalCard({ goal, action }: { goal: GoalWithProgress; action?: ReactNode }) {
   const ratio = goal.progress?.ratio ?? 0;
   const { progress } = goal;
@@ -28,7 +28,7 @@ export function GoalCard({ goal, action }: { goal: GoalWithProgress; action?: Re
       <p className="mt-6 text-[2.75rem] font-extrabold leading-none tracking-[-0.04em]">{formatPercent(ratio)}</p>
       <div className="mt-5"><Gauge label={goal.title} ratio={ratio} tone={metricTone(goal.metric)} /></div>
       <p className={`mt-4 font-semibold ${over(goal) ? 'text-danger' : ''}`}>{goalStatus(goal, progress)}</p>
-      {progress && <p className="text-[0.9375rem] text-muted">{t('{0} sur {1}, jusqu’au {2}', formatMetric(goal.metric, progress.value), formatMetric(goal.metric, goal.target), formatDay(progress.period_end, { day: 'numeric', month: 'long' }))}</p>}
+      {progress && <p className="text-[0.9375rem] text-muted">{t('{0} of {1}, until {2}', formatMetric(goal.metric, progress.value), formatMetric(goal.metric, goal.target), formatDay(progress.period_end, { day: 'numeric', month: 'long' }))}</p>}
     </article>
   );
 }

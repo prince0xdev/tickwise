@@ -36,12 +36,12 @@ object Commands {
             "refresh" -> tickwise.refresh()
             "open" -> project?.let { FileEditorManager.getInstance(it).run { openFile(openFiles.firstOrNull { file -> file is FullFile } ?: FullFile(), true) } }
             "site" -> site("/app", project)
-            "goal" -> site("/app/objectifs", project)
+            "goal" -> site("/app/goals", project)
             "journal" -> site("/app/journal", project)
             "assistant" -> site("/app/assistant", project)
-            "project" -> site(tickwise.currentProjectId?.let { "/app/projets/$it" } ?: "/app/projets", project)
+            "project" -> site(tickwise.currentProjectId?.let { "/app/projects/$it" } ?: "/app/projects", project)
             "linkAgent" -> linkAgent(project)
-            "log" -> show(project, t("Derniers envois.json")) { tickwise.log() }
+            "log" -> show(project, t("Recent uploads.json")) { tickwise.log() }
             "diagnostic" -> show(project, "Diagnostic.md") {
                 tickwise.diagnostic(VERSION, ApplicationInfo.getInstance().run { "$fullApplicationName ($build)" })
             }
@@ -57,21 +57,21 @@ object Commands {
 
     private fun linkAgent(project: Project?) {
         val agents = listOf(ClaudeCode(), Codex())
-        val choice = Messages.showDialog(project, t("Quel agent veux-tu mesurer ?"), t("Relier un agent"), (agents.map { it.name } + Messages.getCancelButton()).toTypedArray(), 0, null)
+        val choice = Messages.showDialog(project, t("Which agent do you want to measure?"), t("Link an agent"), (agents.map { it.name } + Messages.getCancelButton()).toTypedArray(), 0, null)
         val agent = agents.getOrNull(choice) ?: return
         val server = Tickwise.get().withKey { server, _ -> server } ?: return Connection.connect(project)
         try {
-            val state = try { agent.look(server) } catch (error: Exception) { throw IllegalStateException(t("{0} est illisible, rien n’a été changé. {1}", agent.path, describe(error))) }
+            val state = try { agent.look(server) } catch (error: Exception) { throw IllegalStateException(t("{0} can’t be read, so nothing was changed. {1}", agent.path, describe(error))) }
             if (state.linked) {
-                val next = Messages.showDialog(project, t("Réglages : {0}", agent.path), t("{0} est déjà relié à Tickwise.", agent.name), arrayOf(t("Mettre à jour la clé"), t("Délier"), Messages.getCancelButton()), 0, null)
-                if (next == 1) { agent.unlink(); notify(project, t("{0} n’envoie plus rien à Tickwise. Relance tes sessions ouvertes.", agent.name)) }
+                val next = Messages.showDialog(project, t("Settings: {0}", agent.path), t("{0} is already linked to Tickwise.", agent.name), arrayOf(t("Update the key"), t("Unlink"), Messages.getCancelButton()), 0, null)
+                if (next == 1) { agent.unlink(); notify(project, t("{0} no longer sends anything to Tickwise. Restart your open sessions.", agent.name)) }
                 if (next != 0) return
             } else {
-                val detail = (listOf(t("Tickwise va ajouter l’export OpenTelemetry dans {0}.", agent.path), agent.sends(server), t("Ta clé Tickwise sera écrite dans ce fichier, lisible par toi seul.")) + state.warnings).joinToString("\n\n")
-                if (Messages.showDialog(project, detail, t("Relier {0} à Tickwise ?", agent.name), arrayOf(t("Relier"), Messages.getCancelButton()), 0, null) != 0) return
+                val detail = (listOf(t("Tickwise will add the OpenTelemetry export to {0}.", agent.path), agent.sends(server), t("Your Tickwise key will be written to this file, readable only by you.")) + state.warnings).joinToString("\n\n")
+                if (Messages.showDialog(project, detail, t("Link {0} to Tickwise?", agent.name), arrayOf(t("Link"), Messages.getCancelButton()), 0, null) != 0) return
             }
             Tickwise.get().withKey(agent::link)
-            notify(project, t("{0} est relié. Relance tes sessions ouvertes pour les mesurer.", agent.name))
+            notify(project, t("{0} is linked. Restart your open sessions to measure them.", agent.name))
         } catch (error: Exception) { fail(project, error) }
     }
 
@@ -89,31 +89,31 @@ object Connection {
     private const val DEMO_KEY = "tw_test_demo"
 
     fun connect(project: Project?) {
-        val typed = Messages.showInputDialog(project, t("Adresse de ton serveur Tickwise"), t("Connecter Tickwise"), null, Tickwise.get().server, object : InputValidatorEx {
-            override fun getErrorText(text: String) = if (text.isBlank() || normalizeServer(text) != null) null else t("Écris une adresse web, par exemple https://tickwise.example.com.")
+        val typed = Messages.showInputDialog(project, t("Address of your Tickwise server"), t("Connect Tickwise"), null, Tickwise.get().server, object : InputValidatorEx {
+            override fun getErrorText(text: String) = if (text.isBlank() || normalizeServer(text) != null) null else t("Enter a web address, for example https://tickwise.example.com.")
             override fun checkInput(text: String) = normalizeServer(text) != null
             override fun canClose(text: String) = checkInput(text)
         }) ?: return
         val server = normalizeServer(typed) ?: return
-        if (isInsecure(server) && Messages.showDialog(project, t("Ta clé et tes statistiques passeront en clair sur le réseau. Préfère une adresse en https."), t("Cette adresse n’est pas chiffrée."), arrayOf(Messages.getCancelButton(), t("Continuer quand même")), 0, Messages.getWarningIcon()) != 1) return
-        when (Messages.showDialog(project, t("Le navigateur s’ouvre et tu vérifies un code. Tu peux aussi coller une clé API : elle est gardée dans le coffre de l’IDE."), t("Comment te connecter ?"), arrayOf(t("Approuver sur le site"), t("Coller une clé API"), Messages.getCancelButton()), 0, null)) {
+        if (isInsecure(server) && Messages.showDialog(project, t("Your key and statistics will travel unencrypted. An https address is safer."), t("This address isn’t encrypted."), arrayOf(Messages.getCancelButton(), t("Continue anyway")), 0, Messages.getWarningIcon()) != 1) return
+        when (Messages.showDialog(project, t("Your browser opens and you check a code. You can also paste an API key: it is kept in the IDE’s password safe."), t("How do you want to sign in?"), arrayOf(t("Approve on the website"), t("Paste an API key"), Messages.getCancelButton()), 0, null)) {
             0 -> Commands.background(project) { indicator -> approve(server, indicator)?.let { use(project, server, it) } }
-            1 -> Messages.showPasswordDialog(project, t("Elle commence par tw_"), t("Clé API"), null)?.trim()?.takeIf { it.isNotEmpty() }?.let { key -> Commands.background(project) { use(project, server, key) } }
+            1 -> Messages.showPasswordDialog(project, t("It starts with tw_"), t("API key"), null)?.trim()?.takeIf { it.isNotEmpty() }?.let { key -> Commands.background(project) { use(project, server, key) } }
         }
     }
 
     fun demo(project: Project?) = Commands.background(project) {
-        val device = try { startDevice(DEMO) } catch (_: Exception) { throw IllegalStateException(t("Le serveur de démonstration ne répond pas. Lance « pnpm demo » dans le dossier du projet, puis réessaie.")) }
+        val device = try { startDevice(DEMO) } catch (_: Exception) { throw IllegalStateException(t("The demo server isn’t answering. Run “pnpm demo” in the project folder, then try again.")) }
         Settings.get().sites[DEMO] = originOf(device["verification_uri"].text().orEmpty())
         use(project, DEMO, DEMO_KEY)
     }
 
     fun disconnect(project: Project?) {
-        if (Messages.showDialog(project, t("La clé est effacée de ce poste. Tu peux aussi la révoquer sur le site."), t("Déconnecter Tickwise ?"), arrayOf(t("Déconnecter"), Messages.getCancelButton()), 0, null) == 0) Tickwise.get().disconnect()
+        if (Messages.showDialog(project, t("The key is erased from this computer. You can also revoke it on the website."), t("Disconnect Tickwise?"), arrayOf(t("Disconnect"), Messages.getCancelButton()), 0, null) == 0) Tickwise.get().disconnect()
     }
 
     private fun startDevice(server: String) = Tickwise.get().transport(server, null).request("POST", "/auth/device", body = mapOf("client_name" to Tickwise.get().editor, "machine_name" to Settings.get().machine.ifEmpty { Tickwise.get().machine })).obj()
-        ?: throw ApiError(200, t("Cette adresse ne répond pas comme un serveur Tickwise."))
+        ?: throw ApiError(200, t("This address doesn’t answer like a Tickwise server."))
 
     /** A rejected key is never saved. */
     private fun use(project: Project?, server: String, key: String) {
@@ -121,15 +121,15 @@ object Connection {
         Keys.write(server, key)
         Settings.get().server = server
         Tickwise.get().reconnect()
-        Commands.notify(project, t("Tickwise est connecté"))
-        if (PasswordSafe.instance.isMemoryOnly) Commands.notify(project, t("Aucun coffre de mots de passe n’est disponible : ta clé sera oubliée à la fermeture. Choisis KeePass dans les réglages, Apparence et comportement, Réglages système, Mots de passe."), NotificationType.WARNING)
+        Commands.notify(project, t("Tickwise is connected"))
+        if (PasswordSafe.instance.isMemoryOnly) Commands.notify(project, t("No password safe is available: your key will be forgotten when the IDE closes. Choose KeePass in Settings, Appearance & Behavior, System Settings, Passwords."), NotificationType.WARNING)
     }
 
     private fun approve(server: String, indicator: ProgressIndicator): String? {
         val device = startDevice(server)
         val url = approvalUrl(device["verification_uri"].text().orEmpty(), device["user_code"].text().orEmpty())
         Settings.get().sites[server] = originOf(url)
-        indicator.text = t("vérifie le code {0} dans ton navigateur", device["user_code"].text())
+        indicator.text = t("check the code {0} in your browser", device["user_code"].text())
         BrowserUtil.browse(url)
         val end = System.currentTimeMillis() + ((device["expires_in"].number() ?: 600.0) * 1000).toLong()
         var wait = maxOf(1.0, device["interval"].number() ?: 5.0).toLong() * 1000
@@ -141,7 +141,7 @@ object Connection {
                 if (error.status == 429) wait = maxOf(wait + 1000, (error.retryAfterSeconds ?: 0) * 1000) else if (error.status != 428) throw error
             } catch (_: java.io.IOException) { /* A network drop doesn't lose the request. */ }
         }
-        throw IllegalStateException(t("Le code a expiré. Relance la connexion."))
+        throw IllegalStateException(t("The code has expired. Start signing in again."))
     }
 }
 
@@ -152,14 +152,14 @@ abstract class Action(private val command: String, private val title: () -> Stri
     override fun actionPerformed(event: AnActionEvent) = Commands.run(command, event.project)
 }
 private fun connected() = Tickwise.get().status() != "setup"
-class ConnectAction : Action("connect", { t("Se connecter") })
-class DemoAction : Action("demo", { t("Essayer la démo") }, { !connected() })
-class DisconnectAction : Action("disconnect", { t("Se déconnecter") }, ::connected)
-class PauseAction : Action("pause", { t("Mettre en pause") }, { connected() && !Tickwise.get().paused })
-class ResumeAction : Action("resume", { t("Reprendre") }, { connected() && Tickwise.get().paused })
-class OpenAction : Action("open", { t("Ouvrir la vue complète") })
-class SiteAction : Action("site", { t("Ouvrir le site") }, ::connected)
-class LinkAction : Action("linkAgent", { t("Relier un agent") })
-class LogAction : Action("log", { t("Voir les derniers envois") })
-class DiagnosticAction : Action("diagnostic", { t("Diagnostic") })
-class RefreshAction : Action("refresh", { t("Actualiser") }, ::connected)
+class ConnectAction : Action("connect", { t("Sign in") })
+class DemoAction : Action("demo", { t("Try the demo") }, { !connected() })
+class DisconnectAction : Action("disconnect", { t("Sign out") }, ::connected)
+class PauseAction : Action("pause", { t("Pause") }, { connected() && !Tickwise.get().paused })
+class ResumeAction : Action("resume", { t("Resume") }, { connected() && Tickwise.get().paused })
+class OpenAction : Action("open", { t("Open the full view") })
+class SiteAction : Action("site", { t("Open the website") }, ::connected)
+class LinkAction : Action("linkAgent", { t("Link an agent") })
+class LogAction : Action("log", { t("Show recent uploads") })
+class DiagnosticAction : Action("diagnostic", { t("Diagnostics") })
+class RefreshAction : Action("refresh", { t("Refresh") }, ::connected)

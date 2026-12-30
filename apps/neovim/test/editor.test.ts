@@ -52,7 +52,7 @@ describe.skipIf(!installed)('inside Neovim', () => {
     const beats = await sent(3);
     expect(beats.map((beat) => [beat.entity, beat.is_write])).toEqual([['cart.ts', false], ['cart.ts', true], ['other.ts', false]]);
     expect(beats[1]).toMatchObject({ project: 'shop', branch: 'main', editor: 'Neovim', language: 'TypeScript', lines: 4, human_lines_changed: 1, unknown_lines_changed: 0 });
-    await keys(':qa!<CR>');
+    await keys(':qa!<CR>').catch(() => undefined); // Neovim may close before it answers.
     await ended;
     expect(JSON.stringify(api.state.requests)).not.toContain('mypassword');
     const written = (readdirSync(root, { recursive: true, withFileTypes: true })).filter((file) => file.isFile() && file.parentPath.includes('tickwise') && !file.parentPath.includes('.git') && file.name !== 'cart.ts');
@@ -108,7 +108,7 @@ describe.skipIf(!installed)('inside Neovim', () => {
     await until(`require('tickwise').state().status`, 'ok');
     api.state.failure = { status: 503 };
     await keys('ggdd');
-    await keys(':qa!<CR>');
+    await keys(':qa!<CR>').catch(() => undefined); // Neovim may close before it answers.
     await ended;
     const queue = readdirSync(join(state, 'queue')).map((name) => readFileSync(join(state, 'queue', name), 'utf8')).join('');
     expect(queue).toContain('"human_lines_changed":1');

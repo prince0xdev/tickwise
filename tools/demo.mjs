@@ -1,26 +1,25 @@
 /**
- * pnpm demo : lance le serveur de test et le site ensemble.
- * Si le dossier data/ existe (branche « demo »), il sert de données de base.
+ * pnpm demo: starts the test server and the website together.
+ * If the data/ folder exists (the "demo" branch), it provides the sample data.
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { demoGuide } from './demo-guide.mjs';
-import { ACCOUNT, createMockApi, DEFAULT_KEY, systemLocale } from './mock-api.mjs';
+import { ACCOUNT, createMockApi, DEFAULT_KEY } from './mock-api.mjs';
+import { fail, hello, painter, working } from './terminal.mjs';
 
-const language = systemLocale();
 const folder = fileURLToPath(new URL('../data', import.meta.url));
 const data = existsSync(folder) ? folder : null;
 const sitePort = process.env.SITE_PORT ?? '3000';
 const siteUrl = `http://localhost:${sitePort}`;
 const api = createMockApi({ data, siteUrl });
 const apiPort = Number(process.env.API_PORT ?? 8000);
-let url;
-try { url = await api.listen(apiPort); } catch (error) {
-  console.error(error.code !== 'EADDRINUSE' ? error.message : language === 'en' ? `Port ${apiPort} is already in use. Choose another one with API_PORT.` : `Le port ${apiPort} est déjà pris. Choisis-en un autre avec API_PORT.`);
-  process.exit(1);
-}
-// Next.js est lancé sans passer par pnpm : l'arrêt atteint ainsi tous ses processus.
+const url = await api.listen(apiPort).catch((error) => fail(error.code === 'EADDRINUSE' ? `Port ${apiPort} is already in use. Choose another one with API_PORT.` : error.message));
+
+await hello('Your coding time, your agents, your server.');
+working('Starting the website…\n');
+// Next.js starts without going through pnpm, so that stopping reaches all its processes.
 const web = new URL('../apps/web/', import.meta.url);
 const site = spawn(process.execPath, [fileURLToPath(new URL('node_modules/next/dist/bin/next', web)), 'dev', '--port', sitePort], {
   cwd: fileURLToPath(web), stdio: 'inherit', env: { ...process.env, TICKWISE_API_URL: url, TICKWISE_DEMO_ACCOUNT: `${ACCOUNT.email}:${ACCOUNT.password}` },
@@ -30,6 +29,6 @@ process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 site.on('exit', (code) => { api.close(); process.exitCode = code ?? 0; });
 
-// Le guide s'affiche en dernier, une fois le site prêt : il reste ainsi sous les yeux.
-while (site.exitCode === null && !(await fetch(`${siteUrl}/connexion`).then((response) => response.ok, () => false))) await new Promise((resolve) => setTimeout(resolve, 400));
-if (site.exitCode === null) console.log(demoGuide({ language, siteUrl, apiUrl: url, account: ACCOUNT, key: DEFAULT_KEY, data }));
+// The guide comes last, once the website is ready, so it stays in view.
+while (site.exitCode === null && !(await fetch(`${siteUrl}/sign-in`).then((response) => response.ok, () => false))) await new Promise((resolve) => setTimeout(resolve, 400));
+if (site.exitCode === null) console.log(demoGuide({ siteUrl, apiUrl: url, account: ACCOUNT, key: DEFAULT_KEY, data }, painter()));

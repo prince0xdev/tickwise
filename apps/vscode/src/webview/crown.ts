@@ -1,6 +1,6 @@
 /**
- * La journée en couronne vue de biais : 24 h font un tour, midi est au fond, minuit devant.
- * Uniquement de la géométrie, pour être testée sans navigateur.
+ * The day as a crown seen at an angle: 24 h make one turn, noon is at the back, midnight in front.
+ * Geometry only, so it can be tested without a browser.
  */
 export const BOX = { width: 240, height: 172 };
 const CX = 120, CY = 94, FLAT = 0.56, OUTER = 106, INNER = 72, THICK = 13;
@@ -11,7 +11,7 @@ const spot = (radius: number, hour: number, drop = 0): [number, number] => {
   return [CX - radius * Math.sin(turn), CY + radius * FLAT * Math.cos(turn) + drop];
 };
 const n = (value: number) => Number(value.toFixed(2));
-/** Demi-ellipse vue d'en haut ou d'en bas, prolongée de l'épaisseur de la règle. */
+/** A half ellipse seen from above or below, extended by the thickness of the ruler. */
 const wall = (radius: number, sweep: 0 | 1) => `M${CX - radius} ${CY}A${radius} ${n(radius * FLAT)} 0 0 ${sweep} ${CX + radius} ${CY}V${CY + THICK}A${radius} ${n(radius * FLAT)} 0 0 ${1 - sweep} ${CX - radius} ${CY + THICK}Z`;
 const loop = (radius: number) => `M${CX - radius} ${CY}a${radius} ${n(radius * FLAT)} 0 1 0 ${radius * 2} 0a${radius} ${n(radius * FLAT)} 0 1 0 ${-radius * 2} 0Z`;
 
@@ -20,14 +20,14 @@ export const RING = { front: wall(OUTER, 0), inside: wall(INNER, 1), face: loop(
 export interface Line { x1: number; y1: number; x2: number; y2: number }
 const upright = (radius: number, hour: number, tall: number): Line => { const [x, y] = spot(radius, hour); return { x1: n(x), y1: n(y), x2: n(x), y2: n(y - tall) }; };
 
-/** Graduations de la tranche visible, plus longues toutes les six heures. */
+/** Marks on the visible edge, longer every six hours. */
 export const TICKS: Line[] = Array.from({ length: 24 }, (_, hour) => hour).filter((hour) => hour < 6 || hour > 18).map((hour) => {
   const [x, y] = spot(OUTER, hour);
   return { x1: n(x), y1: n(y + 1), x2: n(x), y2: n(y + (hour % 6 ? 5 : 9)) };
 });
 
 export interface Bar { hour: number; human_seconds: number; agent_seconds: number }
-/** Un plot par quart d'heure travaillé, du plus loin au plus proche pour que les plots de devant couvrent les autres. */
+/** One block per quarter hour worked, from back to front so that the front blocks cover the others. */
 export function pegs(bars: readonly Bar[]): (Line & { who: 'human' | 'agent'; hour: number })[] {
   return bars.flatMap(({ hour, human_seconds, agent_seconds }) => ([['human', human_seconds, HUMAN], ['agent', agent_seconds, AGENT]] as const)
     .filter(([, seconds]) => seconds > 0)

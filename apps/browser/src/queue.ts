@@ -1,6 +1,6 @@
 import type { Entry, EntryQueue } from '@tickwise/core';
 
-/** File gardée dans le stockage du navigateur, pour survivre à son arrêt. */
+/** A queue kept in the browser's storage, to survive when the browser stops. */
 export class Queue implements EntryQueue {
   #entries: Entry[];
   readonly #save: (entries: readonly Entry[]) => void;

@@ -1,4 +1,4 @@
-/** Données de démonstration cohérentes entre elles : chaque total est la somme de ce qui est affiché. */
+/** Sample data that agrees with itself: every total is the sum of what is shown. */
 import { words, t } from './locale.ts';
 import { addDays } from './format.ts';
 import type { RuleSample } from './rules.ts';
@@ -11,10 +11,10 @@ export const DEMO_TODAY = '2026-12-29';
 export const DEMO_NOW = '2026-12-29T17:20:00+01:00';
 const OFFSET = '+01:00';
 
-// Minutes par quart d'heure, de 8 h à 20 h.
+// Minutes per quarter hour, from 8:00 to 20:00.
 const DAY_HUMAN = [0, 0, 0, 11, 12, 15, 15, 14, 15, 13, 9, 0, 4, 12, 15, 15, 11, 0, 0, 0, 0, 0, 3, 10, 14, 15, 12, 8, 0, 0, 6, 13, 15, 9, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const DAY_AGENT = [0, 0, 0, 0, 0, 4, 9, 12, 6, 0, 0, 0, 0, 8, 15, 13, 5, 2, 0, 0, 0, 0, 0, 0, 6, 14, 15, 11, 7, 0, 0, 5, 12, 13, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-// Minutes par jour. Le dernier élément est DEMO_TODAY.
+// Minutes per day. The last one is DEMO_TODAY.
 const MONTH_HUMAN = [262, 241, 305, 198, 0, 74, 284, 316, 251, 229, 187, 42, 0, 291, 334, 276, 248, 205, 0, 88, 262, 310, 368, 305, 288, 60, 96, 270, 321, 272];
 const MONTH_AGENT = [96, 110, 131, 72, 0, 20, 124, 152, 118, 97, 81, 12, 0, 140, 171, 133, 120, 84, 0, 31, 128, 166, 190, 158, 144, 18, 40, 122, 181, 167];
 const USD_PER_AGENT_MINUTE = 0.028;
@@ -35,7 +35,7 @@ const SHARES: Record<Exclude<Dimension, 'project'>, [string, number, number][]> 
   category: [['coding', 0.68, 0.9], ['debugging', 0.18, 0.06], ['code_reviewing', 0.14, 0.04]],
 });
 
-/** Répartit un total entier sans perdre de seconde à l'arrondi. */
+/** Splits a whole total without losing a second to rounding. */
 export function splitTotal(total: number, shares: readonly number[]): number[] {
   const parts = shares.map((share) => Math.round(total * share));
   parts[0] = (parts[0] ?? 0) + total - parts.reduce((sum, part) => sum + part, 0);
@@ -81,10 +81,10 @@ function tokensFor(cost: number): Tokens {
   return { input: Math.round(cost * 41_000), output: Math.round(cost * 9_200), cache_read: Math.round(cost * 310_000), cache_write: Math.round(cost * 22_000) };
 }
 
-export const demoSettings: Settings = { timezone: 'Africa/Porto-Novo', locale: 'fr', idle_timeout_minutes: 15, week_start: 'monday', currency: 'USD' };
+export const demoSettings: Settings = { timezone: 'Africa/Porto-Novo', locale: 'en', idle_timeout_minutes: 15, week_start: 'monday', currency: 'USD' };
 export const demoPrivacy: Privacy = { hide_file_names: false, hide_folder_names: false, hide_branch_names: false, hide_project_names: false, include: [], exclude: ['/node_modules/'] };
 
-/** Étale les minutes d'un jour sur les quarts d'heure de la journée type, sans jamais dépasser 15 min par quart d'heure. */
+/** Spreads a day's minutes over the quarter hours of the typical day, never above 15 min per quarter hour. */
 function spread(minutes: number, shape: readonly number[]): number[] {
   const scaled = shape.map((value) => Math.min(15, Math.floor((value * minutes) / sum(shape))));
   let rest = minutes - sum(scaled);
@@ -96,13 +96,13 @@ function spread(minutes: number, shape: readonly number[]): number[] {
   return scaled;
 }
 
-/** Part d'un projet dans chaque total. Sans projet, tout compte. */
+/** A project's share of each total. Without a project, everything counts. */
 const partOf = (projectId?: string) => {
   if (!projectId) return { human: 1, agent: 1 };
   return PROJECTS.find((project) => project.id === projectId) ?? { human: 0, agent: 0 };
 };
 
-/** Regroupe des jours par semaine (lundi) ou par mois, pour qu'une longue période reste lisible. */
+/** Groups days by week (Monday) or month, so a long period stays readable. */
 export function groupDays(points: readonly TimelinePoint[], interval: Interval): TimelinePoint[] {
   if (interval !== 'week' && interval !== 'month') return [...points];
   const groups: (TimelinePoint & { key: string })[] = [];
@@ -136,7 +136,7 @@ export function demoTimeline(from: string, to: string, interval: Interval, proje
   return { interval: interval === 'hour' ? 'day' : interval, points: groupDays(days, interval) };
 }
 
-/** Le journal d'un jour : chaque bloc de travail, coupé quand le projet change. La somme est celle du jour. */
+/** A day's journal: each block of work, cut when the project changes. The sum is the day's. */
 export function demoDurations(day: string): TimeSpan[] {
   const blocks: { start: number; seconds: number }[] = [];
   for (const point of demoTimeline(day, day, '15m').points) {
@@ -158,7 +158,7 @@ export function demoDurations(day: string): TimeSpan[] {
     }
   }
   if (day === DEMO_TODAY) {
-    // Une session reste ouverte pendant que l'agent attend : son temps actif est plus court que sa durée.
+    // A session stays open while the agent waits: its active time is shorter than its duration.
     const sessions = demoSessions().map((session) => ({ ...session, end: session.ended_at ?? new Date(DEMO_NOW).toISOString() }));
     const open = sessions.map((session) => (Date.parse(session.end) - Date.parse(session.started_at)) / 1000);
     const active = totalsFor(day, day).agent_seconds, all = open.reduce((sum, value) => sum + value, 0);
@@ -227,14 +227,15 @@ export function demoFiles(projectId: string): ProjectFile[] {
   return files.map(([path, language], index) => ({ path, language, human_seconds: human[index] ?? 0, agent_seconds: agent[index] ?? 0 }));
 }
 
-const goal = (id: number, input: Pick<Goal, 'title' | 'metric' | 'direction' | 'target' | 'period'>, projects: string[] = []): Goal => ({
+/** Only the title is translated: `period: 'day'` is a code of the contract, not a word to show. */
+const goal = (id: number, title: { title: string }, input: Pick<Goal, 'metric' | 'direction' | 'target' | 'period'>, projects: string[] = []): Goal => Object.assign(title, {
   id: `0193f0a2-0000-7000-8000-0000000001${String(id).padStart(2, '0')}`, active: true, project_ids: projects, languages: [], created_at: '2026-12-01T09:00:00Z', ...input,
 });
-export const demoGoals: Goal[] = words([
-  goal(1, { title: 'Coder 4 h par jour', metric: 'human_time', direction: 'at_least', target: 4 * 3600, period: 'day' }),
-  goal(2, { title: 'Avancer tickwise 8 h par semaine', metric: 'human_time', direction: 'at_least', target: 8 * 3600, period: 'week' }, [PROJECTS[0].id]),
-  goal(3, { title: 'Garder les agents sous 60 $ par mois', metric: 'ai_cost', direction: 'at_most', target: 60, period: 'month' }),
-]);
+export const demoGoals: Goal[] = [
+  goal(1, words({ title: 'Code 4 h a day' }), { metric: 'human_time', direction: 'at_least', target: 4 * 3600, period: 'day' }),
+  goal(2, words({ title: 'Move tickwise forward 8 h a week' }), { metric: 'human_time', direction: 'at_least', target: 8 * 3600, period: 'week' }, [PROJECTS[0].id]),
+  goal(3, words({ title: 'Keep agents under $60 a month' }), { metric: 'ai_cost', direction: 'at_most', target: 60, period: 'month' }),
+];
 
 export function demoGoalProgress(target: Goal): GoalProgress {
   const weekday = (new Date(`${DEMO_TODAY}T12:00Z`).getUTCDay() + 6) % 7;
@@ -245,7 +246,7 @@ export function demoGoalProgress(target: Goal): GoalProgress {
     const chosen = PROJECTS.filter((project) => target.project_ids.includes(project.id));
     totals = scale(totals, sum(chosen.map((project) => project.human)), sum(chosen.map((project) => project.agent)));
   }
-  // Une session d'agent ne connaît pas ses langages : le filtre ne porte que sur ton temps.
+  // An agent session doesn't know its languages: the filter only applies to your time.
   if (target.languages.length) totals = scale(totals, sum(SHARES.language.filter(([label]) => target.languages.includes(label)).map(([, human]) => human)), 1);
   const value = target.metric === 'human_time' ? totals.human_seconds : target.metric === 'agent_time' ? totals.agent_seconds : totals.ai_cost_usd;
   const ratio = value / target.target;
@@ -271,8 +272,8 @@ export function demoToday(): Today {
 }
 
 const TOOLS = words([['claude_code', 'Claude Code', 0.62], ['codex', 'Codex', 0.27], ['cursor', 'Cursor', 0.11]] as const);
-// Noms neutres : la démonstration n'invente pas de tarif pour un vrai modèle.
-const MODELS = words([['modele-avance', 'Modèle avancé', 0.71], ['modele-rapide', 'Modèle rapide', 0.24], ['modele-local', 'Modèle local', 0.05]] as const);
+// Neutral names: the sample data doesn't invent a price for a real model.
+const MODELS = words([['modele-avance', 'Advanced model', 0.71], ['modele-rapide', 'Fast model', 0.24], ['modele-local', 'Local model', 0.05]] as const);
 
 export function demoAiCosts(from: string, to: string, by: AiCosts['by']): AiCosts {
   const total = totalsFor(from, to).ai_cost_usd;
@@ -324,13 +325,13 @@ export function demoTeamStats(from: string, to: string): TeamStats {
   const totals = { ...mine, human_seconds: Math.round((mine.human_seconds * 3.2) / 60) * 60, agent_seconds: Math.round((mine.agent_seconds * 2.6) / 60) * 60 };
   return {
     totals,
-    members: items([['1', t('Toi'), 0.31, 0.38], ['2', 'Camille', 0.28, 0.32], ['3', 'Noah', 0.24, 0.12], ['4', 'Inès', 0.17, 0.18]], totals),
+    members: items([['1', t('You'), 0.31, 0.38], ['2', 'Camille', 0.28, 0.32], ['3', 'Noah', 0.24, 0.12], ['4', 'Inès', 0.17, 0.18]], totals),
     projects: items([['1', 'boutique-api', 0.56, 0.5], ['2', 'tickwise', 0.44, 0.5]], totals),
     timeline: demoTimeline(from, to, 'day'),
   };
 }
 
-/** Fichiers d'exemple, avec leur temps, pour montrer l'effet d'une règle. */
+/** Sample files, with their time, to show the effect of a rule. */
 export function demoSamples(): RuleSample[] {
   return demoProjects().flatMap((project) => demoFiles(project.id).map((file, index) => ({
     entity: index === 1 ? file.path.replace('.ts', '.test.ts') : file.path, project: project.name, branch: demoBranches(project.id)[index % 2]?.name ?? 'main', language: file.language,
@@ -338,13 +339,13 @@ export function demoSamples(): RuleSample[] {
   })));
 }
 
-/** Signes d'activité d'exemple pour un export : un toutes les deux minutes de travail. */
+/** Sample signs of activity for an export: one every two minutes of work. */
 export function demoHeartbeats(from: string, to: string): Record<string, unknown>[] {
   return daysBetween(from, to).filter((day) => minutesOn(day).human).flatMap((day) => demoDurations(day).filter((span) => span.source === 'human').flatMap((span) => (
     Array.from({ length: Math.ceil(span.seconds / 120) }, (_, index) => ({ time: new Date(Date.parse(span.start) + index * 120_000).toISOString(), entity: 'src/widgets/today.ts', type: 'file', category: 'coding', project: span.project, language: 'TypeScript', editor: 'VS Code' })))));
 }
 
-/** Les chiffres d'exemple vus par un tableau : ses projets, ses membres, et des noms cachés s'il est anonyme. `names` donne les noms affichés des membres choisis. */
+/** The sample figures seen by a dashboard: its projects, its members, and hidden names if it is anonymous. `names` gives the displayed names of the chosen members. */
 export function demoDashboardStats(from: string, to: string, board: Pick<TeamDashboard, 'project_names' | 'member_ids' | 'anonymous'>, names: string[]): TeamStats {
   const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const chosen = names.map(plain);
@@ -355,11 +356,11 @@ export function demoDashboardStats(from: string, to: string, board: Pick<TeamDas
   const part = (key: 'human_seconds' | 'agent_seconds') => (sum(projects, key) / Math.max(1, sum(all.projects, key))) * (sum(members, key) / Math.max(1, sum(all.members, key)));
   const human = part('human_seconds'), agent = part('agent_seconds');
   const scale = <T extends { human_seconds: number; agent_seconds: number }>(row: T, h = human, a = agent): T => ({ ...row, human_seconds: Math.round(row.human_seconds * h), agent_seconds: Math.round(row.agent_seconds * a) });
-  // Chaque liste est ramenée au total du tableau, pour que tout s'additionne.
+  // Each list is brought back to the dashboard's total, so everything adds up.
   const fit = (rows: BreakdownItem[]) => rows.map((row) => scale(row, (human * all.totals.human_seconds) / Math.max(1, sum(rows, 'human_seconds')), (agent * all.totals.agent_seconds) / Math.max(1, sum(rows, 'agent_seconds'))));
   return {
     totals: { ...scale(all.totals), agent_wall_seconds: Math.round(all.totals.agent_wall_seconds * agent), ai_cost_usd: Math.round(all.totals.ai_cost_usd * agent * 100) / 100 },
     timeline: { ...all.timeline, points: all.timeline.points.map((point) => scale(point)) },
-    projects: fit(projects), members: board.anonymous ? fit(members).map((member, index) => ({ ...member, key: `anonyme-${index}`, label: t('Membre {0}', index + 1) })) : fit(members),
+    projects: fit(projects), members: board.anonymous ? fit(members).map((member, index) => ({ ...member, key: `anonyme-${index}`, label: t('Member {0}', index + 1) })) : fit(members),
   };
 }

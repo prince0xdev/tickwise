@@ -90,7 +90,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Java 21 est déjà sur la machine de GitHub. L'empreinte de Gradle est vérifiée par gradlew.
+      # Java 21 is already on GitHub's machine. gradlew checks the fingerprint of Gradle.
       - run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
       - run: node build.mjs --production
         working-directory: apps/vscode

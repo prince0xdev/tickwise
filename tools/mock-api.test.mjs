@@ -13,7 +13,7 @@ after(() => api.close());
 
 const beat = (minutesAgo, extra = {}) => ({ id: randomUUID(), entity: 'src/a.ts', type: 'file', time: NOW / 1000 - minutesAgo * 60, project: 'essai', language: 'TypeScript', ...extra });
 
-test('les routes simulées existent dans le contrat', () => {
+test('the simulated routes exist in the contract', () => {
   const contract = readFileSync(new URL('../packages/contract/openapi.yaml', import.meta.url), 'utf8');
   const source = readFileSync(new URL('./mock-api.mjs', import.meta.url), 'utf8');
   const paths = [...api.account.routes.map(([, path]) => `/api/v1${path}`), ...[...source.matchAll(/\['(?:GET|POST|PUT|PATCH|DELETE)', '([^']+)'/g)].map((match) => match[1])];
@@ -22,11 +22,11 @@ test('les routes simulées existent dans le contrat', () => {
   for (const path of paths) assert.ok(known.has(path.replace(/:\w+/g, ':x')), path);
 });
 
-test('refuse une requête sans clé', async () => {
+test('refuses a request without a key', async () => {
   await assert.rejects(new TickwiseClient({ baseUrl: url }).today(), { status: 401 });
 });
 
-test('compte les heartbeats reçus et ignore les doublons', async () => {
+test('counts the heartbeats received and ignores duplicates', async () => {
   const beats = [beat(30), beat(20), beat(10)];
   assert.equal((await client.sendHeartbeats(beats)).accepted, 3);
   assert.equal((await client.sendHeartbeats(beats)).duplicates, 3);
@@ -36,12 +36,12 @@ test('compte les heartbeats reçus et ignore les doublons', async () => {
   assert.equal(today.languages[0].label, 'TypeScript');
 });
 
-test('rejette un champ inconnu, qui pourrait contenir du code', async () => {
+test('rejects an unknown field, which could contain code', async () => {
   const result = await client.sendHeartbeats([beat(5, { content: 'secret' })]);
   assert.equal(result.rejected, 1);
 });
 
-test('connecte un appareil après approbation sur le site', async () => {
+test('connects a device after approval on the website', async () => {
   const device = await client.startDevice('VS Code', 'poste');
   await assert.rejects(client.pollDevice(device.device_code), { status: 428 });
   const login = await (await fetch(`${url}/api/v1/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'demo@tickwise.test', password: 'tickwise' }) })).json();
@@ -50,8 +50,8 @@ test('connecte un appareil après approbation sur le site', async () => {
   assert.match((await client.pollDevice(device.device_code)).api_key, /^tw_/);
 });
 
-test('respecte week_start (monday et sunday) pour les objectifs et le projet courant', async () => {
-  // 2027-02-10 est un mercredi : lundi = 2027-02-08, dimanche = 2027-02-07.
+test('respects week_start (monday and sunday) for goals and the current project', async () => {
+  // 2027-02-10 is a Wednesday: Monday = 2027-02-08, Sunday = 2027-02-07.
   const localApi = createMockApi({ empty: true, now: () => NOW });
   const localUrl = await localApi.listen();
   const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer tw_test_demo' };
@@ -90,7 +90,7 @@ test('respecte week_start (monday et sunday) pour les objectifs et le projet cou
   }
 });
 
-test('filtre la progression des objectifs human_time par languages et project_ids', async () => {
+test('filters the progress of human_time goals by languages and project_ids', async () => {
   const localApi = createMockApi({ empty: true, now: () => NOW });
   const localUrl = await localApi.listen();
   const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer tw_test_demo' };
@@ -128,23 +128,23 @@ test('filtre la progression des objectifs human_time par languages et project_id
   }
 });
 
-test('le serveur répond dans la langue de la requête', async () => {
+test('the server answers in the request’s language', async () => {
   const localApi = createMockApi({ empty: true, now: () => NOW });
   try {
     const base = await localApi.listen();
     const detail = async (language) => (await (await fetch(`${base}/api/v1/me`, { headers: { 'Accept-Language': language } })).json()).detail;
-    assert.deepEqual(await Promise.all(['fr-FR,fr;q=0.9', 'en-GB', '*'].map(detail)), ['Clé ou session absente.', 'Missing key or session.', 'Clé ou session absente.']);
+    assert.deepEqual(await Promise.all(['fr-FR,fr;q=0.9', 'en-GB', '*'].map(detail)), ['Clé ou session absente.', 'Missing key or session.', 'Missing key or session.']);
   } finally { await localApi.close(); }
 });
 
-test('chaque message d’erreur du serveur existe en anglais', () => {
+test('every error message of the server exists in French', () => {
   const source = readFileSync(new URL('./mock-api.mjs', import.meta.url), 'utf8');
   const messages = [...source.matchAll(/(?:invalid\(|HttpError\([^;\n]*?, )'([^'\n]* [^'\n]*)'/g)].map((match) => match[1]);
   assert.ok(messages.length > 20);
-  assert.deepEqual(messages.filter((message) => translate('en', message) === message), []);
+  assert.deepEqual(messages.filter((message) => translate('fr', message) === message), []);
 });
 
-test('les objectifs d’exemple suivent la langue, pas ceux de la personne', async () => {
+test('sample goals follow the language, not the person’s own goals', async () => {
   const localApi = createMockApi({ now: () => NOW });
   try {
     const base = await localApi.listen();
@@ -159,7 +159,7 @@ test('les objectifs d’exemple suivent la langue, pas ceux de la personne', asy
   } finally { await localApi.close(); }
 });
 
-test('montre le travail de Codex reçu par OpenTelemetry', async () => {
+test('shows Codex’s work received through OpenTelemetry', async () => {
   const [body] = JSON.parse(readFileSync(new URL('../packages/core/test/fixtures/codex-0.180-metrics.json', import.meta.url), 'utf8'));
   const at = Date.now(), text = JSON.stringify(body).replaceAll(/"timeUnixNano":"\d+"/g, `"timeUnixNano":"${at}000000"`);
   const local = createMockApi({ empty: true });

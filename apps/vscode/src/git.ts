@@ -3,7 +3,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 
 export interface GitInfo { root: string; branch: string | null }
 
-/** Remonte jusqu'au dépôt et lit la branche dans HEAD, sans lancer `git`. Gère les worktrees. */
+/** Goes up to the repository and reads the branch in HEAD, without running `git`. Handles worktrees. */
 export async function findGit(start: string): Promise<GitInfo | null> {
   for (let folder = start; ; folder = dirname(folder)) {
     const branch = await readHead(join(folder, '.git'));
@@ -23,7 +23,7 @@ async function readHead(git: string): Promise<string | null | undefined> {
 
 const readText = (path: string) => readFile(path, 'utf8').catch(() => undefined);
 
-/** Chemin envoyé au serveur : relatif au projet, ou seulement le nom du fichier s'il est ailleurs. */
+/** The path sent to the server: relative to the project, or only the file name if it's elsewhere. */
 export function relativeEntity(path: string, root: string | null): string {
   const clean = path.replaceAll('\\', '/');
   const base = root?.replaceAll('\\', '/').replace(/\/$/, '');

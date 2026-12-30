@@ -133,7 +133,7 @@ describe('account', () => {
     expect(last('state')?.status).toBe('setup');
     await helper.receive({ type: 'connect', server });
     const asked = last('approve')!;
-    expect(new URL(asked.url).searchParams.get('pour')).toBe('neovim');
+    expect(new URL(asked.url).searchParams.get('for')).toBe('neovim');
     [...api.state.devices.values()][0].status = 'approved';
     await until(() => last('state')?.status === 'ok');
     const file = join(folder, 'account.json');

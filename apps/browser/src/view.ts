@@ -1,6 +1,6 @@
 import type { SentBatch, Today } from '@tickwise/core';
 
-/** `none` : pas connecté. `waiting` : le code attend ton accord sur le site. */
+/** `none`: not signed in. `waiting`: the code waits for your approval on the website. */
 export type Status = 'none' | 'waiting' | 'ok' | 'paused' | 'offline' | 'auth' | 'error';
 export interface Snapshot { server: string; today: Today; here: number; timezone: string; at: number }
 
@@ -11,7 +11,7 @@ export interface State {
   site: string;
   code: string | null;
   sites: string[];
-  /** Sites de la liste que le navigateur ne laisse plus lire. */
+  /** Sites of the list that the browser no longer lets us read. */
   blocked: string[];
   machine: string;
   browser: string;
@@ -21,7 +21,7 @@ export interface State {
   snapshot: Snapshot | null;
 }
 
-/** Ce qui attend un accord du navigateur. Sa fenêtre peut fermer celle de Tickwise : le moteur finit alors tout seul. */
+/** What waits for the browser's permission. Its window can close Tickwise's: the worker then finishes alone. */
 export type Want = { type: 'site'; sites: string[] } | { type: 'connect'; server: string; key?: string };
 export type Message =
   | { type: 'state' } | { type: 'want'; want: Want } | { type: 'go' } | { type: 'forget' } | { type: 'removeSite'; site: string }
