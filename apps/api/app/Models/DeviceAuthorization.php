@@ -6,8 +6,10 @@ use App\Enums\DeviceStatus;
 use Database\Factories\DeviceAuthorizationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -16,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DeviceAuthorization extends Model
 {
     /** @use HasFactory<DeviceAuthorizationFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, MassPrunable;
 
     /**
      * @var array<string, mixed>
@@ -37,6 +39,16 @@ class DeviceAuthorization extends Model
             'last_polled_at' => 'datetime',
             'expires_at' => 'datetime',
         ];
+    }
+
+    /**
+     * What has expired is deleted every day.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->where('expires_at', '<', now()->subDay());
     }
 
     /**

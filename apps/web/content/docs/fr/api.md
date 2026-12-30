@@ -2,7 +2,7 @@
 
 Tout ce que montre Tickwise passe par son API. Tu peux envoyer de l'activité depuis un autre outil, ou lire tes statistiques.
 
-> Le vrai serveur n'est pas encore écrit. Les exemples marchent avec le serveur de test, que `pnpm dev:api` démarre sur le port 8000. Il ne répond pas à toutes les routes.
+> Le vrai serveur, dans `apps/api`, n'a pour l'instant que les routes de la v0.1. Les exemples marchent aussi avec le serveur de test, que `pnpm dev:api` démarre sur le port 8000. Il ne répond pas à toutes les routes.
 
 ## Obtenir une clé
 

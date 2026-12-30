@@ -18,12 +18,12 @@ Route::controller(RegistrationController::class)->group(function () {
 });
 
 Route::controller(SessionController::class)->group(function () {
-    Route::post('auth/login', 'store')->name('postAuthLogin');
-    Route::post('auth/logout', 'destroy')->name('postAuthLogout');
+    Route::post('auth/login', 'store')->name('postAuthLogin')->middleware('throttle:sign-in');
+    Route::post('auth/logout', 'destroy')->name('postAuthLogout')->middleware('access:session');
 });
 
 Route::controller(PasswordController::class)->group(function () {
-    Route::post('auth/password/forgot', 'forgot')->name('postAuthPasswordForgot');
+    Route::post('auth/password/forgot', 'forgot')->name('postAuthPasswordForgot')->middleware('throttle:password-link');
     Route::post('auth/password/reset', 'reset')->name('postAuthPasswordReset');
 });
 
@@ -38,34 +38,34 @@ Route::controller(GithubSignInController::class)->group(function () {
 
 Route::controller(DeviceAuthorizationController::class)->group(function () {
     Route::post('auth/device', 'store')->name('postAuthDevice');
-    Route::post('auth/device/approve', 'approve')->name('postAuthDeviceApprove');
+    Route::post('auth/device/approve', 'approve')->name('postAuthDeviceApprove')->middleware(['access:session', 'throttle:device-approval']);
     Route::post('auth/device/token', 'token')->name('postAuthDeviceToken');
 });
 
 Route::controller(AccountController::class)->group(function () {
-    Route::get('me', 'show')->name('getMe');
-    Route::patch('me', 'update')->name('patchMe');
-    Route::delete('me', 'destroy')->name('deleteMe');
+    Route::get('me', 'show')->name('getMe')->middleware('access:account:read');
+    Route::patch('me', 'update')->name('patchMe')->middleware('access:account:write');
+    Route::delete('me', 'destroy')->name('deleteMe')->middleware('access:session');
 });
 
 Route::controller(SettingsController::class)->group(function () {
-    Route::get('me/settings', 'show')->name('getMeSettings');
-    Route::patch('me/settings', 'update')->name('patchMeSettings');
+    Route::get('me/settings', 'show')->name('getMeSettings')->middleware('access:account:read');
+    Route::patch('me/settings', 'update')->name('patchMeSettings')->middleware('access:account:write');
 });
 
 Route::controller(PrivacyController::class)->group(function () {
-    Route::get('me/privacy', 'show')->name('getMePrivacy');
-    Route::patch('me/privacy', 'update')->name('patchMePrivacy');
+    Route::get('me/privacy', 'show')->name('getMePrivacy')->middleware('access:account:read');
+    Route::patch('me/privacy', 'update')->name('patchMePrivacy')->middleware('access:account:write');
 });
 
 Route::controller(ApiKeyController::class)->group(function () {
-    Route::get('api-keys', 'index')->name('getApiKeys');
-    Route::post('api-keys', 'store')->name('postApiKeys');
-    Route::delete('api-keys/{apiKey}', 'destroy')->name('deleteApiKeysByApiKeyId');
+    Route::get('api-keys', 'index')->name('getApiKeys')->middleware('access:session');
+    Route::post('api-keys', 'store')->name('postApiKeys')->middleware(['access:session', 'idempotent']);
+    Route::delete('api-keys/{apiKey}', 'destroy')->name('deleteApiKeysByApiKeyId')->middleware('access:session');
 });
 
 Route::controller(MachineController::class)->group(function () {
-    Route::get('machines', 'index')->name('getMachines');
-    Route::patch('machines/{machine}', 'update')->name('patchMachinesByMachineId');
-    Route::delete('machines/{machine}', 'destroy')->name('deleteMachinesByMachineId');
+    Route::get('machines', 'index')->name('getMachines')->middleware('access:account:read');
+    Route::patch('machines/{machine}', 'update')->name('patchMachinesByMachineId')->middleware('access:account:write');
+    Route::delete('machines/{machine}', 'destroy')->name('deleteMachinesByMachineId')->middleware('access:account:write');
 });

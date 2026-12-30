@@ -1,50 +1,43 @@
 <?php
 
+use App\Enums\ApiScope;
+use App\Models\ApiKey;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
-/*
-|--------------------------------------------------------------------------
-| Test Case
-|--------------------------------------------------------------------------
-|
-| The closure you provide to your test functions is always bound to a specific PHPUnit test
-| case class. By default, that class is "PHPUnit\Framework\TestCase". Of course, you may
-| need to change it using the "pest()" function to bind different classes or traits.
-|
-*/
+pest()->extend(TestCase::class)->in('Feature');
+pest()->use(RefreshDatabase::class)->in('Feature/Api');
 
-pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
-    ->in('Feature');
-
-/*
-|--------------------------------------------------------------------------
-| Expectations
-|--------------------------------------------------------------------------
-|
-| When you're writing tests, you often need to check that values meet certain conditions. The
-| "expect()" function gives you access to a set of "expectations" methods that you can use
-| to assert different things. Of course, you may extend the Expectation API at any time.
-|
-*/
-
-expect()->extend('toBeOne', function () {
-    return $this->toBe(1);
-});
-
-/*
-|--------------------------------------------------------------------------
-| Functions
-|--------------------------------------------------------------------------
-|
-| While Pest is very powerful out-of-the-box, you may have some testing code specific to your
-| project that you don't want to repeat in every file. Here you can also expose helpers as
-| global functions to help you to reduce the number of lines of code in your test files.
-|
-*/
-
-function something()
+/**
+ * What the website sends for this person.
+ *
+ * @return array<string, string>
+ */
+function sessionOf(User $user): array
 {
-    // ..
+    $token = Str::random(40);
+    $user->accessTokens()->create(['token_hash' => hash('sha256', $token), 'expires_at' => now()->addDay()]);
+
+    return ['Authorization' => "Bearer {$token}"];
+}
+
+/**
+ * What an editor sends.
+ *
+ * @return array<string, string>
+ */
+function keyOf(User $user, ApiScope ...$scopes): array
+{
+    return ['X-API-Key' => ApiKey::issue($user, 'Test', $scopes)[1]];
+}
+
+/**
+ * @param  array<string, mixed>  $more
+ * @return array<string, mixed>
+ */
+function beat(string $instant, array $more = []): array
+{
+    return ['id' => (string) Str::uuid(), 'entity' => 'src/app.ts', 'type' => 'file', 'time' => strtotime("{$instant} UTC"), 'project' => 'shop', ...$more];
 }

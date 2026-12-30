@@ -8,6 +8,7 @@ Notable changes, newest first. New lines go under `## Unreleased`, at the top. T
 
 - The roadmap now helps you pick your next task: a code for each feature, the server's work cut into ten ordered batches with how to check each one, the quality targets and what is still to decide.
 - For the server: the Laravel project starts in `apps/api`, with the database tables, the models and the 174 routes of the contract, up to v1.0. The routes answer 501 until they are written.
+- For the server: the 46 routes of v0.1 are written in `apps/api`. Accounts, signing in with GitHub or from an editor, keys, settings, heartbeats, time, projects, machines and the tools made for WakaTime. `pnpm check:server` passes its 48 checks. Docker still starts the test server.
 
 ## v0.1.0-preview.2
 
