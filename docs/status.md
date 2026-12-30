@@ -25,7 +25,7 @@ Updated on 30 December 2026.
 - **`demo` branch**: `main` plus the `data/` folder, sample data you can edit. See `donnees-de-base.md` (French).
 - **Mobile and extension design**: the day reads on a crown, with more space between blocks.
 
-The extension was installed from its package in code-server 4.151 (VS Code 1.151) and tested against the test server. It installs in desktop VS Code on Windows, but its features haven't been checked there. It has **not** been tried on macOS. Claude Code 2.1.358 was really linked and measured, with a fake model and no account.
+The extension was installed from its package in code-server 4.151 (VS Code 1.151) and tested against the test server. It installs in desktop VS Code on Windows, but its features haven't been checked there. It has **not** been tried on macOS. Claude Code 2.1.358 was really linked and measured from VS Code and IntelliJ IDEA, with a fake model and no account.
 
 ## Try it
 

@@ -25,7 +25,7 @@ Mis à jour le 30 décembre 2026.
 - **Branche `demo`** : `main` plus le dossier `data/`, des données de base modifiables. Voir `donnees-de-base.md`.
 - **Design mobile et extension** : la journée se lit sur une couronne, avec des blocs plus aérés.
 
-L'extension a été installée depuis son paquet dans code-server 4.151 (VS Code 1.151) et testée contre le serveur de test. Elle s'installe dans VS Code de bureau sous Windows, mais ses fonctions n'y ont pas été vérifiées. Elle n'a **pas** été essayée sous macOS. Claude Code 2.1.358 a vraiment été relié et mesuré, avec un faux modèle et sans compte.
+L'extension a été installée depuis son paquet dans code-server 4.151 (VS Code 1.151) et testée contre le serveur de test. Elle s'installe dans VS Code de bureau sous Windows, mais ses fonctions n'y ont pas été vérifiées. Elle n'a **pas** été essayée sous macOS. Claude Code 2.1.358 a vraiment été relié et mesuré depuis VS Code et IntelliJ IDEA, avec un faux modèle et sans compte.
 
 ## Essayer
 

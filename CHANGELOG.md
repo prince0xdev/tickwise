@@ -2,7 +2,9 @@
 
 Notable changes, newest first. New lines go under `## Unreleased`, at the top. The website shows this page at `/docs/whats-new`.
 
-## Unreleased
+## v0.1.0-preview.2
+
+Claude Code is measured from what it really sends, and linking it shares less. The server that keeps real data still isn't written: everything works with sample data.
 
 ### 30 December 2026
 
