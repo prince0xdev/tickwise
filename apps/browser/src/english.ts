@@ -1,4 +1,4 @@
-/** L'anglais, pour l'extension de navigateur. La clé est la phrase française du code. */
+/** English for the browser extension. The key is the French sentence in the code. */
 export const ENGLISH: Record<string, string> = {
   'Tickwise est en pause': 'Tickwise is paused',
   'Tickwise : reconnecte-toi': 'Tickwise: sign in again',

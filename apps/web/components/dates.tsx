@@ -4,10 +4,10 @@ import { t } from '@tickwise/core';
 import { Calendar, DateField, DatePicker, Label, RangeCalendar, TimeField } from '@heroui/react';
 import { parseDate, parseTime } from '@internationalized/date';
 
-/** Une date « 2026-12-29 », ou rien si elle ne se lit pas. */
+/** A "2026-12-29" date, or nothing if it can't be read. */
 const read = (value?: string) => { try { return value ? parseDate(value) : null; } catch { return null; } };
 
-/** Un jour, tapé au clavier ou choisi dans le calendrier. */
+/** A day, typed or picked in the calendar. */
 export function DateInput({ label, name = t('Jour'), value, onChange, min, max }: { label?: string; name?: string; value: string; onChange: (value: string) => void; min?: string; max?: string }) {
   return (
     <DatePicker value={read(value)} onChange={(next) => onChange(next?.toString() ?? '')} minValue={read(min)} maxValue={read(max)} isRequired aria-label={label ? undefined : name} className="w-full">
@@ -33,7 +33,7 @@ export function DateInput({ label, name = t('Jour'), value, onChange, min, max }
   );
 }
 
-/** Une période : un premier jour, puis un dernier. */
+/** A period: a first day, then a last one. */
 export function RangeInput({ from, to, max, onChange }: { from: string; to: string; max: string; onChange: (from: string, to: string) => void }) {
   const start = read(from), end = read(to);
   return (
@@ -51,7 +51,7 @@ export function RangeInput({ from, to, max, onChange }: { from: string; to: stri
   );
 }
 
-/** Une heure « 10:30 ». */
+/** A "10:30" time. */
 export function TimeInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
     <TimeField value={value ? parseTime(value) : null} onChange={(next) => onChange(next ? next.toString().slice(0, 5) : '')} hourCycle={24} isRequired fullWidth>

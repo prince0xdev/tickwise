@@ -1,4 +1,4 @@
-/** L'anglais, pour le site. La clé est la phrase française du code. Un test refuse les oublis et les phrases en trop. */
+/** English for the website. The key is the French sentence in the code. A test refuses missing and unused sentences. */
 export const ENGLISH: Record<string, string> = {
   'Fichier': 'File',
   'Projet': 'Project',

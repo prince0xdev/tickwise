@@ -37,7 +37,7 @@ class HttpError extends Error {
 const invalid = (detail) => new HttpError(422, 'validation_failed', detail);
 const notFound = () => new HttpError(404, 'not_found', 'Ressource introuvable.');
 
-// Chaque requête a sa langue : le site ou l'extension l'envoie dans Accept-Language.
+// Each request has its language: the website or the extension sends it in Accept-Language.
 const spoken = new AsyncLocalStorage();
 core.addEnglish(ENGLISH);
 core.readLocaleFrom(() => spoken.getStore() ?? 'fr');
@@ -53,13 +53,13 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     settings: { ...(seed?.settings ?? core.demoSettings) }, privacy: structuredClone(core.demoPrivacy), consent: structuredClone(core.demoConsent),
     goals: seed?.goals ?? (empty ? [] : structuredClone(core.demoGoals)),
     aiSessions: new Map(seed?.sessions.map((session) => [session.external_id, session])),
-    /** Pannes à la demande pour les tests : { status, retryAfter, times }. */
+    /** Failures on demand for the tests: { status, retryAfter, times }. */
     failure: null,
   };
   let account;
   if (seed?.team) state.consent.project_ids = (seed.team.shared_projects ?? []).map((name) => stableId(`project:${name}`));
 
-  // Les données d'exemple sont datées de DEMO_TODAY : on les décale au jour réel.
+  // The sample data is dated from DEMO_TODAY: we shift it to the real day.
   const today = () => core.dayKey(now() / 1000, state.settings.timezone);
   const offset = () => Math.round((Date.parse(today()) - Date.parse(core.DEMO_TODAY)) / DAY);
   const toDemo = (date) => core.addDays(date, -offset());
@@ -77,7 +77,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 
   const span = (session) => [Date.parse(session.started_at) / 1000, session.ended_at ? Date.parse(session.ended_at) / 1000 : now() / 1000];
   const lengthOf = (session) => { const [start, end] = span(session); return Math.max(0, end - start); };
-  /** Temps passé au calendrier : deux agents en même temps ne comptent qu'une fois. */
+  /** Calendar time: two agents at the same time count only once. */
   function wallSeconds(sessions) {
     let sum = 0, reached = -Infinity;
     for (const [start, end] of sessions.map(span).sort((a, b) => a[0] - b[0])) {
@@ -102,7 +102,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     const items = empty ? [] : core.demoBreakdown(toDemo(from), toDemo(to), by, project).items;
     const field = keyOf[by];
     const seconds = new Map();
-    // Chaque écart est donné à la valeur du premier heartbeat, comme pour les projets.
+    // Each gap goes to the value of the first heartbeat, as for projects.
     for (const duration of core.computeDurations(received(from, to, project).map((beat) => ({ time: beat.time, project: beat[field] ?? 'Inconnu' })), state.settings.idle_timeout_minutes)) {
       seconds.set(duration.project, (seconds.get(duration.project) ?? 0) + duration.seconds);
     }
@@ -112,7 +112,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       return item;
     };
     for (const [label, value] of seconds) itemFor(label).human_seconds += value;
-    // Une session d'agent connaît son projet et sa branche, pas ses fichiers ni ses langages.
+    // An agent session knows its project and its branch, not its files or its languages.
     if (by === 'project' || by === 'branch') for (const session of ownSessions(from, to, project)) if (session[by]) itemFor(session[by]).agent_seconds += lengthOf(session);
     const list = by === 'project' ? account.fold(items) : items;
     const sum = list.reduce((total, item) => total + item.human_seconds, 0);
@@ -121,7 +121,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       .sort((a, b) => b.human_seconds - a.human_seconds);
   }
 
-  /** Points vides. La journée va de 8 h à 20 h, et s'élargit si du travail est plus tôt ou plus tard. */
+  /** Empty points. The day goes from 8:00 to 20:00, and widens if some work is earlier or later. */
   function emptyPoints(from, to, interval) {
     const zone = state.settings.timezone;
     const point = (start, end) => ({ start: new Date(start * 1000).toISOString(), end: new Date(end * 1000).toISOString(), human_seconds: 0, agent_seconds: 0 });
@@ -138,7 +138,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     }
     return points;
   }
-  /** Décalage du fuseau à minuit, par exemple « +01:00 ». */
+  /** The time zone's offset at midnight, for example "+01:00". */
   function offsetOf(day) {
     const minutes = Math.round((Date.parse(`${day}T00:00:00Z`) / 1000 - localTime(day, '00:00', state.settings.timezone)) / 60);
     const pad = (value) => String(value).padStart(2, '0');
@@ -179,7 +179,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       const chosen = breakdown(start, today(), 'project').filter((item) => goal.project_ids.includes(item.key));
       sums = { ...sums, human_seconds: chosen.reduce((sum, item) => sum + item.human_seconds, 0), agent_seconds: chosen.reduce((sum, item) => sum + item.agent_seconds, 0) };
     }
-    // Une session d'agent ne connaît pas ses langages : ce filtre ne porte que sur ton temps.
+    // An agent session doesn't know its languages: this filter only applies to your time.
     if (goal.languages.length) {
       const chosen = goal.project_ids.length ? goal.project_ids : [undefined];
       const items = chosen.flatMap((project) => breakdown(start, today(), 'language', project)).filter((item) => goal.languages.includes(item.label));
@@ -228,7 +228,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     }));
   }
 
-  /** Branches ou fichiers d'un projet sur 30 jours, d'après ce qui a été reçu. */
+  /** A project's branches or files over 30 days, from what was received. */
   function detail(id, field) {
     const from = core.addDays(today(), -29);
     const beats = received(from, today()).filter((beat) => projectId(beat.project ?? 'Inconnu') === id);
@@ -260,7 +260,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     return { by, total_usd: list.reduce((sum, item) => sum + item.cost_usd, 0), estimated: true, items: list };
   }
 
-  /** Équipe des données de base : ton temps partagé, plus des journées types pour les autres du lundi au vendredi. */
+  /** The team of the sample data: your shared time, plus typical days for the others from Monday to Friday. */
   function teamStats(from, to) {
     const mates = seed.team.members ?? [];
     const shared = seed.team.shared_projects ?? [];
@@ -296,14 +296,14 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     if (typeof beat.entity !== 'string' || !beat.entity || beat.entity.length > 2048) return reject('Le champ entity est invalide.');
     if (!['file', 'app', 'domain'].includes(beat.type)) return reject('Le champ type est invalide.');
     if (typeof beat.time !== 'number' || !Number.isFinite(beat.time)) return reject('Le champ time est invalide.');
-    // Le serveur de test est plus strict que le contrat : un champ inconnu pourrait contenir du code.
+    // The test server is stricter than the contract: an unknown field could contain code.
     const extra = Object.keys(beat).find((key) => !HEARTBEAT_FIELDS.has(key));
     if (extra) return reject(`Champ inconnu : ${extra}.`);
     state.heartbeats.set(id, beat);
     return { id, status: 'accepted' };
   }
 
-  /** Le journal : blocs de travail et sessions d'agents, du plus ancien au plus récent. */
+  /** The journal: blocks of work and agent sessions, oldest first. */
   function durations(from, to) {
     const spans = [];
     if (!empty) for (let day = from, count = 0; day <= to && count < 62; day = core.addDays(day, 1), count += 1) spans.push(...toReal(core.demoDurations(toDemo(day))));
@@ -317,7 +317,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     return spans.sort((a, b) => a.start.localeCompare(b.start));
   }
 
-  /** Activité reçue, regroupée par fichier, pour l'aperçu d'une règle. */
+  /** Activity received, grouped by file, for a rule's preview. */
   function samples() {
     if (!empty) return core.demoSamples();
     const groups = new Map();
@@ -331,7 +331,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     }).sort((a, b) => b.seconds - a.seconds);
   }
 
-  /** Reprend un export WakaTime. L'identifiant vient du contenu : importer deux fois ne compte qu'une fois. */
+  /** Takes in a WakaTime export. The identifier comes from the content: importing twice counts only once. */
   function importWakatime(raw) {
     const text = raw.toString('utf8');
     let file;
@@ -380,7 +380,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     if (result.status !== 'accepted') throw new Error(`Donnée de base refusée : ${result.error ?? result.status} (${beat.entity})`);
   }
 
-  // Les exemples du compte partent des projets : ils arrivent après les données de base.
+  // The account's examples start from the projects: they come after the sample data.
   if (seed || !empty) account.fill();
   if (!empty || seed?.team) account.seedTeam({ ...core.demoTeam, ...(seed?.team && { name: seed.team.name }) }, seed?.team ? (seed.team.members ?? []).map((member) => member.name) : ['Camille', 'Noah', 'Inès'], seed?.team?.shared_projects ?? ['boutique-api', 'tickwise'], { ...core.demoBudget, ...seed?.team?.budget });
 
@@ -405,7 +405,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       if (state.logins.get(body.email) !== body.password || body.password === undefined) throw new HttpError(401, 'invalid_credentials', 'Adresse ou mot de passe incorrect.');
       return openSession();
     }, 'public'],
-    // Un seul jeu de mesures existe ici : un nouveau compte change le nom et l'adresse, pas les chiffres.
+    // There is a single set of measurements here: a new account changes the name and the address, not the figures.
     ['POST', '/api/v1/auth/register', ({ body }) => {
       strong(body.password);
       if (!/^[a-z0-9_-]{3,30}$/i.test(body.username ?? '')) throw invalid('Le nom d’utilisateur prend 3 à 30 lettres, chiffres, tirets.');
@@ -416,7 +416,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       return [201, openSession()];
     }, 'public'],
     ['POST', '/api/v1/auth/password/forgot', ({ body }) => {
-      // Même réponse pour une adresse inconnue : on ne dit pas qui a un compte.
+      // The same answer for an unknown address: we don't say who has an account.
       if (!state.logins.has(body.email)) return;
       const token = randomBytes(16).toString('hex');
       state.resets.set(token, body.email);
@@ -564,7 +564,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 
     ...['metrics', 'logs'].map((signal) => ['POST', `/api/v1/otlp/v1/${signal}`, ({ body, raw, contentType }) => {
       state.otlp.push({ signal, body: contentType.includes('json') ? body : null, bytes: raw.length });
-      // Codex ne nomme pas ses sessions : chaque export qui contient du travail en devient une.
+      // Codex doesn't name its sessions: each export that contains work becomes one.
       for (const { agent_seconds, ...usage } of signal === 'metrics' ? core.readCodexUsage(body) : []) {
         const id = randomUUID();
         state.aiSessions.set(id, { id, external_id: id, tool: 'codex', project: null, branch: null, status: 'ended', cost_usd: 0, lines_changed: 0, ...usage });
@@ -647,11 +647,11 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 }
 
 const TOOL_NAMES = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor' };
-/** Les exemples sont gardés en français, puis traduits à l'envoi. Un texte écrit par la personne n'est pas dans la liste : il ne change pas. */
+/** The examples are kept in French, then translated when sent. A text written by the person isn't in the list: it doesn't change. */
 const inLanguage = (key, value) => (typeof value === 'string' && ['title', 'name', 'description', 'client_name', 'client_details'].includes(key) ? core.t(value) : value);
 const STREAMED = Symbol('streamed');
 const PUBLIC = /^\/(public\/|reports\/unsubscribe$)/;
-/** Routes réservées au site : une clé API ne suffit pas, comme dans le contrat. */
+/** Routes kept for the website: an API key isn't enough, as in the contract. */
 const SESSION_ONLY = /^(\w+ \/(api-keys|assistant|oauth)|DELETE \/(me|heartbeats)$|GET \/integrations$|POST \/(integrations\/|teams\/join))/;
 const raise = (error) => { throw error; };
 const pick = (source, keys) => Object.fromEntries(keys.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));

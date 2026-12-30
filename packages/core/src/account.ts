@@ -1,7 +1,7 @@
 /**
- * Un compte simulé en mémoire : clés, exports, règles, partage, factures…
- * Le site en démonstration et le serveur de test l'utilisent tous les deux, avec les routes du contrat.
- * Le vrai serveur ne s'en sert pas.
+ * A simulated account in memory: keys, exports, rules, sharing, invoices…
+ * The website's sample version and the test server both use it, with the routes of the contract.
+ * The real server doesn't use it.
  */
 import { words, t } from './locale.ts';
 import { ApiError, type Period } from './client.ts';
@@ -16,9 +16,9 @@ import type {
   PullRequest, RankEntry, ReportFrequency, ReportSettings, Role, Rule, RuleInput, Summary, Team, TeamDashboard, TeamInvite, Timeline, TimeSpan, User, Webhook, WebhookEvent,
 } from './types.ts';
 
-/** Les mesures dont le compte a besoin. Chaque hôte donne les siennes. */
+/** The measurements the account needs. Each host gives its own. */
 export interface AccountHost {
-  /** Heure du compte, en millisecondes. */
+  /** The account's time, in milliseconds. */
   now(): number;
   today(): string;
   siteUrl: string;
@@ -30,18 +30,18 @@ export interface AccountHost {
   timeline(period: Period, interval: Interval): Timeline;
   durations(period: Period): TimeSpan[];
   samples(): RuleSample[];
-  /** Applique les règles à l'historique. Sans elle, rien ne change. */
+  /** Applies the rules to the history. Without it, nothing changes. */
   applyRules?(rules: Rule[], from?: string, to?: string): void;
   importFile?(bytes: Uint8Array): void;
   deletePeriod?(period: Period): number;
-  /** Lignes d'un export « signes d'activité ». */
+  /** Lines of a "signs of activity" export. */
   heartbeats?(period: Period): Record<string, unknown>[];
-  /** Polices des factures, lues seulement si un nom en a besoin. */
+  /** Invoice fonts, read only if a name needs them. */
   fonts?(): Promise<InvoiceFonts>;
 }
 
 export interface AccountRequest { query?: URLSearchParams; body?: unknown; raw?: Uint8Array }
-/** `raw` : un fichier (PDF, image) au lieu d'un JSON. */
+/** `raw`: a file (PDF, image) instead of JSON. */
 export interface AccountReply { status: number; value?: unknown; raw?: { type: string; body: string | Uint8Array<ArrayBuffer> | Promise<Uint8Array<ArrayBuffer>>; name?: string } }
 type Body = Record<string, unknown>;
 interface Call { id: string; sub: string; query: URLSearchParams; body: Body; raw?: Uint8Array }
@@ -53,9 +53,9 @@ export const SCOPES = [
   'heartbeats:write', 'heartbeats:read', 'stats:read', 'projects:read', 'projects:write', 'ai:read', 'ai:write', 'goals:read', 'goals:write', 'rules:write', 'sharing:write',
   'teams:read', 'teams:write', 'invoices:read', 'invoices:write', 'integrations:write', 'exports:write', 'webhooks:write', 'account:read', 'account:write',
 ] as const;
-/** Ce que l'extension demande. */
+/** What the extension asks for. */
 export const EDITOR_SCOPES: string[] = ['heartbeats:write', 'stats:read', 'goals:read', 'goals:write', 'ai:read', 'ai:write', 'projects:read', 'account:read'];
-/** Lecture seule, pour un agent branché en MCP. */
+/** Read-only, for an agent connected through MCP. */
 export const READ_SCOPES: string[] = ['stats:read', 'projects:read', 'ai:read', 'goals:read'];
 export const WEBHOOK_EVENTS: WebhookEvent[] = ['goal.met', 'ai_budget.threshold_reached', 'report.ready', 'export.ready', 'import.completed', 'team.member_joined', 'ai_session.ended'];
 export const EMBED_RANGES: Record<EmbedRange, string> = words({ last_7_days: '7 derniers jours', last_30_days: '30 derniers jours', all_time: 'depuis le début' });
@@ -70,7 +70,7 @@ const token = (length = 24) => [...crypto.getRandomValues(new Uint8Array(length)
 const isUrl = (value: string, protocols = ['https:', 'http:']) => { try { return protocols.includes(new URL(value).protocol); } catch { return false; } };
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const uid = (block: number, index: number) => `0193f0a2-0000-7000-8000-${String(block).padStart(4, '0')}${String(index).padStart(8, '0')}`;
-/** Une cellule de tableur qui commence par = + - @ serait lue comme une formule. */
+/** A spreadsheet cell that starts with = + - @ would be read as a formula. */
 const csvCell = (value: unknown) => { const cell = String(value ?? ''); const safe = /^[=+\-@\t\r]/.test(cell) && Number.isNaN(Number(cell)) ? `'${cell}` : cell; return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe; };
 export const toCsv = (rows: Record<string, unknown>[]) => { const keys = Object.keys(rows[0] ?? {}); return [keys.join(','), ...rows.map((row) => keys.map((key) => csvCell(row[key])).join(','))].join('\r\n'); };
 const toBase64 = (value: string) => { const bytes = new TextEncoder().encode(value); let out = ''; for (let at = 0; at < bytes.length; at += 8192) out += String.fromCharCode(...bytes.subarray(at, at + 8192)); return btoa(out); };
@@ -110,10 +110,10 @@ export class Account {
     this.#routes = this.#table().map(([method, path, handler]) => ({ method, path, handler, pattern: new RegExp(`^${path.replace(/[.]/g, '\\.').replace(/:(\w+)/g, '(?<$1>[^/]+?)')}$`) }));
   }
 
-  /** Toutes les routes tenues ici, pour les comparer au contrat. */
+  /** Every route held here, to compare them with the contract. */
   get routes(): [method: string, path: string][] { return this.#routes.map(({ method, path }) => [method, path]); }
 
-  /** Répond à une route, ou `null` si ce compte ne la connaît pas. `path` est donné sans `/api/v1`. */
+  /** Answers a route, or `null` if this account doesn't know it. `path` comes without `/api/v1`. */
   handle(method: string, path: string, { query = new URLSearchParams(), body = {}, raw }: AccountRequest = {}): AccountReply | null {
     const route = this.#routes.find((candidate) => candidate.method === method && candidate.pattern.test(path));
     if (!route) return null;
@@ -130,7 +130,7 @@ export class Account {
     return { key, secret };
   }
 
-  /** Noms, couleurs, taux et fusions choisis par l'utilisateur, posés sur les projets mesurés. */
+  /** Names, colors, rates and merges chosen by the user, applied to the measured projects. */
   dress(projects: Project[]): Project[] {
     const list = projects.map((project) => ({ ...project, ...this.#edits.get(project.id), totals: { ...project.totals } }));
     for (const [from, to] of this.#merged) {
@@ -139,7 +139,7 @@ export class Account {
     }
     return list.filter((project) => !this.#merged.has(project.id));
   }
-  /** La même chose pour une répartition par projet. */
+  /** The same for a breakdown by project. */
   fold(items: BreakdownItem[]): BreakdownItem[] {
     const list = items.map((item) => ({ ...item, label: this.#edits.get(item.key)?.name ?? item.label }));
     for (const [from, to] of this.#merged) {
@@ -148,11 +148,11 @@ export class Account {
     }
     return list.filter((item) => !this.#merged.has(item.key));
   }
-  /** Où va le temps d'un projet fusionné. */
+  /** Where the time of a merged project goes. */
   targetOf(id: string): string { return this.#merged.get(id) ?? id; }
   nameOf(id: string): string | undefined { return this.#edits.get(id)?.name; }
 
-  /** Range une question et sa réponse dans une conversation. */
+  /** Files a question and its answer in a conversation. */
   remember(id: string, question: string, answer: string, evidence: Evidence[]): void {
     const entry = need(this.conversations.get(id));
     if (!entry.messages.length) entry.conversation.title = question.length > 60 ? `${question.slice(0, 59)}…` : question;
@@ -197,12 +197,12 @@ export class Account {
     const content = item.format === 'csv' ? toCsv(rows) : JSON.stringify({ from, to, scope: item.scope, data: rows }, null, 2);
     item.status = 'ready';
     item.expires_at = this.#iso(7 * DAY);
-    // Le serveur de test met le fichier dans le lien lui-même : rien à héberger.
+    // The test server puts the file in the link itself: nothing to host.
     item.download_url = `data:${item.format === 'csv' ? 'text/csv' : 'application/json'};charset=utf-8;base64,${toBase64(content)}`;
     return item;
   }
 
-  /** Commits plausibles, dont le temps vient des vrais totaux du projet. */
+  /** Plausible commits, whose time comes from the project's real totals. */
   #commits(project: Project, period: Period): Commit[] {
     if (!project.repository || !this.#filled) return [];
     const branches = this.#host.breakdown(period, 'branch', project.id).items;
@@ -238,7 +238,7 @@ export class Account {
     }, theme);
   }
 
-  /** Les autres joueurs sont fictifs. Ta ligne vient de tes mesures. */
+  /** The other players are fictional. Your row comes from your measurements. */
   #ranking(names: readonly string[], metric: Leaderboard['metric'], language: string | null, me = true): RankEntry[] {
     const week = this.#days(7), languages = this.#host.breakdown(week, 'language').items.filter((item) => item.human_seconds > 0);
     const own = language ? languages.find((item) => item.label === language)?.human_seconds ?? 0 : this.#host.summary(week).totals[metric === 'human_time' ? 'human_seconds' : 'agent_seconds'];
@@ -254,7 +254,7 @@ export class Account {
     if (!allowed.includes(state.team.role)) throw new ApiError(403, 'forbidden', t('Ton rôle ne permet pas cette action.'));
     return state;
   }
-  /** Ajoute une équipe d'exemple. Tu en es propriétaire. */
+  /** Adds a sample team. You own it. */
   seedTeam(team: Team, mates: readonly string[], projects: string[], budget: { monthly_limit_usd: number; alert_thresholds: number[] }): void {
     const roles: Role[] = ['admin', 'member', 'viewer'];
     this.teams.push({ team: { ...team }, budget: { monthly_limit_usd: budget.monthly_limit_usd, alert_thresholds: [...budget.alert_thresholds] }, invites: [{ id: uid(19, 1), email: 'sacha@exemple.test', role: 'member', expires_at: this.#iso(5 * DAY) }],
@@ -276,7 +276,7 @@ export class Account {
     const host = this.#host;
     const reply = (status: number, value?: unknown) => new Reply({ status, value: value === undefined ? undefined : structuredClone(value) });
     return [
-      /* v0.1 : compte, clés, machines */
+      /* v0.1: account, keys, machines */
       ['GET', '/me', () => this.user],
       ['PATCH', '/me', ({ body }) => {
         if (body.username !== undefined && !/^[a-z0-9_-]{3,30}$/i.test(text(body.username))) throw invalid(t('Le nom d’utilisateur prend 3 à 30 lettres, chiffres, tirets.'));
@@ -368,12 +368,12 @@ export class Account {
         return buildDailySummary(date, host.summary(day), projects, host.breakdown(day, 'branch').items, commits, meetings);
       }],
 
-      /* v0.3 : intégrations */
+      /* v0.3: integrations */
       ['GET', '/integrations', () => page(this.integrations)],
       ['POST', '/integrations/:id/connect', ({ id }) => {
         const provider = id as IntegrationProvider;
         if (!['github', 'gitlab', 'slack', 'google_calendar', 'microsoft_calendar'].includes(provider)) throw missing();
-        // Le vrai serveur renvoie l'adresse du fournisseur. Ici, on revient aussitôt, connecté.
+        // The real server returns the provider's address. Here, we come back at once, connected.
         this.integrations = [...this.integrations.filter((item) => item.provider !== provider), { id: crypto.randomUUID(), provider, account: provider === 'slack' ? 'studio.slack.com' : provider.endsWith('calendar') ? this.user.email : 'studio', status: 'connected', scopes: ['read'], settings: {}, connected_at: this.#iso() }];
         return { authorize_url: `${host.siteUrl}/app/reglages/integrations?connecte=${provider}` };
       }],
@@ -395,7 +395,7 @@ export class Account {
       ['GET', '/projects/:id/commits', ({ id, query }) => { const branch = query.get('branch'); return page(this.#commits(this.#project(id), query.get('from') ? this.#period(query) : this.#days(30)).filter((commit) => !branch || commit.branch === branch)); }],
       ['GET', '/projects/:id/pull-requests', ({ id, query }) => { const state = query.get('state'); return page(this.#pulls(this.#project(id)).filter((pull) => !state || pull.state === state)); }],
 
-      /* v0.3 : règles et durées externes */
+      /* v0.3: rules and external durations */
       ['GET', '/rules', () => page([...this.rules].sort((a, b) => a.position - b.position))],
       ['POST', '/rules', ({ body }) => { const rule = { id: crypto.randomUUID(), ...this.#rule(body), position: Number(body.position ?? nextPosition(this.rules)), enabled: body.enabled !== false } as Rule; this.rules.push(rule); return reply(201, rule); }],
       ['PATCH', '/rules/:id', ({ id, body }) => { const rule = need(this.rules.find((item) => item.id === id)); const next = { ...rule, ...pick(body, ['position', 'value', 'target_value', 'enabled']) } as Rule; this.#rule(next as unknown as Body); return Object.assign(rule, next); }],
@@ -419,7 +419,7 @@ export class Account {
       }],
       ['DELETE', '/external-durations/:id', ({ id }) => { const before = this.external.length; this.external = this.external.filter((item) => item.id !== id); if (before === this.external.length) throw missing(); }],
 
-      /* v0.3 : rapports et partage */
+      /* v0.3: reports and sharing */
       ['GET', '/reports/settings', () => this.reports],
       ['PATCH', '/reports/settings', ({ body }) => {
         if (body.hour !== undefined && !(Number.isInteger(body.hour) && Number(body.hour) >= 0 && Number(body.hour) <= 23)) throw invalid(t('L’heure va de 0 à 23.'));
@@ -469,7 +469,7 @@ export class Account {
       ['POST', '/leaderboards/:id/invitations', ({ id, body }) => { need(this.boards.find((item) => item.id === id)); if (!isEmail(text(body.email))) throw invalid(t('Cette adresse n’est pas valide.')); }],
       ['DELETE', '/leaderboards/:id/members/me', ({ id }) => { need(this.boards.find((item) => item.id === id)); this.boards = this.boards.filter((item) => item.id !== id); }],
 
-      /* v1.0 : équipes */
+      /* v1.0: teams */
       ['GET', '/teams', () => page(this.teams.map(({ team, members }) => ({ ...team, members: members.length })))],
       ['POST', '/teams', ({ body }) => {
         if (!text(body.name)) throw invalid(t('Donne un nom à l’équipe.'));
@@ -562,7 +562,7 @@ export class Account {
         return new Reply({ status: 200, raw: { type: 'application/pdf', name: `facture-${invoice.number ?? 'brouillon'}.pdf`, body } });
       }],
 
-      /* v1.0 : webhooks et applications */
+      /* v1.0: webhooks and apps */
       ['GET', '/webhooks', () => page(this.webhooks.map(({ hook }) => hook))],
       ['POST', '/webhooks', ({ body }) => {
         const hook: Webhook = { id: crypto.randomUUID(), ...this.#hook(body), team_id: text(body.team_id) || null, enabled: true, created_at: this.#iso() };
@@ -573,7 +573,7 @@ export class Account {
       ['DELETE', '/webhooks/:id', ({ id }) => { const before = this.webhooks.length; this.webhooks = this.webhooks.filter(({ hook }) => hook.id !== id); if (before === this.webhooks.length) throw missing(); }],
       ['POST', '/webhooks/:id/test', ({ id }) => {
         const entry = need(this.webhooks.find((item) => item.hook.id === id));
-        // Aucun appel ne part : le serveur de test ne contacte jamais une adresse extérieure.
+        // No call leaves: the test server never contacts an outside address.
         const delivery: Delivery = { id: crypto.randomUUID(), event: entry.hook.events[0]!, status: 'delivered', response_code: 200, attempts: 1, created_at: this.#iso() };
         entry.deliveries.unshift(delivery);
         return reply(202, delivery);
@@ -628,7 +628,7 @@ export class Account {
     return { id: crypto.randomUUID(), name: text(body.name), project_names: (body.project_names as string[] | undefined) ?? [], member_ids: (body.member_ids as string[] | undefined) ?? [], anonymous: body.anonymous === true, created_at: this.#iso() };
   }
 
-  /** Ajoute des exemples. Tout reste privé : rien n'est partagé avant un choix. */
+  /** Adds examples. Everything stays private: nothing is shared before a choice. */
   fill(): this {
     this.#filled = true;
     const names = this.#host.projects().map((project) => project.name), first = names[0] ?? 'tickwise', second = names[1] ?? first;
@@ -650,7 +650,7 @@ export class Account {
   }
 }
 
-/** Même identifiant pour le même nom de machine. */
+/** The same identifier for the same machine name. */
 function machineId(name: string): string {
   let hash = 2166136261;
   for (const char of name) hash = Math.imul(hash ^ char.codePointAt(0)!, 16777619) >>> 0;

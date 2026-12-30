@@ -8,7 +8,7 @@ export const CATEGORY_NAMES: Record<Category, string> = words({
   code_reviewing: 'Relecture', writing_docs: 'Documentation', browsing: 'Navigation', meeting: 'Réunion', other: 'Autre',
 });
 
-/** 16 320 s devient « 4 h 32 », 2 280 s devient « 38 min ». */
+/** 16,320 s becomes "4h 32m", 2,280 s becomes "38m". */
 export function formatDuration(seconds: number): string {
   const minutes = Math.round(Math.max(0, seconds) / 60);
   if (minutes < 60) return `${minutes}${NBSP}min`;
@@ -16,7 +16,7 @@ export function formatDuration(seconds: number): string {
   return `${Math.floor(minutes / 60)}${NBSP}h${NBSP}${String(minutes % 60).padStart(2, '0')}`;
 }
 
-/** Forme lue à voix haute par les lecteurs d'écran. */
+/** The form read aloud by screen readers. */
 export function speakDuration(seconds: number): string {
   const minutes = Math.round(Math.max(0, seconds) / 60);
   const hours = Math.floor(minutes / 60);
@@ -34,7 +34,7 @@ export function formatPercent(ratio: number): string {
 }
 
 export function formatCompact(value: number): string {
-  // En anglais, l'écriture américaine : « 8.9M » se lit mieux que « 8.9m ».
+  // In English, the American way: "8.9M" reads better than "8.9m".
   return new Intl.NumberFormat(locale() === 'en' ? 'en-US' : 'fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
@@ -44,7 +44,7 @@ export function formatClock(iso: string, timeZone: string): string {
   return locale() === 'en' ? `${get('hour').padStart(2, '0')}:${get('minute')}` : `${Number(get('hour'))}${NBSP}h${NBSP}${get('minute')}`;
 }
 
-/** Une heure pile, pour un axe : « 8 h » ou « 8:00 ». */
+/** An exact hour, for an axis: "8 h" in French or "8:00". */
 export function formatHour(hour: number): string { return locale() === 'en' ? `${hour}:00` : `${hour}${NBSP}h`; }
 
 export function formatDay(date: string, options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }): string {

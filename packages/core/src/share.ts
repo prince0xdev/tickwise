@@ -1,4 +1,4 @@
-/** Images à intégrer, rapport par email et résumé du jour. */
+/** Images to embed, the email report and the daily summary. */
 import { locale, t, words } from './locale.ts';
 import { formatDay, formatDuration, formatPercent, formatUsd } from './format.ts';
 import type { BreakdownItem, Commit, DailySummary, EmbedKind, ReportFrequency, ReportPreview, Summary, TimelinePoint } from './types.ts';
@@ -9,7 +9,7 @@ const SCALE = ['#ff5a1f', '#e08e0b', '#2f9e5b', '#8b5fbf', '#0f8ac4', '#8b8d83']
 export type EmbedTheme = keyof typeof THEMES;
 export interface EmbedData { total: number; range: string; items: Pick<BreakdownItem, 'label' | 'human_seconds'>[]; points: Pick<TimelinePoint, 'human_seconds'>[] }
 
-/** Dessine un badge ou un graphique. Aucune police ni image distante : il s'affiche partout, même dans un README. */
+/** Draws a badge or a chart. No remote font or image: it shows everywhere, even in a README. */
 export function embedSvg(kind: EmbedKind, data: EmbedData, theme: EmbedTheme = 'light'): string {
   const { page, ink, soft, line } = THEMES[theme];
   const font = 'font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif"';
@@ -48,7 +48,7 @@ export function buildReport(frequency: ReportFrequency, summary: Summary, projec
   return { subject, html, text };
 }
 
-/** Brouillon de standup. Chaque chiffre vient des mesures, sans modèle d'IA. */
+/** A standup draft. Every figure comes from the measurements, without an AI model. */
 export function buildDailySummary(date: string, summary: Summary, projects: readonly BreakdownItem[], branches: readonly BreakdownItem[], commits: readonly Commit[], meetings: readonly { title: string | null; seconds: number }[]): DailySummary {
   const worked = projects.filter((item) => item.human_seconds > 0);
   const lines = [`**${formatDay(date).replace(/^./, (letter) => letter.toUpperCase())}**`, ''];

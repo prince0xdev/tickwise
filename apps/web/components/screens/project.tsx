@@ -48,7 +48,7 @@ export function ProjectDetail({ id }: { id: string }) {
   );
 }
 
-/** Des couleurs à part : l'orange et le bleu disent déjà qui travaille. */
+/** Separate colors: orange and blue already say who works. */
 const COLORS = words({ '#1f9d6b': 'Vert', '#d99a00': 'Ocre', '#c2417c': 'Framboise', '#6a5acd': 'Violet', '#7a7c72': 'Gris' });
 
 function Edit({ project, onDone }: { project: Project; onDone: () => void }) {
@@ -75,7 +75,7 @@ function Edit({ project, onDone }: { project: Project; onDone: () => void }) {
   );
 }
 
-/** Archiver se défait. Fusionner, non : on le dit avant. */
+/** Archiving can be undone. Merging can't: we say so first. */
 function Tidy({ project, onDone }: { project: Project; onDone: () => void }) {
   const { source } = useSource();
   const router = useRouter();

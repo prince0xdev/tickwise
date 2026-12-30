@@ -1,10 +1,10 @@
-/** Règles de correction : même calcul pour l'aperçu et pour l'application. */
+/** Correction rules: the same calculation for the preview and for applying them. */
 import { t } from './locale.ts';
 import type { Rule, RuleField, RuleInput, RulePreview } from './types.ts';
 
 export type RuleSubject = Partial<Record<RuleField, string | null>>;
 
-/** Explique ce qui empêche une règle de marcher, ou `null` si elle est correcte. */
+/** Explains what keeps a rule from working, or `null` if it is correct. */
 export function ruleProblem(rule: RuleInput): string | null {
   if (!rule.value.trim()) return t('Écris la valeur à chercher.');
   if (rule.value.length > 500) return t('La valeur dépasse 500 caractères.');
@@ -23,7 +23,7 @@ export function matchesRule(rule: RuleInput, subject: RuleSubject): boolean {
   try { return new RegExp(rule.value).test(text); } catch { return false; }
 }
 
-/** Applique les règles dans l'ordre. `null` : l'activité est exclue. */
+/** Applies the rules in order. `null`: the activity is excluded. */
 export function applyRules<T extends RuleSubject>(rules: readonly (RuleInput & { enabled?: boolean })[], subject: T): T | null {
   let result = subject;
   for (const rule of [...rules].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))) {
@@ -36,7 +36,7 @@ export function applyRules<T extends RuleSubject>(rules: readonly (RuleInput & {
 
 export interface RuleSample extends RuleSubject { entity: string; seconds: number; heartbeats: number }
 
-/** Ce que la règle changerait, sans rien changer. Une activité déjà à la bonne valeur ne compte pas. */
+/** What the rule would change, without changing anything. An activity that already has the right value doesn't count. */
 export function previewRule(rule: RuleInput, samples: readonly RuleSample[]): RulePreview {
   const field = rule.action === 'set' ? rule.target_field ?? null : null;
   const touched = samples.filter((sample) => matchesRule(rule, sample) && (!field || (sample[field] ?? null) !== (rule.target_value ?? null)));

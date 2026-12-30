@@ -14,16 +14,16 @@ function matches(patterns: readonly string[], path: string): boolean {
   });
 }
 
-/** `include` l'emporte sur `exclude`. */
+/** `include` wins over `exclude`. */
 export function isTracked(path: string, privacy: Privacy): boolean {
   return matches(privacy.include, path) || !matches(privacy.exclude, path);
 }
 
-/** Masque un heartbeat sur le poste, avant l'envoi. Renvoie `null` s'il ne doit pas partir. */
+/** Masks a heartbeat on the computer, before sending. Returns `null` if it must not leave. */
 export function applyPrivacy(heartbeat: Heartbeat, privacy: Privacy): Heartbeat | null {
   if (!isTracked(heartbeat.entity, privacy)) return null;
 
-  // Un site n'a ni dossier ni extension de fichier : on cache son nom en entier.
+  // A site has no folder or file extension: we hide its whole name.
   const project = privacy.hide_project_names && heartbeat.project ? 'Projet masqué' : heartbeat.project;
   if (heartbeat.type === 'domain') return { ...heartbeat, entity: privacy.hide_file_names ? 'masqué' : heartbeat.entity, project };
 

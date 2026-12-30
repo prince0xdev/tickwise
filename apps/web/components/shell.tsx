@@ -14,7 +14,7 @@ import { useSource } from './providers';
 import { attempt, Logo } from './ui';
 
 const ZoneContext = createContext('UTC');
-/** Fuseau choisi dans les réglages : les heures des graphiques le suivent. */
+/** Time zone chosen in the settings: the hours of the charts follow it. */
 export const useTimeZone = () => useContext(ZoneContext);
 
 const dock = (current: boolean) => `grid h-[4.5rem] content-center justify-items-center gap-1 rounded-2xl text-xs font-semibold focus-visible:outline-2 focus-visible:outline-foreground ${current ? 'text-foreground' : 'text-muted'}`;

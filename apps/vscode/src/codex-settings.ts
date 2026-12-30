@@ -5,12 +5,12 @@ import { isDeepStrictEqual } from 'node:util';
 import { parse } from 'smol-toml';
 import { readText, writePrivate } from './private-file.ts';
 
-/** Réglages utilisateur de Codex. Ceux d'un dépôt ne peuvent pas régler l'export OpenTelemetry. */
+/** Codex's user settings. The ones of a repository can't set the OpenTelemetry export. */
 export const codexPath = (env: NodeJS.ProcessEnv = process.env) => join(env.CODEX_HOME || join(homedir(), '.codex'), 'config.toml');
 
 /**
- * Seules les mesures sont reliées : des nombres, sans texte.
- * Les journaux de Codex (`exporter`) contiennent les commandes lancées, leur résultat et l'email du compte. Ne jamais les relier.
+ * Only the measurements are linked: numbers, without text.
+ * Codex's logs (`exporter`) contain the commands it ran, their output and the account's email. Never link them.
  */
 const line = (server: string, key: string) => `metrics_exporter = { otlp-http = { endpoint = ${JSON.stringify(metricsEndpoint(server))}, protocol = "json", headers = { "X-API-Key" = ${JSON.stringify(key)} } } }`;
 const metricsEndpoint = (server: string) => `${server}/api/v1/otlp/v1/metrics`;
@@ -31,14 +31,14 @@ export function inspectCodex(text: string, server: string): CodexState {
   return { linked: ours && current === metricsEndpoint(server), ours, other: ours ? null : current, sendsContent: endpointOf(config.otel?.exporter)?.startsWith(`${server}/`) ?? false };
 }
 
-/** Le reste des réglages, sans notre export. Une table `otel` vide ne change rien : elle ne compte pas. */
+/** The other settings, without our export. An empty `otel` table changes nothing, so it doesn't count. */
 function rest(text: string): Config {
   const config = load(text);
   if (config.otel) { delete config.otel.metrics_exporter; if (!Object.keys(config.otel).length) delete config.otel; }
   return config;
 }
 
-/** Ajoute l'export sans toucher aux commentaires. Le résultat est relu : si autre chose a bougé, rien n'est écrit. */
+/** Adds the export without touching the comments. The result is read again: if anything else moved, nothing is written. */
 export function addExport(text: string, server: string, key: string): string {
   const base = strip(text);
   if (load(base).otel?.metrics_exporter !== undefined) throw new Error(t('« metrics_exporter » est déjà réglé dans ce fichier. Retire cette ligne, puis recommence.'));
@@ -56,7 +56,7 @@ export const removeExport = (text: string) => checked(text, strip(text));
 
 function checked(before: string, after: string): string {
   let same = false;
-  try { same = isDeepStrictEqual(rest(before), rest(after)); } catch { /* Le résultat n'est plus du TOML valable. */ }
+  try { same = isDeepStrictEqual(rest(before), rest(after)); } catch { /* The result is no longer valid TOML. */ }
   if (!same) throw new Error(t('Ce fichier ne peut pas être modifié sans risque. Rien n’a été changé.'));
   return after;
 }

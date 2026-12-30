@@ -21,14 +21,14 @@ export function LinkButton({ variant = 'primary', size = 'md', className = '', .
 
 export const TOOL_NAMES: Record<AiTool, string> = words({ claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor', copilot: 'Copilot', other: 'Autre agent' });
 
-/** Repère de couleur : trait fin orange pour toi, curseur large bleu pour les agents, comme dans le logo. */
+/** Color key: a thin orange line for you, a wide blue bar for the agents, as in the logo. */
 export function Mark({ who }: { who: 'human' | 'agent' | 'unknown' }) {
   const look = { human: 'w-1 bg-human', agent: 'w-2.5 bg-agent', unknown: 'unknown w-2.5' }[who];
   return <span aria-hidden="true" className={`inline-block h-3.5 shrink-0 rounded-[2px] ${look}`} />;
 }
 
 type PeriodPickerProps = Pick<ReturnType<typeof usePeriod>, 'key' | 'period' | 'today' | 'setKey' | 'setDates'>;
-/** Trois périodes courantes, et des dates libres. */
+/** Three common periods, and free dates. */
 export function PeriodPicker({ choice }: { choice: PeriodPickerProps }) {
   const { key, period, today, setKey, setDates } = choice;
   const [open, setOpen] = useState(false);
@@ -63,7 +63,7 @@ export function PeriodPicker({ choice }: { choice: PeriodPickerProps }) {
   );
 }
 
-/** Titre d'un écran, avec ses réglages à droite. Sur mobile, il prolonge la barre du haut. */
+/** A screen's title, with its settings on the right. On a phone, it extends the top bar. */
 export function PageHeader({ title, children, action, back }: { title: ReactNode; children?: ReactNode; action?: ReactNode; back?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-6 max-lg:-mx-5 max-lg:-mt-8 max-lg:rounded-b-[2rem] max-lg:bg-frame max-lg:px-5 max-lg:pb-8 max-lg:pt-5 max-lg:sm:-mx-6 max-lg:sm:px-6 lg:mb-8">
@@ -73,7 +73,7 @@ export function PageHeader({ title, children, action, back }: { title: ReactNode
   );
 }
 
-/** Carte du tableau de bord. */
+/** A dashboard card. */
 export function Panel({ title, hint, action, children, className = '', index = 0 }: { title?: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; index?: number }) {
   return (
     <Card render={(props) => <section {...props} />} className={`panel arrive min-w-0 ${className}`} style={{ '--i': index } as CSSProperties}>
@@ -84,7 +84,7 @@ export function Panel({ title, hint, action, children, className = '', index = 0
 }
 export const MoreLink = (props: ComponentProps<typeof Link>) => <Link {...props} className="shrink-0 rounded-md text-[0.9375rem] font-semibold underline decoration-border decoration-2 underline-offset-4 hover:decoration-human" />;
 
-/** Un chiffre clé, sa variation et sa petite courbe. */
+/** A key figure, its change and its small curve. */
 export interface Figure { label: string; value: string; note?: ReactNode; delta?: { ratio: number; text: string } | null; icon?: ReactNode; chart?: ReactNode }
 export function Stat({ label, value, note, delta, icon, chart, index = 0 }: Figure & { index?: number }) {
   return (
@@ -98,8 +98,8 @@ export function Stat({ label, value, note, delta, icon, chart, index = 0 }: Figu
 }
 
 /**
- * Les chiffres clés d'un écran. Une carte chacun sur ordinateur.
- * Sur mobile : le premier en très grand sur un aplat, les autres en lignes aérées.
+ * A screen's key figures. One card each on a computer.
+ * On a phone: the first one very large on a color block, the others as airy rows.
  */
 export function KeyFigures({ items, hero }: { items: Figure[]; hero?: 'human' | 'agent' }) {
   const compact = useCompact();
@@ -148,7 +148,7 @@ export function LoadError({ error, retry }: { error: Error; retry: () => void })
   );
 }
 
-/** Affiche le contenu dès qu'il existe, même pendant un rechargement. */
+/** Shows the content as soon as it exists, even while reloading. */
 export function Loaded<T>({ state, children }: { state: { data?: T; error?: Error; reload: () => void }; children: (data: T) => ReactNode }) {
   if (state.error) return <LoadError error={state.error} retry={state.reload} />;
   if (state.data === undefined) return <Loading />;
@@ -168,7 +168,7 @@ export function Empty({ title, children, action }: { title: string; children: Re
   );
 }
 
-/** Jauge graduée tous les dixièmes. */
+/** Gauge with a mark every tenth. */
 export function Gauge({ label, ratio, tone, marks = [] }: { label: string; ratio: number; tone: 'human' | 'agent'; marks?: number[] }) {
   return (
     <Meter aria-label={label} value={Math.min(100, ratio * 100)} valueLabel={formatPercent(ratio)} className="block">
@@ -192,7 +192,7 @@ export function Toggle({ children, hint, ...props }: Omit<ComponentProps<typeof 
   );
 }
 
-/** Lance une écriture et montre l'échec. Renvoie `true` si tout s'est bien passé. */
+/** Starts a write and shows the failure. Returns `true` if everything went well. */
 export async function attempt(action: () => Promise<unknown>, success?: string): Promise<boolean> {
   try {
     await action();

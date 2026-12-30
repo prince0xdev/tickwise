@@ -8,7 +8,7 @@ import { LanguageButton } from '../language';
 import { useSource } from '../providers';
 import { LinkButton, Logo } from '../ui';
 
-/** Le formulaire dans la feuille claire, l'image de la marque à côté. */
+/** The form on the light sheet, the brand image next to it. */
 export function Split({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-dvh bg-white p-2 sm:p-3 lg:grid-cols-[1fr_1.05fr]">
@@ -19,7 +19,7 @@ export function Split({ children }: { children: ReactNode }) {
   );
 }
 
-/** L'inscription peut être fermée par la personne qui héberge le serveur. */
+/** The person hosting the server can close sign-ups. */
 export function useRegistration() {
   const { source, demo } = useSource();
   const [open, setOpen] = useState<boolean | null>(null);

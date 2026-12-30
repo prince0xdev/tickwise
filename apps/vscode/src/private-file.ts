@@ -1,7 +1,7 @@
 import { mkdir, readFile, realpath, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
-/** Le contenu du fichier, vide s'il n'existe pas. */
+/** The content of the file, empty if it doesn't exist. */
 export async function readText(path: string): Promise<string> {
   try { return await readFile(path, 'utf8'); } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return '';
@@ -9,7 +9,7 @@ export async function readText(path: string): Promise<string> {
   }
 }
 
-/** Écrit à côté puis renomme : le fichier n'est jamais à moitié écrit. Il contient une clé, donc 0600. */
+/** Writes next to it, then renames: the file is never half written. It holds a key, hence 0600. */
 export async function writePrivate(path: string, text: string): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   const target = await realpath(path).catch(() => path);

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_PRIVACY, TickwiseClient, type Privacy } from '@tickwise/core';
-// @ts-expect-error Le serveur de test est en JavaScript.
+// @ts-expect-error The test server is written in JavaScript.
 import { createMockApi } from '../../../tools/mock-api.mjs';
 import { Queue } from '../src/queue.ts';
 import { maskEntry, Sender, type SentBatch } from '@tickwise/core';
@@ -18,7 +18,7 @@ const entry = (index = 0, more: Partial<Entry['beat']> = {}): Entry => ({
 const dead = () => false;
 
 describe('file durable', () => {
-  it('survit à un arrêt et ignore une ligne coupée', () => {
+  it('survives a stop and ignores a cut line', () => {
     const path = folder();
     const first = new Queue(path, { pid: 1001 });
     first.add(entry(1)); first.add(entry(2));
@@ -29,19 +29,19 @@ describe('file durable', () => {
     second.remove(new Set(second.entries.map((item) => item.beat.id)));
     expect(readdirSync(path)).toHaveLength(0);
   });
-  it('laisse la file d’une fenêtre encore ouverte', () => {
+  it('leaves the queue of a window that is still open', () => {
     const path = folder();
     new Queue(path, { pid: 1001 }).add(entry());
     expect(new Queue(path, { pid: 1002, isAlive: () => true }).size).toBe(0);
   });
-  it('relit une reprise interrompue sans doubler', () => {
+  it('reads an interrupted pickup again without counting twice', () => {
     const path = folder(), item = entry();
     writeFileSync(join(path, 'file-7-abc.jsonl.8.reprise'), `${JSON.stringify(item)}\n`);
     writeFileSync(join(path, 'file-8-abc.jsonl'), `${JSON.stringify(item)}\n`);
     expect(new Queue(path, { pid: 9, isAlive: dead }).size).toBe(1);
     expect(readdirSync(path)).toHaveLength(1);
   });
-  it('garde les plus récents quand la limite est atteinte', () => {
+  it('keeps the most recent ones when the limit is reached', () => {
     const path = folder(), queue = new Queue(path, { limit: 3 });
     for (let index = 0; index < 5; index++) queue.add(entry(index));
     expect(queue.entries.map((item) => item.beat.entity)).toEqual(['src/f2.ts', 'src/f3.ts', 'src/f4.ts']);
@@ -50,17 +50,17 @@ describe('file durable', () => {
 });
 
 describe('masquage avant l’envoi', () => {
-  it('masque les noms et garde l’extension', () => {
+  it('masks names and keeps the extension', () => {
     const beat = maskEntry(entry(), { ...DEFAULT_PRIVACY, hide_file_names: true, hide_branch_names: true, hide_project_names: true });
     expect(beat).toMatchObject({ entity: 'masqué.ts', branch: null, project: 'Projet masqué' });
   });
-  it('exclut avec le chemin complet, et include l’emporte', () => {
+  it('excludes with the full path, and include wins', () => {
     expect(maskEntry(entry(), { ...DEFAULT_PRIVACY, exclude: ['/ada/app/'] })).toBeNull();
     expect(maskEntry(entry(), { ...DEFAULT_PRIVACY, exclude: ['/ada/'], include: ['/app/'] })).not.toBeNull();
   });
 });
 
-describe('envoi vers le serveur de test', () => {
+describe('sending to the test server', () => {
   let close = async () => {};
   afterEach(() => close());
   async function setup(options: { key?: string } = {}) {
@@ -77,7 +77,7 @@ describe('envoi vers le serveur de test', () => {
     return { api, client, queue, sender, sent, batches, wait: (ms: number) => { time += ms; } };
   }
 
-  it('vide 250 éléments en trois lots', async () => {
+  it('empties 250 entries in three batches', async () => {
     const { api, queue, sender, sent, batches } = await setup();
     for (let index = 0; index < 250; index++) queue.add(entry(index));
     await sender.flush();
@@ -85,7 +85,7 @@ describe('envoi vers le serveur de test', () => {
     expect([api.state.heartbeats.size, queue.size, sender.state, sent.length]).toEqual([250, 0, 'ok', 3]);
   });
 
-  it('garde tout pendant une panne, attend de plus en plus, puis reprend', async () => {
+  it('keeps everything during an outage, waits longer and longer, then resumes', async () => {
     const { api, queue, sender, wait } = await setup();
     queue.add(entry());
     api.state.failure = { status: 503 };
@@ -93,7 +93,7 @@ describe('envoi vers le serveur de test', () => {
     expect([sender.state, queue.size, sender.retryAt]).toEqual(['error', 1, 1_005_000]);
     wait(4_999); api.state.failure = null;
     await sender.flush();
-    expect(queue.size).toBe(1); // Trop tôt : aucun appel.
+    expect(queue.size).toBe(1); // Too early: no call.
     api.state.failure = { status: 503 }; wait(1);
     await sender.flush();
     expect(sender.retryAt).toBe(1_015_000);
@@ -110,7 +110,7 @@ describe('envoi vers le serveur de test', () => {
     expect(sender.retryAt).toBe(1_090_000);
   });
 
-  it('ne crée pas de doublon si la réponse s’est perdue', async () => {
+  it('doesn’t create a duplicate if the answer was lost', async () => {
     const { api, client, queue, sender, sent } = await setup();
     const item = entry();
     await client.sendHeartbeats([item.beat]);
@@ -119,14 +119,14 @@ describe('envoi vers le serveur de test', () => {
     expect([api.state.heartbeats.size, sent[0]!.duplicates, queue.size]).toEqual([1, 1, 0]);
   });
 
-  it('écarte un élément refusé sans bloquer les autres', async () => {
+  it('sets a refused entry aside without blocking the others', async () => {
     const { api, queue, sender, sent } = await setup();
     queue.add(entry(1)); queue.add(entry(2, { type: 'inconnu' as never })); queue.add(entry(3));
     await sender.flush();
     expect([api.state.heartbeats.size, queue.size, sent[0]!.rejected]).toEqual([2, 0, 1]);
   });
 
-  it('coupe un lot refusé en entier pour trouver le fautif', async () => {
+  it('splits a fully refused batch to find the faulty entry', async () => {
     const queue = new Queue(folder()), good: string[] = [];
     for (let index = 0; index < 5; index++) queue.add(entry(index));
     const { ApiError } = await import('@tickwise/core');
@@ -139,14 +139,14 @@ describe('envoi vers le serveur de test', () => {
     expect([good.sort(), queue.size, sender.state]).toEqual([['src/f0.ts', 'src/f1.ts', 'src/f2.ts', 'src/f4.ts'], 0, 'ok']);
   });
 
-  it('n’envoie rien si les réglages de masquage sont illisibles ou la clé refusée', async () => {
+  it('sends nothing if the masking settings are unreadable or the key is refused', async () => {
     const { queue, sender, batches } = await setup({ key: 'tw_fausse' });
     queue.add(entry());
     await sender.flush();
     expect([sender.state, queue.size, batches().length]).toEqual(['auth', 1, 0]);
   });
 
-  it('applique les réglages du compte avant l’envoi', async () => {
+  it('applies the account’s settings before sending', async () => {
     const { api, queue, sender } = await setup();
     Object.assign(api.state.privacy, { hide_file_names: true, exclude: ['/secret/'] });
     queue.add(entry()); queue.add({ ...entry(), path: '/home/ada/secret/x.ts' });

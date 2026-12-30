@@ -1,6 +1,6 @@
 /**
- * La langue de l'interface. Le français écrit dans le code sert de clé, l'anglais vient des dictionnaires.
- * Une phrase sans traduction reste en français : un test refuse donc les oublis.
+ * The interface's language. The French in the code is the key, English comes from the dictionaries.
+ * A sentence without a translation stays in French, so a test refuses missing ones.
  */
 import { ENGLISH } from './english.ts';
 
@@ -9,12 +9,12 @@ export type Locale = 'fr' | 'en';
 const english = new Map(Object.entries(ENGLISH));
 let read: () => Locale = () => 'fr';
 
-/** Dit où lire la langue : la page, la requête ou VS Code. */
+/** Says where to read the language: the page, the request or VS Code. */
 export function readLocaleFrom(reader: () => Locale): void { read = reader; }
 export function addEnglish(dictionary: Record<string, string>): void { for (const [french, text] of Object.entries(dictionary)) english.set(french, text); }
 
 export const locale = (): Locale => read();
-/** Langue et pays, pour les dates et les nombres. */
+/** Language and country, for dates and numbers. */
 export const localeTag = (): string => (read() === 'en' ? 'en-GB' : 'fr-FR');
 
 /** "fr-CA,fr;q=0.9" becomes "fr". English for any other language, and when nothing is said. */
@@ -34,10 +34,10 @@ export function translate(language: Locale, text: string, ...values: unknown[]):
   });
 }
 
-/** Traduit une phrase et remplit ses trous : `t('Supprimer {0} ?', nom)`. */
+/** Translates a sentence and fills its holes: `t('Supprimer {0} ?', name)`. */
 export function t(text: string, ...values: unknown[]): string { return translate(read(), text, ...values); }
 
-/** Pour les constantes : chaque texte est traduit au moment où on le lit, pas au chargement du fichier. */
+/** For constants: each text is translated when it is read, not when the file loads. */
 export function words<T>(value: T): T {
   if (typeof value !== 'object' || value === null) return value;
   if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return value;

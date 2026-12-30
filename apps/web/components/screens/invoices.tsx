@@ -17,7 +17,7 @@ const CURRENCIES = words({ EUR: 'Euro', USD: 'Dollar américain', XOF: 'Franc CF
 const amount = (value: string) => value.trim().replace(',', '.');
 const long = (date: string) => formatDay(date, { day: 'numeric', month: 'long', year: 'numeric' });
 
-/** Un nom que le PDF ne sait pas écrire s'annonce avant l'envoi, jamais après. */
+/** A name the PDF can't write is announced before sending, never after. */
 function Unprintable({ chars }: { chars: string[] }) {
   return chars.length > 0 && <p role="status" className="rounded-xl border border-border bg-surface-secondary px-4 py-3 text-[0.9375rem]">{t('Le PDF ne sait pas écrire {0}. Il mettra « ? » à la place : écris ces noms en lettres latines, grecques ou cyrilliques.', chars.slice(0, 12).join(' '))}</p>;
 }
@@ -101,7 +101,7 @@ function Paper({ invoice, reload }: { invoice: Invoice; reload: () => void }) {
   const { source, demo } = useSource();
   const router = useRouter();
   const draft = invoice.status === 'draft';
-  // Les heures et les taux restent du texte pendant la saisie : une virgule ne doit pas effacer la suite.
+  // Hours and rates stay text while typing: a comma must not erase what follows.
   const [rows, setRows] = useState(() => invoice.lines.map((line, index) => ({ key: index, description: line.description, project_id: line.project_id, hours: String(line.hours).replace('.', ','), rate: line.rate.replace('.', ',') })));
   const { ask, dialog } = useConfirm();
   const me = useData('invoice-issuer', (api) => api.request<User>('GET', '/me'));

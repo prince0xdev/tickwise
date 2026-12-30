@@ -8,7 +8,7 @@ import { Donut, TimeTable } from '../charts';
 import { useSource } from '../providers';
 import { Empty, LinkButton, Loaded, Logo, Mark, Panel } from '../ui';
 
-/** Seul ce que la personne a choisi de montrer arrive ici : le reste est `null`. */
+/** Only what the person chose to show arrives here: the rest is `null`. */
 export function PublicProfileScreen({ username }: { username: string }) {
   const { demo } = useSource();
   const state = useData(`public-${username}`, async (source) => ({

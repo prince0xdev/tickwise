@@ -51,7 +51,7 @@ export function Register() {
   );
 }
 
-/** Sans jeton, on demande un lien. Avec le jeton reçu par email, on choisit un nouveau mot de passe. */
+/** Without a token, we ask for a link. With the token received by email, the person chooses a new password. */
 export function Password({ token }: { token: string | null }) {
   const { source, demo } = useSource();
   const [value, setValue] = useState('');
@@ -86,7 +86,7 @@ export function Password({ token }: { token: string | null }) {
   );
 }
 
-/** Un clic est demandé : certains lecteurs d'emails ouvrent les liens tout seuls. */
+/** A click is required: some email readers open links on their own. */
 function Confirm({ token, path, title, text, action, done }: { token: string | null; path: string; title: string; text: string; action: string; done: { title: string; text: string } }) {
   const { source, demo } = useSource();
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');

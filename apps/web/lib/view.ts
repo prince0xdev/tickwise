@@ -2,7 +2,7 @@ import { applyPrivacy, formatClock, formatDay, formatDuration, formatHour, forma
 
 export const formatMetric = (metric: GoalMetric, value: number) => (metric === 'ai_cost' ? formatUsd(value) : formatDuration(value));
 
-/** Phrase courte sous un objectif : ce qui reste, ou ce qui dépasse. */
+/** Short sentence under a goal: what is left, or what goes over. */
 export function goalStatus(goal: Pick<Goal, 'metric' | 'direction'>, progress: GoalProgress | null): string {
   if (!progress) return t('Pas encore de mesure sur cette période.');
   const gap = formatMetric(goal.metric, Math.abs(progress.target - progress.value));
@@ -10,7 +10,7 @@ export function goalStatus(goal: Pick<Goal, 'metric' | 'direction'>, progress: G
   return progress.value > progress.target ? t('Dépassé de {0}', gap) : t('Il reste {0}', gap);
 }
 
-/** Hauteurs entre 0 et 1, sur une échelle commune à toi et aux agents. */
+/** Heights between 0 and 1, on a scale shared by you and the agents. */
 export function tickHeights(points: readonly TimelinePoint[]): { human: number; agent: number }[] {
   const top = Math.max(1, ...points.flatMap((point) => [point.human_seconds, point.agent_seconds]));
   return points.map((point) => ({ human: point.human_seconds / top, agent: point.agent_seconds / top }));
@@ -22,7 +22,7 @@ export function pointLabel(point: TimelinePoint, interval: Interval, timeZone: s
   return t('{0} à {1}', formatClock(point.start, timeZone), formatClock(point.end, timeZone));
 }
 
-/** Texte posé sur la bande : une heure ronde, ou un jour. Vide si la graduation ne porte rien. */
+/** Text on the strip: a round hour, or a day. Empty if the mark carries nothing. */
 export function bandLabel(point: TimelinePoint, index: number, count: number, interval: Interval, timeZone: string): string {
   if (interval === 'day' || interval === 'week') {
     if (count > 10 && index % Math.ceil(count / 8) !== 0) return '';
@@ -32,7 +32,7 @@ export function bandLabel(point: TimelinePoint, index: number, count: number, in
   return minute === '00' && Number(hour) % 2 === 0 ? formatHour(Number(hour)) : '';
 }
 
-/** Place une session sur la journée, en pourcentage de la fenêtre affichée. */
+/** Places a session on the day, as a percentage of the visible window. */
 export function placeOnDay(start: string, end: string, windowStart: number, windowEnd: number): { left: number; width: number } {
   const span = windowEnd - windowStart;
   const from = Math.min(Math.max(Date.parse(start), windowStart), windowEnd);
@@ -47,7 +47,7 @@ export const SAMPLE_HEARTBEAT: Heartbeat = {
 
 export interface PreviewLine { key: string; before: string; after: string | null }
 
-/** Ce qui part vraiment, ligne par ligne, avec les mêmes règles que l'extension. `null` : rien ne part. */
+/** What really leaves, line by line, with the same rules as the extension. `null`: nothing leaves. */
 export function previewPrivacy(privacy: Privacy, heartbeat: Heartbeat = SAMPLE_HEARTBEAT): PreviewLine[] | null {
   const masked = applyPrivacy(heartbeat, privacy);
   if (!masked) return null;
@@ -55,7 +55,7 @@ export function previewPrivacy(privacy: Privacy, heartbeat: Heartbeat = SAMPLE_H
   return keys.map((key) => ({ key, before: String(heartbeat[key] ?? ''), after: masked[key] == null ? null : String(masked[key]) }));
 }
 
-/** N'accepte qu'un chemin de ce site, pour ne jamais rediriger ailleurs après la connexion. */
+/** Only accepts a path of this site, so signing in never redirects elsewhere. */
 export function safeReturn(value: string | null | undefined): string {
   if (!value || !value.startsWith('/')) return '/app';
   try {
@@ -66,20 +66,20 @@ export function safeReturn(value: string | null | undefined): string {
   }
 }
 
-/** Haut de l'axe : un quart d'heure plein, ou un nombre d'heures rond au-dessus du plus grand jour. */
+/** Top of the axis: a full quarter hour, or a round number of hours above the longest day. */
 export function axisTop(points: readonly TimelinePoint[], interval: Interval): number {
   if (interval === '15m') return 900;
   const hours = Math.max(1, ...points.flatMap((point) => [point.human_seconds, point.agent_seconds])) / 3600;
   return ([1, 2, 4, 6, 8, 12, 16, 24].find((step) => step >= hours) ?? Math.ceil(hours / 12) * 12) * 3600;
 }
 
-/** Heure locale avec décimales, de 0 à 24, pour poser un instant sur un cadran. */
+/** Local time with decimals, from 0 to 24, to place an instant on a dial. */
 export function hourOfDay(iso: string, timeZone: string): number {
   const [hour, minute] = formatClock(iso, timeZone).split(/\D+/);
   return Number(hour) + Number(minute) / 60;
 }
 
-/** Variation par rapport à la période d'avant. `null` quand il n'y a rien à comparer. */
+/** Change from the previous period. `null` when there is nothing to compare. */
 export function change(current: number, previous: number | null | undefined): { ratio: number; text: string } | null {
   if (!previous) return null;
   const ratio = current / previous - 1;
@@ -87,7 +87,7 @@ export function change(current: number, previous: number | null | undefined): { 
   return { ratio, text: percent === 0 ? 'stable' : `${ratio > 0 ? '+' : '−'}${formatPercent(percent / 100)}` };
 }
 
-/** Regroupe les quarts d'heure par heure locale, pour rester lisible sur un petit écran. */
+/** Groups quarter hours by local hour, to stay readable on a small screen. */
 export function groupByHour(points: readonly TimelinePoint[], timeZone: string): TimelinePoint[] {
   const hours: TimelinePoint[] = [];
   let last = -1;
@@ -100,17 +100,17 @@ export function groupByHour(points: readonly TimelinePoint[], timeZone: string):
   return hours;
 }
 
-/** Heure locale d'un jour vers un instant ISO, changement d'heure compris. */
+/** Local time of a day to an ISO instant, clock changes included. */
 export function zonedTime(day: string, clock: string, timeZone: string): string {
   const wanted = Date.parse(`${day}T${clock}:00Z`);
   const local = (time: number) => Date.parse(`${new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'medium' }).format(new Date(time)).replace(' ', 'T')}Z`);
   let time = wanted;
-  // Deux passes suffisent, même quand le décalage change ce jour-là.
+  // Two passes are enough, even when the offset changes that day.
   for (let turn = 0; turn < 2; turn += 1) time += wanted - local(time);
   return new Date(time).toISOString();
 }
 
-/** Une adresse reçue du serveur n'est ouverte que si c'est du web : jamais `javascript:`. */
+/** An address received from the server only opens if it's the web: never `javascript:`. */
 export function isWebUrl(value: string): boolean {
   try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
 }

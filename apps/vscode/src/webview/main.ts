@@ -20,7 +20,7 @@ let chosen: { days: Days; project: string | null } = { days: 7, project: null };
 
 type Child = Node | string | null | undefined | false;
 type Props = Record<string, string | number | boolean | ((event: never) => void) | undefined>;
-/** Crée un élément. Le texte passe toujours par des nœuds texte, jamais par du HTML. */
+/** Creates an element. Text always goes through text nodes, never through HTML. */
 function h(tag: string, props: Props = {}, ...children: Child[]): HTMLElement {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(props)) {
@@ -39,7 +39,7 @@ const quiet = (...children: Child[]) => h('p', { class: 'quiet' }, ...children);
 
 /* Widgets */
 
-/** Comme `h`, pour les dessins. */
+/** Like `h`, for drawings. */
 function g(tag: string, props: Record<string, string | number | undefined> = {}, ...children: Child[]): SVGElement {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [name, value] of Object.entries(props)) if (value !== undefined) node.setAttribute(name, String(value));
@@ -51,12 +51,12 @@ const localHour = (time: string | number, timeZone: string) => {
   return hour! + minute! / 60;
 };
 
-/** La journée en couronne, avec ton temps au centre. */
+/** The day as a crown, with your time in the center. */
 function crown(day: Snapshot['today'], timezone: string, total: number, now: number): SVGElement {
   const bars = day.hours.map((point) => ({ ...point, hour: localHour(point.start, timezone) }));
   const spoken = t('{0} de code aujourd’hui, {1} d’agents', speakDuration(total), speakDuration(day.totals.agent_seconds));
   const [cx, cy] = RING.center;
-  // L'aiguille ne passe jamais avant une activité déjà comptée, même si l'horloge du poste retarde.
+  // The hand never sits before an activity already counted, even if the computer's clock is late.
   const latest = Math.max(now, ...day.hours.filter((point) => point.human_seconds || point.agent_seconds).map((point) => Date.parse(point.end)));
   return g('svg', { class: 'crown', viewBox: `0 0 ${BOX.width} ${BOX.height}`, role: 'img', 'aria-label': spoken },
     g('path', { class: 'shadow', d: RING.face, 'fill-rule': 'evenodd', transform: `translate(0 ${RING.drop})` }),
@@ -82,7 +82,7 @@ function project({ today: day, branches }: Snapshot): Child[] {
   return [
     h('p', { class: 'strong' }, current.name), current.branch && h('p', { class: 'branch' }, current.branch),
     h('dl', { class: 'pair' }, h('div', {}, h('dt', {}, t('Aujourd’hui')), h('dd', {}, formatDuration(current.today_seconds))), h('div', {}, h('dt', {}, t('Cette semaine')), h('dd', {}, formatDuration(current.week_seconds)))),
-    // Une seule branche : son temps est déjà celui du projet.
+    // A single branch: its time is already the project's.
     list.length > 1 && h('div', { class: 'half' }, h('h3', {}, t('Branches du jour')), h('ul', { class: 'rows' }, ...list.map((item) => row(item.label, formatDuration(item.human_seconds), item.human_seconds / list[0]!.human_seconds)))),
     h('button', { class: 'secondary', click: send('project') }, t('Voir le projet')),
   ];
@@ -130,7 +130,7 @@ function columns(points: TimelinePoint[], label: (point: TimelinePoint) => strin
 const legend = () => h('p', { class: 'legend' }, h('span', { class: 'key human' }), t('Toi'), h('span', { class: 'key agent' }), t('Agents'));
 
 function rhythm({ today: day, timezone }: Snapshot): Child[] {
-  // Les quarts d'heure sont regroupés par heure, plus lisible dans un panneau étroit.
+  // Quarter hours are grouped by hour, easier to read in a narrow panel.
   const hours = new Map<number, TimelinePoint>();
   for (const point of day.hours) {
     const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: timezone, hour: '2-digit', hourCycle: 'h23' }).format(new Date(point.start)));
@@ -208,7 +208,7 @@ function widget(id: WidgetId, snapshot: Snapshot, extra: number, layout: Layout)
   return box;
 }
 
-/* États et page */
+/* States and page */
 
 const BANNERS: Partial<Record<Status, { text: string; action?: [string, Extract<ToHost, { type: 'command' }>['command']] }>> = words({
   offline: { text: 'Hors ligne. Ton activité est gardée sur ce poste.', action: ['Réessayer', 'refresh'] },
@@ -260,7 +260,7 @@ function render(): void {
     full && snapshot && report(),
   ].filter((node): node is HTMLElement => Boolean(node)));
   if (snapshot && !arrived) { arrived = true; document.body.classList.add('enter'); setTimeout(() => document.body.classList.remove('enter'), 2200); }
-  // Une mise à jour ne doit pas faire perdre sa place au clavier.
+  // An update must not make the keyboard lose its place.
   if (label) [...document.querySelectorAll<HTMLElement>(focused ? `#${focused} [aria-label]` : '[aria-label]')].find((node) => node.getAttribute('aria-label') === label)?.focus();
 }
 

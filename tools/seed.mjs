@@ -1,6 +1,6 @@
 /**
- * Lit des données de base dans un dossier et les transforme en heartbeats et en sessions du contrat.
- * Les dates sont relatives, donc les données restent toujours récentes. Format : docs/donnees-de-base.md
+ * Reads sample data from a folder and turns it into heartbeats and sessions of the contract.
+ * Dates are relative, so the data always stays recent. Format: docs/donnees-de-base.md
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -9,13 +9,13 @@ import * as core from '../packages/core/src/index.ts';
 
 const BEAT_SECONDS = 120;
 
-/** Identifiant stable : relancer le serveur redonne les mêmes. */
+/** A stable identifier: restarting the server gives the same ones. */
 export function stableId(text) {
   const hex = createHash('sha256').update(text).digest('hex');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
-/** Instant (secondes Unix) d'une heure locale « HH:MM » dans un fuseau. */
+/** The instant (Unix seconds) of a local "HH:MM" time in a time zone. */
 export function localTime(date, clock, timeZone) {
   const wanted = Date.parse(`${date}T${clock}:00Z`);
   const shown = (stamp) => {

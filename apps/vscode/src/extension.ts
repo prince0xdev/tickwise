@@ -16,7 +16,7 @@ import { categoryOf, Tracker, type Activity } from './tracker.ts';
 import { cleanLayout, parseMessage, type Report, type Snapshot, type Status, type ToHost, type ViewState } from './view.ts';
 import { page } from './webview/page.ts';
 
-/** Serveur de test de `pnpm demo`. Il n'écoute que sur ce poste, donc sa clé est publique. */
+/** The test server of `pnpm demo`. It only listens on this computer, so its key is public. */
 const DEMO = { server: 'http://127.0.0.1:8000', key: 'tw_test_demo' };
 const TICK = 30_000, REFRESH = 60_000, PRIVACY_AGE = 5 * 60_000, KEPT_BATCHES = 30;
 
@@ -74,13 +74,13 @@ class App implements vscode.Disposable {
 
   dispose(): void { for (const item of this.#disposables) item.dispose(); }
 
-  /* Réglages et connexion */
+  /* Settings and sign-in */
 
   get #config() { return vscode.workspace.getConfiguration('tickwise'); }
   get #server() { return normalizeServer(this.#config.get<string>('serverUrl') ?? '') ?? ''; }
   get #site() { return this.#context.globalState.get<string>(`site:${this.#server}`) ?? this.#server; }
   get #paused() { return existsSync(this.#pauseFile); }
-  // Une clé par serveur : changer d'adresse n'envoie jamais la clé d'un autre.
+  // One key per server: changing the address never sends another server's key.
   get #secret() { return `apiKey:${this.#server}`; }
   async #loadKey() { this.#key = this.#server ? await this.#context.secrets.get(this.#secret) : undefined; }
 
@@ -125,7 +125,7 @@ class App implements vscode.Disposable {
     const version = document.version;
     let saved = false;
     const onSave = vscode.workspace.onDidSaveTextDocument((other) => { saved ||= other === document; });
-    // Un fichier réécrit sur le disque par un autre programme reste « non modifié » après son rechargement.
+    // A file rewritten on disk by another program stays "not modified" after it reloads.
     setTimeout(() => {
       onSave.dispose();
       const external = !document.isDirty && !saved && document.version === version;
@@ -134,7 +134,7 @@ class App implements vscode.Disposable {
     }, 60);
   }
 
-  /** En quittant un fichier, ses dernières lignes partent avec lui. */
+  /** When you leave a file, its last lines leave with it. */
   #leave(next: vscode.TextDocument): void {
     const last = this.#lastActivity;
     if (!last || last.path === next.uri.fsPath || this.#paused || !this.#key) return;
@@ -144,7 +144,7 @@ class App implements vscode.Disposable {
 
   async #touch(document: vscode.TextDocument, isWrite: boolean): Promise<void> {
     const editor = vscode.window.activeTextEditor;
-    // Rien n'est compté si la fenêtre n'a pas le focus ou si le fichier n'est pas devant toi.
+    // Nothing counts if the window isn't focused or the file isn't in front of you.
     if (!this.#key || !editor || editor.document !== document || !vscode.window.state.focused || !trackable(document)) return;
     const path = document.uri.fsPath, time = Date.now() / 1000;
     if (!this.#tracker.isDue(path, isWrite, time) || this.#paused) return;
@@ -192,7 +192,7 @@ class App implements vscode.Disposable {
     return info;
   }
 
-  /* Envoi et lecture */
+  /* Sending and reading */
 
   async #cycle(force = false): Promise<void> {
     if (!this.#key || !this.#server) { this.#render(); return; }
@@ -217,7 +217,7 @@ class App implements vscode.Disposable {
       const project_id = today.current_project?.id;
       const [ai, sessions, files, branches] = await Promise.all([
         client.aiSummary(day), client.aiSessions(day), client.breakdown(day, 'file'),
-        // Un détail en plus : s'il manque, les autres chiffres s'affichent quand même.
+        // An extra detail: if it's missing, the other figures still show.
         project_id ? client.request<Snapshot['branches']>('GET', '/stats/breakdown', { query: { ...day, by: 'branch', project_id } }).catch(() => undefined) : undefined,
       ]);
       if (server !== this.#server) return;
@@ -270,7 +270,7 @@ class App implements vscode.Disposable {
     return this.#readError?.status ?? (this.#snapshot ? 'ok' : 'loading');
   }
 
-  /** Temps mesuré ici depuis le dernier envoi. Il s'ajoute au dernier total connu. */
+  /** Time measured here since the last sending. It adds to the last known total. */
   #extraSeconds(): number {
     const zone = this.#snapshot?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
     const day = dayKey(Date.now() / 1000, zone);
@@ -278,7 +278,7 @@ class App implements vscode.Disposable {
   }
 
   #state(): ViewState {
-    // Hier ne compte pas pour aujourd'hui : un total d'un autre jour n'est pas affiché.
+    // Yesterday doesn't count for today: a total from another day isn't shown.
     const snapshot = this.#snapshot && dayKey(Date.now() / 1000, this.#snapshot.timezone) === this.#snapshot.today.date ? this.#snapshot : null;
     return {
       status: this.#status(), message: this.#sender.message || this.#readError?.message || '', pending: this.#queue.size, extraSeconds: this.#extraSeconds(),
@@ -370,7 +370,7 @@ class App implements vscode.Disposable {
     await this.#use(server, key);
   }
 
-  /** Relie l'extension au serveur de test que `pnpm demo` lance sur ce poste. */
+  /** Links the extension to the test server that `pnpm demo` starts on this computer. */
   async #connectDemo(): Promise<void> {
     const device = await new TickwiseClient({ baseUrl: DEMO.server }).startDevice('VS Code', hostname()).catch(() => null);
     if (!device) throw new Error(t('le serveur de démonstration ne répond pas. Lance « pnpm demo » dans le dossier du projet, puis réessaie.'));
@@ -379,7 +379,7 @@ class App implements vscode.Disposable {
   }
 
   async #use(server: string, key: string): Promise<void> {
-    await new TickwiseClient({ baseUrl: server, apiKey: () => key }).today(); // Une clé refusée n'est jamais enregistrée.
+    await new TickwiseClient({ baseUrl: server, apiKey: () => key }).today(); // A refused key is never saved.
     await this.#config.update('serverUrl', server, vscode.ConfigurationTarget.Global);
     await this.#context.secrets.store(`apiKey:${server}`, key);
     await this.#reconnect();
@@ -400,7 +400,7 @@ class App implements vscode.Disposable {
         await new Promise((resolve) => setTimeout(resolve, wait));
         if (cancel.isCancellationRequested) return undefined;
         try { return (await client.pollDevice(device.device_code)).api_key; } catch (error) {
-          if (!(error instanceof ApiError)) continue; // Une coupure réseau ne perd pas la demande.
+          if (!(error instanceof ApiError)) continue; // A network cut doesn't lose the request.
           if (error.status === 429) wait = Math.max(wait + 1000, (error.retryAfterSeconds ?? 0) * 1000);
           else if (error.status !== 428) throw error;
         }
@@ -515,7 +515,7 @@ const LABELS: Record<Status, string> = words({
 const messageOf = (error: unknown) => (error instanceof Error ? (error.message === 'fetch failed' || error.name === 'TimeoutError' ? t('Le serveur est injoignable.') : error.message) : String(error));
 const trackable = (document: vscode.TextDocument) => ['file', 'vscode-remote'].includes(document.uri.scheme);
 
-/** Documents en lecture seule : les fermer ne demande jamais d'enregistrer. */
+/** Read-only documents: closing them never asks to save. */
 const reports = new Map<string, string>();
 const changedReport = new vscode.EventEmitter<vscode.Uri>();
 const reportProvider: vscode.TextDocumentContentProvider = { onDidChange: changedReport.event, provideTextDocumentContent: (uri) => reports.get(uri.path) ?? '' };

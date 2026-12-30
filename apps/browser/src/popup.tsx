@@ -5,7 +5,7 @@ import { ArrowUpRight, Pause, Play, Settings2 } from 'lucide-react';
 import { measuredSite, normalizeSite, visitOf } from './sites.ts';
 import { Connect, DayStrip, type Engine, Logo, mount, Problem, Toggle, useEngine } from './ui.tsx';
 
-/** L'adresse de l'onglet affiché, lue seulement parce que tu as cliqué sur l'icône. */
+/** The address of the current tab, read only because you clicked the icon. */
 function useTab(): string {
   const [address, setAddress] = useState('');
   useEffect(() => { void chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => setAddress(tab?.incognito ? '' : tab?.url ?? '')); }, []);

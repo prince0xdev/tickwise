@@ -6,7 +6,7 @@ import { useSource } from '@/components/providers';
 
 const RUNNING = new Set<Job['status']>(['queued', 'running']);
 
-/** Suit une tâche longue jusqu'à sa fin. Une coupure réseau ne l'arrête pas : on redemande. */
+/** Follows a long job to its end. A network cut doesn't stop it: we ask again. */
 export function useJob(onDone?: () => void) {
   const { source } = useSource();
   const [job, setJob] = useState<Job | null>(null);
@@ -19,7 +19,7 @@ export function useJob(onDone?: () => void) {
       if (next.status === 'succeeded') onDone?.();
     }, 700);
     return () => clearTimeout(timer);
-    // `job` change à chaque réponse : c'est lui qui relance la demande suivante.
+    // `job` changes with every answer: that is what triggers the next request.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job, busy, source]);
   return { job, busy, watch: setJob };

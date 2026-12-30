@@ -8,7 +8,7 @@ import { useData } from '@/lib/use-data';
 import { SETTINGS } from '@/lib/settings-nav';
 import { NAV } from './nav';
 
-/** Ctrl+K ou Cmd+K : tous les écrans, les réglages et les projets. */
+/** Ctrl+K or Cmd+K: every screen, the settings and the projects. */
 export function Palette({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Modal>

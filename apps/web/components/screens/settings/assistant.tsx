@@ -53,7 +53,7 @@ function Provider({ current, reload }: { current: AssistantProvider | null; relo
 function Mcp() {
   const { source, demo } = useSource();
   const [test, setTest] = useState<string | null>(null);
-  // Le serveur ne connaît pas l'adresse du navigateur : elle arrive après le premier affichage.
+  // The server doesn't know the browser's address: it comes after the first display.
   const here = useSyncExternalStore(() => () => {}, () => window.location.origin, () => EXAMPLE);
   const origin = demo ? EXAMPLE : here;
   const address = `${origin}/api/mcp`;

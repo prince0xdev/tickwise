@@ -8,7 +8,7 @@ const problem = async (status: number, code: string, french: string) => {
   return Response.json({ type: 'about:blank', title: detail, status, code, detail }, { status });
 };
 
-/** Ouvre la session, après une connexion ou une inscription (`?nouveau`). Le jeton reste dans un cookie HttpOnly, hors de portée du JavaScript. */
+/** Opens the session, after signing in or signing up (`?nouveau`). The token stays in an HttpOnly cookie, out of JavaScript's reach. */
 export async function POST(request: Request) {
   const base = apiUrl();
   if (!base) return problem(503, 'demo_mode', 'La connexion est désactivée en démonstration.');

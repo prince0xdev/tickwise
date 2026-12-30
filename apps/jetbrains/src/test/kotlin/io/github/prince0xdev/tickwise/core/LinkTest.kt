@@ -22,7 +22,7 @@ class LinkTest {
     @Before fun french() { before = Texts.english; Texts.english = false }
     @After fun restore() { Texts.english = before }
 
-    @Test fun `relie Claude Code, garde le reste du fichier, puis delie`() {
+    @Test fun `links Claude Code, keeps the rest of the file, then unlinks`() {
         val path = folder.root.toPath().resolve(".claude/settings.json"); val text = "{\"model\":\"x\",\"n\":12345678901234567890,\"env\":{\"MON_OPTION\":\"1\"},\"hooks\":{\"Stop\":[]}}"
         Files.createDirectories(path.parent); Files.writeString(path, text)
         val agent = ClaudeCode(path)
@@ -36,7 +36,7 @@ class LinkTest {
         assertEquals(JsonParser.parseString(text), JsonParser.parseString(Files.readString(path)))
     }
 
-    @Test fun `ne touche pas un fichier illisible`() {
+    @Test fun `leaves an unreadable file alone`() {
         val path = folder.root.toPath().resolve("settings.json")
         for (broken in listOf("{ cassé", "[]", "{} encore", "{\"a\":1} // note")) {
             Files.writeString(path, broken)
@@ -45,14 +45,14 @@ class LinkTest {
         }
     }
 
-    @Test fun `signale un autre export et l envoi de contenu`() {
+    @Test fun `reports another export and the sending of content`() {
         val path = folder.root.toPath().resolve("settings.json")
         Files.writeString(path, "{\"env\":{\"OTEL_EXPORTER_OTLP_ENDPOINT\":\"https://autre\",\"OTEL_LOG_USER_PROMPTS\":\"1\"}}")
         val warnings = ClaudeCode(path).look(server).warnings
         assertTrue(warnings[0].contains("https://autre") && warnings[1].contains("OTEL_LOG_USER_PROMPTS"))
     }
 
-    @Test fun `ne relie que les mesures de Codex, jamais ses journaux`() {
+    @Test fun `only links the measurements of Codex, never its logs`() {
         val after = Codex.addExport(config, server, "tw_\"cle")
         assertTrue(after.startsWith(config) && after.contains("metrics_exporter = { otlp-http = { endpoint = \"https://x.fr/api/v1/otlp/v1/metrics\", protocol = \"json\", headers = { \"X-API-Key\" = \"tw_\\\"cle\" } } }"))
         assertFalse(Regex("(?m)^\\s*(exporter|trace_exporter|log_user_prompt)").containsMatchIn(after))
@@ -61,7 +61,7 @@ class LinkTest {
         assertEquals(windows, Codex.removeExport(Codex.addExport(windows, server, "k")))
     }
 
-    @Test fun `complete une table otel et remplace son ancien bloc`() {
+    @Test fun `completes an otel table and replaces its old block`() {
         val own = "$config[otel]\nenvironment = \"dev\"\n\n[otel.resource_attributes]\nequipe = \"a\"\n"
         val twice = Codex.addExport(Codex.addExport(own, "https://vieux.fr", "a"), server, "b")
         assertEquals(1, Regex("metrics_exporter").findAll(twice).count())
@@ -70,25 +70,25 @@ class LinkTest {
         assertTrue(Codex(path).look(server).linked && !Codex(path).look("https://autre").linked)
     }
 
-    @Test fun `refuse plutot que d abimer`() {
+    @Test fun `refuses rather than damaging the file`() {
         for (text in listOf("[otel]\nmetrics_exporter = \"none\"\n", "otel = { environment = \"dev\" }\n", "cassé = \n", "note = \"\"\"\n[otel]\n\"\"\"\n")) assertThrows(text, Exception::class.java) { Codex.addExport(text, server, "k") }
         assertThrows(Exception::class.java) { Codex.removeExport(Codex.addExport(config, server, "k") + "environment = \"dev\"\n") }
     }
 
-    @Test fun `previent si les journaux de Codex partent vers Tickwise`() {
+    @Test fun `warns when the logs of Codex go to Tickwise`() {
         val path = folder.root.toPath().resolve("config.toml")
         Files.writeString(path, "[otel]\nexporter = { otlp-http = { endpoint = \"https://x.fr/api/v1/otlp/v1/logs\" } }\n")
         assertTrue(Codex(path).look(server).warnings.single().contains("journaux"))
     }
 
-    @Test fun `la page n est pas de confiance`() {
+    @Test fun `the page is not trusted`() {
         assertNull(parseMessage("{\"type\":\"command\",\"command\":\"quit\"}"))
         assertNull(parseMessage("n'importe quoi"))
         assertEquals(PageMessage.Report(7, null), parseMessage("{\"type\":\"report\",\"days\":7,\"project\":\"../../x\"}"))
         assertEquals(listOf("goals") + (WIDGETS - "goals"), cleanLayout(JsonParser.parseString("{\"order\":[\"goals\",\"goals\",\"pirate\"],\"hidden\":\"x\"}"))["order"].list().map { it.asString })
     }
 
-    @Test fun `chaque phrase a son anglais, avec les memes trous`() {
+    @Test fun `every sentence has its English, with the same holes`() {
         val used = Files.walk(Path.of(System.getProperty("tickwise.sources", "src/main/kotlin"))).filter { it.toString().endsWith(".kt") }.toList()
             .flatMap { file -> Regex("""\bt\("((?:[^"\\]|\\.)*)"""").findAll(Files.readString(file)).map { it.groupValues[1].replace("\\n", "\n").replace("\\\"", "\"") } }.toSet()
         assertTrue(used.size > 10)

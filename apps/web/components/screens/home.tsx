@@ -105,7 +105,7 @@ export function Home() {
   );
 }
 
-/** Ouverture de l'accueil sur mobile : ta vraie journée en couronne 3D, ton temps au centre. */
+/** Opening of the home screen on a phone: your real day as a 3D crown, your time in the center. */
 function DayHero({ points, zone, now, human, agent, average }: { points: TimelinePoint[]; zone: string; now: string; human: number; agent: number; average: number }) {
   const value = formatDuration(human);
   const gap = human - average;

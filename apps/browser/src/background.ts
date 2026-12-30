@@ -10,14 +10,14 @@ readLocaleFrom(() => pickLocale(chrome.i18n.getUILanguage()));
 
 const IDLE_SECONDS = 120, FRESH = 60_000, PRIVACY_AGE = 5 * 60_000, KEPT_BATCHES = 20;
 interface Device { server: string; device_code: string; user_code: string; end: number; interval: number }
-/** Gardé sur ce poste, jamais synchronisé entre navigateurs. */
+/** Kept on this computer, never synced between browsers. */
 interface Saved {
   server: string; key: string; site: string; sites: string[]; machine: string; paused: boolean;
   queue: readonly Entry[]; sent: SentBatch[]; snapshot: Snapshot | null; device: Device | null; backoff: Backoff | null; want: Want | null;
 }
 const EMPTY: Saved = { server: '', key: '', site: '', sites: [], machine: '', paused: false, queue: [], sent: [], snapshot: null, device: null, backoff: null, want: null };
 
-/** Le navigateur peut arrêter ce moteur à tout moment. Tout ce qui compte est donc écrit aussitôt. */
+/** The browser can stop this worker at any time, so everything that matters is written right away. */
 class Engine {
   #saved: Saved;
   #blocked: string[] = [];
@@ -48,7 +48,7 @@ class Engine {
 
   /* Collecte */
 
-  /** Regarde l'onglet actif. Le navigateur ne donne son adresse que pour les sites autorisés. */
+  /** Looks at the active tab. The browser only gives its address for the allowed sites. */
   async touch(): Promise<void> {
     const visit = this.#saved.key && !this.#saved.paused ? await this.#visit() : null;
     if (!visit) this.#collector.reset();
@@ -82,7 +82,7 @@ class Engine {
     return this.#privacy.value;
   }
 
-  /* Messages de la fenêtre et de la page de réglages */
+  /* Messages from the popup and the settings page */
 
   async answer(message: Message): Promise<State> {
     if (message.type === 'want') this.#save({ want: message.want });
@@ -95,11 +95,11 @@ class Engine {
     else if (message.type === 'disconnect') await this.#disconnect();
     else if (message.type === 'refresh') { await this.touch(); await this.#send(true); await this.#refresh(true); }
     else void this.#refresh();
-    if (message.type !== 'state') this.#show(); // Une autre fenêtre de Tickwise peut être ouverte.
+    if (message.type !== 'state') this.#show(); // Another Tickwise window may be open.
     return this.state();
   }
 
-  /** Finit ce qui attendait l'accord du navigateur. Peut être appelé deux fois sans effet double. */
+  /** Finishes what was waiting for the browser's permission. Calling it twice does nothing more. */
   async settle(): Promise<void> {
     const { want } = this.#saved;
     if (want) {
@@ -122,14 +122,14 @@ class Engine {
     await this.touch();
   }
 
-  /** Rend l'accès au navigateur, sauf s'il sert encore à un autre site ou au serveur. */
+  /** Gives the access back to the browser, unless another site or the server still needs it. */
   async #release(host: string, origin: string): Promise<void> {
     const { server, sites } = this.#saved;
     if (measuredSite(host, sites) || (server && new URL(server).hostname === host)) return;
     await chrome.permissions.remove({ origins: [origin] }).catch(() => false);
   }
 
-  /** Un accès retiré dans les réglages du navigateur se voit dans la fenêtre. */
+  /** The popup shows when an access was removed in the browser's settings. */
   async #checkAccess(): Promise<void> {
     const allowed = await Promise.all(this.#saved.sites.map((site) => chrome.permissions.contains({ origins: [originOf(site)] })));
     this.#blocked = this.#saved.sites.filter((_, index) => !allowed[index]);
@@ -159,14 +159,14 @@ class Engine {
         const device = this.#saved.device;
         if (Date.now() > device.end) throw new Error(t('Le code a expiré. Relance la connexion.'));
         await new Promise((resolve) => setTimeout(resolve, wait));
-        await chrome.alarms.get('tick'); // Un appel au navigateur garde le moteur éveillé.
+        await chrome.alarms.get('tick'); // A call to the browser keeps the worker awake.
         if (this.#saved.device?.device_code !== device.device_code) continue;
         try {
           const { api_key } = await new TickwiseClient({ baseUrl: device.server }).pollDevice(device.device_code);
           this.#save({ device: null });
           await this.#use(device.server, api_key, this.#saved.site);
         } catch (error) {
-          if (!(error instanceof ApiError)) continue; // Une coupure réseau ne perd pas la demande.
+          if (!(error instanceof ApiError)) continue; // A network cut doesn't lose the request.
           if (error.status === 429) wait = Math.max(wait + 1000, (error.retryAfterSeconds ?? 0) * 1000);
           else if (error.status !== 428) throw error;
         }
@@ -180,9 +180,9 @@ class Engine {
 
   async #use(server: string, key: string, site = ''): Promise<void> {
     const client = new TickwiseClient({ baseUrl: server, apiKey: () => key });
-    await client.today(); // Une clé refusée n'est jamais enregistrée.
+    await client.today(); // A refused key is never saved.
     if (server === DEMO.server && !site) site = await client.startDevice(this.#browser, 'demo').then((device) => new URL(device.verification_uri).origin, () => '');
-    if (this.#saved.server && this.#saved.server !== server) this.#queue.clear(); // Une activité ne change jamais de serveur.
+    if (this.#saved.server && this.#saved.server !== server) this.#queue.clear(); // Activity never moves to another server.
     this.#save({ server, key, site: site || new URL(server).origin, device: null, snapshot: null });
     this.#privacy = null; this.#problem = null;
     await this.touch();
@@ -211,7 +211,7 @@ class Engine {
     try {
       const [today, settings] = await Promise.all([client.today(), client.request<Settings>('GET', '/me/settings')]);
       const editors: Breakdown = await client.breakdown({ from: today.date, to: today.date }, 'editor');
-      if (this.#saved.key !== key) return; // Déconnecté pendant la lecture.
+      if (this.#saved.key !== key) return; // Signed out while reading.
       this.#save({ snapshot: { server, today, timezone: settings.timezone, here: editors.items.find((item) => item.label === this.#browser)?.human_seconds ?? 0, at: Date.now() } });
       this.#problem = null;
     } catch (error) {
@@ -227,9 +227,9 @@ class Engine {
     return { status, message: failed?.message ?? '', server, site, code: device?.user_code ?? null, sites, blocked: this.#blocked, machine, browser: this.#browser, paused, pending: this.#queue.size, sent, snapshot };
   }
 
-  #show(): void { void chrome.runtime.sendMessage({ state: this.state() }).catch(() => undefined); } // Aucune fenêtre ouverte : rien à prévenir.
+  #show(): void { void chrome.runtime.sendMessage({ state: this.state() }).catch(() => undefined); } // No window open: nobody to tell.
 
-  /** Un point orange quand le site affiché est mesuré : cela ne se fait jamais en cachette. */
+  /** An orange dot when the current site is measured: this is never done in secret. */
   #badge(measured: boolean): void {
     const { status } = this.state();
     const [text, title] = status === 'paused' ? ['II', t('Tickwise est en pause')] : status === 'auth' ? ['!', t('Tickwise : reconnecte-toi')] : measured ? ['●', t('Tickwise mesure ce site')] : ['', 'Tickwise'];
@@ -254,7 +254,7 @@ function browserName(): string {
 const engine = chrome.storage.local.get().then(async (saved) => { const ready = new Engine({ ...EMPTY, ...saved } as Saved); await ready.start(); return ready; });
 const wake = (action: (ready: Engine) => Promise<void>) => () => void engine.then(action).catch(console.error);
 
-// Les écouteurs sont posés tout de suite, sinon le navigateur ne réveille pas le moteur.
+// The listeners are added right away, otherwise the browser doesn't wake the worker.
 chrome.alarms.onAlarm.addListener(wake((ready) => ready.tick()));
 chrome.tabs.onActivated.addListener(wake((ready) => ready.touch()));
 chrome.tabs.onUpdated.addListener((_id, change, tab) => { if (tab.active && (change.url || change.status === 'complete')) wake((ready) => ready.touch())(); });

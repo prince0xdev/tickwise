@@ -1,4 +1,4 @@
-/** L'anglais, pour l’extension. La clé est la phrase française du code. Un test refuse les oublis et les phrases en trop. */
+/** English for the extension. The key is the French sentence in the code. A test refuses missing and unused sentences. */
 export const ENGLISH: Record<string, string> = {
   'Le fichier de réglages n’est pas un objet JSON.': 'The settings file isn’t a JSON object.',
   'Tickwise : temps du jour': 'Tickwise: today’s time',
