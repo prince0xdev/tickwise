@@ -17,10 +17,10 @@ export const locale = (): Locale => read();
 /** Langue et pays, pour les dates et les nombres. */
 export const localeTag = (): string => (read() === 'en' ? 'en-GB' : 'fr-FR');
 
-/** « en-US,en;q=0.9 » devient « en ». Sans indication, le français. Toute autre langue lit l'anglais. */
+/** "fr-CA,fr;q=0.9" becomes "fr". English for any other language, and when nothing is said. */
 export function pickLocale(header: string | null | undefined): Locale {
   const wanted = (header ?? '').toLowerCase().split(',').map((part) => part.trim().slice(0, 2));
-  return wanted.find((code): code is Locale => code === 'fr' || code === 'en') ?? (wanted[0] && wanted[0] !== '*' ? 'en' : 'fr');
+  return wanted.find((code): code is Locale => code === 'fr' || code === 'en') ?? 'en';
 }
 
 export function translate(language: Locale, text: string, ...values: unknown[]): string {
