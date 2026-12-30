@@ -24,9 +24,12 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // "Ada" and "ada" are the same person: the schema builder has no unique index on an expression.
-        DB::statement('CREATE UNIQUE INDEX users_username_unique ON users (lower(username))');
-        DB::statement('CREATE UNIQUE INDEX users_email_unique ON users (lower(email))');
+        // "Ada" and "ada" are the same person. The schema builder has no unique index on an expression,
+        // and MySQL wants one more pair of parentheses than the others.
+        $lower = DB::getDriverName() === 'mysql' ? '(lower(%s))' : 'lower(%s)';
+        foreach (['username', 'email'] as $column) {
+            DB::statement("CREATE UNIQUE INDEX users_{$column}_unique ON users (".sprintf($lower, $column).')');
+        }
 
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();

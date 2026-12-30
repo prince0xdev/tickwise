@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
@@ -22,8 +23,9 @@ return new class extends Migration
             $table->boolean('hide_folder_names')->default(false);
             $table->boolean('hide_branch_names')->default(false);
             $table->boolean('hide_project_names')->default(false);
-            $table->json('include')->default('[]');
-            $table->json('exclude')->default('[]');
+            // MySQL only accepts a default for JSON as an expression.
+            $table->json('include')->default(new Expression("('[]')"));
+            $table->json('exclude')->default(new Expression("('[]')"));
             $table->timestamps();
         });
     }
