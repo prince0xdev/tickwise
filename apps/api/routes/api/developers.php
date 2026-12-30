@@ -9,35 +9,35 @@ use App\Http\Controllers\Api\V1\WebhookDeliveryController;
 use Illuminate\Support\Facades\Route;
 
 Route::controller(WebhookController::class)->group(function () {
-    Route::get('webhooks', 'index')->name('getWebhooks');
-    Route::post('webhooks', 'store')->name('postWebhooks');
-    Route::patch('webhooks/{webhook}', 'update')->name('patchWebhooksByWebhookId');
-    Route::delete('webhooks/{webhook}', 'destroy')->name('deleteWebhooksByWebhookId');
-    Route::post('webhooks/{webhook}/test', 'test')->name('postWebhooksByWebhookIdTest');
+    Route::get('webhooks', 'index')->name('getWebhooks')->middleware('access:webhooks:write');
+    Route::post('webhooks', 'store')->name('postWebhooks')->middleware('access:webhooks:write');
+    Route::patch('webhooks/{webhook}', 'update')->name('patchWebhooksByWebhookId')->middleware('access:webhooks:write');
+    Route::delete('webhooks/{webhook}', 'destroy')->name('deleteWebhooksByWebhookId')->middleware('access:webhooks:write');
+    Route::post('webhooks/{webhook}/test', 'test')->name('postWebhooksByWebhookIdTest')->middleware('access:webhooks:write');
 });
 
 Route::controller(WebhookDeliveryController::class)->group(function () {
-    Route::get('webhooks/{webhook}/deliveries', 'index')->name('getWebhooksByWebhookIdDeliveries');
-    Route::post('webhooks/{webhook}/deliveries/{delivery}/retry', 'retry')->name('postWebhooksByWebhookIdDeliveriesByDeliveryIdRetry');
+    Route::get('webhooks/{webhook}/deliveries', 'index')->name('getWebhooksByWebhookIdDeliveries')->middleware('access:webhooks:write');
+    Route::post('webhooks/{webhook}/deliveries/{delivery}/retry', 'retry')->name('postWebhooksByWebhookIdDeliveriesByDeliveryIdRetry')->middleware('access:webhooks:write');
 });
 
 Route::controller(OauthAppController::class)->group(function () {
-    Route::get('oauth/apps', 'index')->name('getOauthApps');
-    Route::post('oauth/apps', 'store')->name('postOauthApps');
-    Route::patch('oauth/apps/{app}', 'update')->name('patchOauthAppsByAppId');
-    Route::delete('oauth/apps/{app}', 'destroy')->name('deleteOauthAppsByAppId');
-    Route::post('oauth/apps/{app}/secret', 'renewSecret')->name('postOauthAppsByAppIdSecret');
+    Route::get('oauth/apps', 'index')->name('getOauthApps')->middleware('access:session');
+    Route::post('oauth/apps', 'store')->name('postOauthApps')->middleware('access:session');
+    Route::patch('oauth/apps/{app}', 'update')->name('patchOauthAppsByAppId')->middleware('access:session');
+    Route::delete('oauth/apps/{app}', 'destroy')->name('deleteOauthAppsByAppId')->middleware('access:session');
+    Route::post('oauth/apps/{app}/secret', 'renewSecret')->name('postOauthAppsByAppIdSecret')->middleware('access:session');
 });
 
 Route::controller(OauthGrantController::class)->group(function () {
-    Route::get('oauth/grants', 'index')->name('getOauthGrants');
-    Route::delete('oauth/grants/{grant}', 'destroy')->name('deleteOauthGrantsByGrantId');
+    Route::get('oauth/grants', 'index')->name('getOauthGrants')->middleware('access:session');
+    Route::delete('oauth/grants/{grant}', 'destroy')->name('deleteOauthGrantsByGrantId')->middleware('access:session');
 });
 
 Route::controller(OauthAuthorizationController::class)->group(function () {
     Route::get('oauth/authorize', 'redirect')->name('getOauthAuthorize');
-    Route::get('oauth/requests/{request}', 'show')->name('getOauthRequestsByRequestId');
-    Route::post('oauth/requests/{request}', 'answer')->name('postOauthRequestsByRequestId');
+    Route::get('oauth/requests/{request}', 'show')->name('getOauthRequestsByRequestId')->middleware('access:session');
+    Route::post('oauth/requests/{request}', 'answer')->name('postOauthRequestsByRequestId')->middleware('access:session');
 });
 
 Route::controller(OauthTokenController::class)->group(function () {
