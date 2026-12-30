@@ -7,7 +7,7 @@ Updated on 30 December 2026.
 ## Done
 
 - **`packages/core`**: time calculation, masking, API client, sample data. Tested.
-- **API contract**: `openapi.yaml`, 171 routes. None is written on the server side yet.
+- **API contract**: `openapi.yaml`, 173 routes. None is written on the server side yet.
 - **`apps/web`**: every screen of `interface.md`, from v0.1 to v1.0, plus the 3D home page. Checked in Chromium on desktop, tablet and phone, in demo mode and against the test server. `pnpm test:e2e` replays signing in, the dashboard, a project, the agents, creating a goal and preparing an invoice, on desktop and phone.
 - **Simulated account** (`packages/core/src/account.ts`): it answers the same routes for the site's demo and for the test server.
 - **`tools/mock-api.mjs`**: a test server that follows the contract, with simulated failures. `pnpm dev:api` starts it.
@@ -72,8 +72,8 @@ Every feature, version by version: `ROADMAP.md`. Change its status when a featur
 - Links sent by email: `/password?token=`, `/verify-email?token=` and `/unsubscribe?token=`. The address to approve a device is `/device`.
 - Language: the site and the extension send `Accept-Language` (`fr` or `en`). The server's error messages, invoices and emails must follow it. For an email, use the account's `locale` setting.
 - Masked names (`masqué.ts`, `Projet masqué`) stay in French in both languages: they go to the server and must stay identical.
-- Signing in with GitHub: the contract doesn't say how the site gets the session on the way back. The button is therefore not offered.
-- OAuth apps: the contract has no route for a person to accept an app. The consent screen is missing.
+- Signing in with GitHub: the site calls `/auth/github/redirect` and `/auth/github/callback` itself, and the second one now answers with the session, not with a redirect. The callback address to give to GitHub is the site's, `/api/session/github/callback`. `state` works once, for 10 minutes. Only join an existing account when the email address is verified on both sides. `github_sign_in` in `/meta` shows or hides the button. Only tried with the test server, which plays GitHub's part.
+- OAuth apps: `/oauth/authorize` redirects to the site, `/authorize?request={id}`. The person answers there, through the two new routes `/oauth/requests/{request_id}`. An unknown app or address gets a 422, never a redirect. The test server shows the whole exchange, with PKCE, codes that work once and refresh tokens. It doesn't check the scopes: the real server must.
 - The assistant and the day's summary need a website session: the extension therefore opens the site.
 
 ## Open decisions

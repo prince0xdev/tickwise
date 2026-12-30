@@ -9,7 +9,7 @@ Réponds en français, avec des phrases courtes. L'utilisateur écrit vite, avec
 - `docs/status.md` : ce qui est fait et ce qui reste. **Commence par là et tiens-le à jour**, avec sa traduction `docs/status.fr.md`.
 - `docs/interface.md` : direction du site et de l'extension. Traduction dans `docs/interface.fr.md`, règles détaillées dans la skill `design`.
 - `docs/cahier-des-charges.md` : fonctions par version, avec leurs critères de fin.
-- `packages/contract/openapi.yaml` : contrat API, 171 routes. Il fait foi. Cherche dedans, ne le lis pas en entier.
+- `packages/contract/openapi.yaml` : contrat API, 173 routes. Il fait foi. Cherche dedans, ne le lis pas en entier.
 
 ## Commandes
 

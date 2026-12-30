@@ -23,7 +23,7 @@ The Laravel API is not written yet, so no feature that needs it counts as delive
 
 | Feature | Done when | Status |
 | --- | --- | --- |
-| Account and API key | You sign in by email or GitHub, then create and revoke a key | 🟠 GitHub sign-in is missing |
+| Account and API key | You sign in by email or GitHub, then create and revoke a key | 🟡 |
 | VS Code extension | Time shows up after pasting the key, with no other setting | 🟡 |
 | Receiving heartbeats | Single and batch sending work; a duplicate counts once | 🟡 |
 | Offline mode | A day without network syncs with no loss | 🟡 |
@@ -95,7 +95,7 @@ Each member sees and accepts what they share. There is no individual score.
 | Team AI budget | An alert is sent at 80% and 100% of the budget | 🟡 |
 | Invoices | A PDF invoice comes from a project, a period and a rate | 🟡 |
 | Slack and webhooks | A signed event is sent to a chosen URL | 🟡 |
-| OAuth 2.0 apps | A third-party app gets limited access that can be revoked | 🟠 The consent screen is missing |
+| OAuth 2.0 apps | A third-party app gets limited access that can be revoked | 🟡 |
 
 **To move on:** security audit, and a stable API.
 

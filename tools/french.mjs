@@ -30,4 +30,9 @@ export const FRENCH = {
   'Test key': 'Clé de test',
   'Today you coded {0}{1}. Answer from the test server, without an AI model.': 'Aujourd’hui, tu as codé {0}{1}. Réponse du serveur de test, sans modèle d’IA.',
   ', mostly on {0}': ', surtout sur {0}',
+  'This app is unknown, or its secret is wrong.': 'Cette application est inconnue, ou son secret est faux.',
+  'This access was revoked.': 'Cet accès a été retiré.',
+  'This sign-in is unknown or has expired.': 'Cette connexion est inconnue ou a expiré.',
+  'This token is unknown or has been revoked.': 'Ce jeton est inconnu ou a été retiré.',
+  'This grant_type isn’t supported.': 'Ce grant_type n’est pas pris en charge.',
 };

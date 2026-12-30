@@ -48,7 +48,7 @@ export const createMockApi = (options = {}) => spoken.run('en', () => build(opti
 function build({ data = null, empty = data !== null, siteUrl = 'http://localhost:3000', now = Date.now }) {
   const seed = data === null ? null : loadSeed(data, now());
   const state = {
-    sessions: new Set(), devices: new Map(), logins: new Map([[ACCOUNT.email, ACCOUNT.password]]), resets: new Map(),
+    sessions: new Set(), github: new Map(), oauth: new Map(), devices: new Map(), logins: new Map([[ACCOUNT.email, ACCOUNT.password]]), resets: new Map(),
     heartbeats: new Map(), otlp: [], requests: [],
     settings: { ...(seed?.settings ?? core.demoSettings) }, privacy: structuredClone(core.demoPrivacy), consent: structuredClone(core.demoConsent),
     goals: seed?.goals ?? (empty ? [] : structuredClone(core.demoGoals)),
@@ -389,6 +389,22 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     state.sessions.add(token);
     return { access_token: token, token_type: 'Bearer', expires_at: new Date(now() + 7 * DAY).toISOString(), user: account.user };
   };
+  /* Tokens of the apps the person accepted. They stop with the access itself. */
+  const grantOf = (entry) => account.grants.find((grant) => grant.id === entry.grantId);
+  const forget = (grantId) => { for (const [token, entry] of state.oauth) if (entry.grantId === grantId) state.oauth.delete(token); };
+  const appOf = (form) => {
+    const app = account.apps.find((item) => item.client_id === form.get('client_id'));
+    if (!app || (app.confidential && account.appSecrets.get(app.id) !== form.get('client_secret'))) throw invalid('This app is unknown, or its secret is wrong.');
+    return app;
+  };
+  const giveTokens = (appId, grantId) => {
+    const grant = grantOf({ grantId });
+    if (!grant) throw invalid('This access was revoked.');
+    const [access_token, refresh_token] = ['twat_', 'twrt_'].map((prefix) => prefix + randomBytes(24).toString('hex'));
+    state.oauth.set(access_token, { kind: 'access', appId, grantId, expires: now() + 3_600_000 });
+    state.oauth.set(refresh_token, { kind: 'refresh', appId, grantId });
+    return { access_token, refresh_token, token_type: 'Bearer', expires_in: 3600, scope: grant.scopes.join(' ') };
+  };
   const strong = (password) => { if (String(password ?? '').length < 12) throw invalid('The password needs at least 12 characters.'); };
 
   const page = (data) => ({ data, next_cursor: null });
@@ -400,7 +416,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 
   const routes = [
     ['GET', '/api/v1/health', () => ({ status: 'ok' }), 'public'],
-    ['GET', '/api/v1/meta', () => ({ version: '0.1.0-test', min_extension_version: '0.1.0', public_instance: false, registration_open: true }), 'public'],
+    ['GET', '/api/v1/meta', () => ({ version: '0.1.0-test', min_extension_version: '0.1.0', public_instance: false, registration_open: true, github_sign_in: true }), 'public'],
     ['POST', '/api/v1/auth/login', ({ body }) => {
       if (state.logins.get(body.email) !== body.password || body.password === undefined) throw new HttpError(401, 'invalid_credentials', 'Wrong address or password.');
       return openSession();
@@ -414,6 +430,41 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       state.logins.set(body.email, body.password);
       account.user = { ...account.user, username: body.username, email: body.email, name: null, email_verified: false, created_at: new Date(now()).toISOString() };
       return [201, openSession()];
+    }, 'public'],
+    // There is no GitHub here: the person comes straight back to the site, as if they had just accepted.
+    ['GET', '/api/v1/auth/github/redirect', ({ response }) => {
+      const code = randomBytes(16).toString('hex'), github = randomBytes(16).toString('hex');
+      state.github.set(github, { code, expires: now() + 600_000 });
+      return redirect(response, `${siteUrl}/api/session/github/callback?${new URLSearchParams({ code, state: github })}`);
+    }, 'public'],
+    ['GET', '/api/v1/auth/github/callback', ({ query }) => {
+      const started = state.github.get(query.get('state'));
+      state.github.delete(query.get('state'));
+      if (!started || started.expires <= now() || started.code !== query.get('code')) throw invalid('This sign-in is unknown or has expired.');
+      return openSession();
+    }, 'public'],
+
+    ['GET', '/api/v1/oauth/authorize', ({ query, response }) => redirect(response, account.requestAccess(query)), 'public'],
+    ['POST', '/api/v1/oauth/token', ({ raw }) => {
+      const form = new URLSearchParams(raw.toString()), app = appOf(form);
+      if (form.get('grant_type') === 'refresh_token') {
+        const old = state.oauth.get(form.get('refresh_token'));
+        if (old?.kind !== 'refresh' || old.appId !== app.id || !grantOf(old)) throw invalid('This token is unknown or has been revoked.');
+        forget(old.grantId);
+        return giveTokens(app.id, old.grantId);
+      }
+      if (form.get('grant_type') !== 'authorization_code') throw invalid('This grant_type isn’t supported.');
+      const code = account.codes.get(form.get('code'));
+      account.codes.delete(form.get('code'));
+      const proof = createHash('sha256').update(form.get('code_verifier') ?? '').digest('base64url');
+      if (!code || code.expires <= now() || code.appId !== app.id || code.redirect_uri !== form.get('redirect_uri') || code.challenge !== proof) throw invalid('This code is unknown or has expired.');
+      return giveTokens(app.id, code.grantId);
+    }, 'public'],
+    ['POST', '/api/v1/oauth/revoke', ({ raw }) => {
+      const form = new URLSearchParams(raw.toString()), old = state.oauth.get(form.get('token'));
+      // The same answer for an unknown token, as RFC 7009 asks.
+      if (old && old.appId === appOf(form).id) { forget(old.grantId); account.grants = account.grants.filter((grant) => grant.id !== old.grantId); }
+      return [200];
     }, 'public'],
     ['POST', '/api/v1/auth/password/forgot', ({ body }) => {
       // The same answer for an unknown address: we don't say who has an account.
@@ -605,7 +656,9 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 
     const token = request.headers.authorization?.replace(/^Bearer /, '');
     const isSession = state.sessions.has(token);
-    const isKey = account.hasSecret(request.headers['x-api-key'] ?? token);
+    const app = state.oauth.get(token), grant = app?.kind === 'access' && app.expires > now() && grantOf(app);
+    if (grant) grant.last_used_at = new Date(now()).toISOString();
+    const isKey = Boolean(grant) || account.hasSecret(request.headers['x-api-key'] ?? token);
     if (access === 'session' && !isSession) throw new HttpError(isKey ? 403 : 401, isKey ? 'session_required' : 'unauthenticated', 'Sign in on the website.');
     if (access === 'any' && !isSession && !isKey) throw new HttpError(401, 'unauthenticated', 'Missing key or session.');
 
@@ -650,6 +703,7 @@ const TOOL_NAMES = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor
 /** The examples are kept in English, then translated when sent. A text written by the person isn't in the list: it doesn't change. */
 const inLanguage = (key, value) => (typeof value === 'string' && ['title', 'name', 'description', 'client_name', 'client_details'].includes(key) ? core.t(value) : value);
 const STREAMED = Symbol('streamed');
+const redirect = (response, location) => { response.writeHead(302, { Location: location }); response.end(); return STREAMED; };
 const PUBLIC = /^\/(public\/|reports\/unsubscribe$)/;
 /** Routes kept for the website: an API key isn't enough, as in the contract. */
 const SESSION_ONLY = /^(\w+ \/(api-keys|assistant|oauth)|DELETE \/(me|heartbeats)$|GET \/integrations$|POST \/(integrations\/|teams\/join))/;

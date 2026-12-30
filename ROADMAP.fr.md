@@ -23,7 +23,7 @@ L'API Laravel n'est pas encore codée. Aucune fonction qui en dépend ne compte 
 
 | Fonction | Terminé quand | Statut |
 | --- | --- | --- |
-| Compte et clé API | On se connecte par email ou GitHub, puis on crée et révoque une clé | 🟠 La connexion GitHub manque |
+| Compte et clé API | On se connecte par email ou GitHub, puis on crée et révoque une clé | 🟡 |
 | Extension VS Code | Le temps remonte après avoir collé la clé, sans autre réglage | 🟡 |
 | Réception des heartbeats | L'envoi unitaire ou par lot fonctionne ; un doublon ne compte qu'une fois | 🟡 |
 | Mode hors ligne | Une journée sans réseau se synchronise sans perte | 🟡 |
@@ -95,7 +95,7 @@ Chaque membre voit et accepte ce qu'il partage. Il n'y a aucun score individuel.
 | Budget IA d'équipe | Une alerte part à 80 % et à 100 % du budget | 🟡 |
 | Factures | Une facture PDF sort d'un projet, d'une période et d'un taux | 🟡 |
 | Slack et webhooks | Un événement signé part vers une URL choisie | 🟡 |
-| Applications OAuth 2.0 | Une application tierce a un accès limité et révocable | 🟠 L'écran d'accord manque |
+| Applications OAuth 2.0 | Une application tierce a un accès limité et révocable | 🟡 |
 
 **Pour passer à la suite :** audit de sécurité, et API stable.
 
