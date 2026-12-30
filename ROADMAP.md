@@ -62,7 +62,7 @@ Claude Code comes first, then one adapter per tool, depending on what each one e
 | --- | --- |
 | Claude Code | 🟡 Can be linked from VS Code and JetBrains |
 | Codex | 🟡 Can be linked from VS Code and JetBrains; gives neither session nor project |
-| Copilot | ⚪ Copilot CLI is the next candidate |
+| Copilot | 🟡 Copilot CLI can be started and measured from VS Code; gives no project |
 | Cursor | ⚪ No OpenTelemetry export found; needs its own program |
 
 ## v0.3: sharing and integrations

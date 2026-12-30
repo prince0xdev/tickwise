@@ -4,6 +4,7 @@ Notable changes, newest first. There is no release yet.
 
 ## Unreleased
 
+- VS Code: measure GitHub Copilot CLI. "Tickwise: Link an agent" starts it in its own terminal and only its numbers are sent: tokens, models, time and lines.
 - For contributors: the code now holds the English texts, and French is the translation, in `french.ts` (`French.kt` for JetBrains). A few French labels were unified, such as "Se connecter" for signing in.
 - The addresses of the site are in English: `/sign-in`, `/device`, `/app/projects`, `/app/settings/privacy`, `?period=week`. The French ones no longer exist: update your bookmarks and extensions. A server that sends links by email uses `/password?token=`, `/verify-email?token=` and `/unsubscribe?token=`.
 - The API contract, the specification, the project status and the interface guide are in English. The French versions of the guides end in `.fr.md`.

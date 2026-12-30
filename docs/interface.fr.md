@@ -82,6 +82,6 @@ Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vide
 - **La couronne** : le widget « Aujourd'hui » dessine la journée en relief, en SVG et aux couleurs du thème. Aucune bibliothèque 3D dans l'extension.
 - **Aéré** : dans le panneau, les widgets sont séparés par un trait, sans boîte. Leurs commandes sortent au survol ou au clavier. Dans l'onglet complet, ce sont des cartes.
 - **Six widgets** à réordonner (souris et clavier) et masquer : aujourd'hui, projet en cours avec ses branches du jour, agents IA, objectifs, rythme, langages et fichiers.
-- **Commandes** : connexion, pause, ouvrir l'onglet complet, objectif, diagnostic, voir les derniers envois, relier un agent (Claude Code ou Codex).
+- **Commandes** : connexion, pause, ouvrir l'onglet complet, objectif, diagnostic, voir les derniers envois, relier un agent (Claude Code ou Codex) ou démarrer Copilot CLI.
 - Couleurs du thème VS Code actif, webview avec CSP stricte et nonce, aucune notification par défaut, activation sous 100 ms.
 - Claude Code exporte ses sessions, tokens et coûts en OpenTelemetry. Vérifie les variables dans sa documentation avant de les écrire.

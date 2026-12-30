@@ -1,11 +1,11 @@
 # What AI agents can measure
 
-Before Tickwise links an agent, we check what the agent sends, and above all what else leaves with it. This page keeps the answers. Last checked: 29 December 2026.
+Before Tickwise links an agent, we check what the agent sends, and above all what else leaves with it. This page keeps the answers. Last checked: 30 December 2026.
 
 | Agent | Can it send only numbers? | Verdict |
 | --- | --- | --- |
 | Claude Code, Codex | Yes | Linked by the VS Code extension and the JetBrains plugin |
-| GitHub Copilot CLI | Yes, with the variables below | Good candidate |
+| GitHub Copilot CLI | Yes, with the variables below | Started and measured by the VS Code extension |
 | Copilot in VS Code | Not confirmed | Wait: its traces name the repository and the branch |
 | Gemini CLI | No | Don't link it: the account's email is on every measurement |
 | Cursor | It has no OpenTelemetry export that we could find | Needs its own small program, not tried |
@@ -30,7 +30,9 @@ OTEL_EXPORTER_OTLP_HEADERS=X-API-Key=tw_…
 
 - Never set `OTEL_EXPORTER_OTLP_ENDPOINT`: the traces would leave too, even with `OTEL_TRACES_EXPORTER=none`.
 - The metrics endpoint is not in the documentation we read. Check it again when Copilot changes.
-- We found no setting for the address, only these variables. Other tools, such as Claude Code, read the `OTEL_…` ones too: set them for the `copilot` command alone, not for the whole session.
+- Copilot removes these variables before it runs a command: neither the key nor the address reached the programs it started.
+- Each measurement names the server of the model (`server.address`). With your own model, that is its address.
+- We found no setting for the address, only these variables. Other tools, such as Claude Code, read the `OTEL_…` ones too: set them for the `copilot` command alone, not for the whole session. That is why the extension starts Copilot in its own terminal, and writes nothing on disk.
 
 | We need | What it gives |
 | --- | --- |
@@ -41,7 +43,7 @@ OTEL_EXPORTER_OTLP_HEADERS=X-API-Key=tw_…
 | Session, project | Not in the metrics |
 | Cost | Not in the metrics. To estimate from the tokens |
 
-The numbers add up from the start of each process (`service.instance.id`): two exports of the same process must not be added together.
+The numbers add up from the start of each process (`service.instance.id`): two exports of the same process must not be added together. `copilotSince` in `packages/core/src/copilot.ts` works out what is new.
 
 Source: [GitHub's OpenTelemetry reference](https://docs.github.com/en/copilot/reference/enterprise-administrators/opentelemetry-reference).
 
@@ -74,4 +76,4 @@ If you use Cursor, a real test would help: see [issue 24](https://github.com/pri
 
 ## En français
 
-Avant de relier un agent, on vérifie ce qu'il envoie. **Copilot CLI** peut n'envoyer que des nombres, avec les variables ci-dessus : c'est le bon candidat. Ses traces donnent le dépôt et la branche, donc on ne les relie pas. **Gemini CLI** met l'email du compte sur chaque mesure et ne sait pas séparer les mesures des journaux : on ne le relie pas. **Cursor** et **Copilot dans VS Code** n'ont pas été essayés.
+Avant de relier un agent, on vérifie ce qu'il envoie. **Copilot CLI** peut n'envoyer que des nombres, avec les variables ci-dessus : l'extension VS Code le démarre dans son propre terminal, sans écrire la clé sur le disque. Ses traces donnent le dépôt et la branche, donc on ne les relie pas. **Gemini CLI** met l'email du compte sur chaque mesure et ne sait pas séparer les mesures des journaux : on ne le relie pas. **Cursor** et **Copilot dans VS Code** n'ont pas été essayés.

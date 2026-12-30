@@ -11,7 +11,7 @@ Updated on 30 December 2026.
 - **`apps/web`**: every screen of `interface.md`, from v0.1 to v1.0, plus the 3D home page. Checked in Chromium on desktop, tablet and phone, in demo mode and against the test server. `pnpm test:e2e` replays signing in, the dashboard, a project, the agents, creating a goal and preparing an invoice, on desktop and phone.
 - **Simulated account** (`packages/core/src/account.ts`): it answers the same routes for the site's demo and for the test server.
 - **`tools/mock-api.mjs`**: a test server that follows the contract, with simulated failures. `pnpm dev:api` starts it.
-- **`apps/vscode`**: complete extension. Collection, durable queue, uploads, masking, sign-in by code or by key, status bar, six widgets, full tab, linking Claude Code and Codex.
+- **`apps/vscode`**: complete extension. Collection, durable queue, uploads, masking, sign-in by code or by key, status bar, six widgets, full tab, linking Claude Code and Codex, starting Copilot CLI with its measurements.
 - **`apps/browser`**: browser extension. Sites chosen one by one, GitHub and GitLab projects, queue kept while offline, masking, sign-in by code, popup and settings in HeroUI. Tried in Chromium against the test server. Not yet tried in Firefox, nor with the browser's real permission prompt.
 - **`apps/jetbrains`**: plugin for JetBrains IDEs (2024.3 and later). Same rules, same masking, same widgets and same agents as the VS Code extension, rewritten in Kotlin. The widget page is the one from `apps/vscode`. Tried in IntelliJ IDEA 2024.3 on Linux against the test server: sign-in by key, demo, typing, uploads, widgets, full view, log and diagnostics. Not yet tried on Windows or macOS, nor published on the JetBrains Marketplace.
 - **`apps/neovim`**: plugin for Neovim 0.9 and later, with Node.js 20 or newer. Activity, lines, durable queue, masking, sign-in by code or by key, a window for the day, a log of uploads and time for the status line. Tried on Linux with Neovim 0.9.5 and 0.11.5 against the test server. Not yet tried on Windows or macOS. It doesn't link agents and doesn't measure builds.
@@ -59,14 +59,15 @@ Every feature, version by version: `ROADMAP.md`. Change its status when a featur
 - Build and test tasks (`apps/vscode/src/tasks.ts` and `Tasks.kt`): 15 minutes at most, with the window in front. Typing comes first. VS Code recognizes them by their group, JetBrains by its own announcements.
 - It never credits a line to AI. A paste, a rewrite by an agent or a reformat counts as "unknown".
 - Codex: only link `metrics_exporter`. Its logs (`exporter`) contain the commands, their output and the account's email, even with `log_user_prompt = false`. Checked with Codex 0.180 and a fake model, on the command line and in the mode its VS Code extension starts. Not yet tried with a real account.
-- Other agents: `docs/agent-exports.md` says what each one sends. Copilot CLI is the next candidate, with its metrics only. Gemini CLI must not be linked: it puts the account's email on each metric.
+- Other agents: `docs/agent-exports.md` says what each one sends. Copilot CLI has no settings file: the VS Code extension starts it in its own terminal (`apps/vscode/src/copilot.ts`), with its metrics only. Tried on Linux with version 1.0.129 and a fake model; not yet on Windows or macOS, nor with a real account. The JetBrains plugin doesn't offer it yet. Gemini CLI must not be linked: it puts the account's email on each metric.
 - Linking an agent writes the Tickwise key in plain text in that agent's settings file, readable only by the user. The extension says so first.
 
 ## To settle with the server developer
 
 - PDF invoices: Latin, Greek and Cyrillic names must display and copy correctly. The site announces the other characters from `unprintable` (`packages/core/src/pdf-font.ts`): keep the same list. The Arimo fonts (OFL license) are in `packages/core/fonts`.
 - Codex: `readCodexUsage` (`packages/core/src/codex.ts`) shows how to read its metrics, with a real export in `packages/core/test/fixtures`. It sends each metric twice (`codex.turn.token_usage` and its `v2` version): read only one. It gives neither session nor project. The cost still has to be worked out from the dated prices.
-- OpenTelemetry: both agents send to `/api/v1/otlp/v1/…`, as in the contract. On `/logs`, never keep the text of a prompt, a command or an output, even if a client sends some.
+- Copilot CLI: `readCopilotTotals` and `copilotSince` (`packages/core/src/copilot.ts`) show how to read its metrics, with a real export in the fixtures. Each export repeats the totals of the process (`service.instance.id`): keep the last ones and only count the difference. It gives neither project nor cost.
+- OpenTelemetry: the agents send to `/api/v1/otlp/v1/…`, as in the contract. On `/logs`, never keep the text of a prompt, a command or an output, even if a client sends some.
 - Docker: provide the API's image, then replace the `api` service in `compose.yaml`.
 - The browser extension sends `type: domain` heartbeats, with no language or branch. Don't show them as an unknown language. The approval page receives `for=browser` or `for=neovim`.
 - Links sent by email: `/password?token=`, `/verify-email?token=` and `/unsubscribe?token=`. The address to approve a device is `/device`.
