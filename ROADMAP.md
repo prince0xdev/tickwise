@@ -18,7 +18,7 @@ We move to the next version when its exit criterion is met, not on a date. A fea
 
 **Next: the Laravel API v0.1**
 
-- It is 46 of the 174 routes of the [contract](packages/contract/openapi.yaml). The tables are ready in `apps/api`, no route is written yet.
+- It is 46 of the 174 routes of the [contract](packages/contract/openapi.yaml). In `apps/api`, the tables and models are ready and the routes are defined, but each one still answers 501: none is written yet.
 - It unblocks everything else. Its batches are listed below, in order.
 
 **What you can't do yet**
@@ -73,7 +73,7 @@ For a 🟡 line, the work left is on the server: don't build the screen again.
 
 ## The next step: the API v0.1, batch by batch
 
-One batch is one pull request, or a few small ones. Take them in order, unless the "Needs" column allows otherwise. The tables of every batch exist already, in `apps/api/database/migrations`; no batch is finished.
+One batch is one pull request, or a few small ones. Take them in order, unless the "Needs" column allows otherwise. The tables, models and routes of every version exist already in `apps/api`. A batch replaces the 501 answers of its routes; no batch is finished.
 
 | Batch | Content | Routes | Needs |
 | --- | --- | --- | --- |

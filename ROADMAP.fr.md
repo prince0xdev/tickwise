@@ -18,7 +18,7 @@ On passe à la version suivante quand son critère est rempli, pas à une date. 
 
 **Prochaine étape : l'API Laravel v0.1**
 
-- Elle compte 46 des 174 routes du [contrat](packages/contract/openapi.yaml). Les tables sont prêtes dans `apps/api`, aucune route n'est encore écrite.
+- Elle compte 46 des 174 routes du [contrat](packages/contract/openapi.yaml). Dans `apps/api`, les tables et les modèles sont prêts et les routes sont définies, mais chacune répond encore 501 : aucune n'est écrite.
 - Elle débloque tout le reste. Ses lots sont listés plus bas, dans l'ordre.
 
 **Ce que tu ne peux pas encore faire**
@@ -73,7 +73,7 @@ Pour une ligne 🟡, le travail restant est côté serveur : ne refais pas l'éc
 
 ## La prochaine étape : l'API v0.1, lot par lot
 
-Un lot, c'est une PR, ou quelques petites. Prends-les dans l'ordre, sauf si la colonne « Dépend de » permet autre chose. Les tables de tous les lots existent déjà, dans `apps/api/database/migrations` ; aucun lot n'est fini.
+Un lot, c'est une PR, ou quelques petites. Prends-les dans l'ordre, sauf si la colonne « Dépend de » permet autre chose. Les tables, les modèles et les routes de toutes les versions existent déjà dans `apps/api`. Un lot remplace les réponses 501 de ses routes ; aucun lot n'est fini.
 
 | Lot | Contenu | Routes | Dépend de |
 | --- | --- | --- | --- |
