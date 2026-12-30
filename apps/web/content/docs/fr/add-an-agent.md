@@ -29,17 +29,16 @@ S'il manque un point, ne le relie pas. Écris pourquoi, pour que personne n'ait 
 
 **Avec un petit programme**, par exemple un hook lancé par l'agent, utilise l'API. D'abord la session :
 
-```bash
-curl -X PUT -H "X-API-Key: tw_test_demo" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "external_id": "run-42",
-    "tool": "other",
-    "started_at": "2026-12-30T09:00:00Z",
-    "model": "my-model",
-    "project": "tickwise"
-  }' \
-  http://localhost:8000/api/v1/ai/sessions
+```http
+PUT /api/v1/ai/sessions
+
+{
+  "external_id": "run-42",
+  "tool": "other",
+  "started_at": "2026-12-30T09:00:00Z",
+  "model": "my-model",
+  "project": "tickwise"
+}
 ```
 
 Renvoie-la avec `ended_at` quand la session finit. Les tokens vont vers `/api/v1/ai/usage/batch`, que le serveur de test ne simule pas encore.

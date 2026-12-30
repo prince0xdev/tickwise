@@ -40,7 +40,7 @@ pnpm dev:api             # the test server alone, port 8000
 pnpm package:vscode      # creates apps/vscode/dist/tickwise.vsix
 ```
 
-To connect the site to the test server: `TICKWISE_API_URL=http://127.0.0.1:8000 pnpm dev`. The account and the key are shown when `pnpm dev:api` starts.
+To connect the site to the test server: `TICKWISE_API_URL=http://127.0.0.1:8000 pnpm dev`, or `$env:TICKWISE_API_URL='http://127.0.0.1:8000'; pnpm dev` in PowerShell. The account and the key are shown when `pnpm dev:api` starts.
 
 ## To do next, in order
 

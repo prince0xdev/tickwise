@@ -10,9 +10,7 @@ From the root of the repository:
 
 ```bash
 docker build -t tickwise-web .
-docker run -d --name tickwise -p 127.0.0.1:3000:3000 \
-  -e TICKWISE_API_URL=https://api.example.com \
-  tickwise-web
+docker run -d --name tickwise -p 127.0.0.1:3000:3000 -e TICKWISE_API_URL=https://api.example.com tickwise-web
 ```
 
 The website keeps nothing itself. You can stop it, update it and start it again without losing anything.

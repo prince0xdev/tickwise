@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { Button, Table } from '@heroui/react';
+import { Button, Table, Tabs } from '@heroui/react';
 import { ArrowLeft, ArrowRight, Check, Copy, Info } from 'lucide-react';
 import { formatDay, t, words } from '@tickwise/core';
 import { type Block, type Heading, plain, readStatus, roadmapProgress, type Status } from '@/lib/doc-text';
 import { DOC_PAGES, ROOT_FILES } from '@/lib/docs-nav';
 import type { Activity, Change } from '@/lib/live';
 import type { Doc, DocEntry } from '@/lib/server/docs';
+import { chooseTerminal, currentTerminal, type Fresh, fresh, onTerminal, requestFor, type Terminal, TERMINALS } from '@/lib/terminals';
 import { attempt } from '../ui';
 
 const EDIT = 'https://github.com/prince0xdev/tickwise/edit/main/apps/web/content/docs';
@@ -25,7 +26,8 @@ function Inline({ text }: { text: string }): ReactNode {
   });
 }
 
-function Code({ text }: { text: string }) {
+/** `getText` is asked at the moment of the copy: a request gets a new identifier each time. */
+function Code({ text, getText = () => text, wrap = false }: { text: string; getText?: () => string; wrap?: boolean }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -33,9 +35,26 @@ function Code({ text }: { text: string }) {
     return () => clearTimeout(timer);
   }, [copied]);
   return (
-    <div className="relative my-6 rounded-2xl bg-frame pr-14">
-      <pre tabIndex={0} aria-label={t('Code')} className="overflow-x-auto rounded-2xl p-5 pr-2 font-mono text-[0.875rem] leading-relaxed"><code>{text}</code></pre>
-      <Button isIconOnly size="sm" variant="ghost" aria-label={copied ? t('Copied') : t('Copy the code')} onPress={() => attempt(async () => { await navigator.clipboard.writeText(text); setCopied(true); })} className="absolute right-3 top-3 bg-frame hover:bg-white">{copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}</Button>
+    <div className="relative rounded-2xl bg-frame pr-14">
+      <pre tabIndex={0} aria-label={t('Code')} className={`overflow-x-auto rounded-2xl p-5 pr-2 font-mono text-[0.875rem] leading-relaxed ${wrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : ''}`}><code>{text}</code></pre>
+      <Button isIconOnly size="sm" variant="ghost" aria-label={copied ? t('Copied') : t('Copy the code')} onPress={() => attempt(async () => { await navigator.clipboard.writeText(getText()); setCopied(true); })} className="absolute right-3 top-3 bg-frame hover:bg-white">{copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}</Button>
+    </div>
+  );
+}
+
+/** One request, in the words of the reader's terminal. */
+function Request({ source }: { source: string }) {
+  const [terminal, setTerminal] = useState<Terminal>('unix');
+  const [values, setValues] = useState<Fresh>({ uuid: '00000000-0000-4000-8000-000000000000', now: 1_800_000_000 });
+  useEffect(() => { setTerminal(currentTerminal()); setValues(fresh()); return onTerminal(setTerminal); }, []);
+  return (
+    <div className="my-6">
+      <Tabs selectedKey={terminal} onSelectionChange={(key) => chooseTerminal(key as Terminal)}>
+        <Tabs.ListContainer className="mb-2 w-fit max-w-full">
+          <Tabs.List aria-label={t('Your terminal')}>{Object.entries(TERMINALS).map(([id, label]) => <Tabs.Tab key={id} id={id} className="whitespace-nowrap">{label}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List>
+        </Tabs.ListContainer>
+        {(Object.keys(TERMINALS) as Terminal[]).map((id) => <Tabs.Panel key={id} id={id} className="p-0"><Code wrap text={requestFor(id, source, values)} getText={() => { const next = fresh(); setValues(next); return requestFor(id, source, next); }} /></Tabs.Panel>)}
+      </Tabs>
     </div>
   );
 }
@@ -43,7 +62,7 @@ function Code({ text }: { text: string }) {
 function Piece({ block }: { block: Block }) {
   if (block.kind === 'heading' && block.level === 3) return <h3 id={block.id} className="mb-3 mt-9 scroll-mt-24 text-lg">{plain(block.text)}</h3>;
   if (block.kind === 'heading') return <h2 id={block.id} className="group mb-4 mt-14 scroll-mt-24 text-[1.625rem] leading-tight"><a href={`#${block.id}`} className="underline-offset-4 hover:underline">{plain(block.text)}</a></h2>;
-  if (block.kind === 'code') return <Code text={block.text} />;
+  if (block.kind === 'code') return block.language === 'http' ? <Request source={block.text} /> : <div className="my-6"><Code text={block.text} /></div>;
   if (block.kind === 'note') return <p className="my-6 flex gap-3 rounded-2xl bg-peach p-5"><Info size={20} aria-hidden="true" className="mt-0.5 shrink-0" /><span className="min-w-0"><Inline text={block.text} /></span></p>;
   // eslint-disable-next-line @next/next/no-img-element
   if (block.kind === 'image') return <img src={block.src} alt={block.alt} loading="lazy" className="my-7 h-auto w-full rounded-2xl border border-border" />;

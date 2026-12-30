@@ -10,9 +10,7 @@ Depuis la racine du dépôt :
 
 ```bash
 docker build -t tickwise-web .
-docker run -d --name tickwise -p 127.0.0.1:3000:3000 \
-  -e TICKWISE_API_URL=https://api.example.com \
-  tickwise-web
+docker run -d --name tickwise -p 127.0.0.1:3000:3000 -e TICKWISE_API_URL=https://api.example.com tickwise-web
 ```
 
 Le site ne garde rien lui-même. Tu peux l'arrêter, le mettre à jour et le relancer sans rien perdre.
