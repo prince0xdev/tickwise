@@ -1135,4 +1135,8 @@ export const FRENCH: Record<string, string> = {
   'No pull request is open.': 'Aucune pull request ouverte.',
   'Nothing lately.': 'Rien récemment.',
   '{0}, by {1}': '{0}, par {1}',
+  'macOS, Linux, Git Bash': 'macOS, Linux, Git Bash',
+  'PowerShell': 'PowerShell',
+  'Command Prompt': 'Invite de commandes',
+  'Your terminal': 'Ton terminal',
 };

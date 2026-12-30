@@ -179,3 +179,16 @@ test('has no documentation page for an unknown address', async ({ page, request 
   await page.goto('/docs/install');
   await expect(page.getByRole('link', { name: 'Next page' })).toHaveAttribute('href', '/docs/editors');
 });
+
+test('the documentation gives commands for the reader’s terminal', async ({ browser }) => {
+  const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', locale: 'en-US' }), page = await context.newPage();
+  await page.goto('/docs/api');
+  const codes = page.getByLabel('Code', { exact: true });
+  await expect(codes.first()).toContainText('Invoke-RestMethod');
+  await page.getByRole('tab', { name: 'Command Prompt' }).last().click();
+  await expect(codes.first()).toContainText('curl');
+  await expect(codes.first()).not.toContainText('\\\n');
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Command Prompt' }).first()).toHaveAttribute('aria-selected', 'true');
+  await context.close();
+});

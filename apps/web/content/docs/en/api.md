@@ -10,9 +10,8 @@ On the website, open Settings, "Keys and machines", then "New key". Give each to
 
 The test server accepts the key `tw_test_demo`. Send it in the `X-API-Key` header:
 
-```bash
-curl -H "X-API-Key: tw_test_demo" \
-  http://localhost:8000/api/v1/stats/today
+```http
+GET /api/v1/stats/today
 ```
 
 Never put a real key in your code or in a public repository.
@@ -21,27 +20,27 @@ Never put a real key in your code or in a public repository.
 
 Send 1 to 100 heartbeats at a time. `time` is in Unix seconds, and `id` is a UUID you create. If you send the same one twice, it counts once.
 
-```bash
-curl -H "X-API-Key: tw_test_demo" \
-  -H "Content-Type: application/json" \
-  -d "{\"heartbeats\": [{
-    \"id\": \"$(uuidgen)\",
-    \"time\": $(date +%s),
-    \"type\": \"file\",
-    \"entity\": \"src/app.ts\",
-    \"project\": \"tickwise\",
-    \"language\": \"TypeScript\"
-  }]}" \
-  http://localhost:8000/api/v1/heartbeats/batch
+```http
+POST /api/v1/heartbeats/batch
+
+{
+  "heartbeats": [{
+    "id": "{{uuid}}",
+    "time": {{now}},
+    "type": "file",
+    "entity": "src/app.ts",
+    "project": "tickwise",
+    "language": "TypeScript"
+  }]
+}
 ```
 
 `entity` is the file's path. Hide what must stay private before you send it, and never send its content.
 
 ## Read your statistics
 
-```bash
-curl -H "X-API-Key: tw_test_demo" \
-  "http://localhost:8000/api/v1/stats/summary?from=2026-12-01&to=2026-12-31"
+```http
+GET /api/v1/stats/summary?from=2026-12-01&to=2026-12-31
 ```
 
 `human_seconds` is your time. `agent_seconds` adds up the time of every agent, and `agent_wall_seconds` is their time on the calendar. `ai_cost_usd` is an estimate.
