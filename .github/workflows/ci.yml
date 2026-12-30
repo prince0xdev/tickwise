@@ -162,9 +162,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - run: docker compose up -d --build --wait --wait-timeout 120
-      - name: Sign in through the website
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: node tools/check-server.mjs http://localhost:8000
+      - name: Sign up, restart everything, then sign in through the website
         run: |
-          curl -fsS -H 'Content-Type: application/json' -d '{"email":"demo@tickwise.test","password":"tickwise"}' http://localhost:3000/api/session
+          curl -fsS -o /dev/null -H 'Content-Type: application/json' -d '{"email":"ada@example.com","username":"ada","password":"a long password"}' http://localhost:8000/api/v1/auth/register
+          docker compose down
+          docker compose up -d --wait --wait-timeout 180
+          curl -fsS -o /dev/null -H 'Content-Type: application/json' -d '{"email":"ada@example.com","password":"a long password"}' http://localhost:3000/api/session
+      # The figures of a shared computer: they are shown, and never block.
+      - run: node tools/load-server.mjs http://localhost:8000
       - run: docker compose logs
         if: failure()
+      - run: docker compose down
+      - name: The demo, with the test server
+        run: |
+          docker compose -f compose.demo.yaml up -d --build --wait --wait-timeout 120
+          curl -fsS -H 'Content-Type: application/json' -d '{"email":"demo@tickwise.test","password":"tickwise"}' http://localhost:3000/api/session
