@@ -28,6 +28,10 @@ Le site ne garde rien lui-même. Tu peux l'arrêter, le mettre à jour et le rel
 
 Elles sont lues au démarrage du site : pas besoin de le reconstruire.
 
+## Sur Vercel
+
+Importe le dépôt et choisis `apps/web` comme dossier racine. Le reste est dans `apps/web/vercel.json`. Seule la branche `main` est mise en ligne. Laisse `TICKWISE_API_URL` vide pour une démo publique avec des données d'exemple, et ajoute `TICKWISE_LIVE_DOCS=1` pour une feuille de route toujours à jour. Après avoir changé une variable, redéploie.
+
 ## Mets https devant
 
 Utilise https dès que Tickwise est accessible depuis un autre ordinateur : sans lui, les clés et l'activité circulent en clair. Un reverse proxy s'en occupe. Par exemple, avec [Caddy](https://caddyserver.com) :

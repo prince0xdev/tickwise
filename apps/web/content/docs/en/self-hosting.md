@@ -28,6 +28,10 @@ The website keeps nothing itself. You can stop it, update it and start it again 
 
 They are read when the website starts, so you don't have to build it again.
 
+## On Vercel
+
+Import the repository and choose `apps/web` as the root directory. The rest is in `apps/web/vercel.json`. Only the `main` branch is put online. Leave `TICKWISE_API_URL` empty for a public demo with sample data, and add `TICKWISE_LIVE_DOCS=1` for a roadmap that is always current. After you change a variable, deploy again.
+
 ## Put https in front
 
 Use https as soon as Tickwise is reachable from another computer: without it, keys and activity travel in the clear. A reverse proxy takes care of it. For example, with [Caddy](https://caddyserver.com):
