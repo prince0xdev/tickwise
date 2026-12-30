@@ -80,7 +80,7 @@ L'API Laravel va dans `apps/api`. Le contrat fait foi, et `tools/mock-api.mjs` m
 
 Pour les mainteneurs. Le numéro est le même partout : `package.json` de chaque application, `packages/core`, et `apps/jetbrains/gradle.properties`.
 
-1. Dans `CHANGELOG.md`, remplace `## Unreleased` par la version, par exemple `## v0.1.0-preview.2`. Fusionne.
+1. Dans `CHANGELOG.md`, vérifie que les lignes faites par des contributeurs finissent par `Thanks to @name.` : la page de la version les remercie à partir de là. Puis remplace `## Unreleased` par la version, par exemple `## v0.1.0-preview.2`. Fusionne.
 2. Lance `pnpm release` et ouvre le lien affiché. Relis la page, puis clique sur « Publish release ».
 3. `release.yml` construit les extensions depuis cette version et les ajoute, avec leurs empreintes SHA-256. Il refuse une version dont les numéros ne correspondent pas.
 
