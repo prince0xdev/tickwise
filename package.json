@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "pnpm --filter @tickwise/web dev",
     "dev:api": "node tools/mock-api.mjs",
-    "demo": "node tools/demo.mjs",
+    "demo": "node tools/update.mjs && node tools/demo.mjs",
     "demo:vscode": "node tools/install-vscode.mjs",
     "demo:browser": "node tools/build-browser.mjs",
     "demo:jetbrains": "node tools/build-jetbrains.mjs --guide",

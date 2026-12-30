@@ -27,7 +27,7 @@ Answer in French, with short sentences. The user writes fast, with typos: unders
 - `apps/jetbrains`: Kotlin plugin (Gradle, Java 21). `core` doesn't depend on the IDE and follows the same rules as `packages/core` and `apps/vscode`: change both together. Its widget page comes from `apps/vscode`.
 - `apps/neovim`: Lua plugin, with a small Node program (`src/`) that reuses the rules of `apps/vscode/src` and `packages/core`. The Lua replaces each character with an "x" before passing on a change.
 - `apps/api`: Laravel, not started. Laravel holds the business rules and authentication. Supabase provides Postgres and storage.
-- `demo` is the branch of sample data (`data/`). It follows `main` by merge and never goes back into it. See `docs/donnees-de-base.md`.
+- `demo` is the branch of sample data (`data/`). A workflow merges `main` into it on each push; it never goes back into `main`. See `docs/donnees-de-base.md`.
 - The browser never calls the API directly. It goes through `/api/proxy`, which adds the token from an HttpOnly cookie.
 
 ## Rules

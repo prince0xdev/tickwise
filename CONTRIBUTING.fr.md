@@ -44,7 +44,7 @@ pnpm dev
 ## Quelle branche ?
 
 - **`main`**, c'est le projet. Pars d'elle et ouvre ta pull request vers elle.
-- **`demo`**, c'est `main` plus le dossier `data/` des données d'exemple. Vise-la seulement pour améliorer ces données. Elle reçoit `main` par fusion et n'y revient jamais.
+- **`demo`**, c'est `main` plus le dossier `data/` des données d'exemple. Vise-la seulement pour améliorer ces données. Elle reçoit toute seule chaque envoi sur `main` (`.github/workflows/demo.yml`) et n'y revient jamais.
 
 ## Envoyer un changement
 
