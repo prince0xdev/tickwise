@@ -18,7 +18,7 @@ We move to the next version when its exit criterion is met, not on a date. A fea
 
 **Next: the Laravel API v0.1**
 
-- It is 46 of the 174 routes of the [contract](packages/contract/openapi.yaml). In `apps/api`, the tables and models are ready and the routes are defined, but each one still answers 501: none is written yet.
+- It is 46 of the 174 routes of the [contract](packages/contract/openapi.yaml). They are written in `apps/api`. The other routes are defined and answer 501.
 - It unblocks everything else. Its batches are listed below, in order.
 
 **What you can't do yet**
@@ -73,7 +73,7 @@ For a 🟡 line, the work left is on the server: don't build the screen again.
 
 ## The next step: the API v0.1, batch by batch
 
-One batch is one pull request, or a few small ones. Take them in order, unless the "Needs" column allows otherwise. The tables, models and routes of every version exist already in `apps/api`. A batch replaces the 501 answers of its routes; no batch is finished.
+One batch is one pull request, or a few small ones. Take them in order, unless the "Needs" column allows otherwise. The tables, models and routes of every version exist already in `apps/api`. A batch replaces the 501 answers of its routes. **`API-1` to `API-9` are written; `API-10` is left.**
 
 | Batch | Content | Routes | Needs |
 | --- | --- | --- | --- |
@@ -130,16 +130,16 @@ The questions already answered for the server are in [docs/status.md](docs/statu
 
 | Feature | Done when | Server side | Status |
 | --- | --- | --- | --- |
-| `F1` Account and API key | You sign in by email or GitHub, then create and revoke a key | `API-2`, `API-4`, `API-8` | 🟡 |
-| `F2` VS Code extension | Time shows up after pasting the key, with no other setting | `API-3` to `API-6` | 🟡 |
-| `F3` Receiving heartbeats | Single and batch sending work; a duplicate counts once | `API-5` | 🟡 |
-| `F4` Offline mode | A day without network syncs with no loss | `API-5` | 🟡 |
-| `F5` Dashboard | Today, 7 days, 30 days or free dates; full history | `API-6` | 🟡 |
-| `F6` Breakdowns | Projects, languages, editors, machines, branches, files, categories | `API-6` | 🟡 |
-| `F7` Project page | Time, and the most worked-on branches and files | `API-7` | 🟡 |
-| `F8` Privacy | File, folder, branch and project names can be masked before sending | `API-3` | 🟡 |
+| `F1` Account and API key | You sign in by email or GitHub, then create and revoke a key | `API-2`, `API-4`, `API-8` | 🟡 Server written, to try with a real GitHub app and real emails |
+| `F2` VS Code extension | Time shows up after pasting the key, with no other setting | `API-3` to `API-6` | 🟡 Server written, to try with the extension |
+| `F3` Receiving heartbeats | Single and batch sending work; a duplicate counts once | `API-5` | 🟢 |
+| `F4` Offline mode | A day without network syncs with no loss | `API-5` | 🟡 Server written, to try with the extension |
+| `F5` Dashboard | Today, 7 days, 30 days or free dates; full history | `API-6` | 🟡 Server written, to try with every screen |
+| `F6` Breakdowns | Projects, languages, editors, machines, branches, files, categories | `API-6` | 🟡 Server written, to try with every screen |
+| `F7` Project page | Time, and the most worked-on branches and files | `API-7` | 🟡 Server written, to try with every screen |
+| `F8` Privacy | File, folder, branch and project names can be masked before sending | `API-3` | 🟡 Server written, to try with the extension |
 | `F9` Self-hosting | `docker compose up` gives a usable instance | `API-10` | 🟠 Starts the website and the test server, which keeps no data |
-| `F10` WakaTime clients: sending | Existing clients send their time and read today's total after changing the API URL and the key | `API-9` | 🟡 Tried with wakatime-cli 1.139 |
+| `F10` WakaTime clients: sending | Existing clients send their time and read today's total after changing the API URL and the key | `API-9` | 🟡 Tried with wakatime-cli 1.139 on the test server. Real server written, to try with it |
 | `F11` Documentation | Installation, hosting, API, privacy and adding an agent are explained in both languages | None | 🟢 |
 | `F12` English and French | The website and the extension exist in both languages | None | 🟢 |
 
