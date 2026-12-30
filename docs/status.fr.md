@@ -6,6 +6,7 @@ Mis à jour le 30 décembre 2026.
 
 ## Fait
 
+- **`apps/api`** : projet Laravel avec les tables de la v0.1. Essayé sur SQLite et PostgreSQL. Aucune route pour l'instant. `heartbeats` n'est pas encore découpée par mois : à trancher avec le test de charge.
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
 - **Contrat API** : `openapi.yaml`, 174 routes. Aucune n'est codée côté serveur.
 - **`apps/web`** : tous les écrans de `interface.fr.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents, la création d'un objectif et la préparation d'une facture, sur ordinateur et téléphone.
@@ -49,7 +50,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut quand une fonction avance.
 
-1. Coder l'API Laravel v0.1, soit 46 routes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
+1. Coder les routes de l'API Laravel v0.1, soit 46, dans l'ordre de `ROADMAP.fr.md`. Les tables sont prêtes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
 2. Relier Claude Code avec un vrai compte, et comparer son coût à la facture.
 3. Essayer l'extension dans VS Code de bureau et le plugin JetBrains sous Windows et macOS.
 4. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.
