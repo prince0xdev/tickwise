@@ -10,6 +10,7 @@ import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.util.Disposer
 import com.intellij.util.concurrency.AppExecutorUtil
 import com.intellij.util.net.JdkProxyProvider
@@ -18,6 +19,7 @@ import io.github.prince0xdev.tickwise.core.*
 import java.net.InetAddress
 import java.net.http.HttpClient
 import java.nio.file.Files
+import java.nio.file.Path
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -135,8 +137,26 @@ class Tickwise : Disposable {
             if (project != null) runCatching { client.read("/stats/breakdown", day + mapOf("by" to "branch", "project_id" to project)) }.onSuccess { next.add("branches", it) }
             snapshot = next
             readError = null
+            if (!paused) runCatching { nameSessions(client, next["sessions"].list()) } // Tried again at the next read.
             writePrivate(snapshotFile, GSON.toJson(json("server" to server, "snapshot" to next)))
         } catch (error: Exception) { readError = statusOf(error) to describe(error) }
+    }
+
+    /** Claude Code doesn't say its project. For its sessions started in a project open here, the plugin does. */
+    private fun nameSessions(client: Client, sessions: JsonArray) {
+        val folders = ProjectManager.getInstance().openProjects.filter { !it.isDisposed }.mapNotNull { it.basePath }.map(Path::of)
+        val agent = ClaudeCode()
+        for (session in sessions.mapNotNull { it.obj() }) {
+            val id = session["external_id"].text() ?: continue
+            if (session["tool"].text() != "claude_code" || session["project"].text() != null) continue
+            for (folder in folders) {
+                val root = findGit(folder)?.root ?: folder
+                val start = listOf(folder, root).firstOrNull { agent.startedIn(it, id) } ?: continue
+                val name = maskProject(start.toString(), relativeEntity(root.toString(), null), privacy()) ?: continue
+                client.request("PUT", "/ai/sessions", body = mapOf("external_id" to id, "tool" to "claude_code", "started_at" to session["started_at"].text(), "project" to name))
+                break
+            }
+        }
     }
 
     private fun statusOf(error: Exception) = if (error is ApiError) (if (error.status == 401 || error.status == 403) "auth" else "error") else "offline"

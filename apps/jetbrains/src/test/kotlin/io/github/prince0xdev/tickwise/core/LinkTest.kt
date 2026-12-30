@@ -30,7 +30,8 @@ class LinkTest {
         val env = JsonParser.parseString(Files.readString(path)).asJsonObject["env"].asJsonObject
         assertEquals("https://x.fr/api/v1/otlp/v1/metrics", env["OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"].asString)
         assertEquals("1", env["MON_OPTION"].asString)
-        assertFalse(env.keySet().any { it.startsWith("OTEL_LOG_") })
+        // No logs, and the key only goes with the measurements.
+        assertFalse(env.keySet().any { "_LOG" in it || it == "OTEL_EXPORTER_OTLP_HEADERS" })
         assertTrue(agent.look(server).linked && !agent.look("https://autre").linked)
         agent.unlink()
         assertEquals(JsonParser.parseString(text), JsonParser.parseString(Files.readString(path)))
@@ -45,11 +46,37 @@ class LinkTest {
         }
     }
 
-    @Test fun `reports another export and the sending of content`() {
+    @Test fun `reports another export`() {
         val path = folder.root.toPath().resolve("settings.json")
-        Files.writeString(path, "{\"env\":{\"OTEL_EXPORTER_OTLP_ENDPOINT\":\"https://autre\",\"OTEL_LOG_USER_PROMPTS\":\"1\"}}")
-        val warnings = ClaudeCode(path).look(server).warnings
-        assertTrue(warnings[0].contains("https://autre") && warnings[1].contains("OTEL_LOG_USER_PROMPTS"))
+        Files.writeString(path, "{\"env\":{\"OTEL_EXPORTER_OTLP_ENDPOINT\":\"https://autre\"}}")
+        assertTrue(ClaudeCode(path).look(server).warnings.single().contains("https://autre"))
+    }
+
+    @Test fun `removes the logs linked by the first version, but not the person's own`() {
+        val path = folder.root.toPath().resolve("settings.json")
+        fun old(logs: String) = "{\"env\":{\"OTEL_LOGS_EXPORTER\":\"otlp\",\"OTEL_EXPORTER_OTLP_HEADERS\":\"X-API-Key=tw_old\",\"OTEL_EXPORTER_OTLP_LOGS_ENDPOINT\":\"$logs\"}}"
+        Files.writeString(path, old("$server/api/v1/otlp/v1/logs"))
+        ClaudeCode(path).link(server, "tw_new")
+        assertFalse(Regex("tw_old|LOGS").containsMatchIn(Files.readString(path)))
+        val own = old("https://mine.example/v1/logs")
+        Files.writeString(path, own)
+        ClaudeCode(path).apply { link(server, "tw_new"); unlink() }
+        assertEquals(JsonParser.parseString(own), JsonParser.parseString(Files.readString(path)))
+    }
+
+    @Test fun `finds the folder of a session by the name of its file`() {
+        val base = folder.root.toPath().toRealPath(); val id = "62308061-b350-4b5f-9140-0017b30379f7"
+        val project = Files.createDirectory(base.resolve("my_app.v2 (x)")); val agent = ClaudeCode(base.resolve("config/settings.json"))
+        val names = Files.createDirectories(base.resolve("config/projects/" + base.toString().replace(Regex("[^a-zA-Z0-9]"), "-") + "-my-app-v2--x-"))
+        Files.writeString(names.resolve("$id.jsonl"), "SECRET")
+        assertTrue(agent.startedIn(project, id))
+        assertFalse(agent.startedIn(base, id) || agent.startedIn(project, id.replace('6', '7')) || agent.startedIn(project, "../${names.fileName}/$id"))
+    }
+
+    @Test fun `masks the name of a project, and keeps an excluded one`() {
+        assertEquals("app", maskProject("/w/app", "app", Privacy()))
+        assertEquals("Projet masqué", maskProject("/w/app", "app", Privacy(hideProjects = true)))
+        assertEquals(null, maskProject("C:\\acme\\app", "app", Privacy(exclude = listOf("/acme/"))))
     }
 
     @Test fun `only links the measurements of Codex, never its logs`() {

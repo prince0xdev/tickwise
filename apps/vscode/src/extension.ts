@@ -3,9 +3,10 @@ import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
 import * as vscode from 'vscode';
 import {
-  addDays, addFrench, ApiError, approvalUrl, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, type GoalInput, isInsecure, localeTag, maskEntry, normalizeServer, pickLocale, type Privacy, readLocaleFrom, Sender, type SentBatch, type Settings, t, TickwiseClient, totalSeconds, words,
+  addDays, addFrench, type AiSession, ApiError, approvalUrl, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, type GoalInput, isInsecure, localeTag, maskEntry, maskProject, normalizeServer, pickLocale, type Privacy, readLocaleFrom, Sender, type SentBatch, type Settings, t, TickwiseClient, totalSeconds, words,
 } from '@tickwise/core';
 import { AGENTS } from './agents.ts';
+import { startedIn } from './claude-sessions.ts';
 import { copilotCommand, copilotEnv, findCopilot } from './copilot.ts';
 import { FRENCH } from './french.ts';
 import { findGit, relativeEntity, type GitInfo } from './git.ts';
@@ -225,9 +226,24 @@ class App implements vscode.Disposable {
       this.#snapshot = { today, goals: goals.data, ai, sessions: sessions.data, files, branches, timezone: settings.timezone, at: Date.now() };
       this.#readError = null;
       await this.#context.globalState.update(`snapshot:${server}`, this.#snapshot);
+      if (!this.#paused) await this.#nameSessions(sessions.data).catch(() => undefined); // Tried again at the next read.
     } catch (error) {
       const status = error instanceof ApiError ? (error.status === 401 || error.status === 403 ? 'auth' : 'error') : 'offline';
       this.#readError = { status, message: messageOf(error) };
+    }
+  }
+
+  /** Claude Code doesn't say its project. For its sessions started in a folder open here, the extension does. */
+  async #nameSessions(sessions: AiSession[]): Promise<void> {
+    const folders = vscode.workspace.workspaceFolders?.filter(({ uri }) => ['file', 'vscode-remote'].includes(uri.scheme)).map(({ uri }) => uri.fsPath) ?? [];
+    for (const { external_id, tool, project, started_at } of sessions) {
+      if (tool !== 'claude_code' || project) continue;
+      for (const folder of folders) {
+        const root = (await findGit(folder))?.root ?? folder;
+        const start = [folder, root].find((path) => startedIn(path, external_id));
+        const name = start && maskProject(start, relativeEntity(root, null), await this.#getPrivacy());
+        if (name) { await this.#client().saveAiSession({ external_id, tool, started_at, project: name }); break; }
+      }
     }
   }
 

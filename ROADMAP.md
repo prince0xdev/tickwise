@@ -64,7 +64,7 @@ This is what sets Tickwise apart, so it comes before teams.
 
 | Feature | Done when | Status |
 | --- | --- | --- |
-| AI agent sessions | A Claude Code session shows its duration, model, tokens and project | 🟡 Not tried with real Claude Code data |
+| AI agent sessions | A Claude Code session shows its duration, model, tokens and project | 🟡 Tried with real Claude Code and a fake model |
 | Estimated AI costs | Cost reads by model, project and day, with the price used | 🟡 |
 | AI or human code | Lines are attributed, or marked "unknown" | 🟡 |
 | VS Code widgets | Six widgets can be reordered and hidden | 🟡 |
@@ -81,7 +81,7 @@ Claude Code comes first, then one adapter per tool, depending on what each one e
 
 | Agent | Status |
 | --- | --- |
-| Claude Code | 🟡 Can be linked from VS Code and JetBrains |
+| Claude Code | 🟡 Can be linked from VS Code and JetBrains, which add the project |
 | Codex | 🟡 Can be linked from VS Code and JetBrains; gives neither session nor project |
 | Copilot | 🟡 Copilot CLI can be started and measured from VS Code and JetBrains; gives no project |
 | Cursor | ⚪ No OpenTelemetry export found; needs its own program |

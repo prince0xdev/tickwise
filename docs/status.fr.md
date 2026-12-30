@@ -25,7 +25,7 @@ Mis à jour le 30 décembre 2026.
 - **Branche `demo`** : `main` plus le dossier `data/`, des données de base modifiables. Voir `donnees-de-base.md`.
 - **Design mobile et extension** : la journée se lit sur une couronne, avec des blocs plus aérés.
 
-L'extension a été installée depuis son paquet dans code-server 4.151 (VS Code 1.151) et testée contre le serveur de test. Elle s'installe dans VS Code de bureau sous Windows, mais ses fonctions n'y ont pas été vérifiées. Elle n'a **pas** été essayée sous macOS, ni avec de vraies données de Claude Code.
+L'extension a été installée depuis son paquet dans code-server 4.151 (VS Code 1.151) et testée contre le serveur de test. Elle s'installe dans VS Code de bureau sous Windows, mais ses fonctions n'y ont pas été vérifiées. Elle n'a **pas** été essayée sous macOS. Claude Code 2.1.358 a vraiment été relié et mesuré, avec un faux modèle et sans compte.
 
 ## Essayer
 
@@ -50,7 +50,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut quand une fonction avance.
 
 1. Coder l'API Laravel v0.1, soit 46 routes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
-2. Recevoir et vérifier l'export OpenTelemetry réel de Claude Code. Les noms des mesures viennent de sa documentation.
+2. Relier Claude Code avec un vrai compte, et comparer son coût à la facture.
 3. Essayer l'extension dans VS Code de bureau et le plugin JetBrains sous Windows et macOS.
 4. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.
 5. Activer sur GitHub le signalement privé de failles et la protection de `main`.
@@ -69,6 +69,7 @@ Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut q
 ## À régler avec le développeur du serveur
 
 - Commence par `pnpm check:server http://localhost:8000` : la commande dit ce qui est fait, ce qui est à corriger et ce qui n'est pas encore écrit. Le temps peut être calculé dans une file d'attente : elle attend jusqu'à 10 secondes.
+- Agents : `docs/agent-exports.md` dit ce que chacun envoie et comment le compter, avec de vrais exports dans `packages/core/test/fixtures`. `AiSession` a un nouveau champ, `agent_seconds` : une session peut rester ouverte des heures et travailler quelques minutes.
 - Les dates sont en UTC, même pour les points d'une courbe par jour : minuit à Paris s'écrit `23:00:00Z` la veille. Les clients retrouvent le jour avec le fuseau de la personne.
 - Outils WakaTime : `readWakatimeHeartbeat` (`packages/core/src/wakatime.ts`) et `tools/mock-wakatime.mjs` montrent l'échange, vérifié avec wakatime-cli 1.139. Trois choses ont changé dans le contrat : il appelle `/statusbar/today` et pas seulement `/status_bar/today` ; `heartbeats.bulk` répond par des paires `[réponse, statut]` ; il refuse toute clé qui n'est pas un UUID, donc `POST /api-keys` accepte `format: wakatime`. Ne garde jamais les `dependencies` qu'il peut envoyer, ni l'adresse complète d'une page.
 - Factures en PDF : les noms latins, grecs et cyrilliques doivent s'afficher et se copier. Le site annonce les autres caractères d'après `unprintable` (`packages/core/src/pdf-font.ts`) : garder la même liste. Les polices Arimo (licence OFL) sont dans `packages/core/fonts`.

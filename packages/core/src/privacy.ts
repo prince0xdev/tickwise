@@ -19,6 +19,12 @@ export function isTracked(path: string, privacy: Privacy): boolean {
   return matches(privacy.include, path) || !matches(privacy.exclude, path);
 }
 
+/** The name of a project that may leave the computer: masked if asked, `null` if its folder is excluded. */
+export function maskProject(folder: string, name: string, privacy: Privacy): string | null {
+  if (!isTracked(`${folder.replaceAll('\\', '/')}/`, privacy)) return null;
+  return privacy.hide_project_names ? 'Projet masqué' : name;
+}
+
 /** Masks a heartbeat on the computer, before sending. Returns `null` if it must not leave. */
 export function applyPrivacy(heartbeat: Heartbeat, privacy: Privacy): Heartbeat | null {
   if (!isTracked(heartbeat.entity, privacy)) return null;

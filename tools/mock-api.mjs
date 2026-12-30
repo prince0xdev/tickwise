@@ -55,6 +55,8 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
   const seed = data === null ? null : loadSeed(data, now());
   /** The last totals of each Copilot process. */
   const copilotTotals = new Map();
+  /** By session of Claude Code: when it worked, and its last export. */
+  const claudeWork = new Map();
   const state = {
     sessions: new Set(), github: new Map(), oauth: new Map(), devices: new Map(), logins: new Map([[ACCOUNT.email, ACCOUNT.password]]), resets: new Map(), verifications: new Set(),
     heartbeats: new Map(), otlp: [], requests: [],
@@ -84,11 +86,13 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
   };
 
   const span = (session) => [Date.parse(session.started_at) / 1000, session.ended_at ? Date.parse(session.ended_at) / 1000 : now() / 1000];
-  const lengthOf = (session) => { const [start, end] = span(session); return Math.max(0, end - start); };
+  /** The moments an agent really worked, when its export says so. Otherwise, from the start to the end. */
+  const partsOf = (session) => claudeWork.get(session.external_id)?.parts ?? [span(session)];
+  const lengthOf = (session) => partsOf(session).reduce((sum, [start, end]) => sum + Math.max(0, end - start), 0);
   /** Calendar time: two agents at the same time count only once. */
   function wallSeconds(sessions) {
     let sum = 0, reached = -Infinity;
-    for (const [start, end] of sessions.map(span).sort((a, b) => a[0] - b[0])) {
+    for (const [start, end] of sessions.flatMap(partsOf).sort((a, b) => a[0] - b[0])) {
       sum += Math.max(0, end - Math.max(start, reached));
       reached = Math.max(reached, end);
     }
@@ -176,8 +180,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       }
     }
     for (const session of ownSessions(from, to, project)) {
-      const [start, end] = span(session);
-      for (const point of points) {
+      for (const [start, end] of partsOf(session)) for (const point of points) {
         const overlap = Math.min(end, Date.parse(point.end) / 1000) - Math.max(start, Date.parse(point.start) / 1000);
         if (overlap > 0) point.agent_seconds += overlap;
       }
@@ -185,9 +188,16 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     return { interval, points: core.groupDays(points, interval) };
   }
 
+  /** Claude Code doesn't say when a session ends: five minutes without news end it. */
+  function shown(session) {
+    const last = claudeWork.get(session.external_id)?.last;
+    const state = last === undefined ? {} : now() - last > 5 * 60_000 ? { status: 'ended', ended_at: new Date(last).toISOString() } : { status: 'active', ended_at: null };
+    return { ...session, ...state, agent_seconds: Math.round(lengthOf({ ...session, ...state })) };
+  }
+
   function sessionsBetween(from, to, receivedOnly = false) {
     const base = empty || receivedOnly ? [] : toReal(core.demoSessions());
-    return [...base, ...state.aiSessions.values()].filter((session) => {
+    return [...base, ...[...state.aiSessions.values()].map(shown)].filter((session) => {
       const day = core.dayKey(Date.parse(session.started_at) / 1000, state.settings.timezone);
       return day >= from && day <= to;
     });
@@ -334,7 +344,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     }
     for (const session of sessionsBetween(from, to, true)) {
       const [start, end] = span(session);
-      spans.push({ start: session.started_at, end: new Date(end * 1000).toISOString(), seconds: Math.round(end - start), project: session.project, category: 'ai_coding', source: 'agent' });
+      spans.push({ start: session.started_at, end: new Date(end * 1000).toISOString(), seconds: Math.round(lengthOf(session)), project: session.project, category: 'ai_coding', source: 'agent' });
     }
     return spans.sort((a, b) => a.start.localeCompare(b.start));
   }
@@ -592,12 +602,14 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     ['GET', '/api/v1/ai/sessions', ({ query }) => page(query.get('from') ? sessionsBetween(...period(query)) : sessionsBetween('0000-01-01', '9999-12-31'))],
     ['PUT', '/api/v1/ai/sessions', ({ body }) => {
       if (!body.external_id || !body.tool || !body.started_at) throw invalid('external_id, tool and started_at are required.');
+      const known = state.aiSessions.get(body.external_id);
       const session = {
         id: randomUUID(), model: null, project: null, branch: null, ended_at: null, cost_usd: 0, lines_changed: 0,
-        tokens: { input: 0, output: 0, cache_read: 0, cache_write: 0 }, ...state.aiSessions.get(body.external_id), ...body, status: body.ended_at ? 'ended' : 'active',
+        tokens: { input: 0, output: 0, cache_read: 0, cache_write: 0 }, ...known, ...body, started_at: known && known.started_at < body.started_at ? known.started_at : body.started_at,
       };
+      session.status = session.ended_at ? 'ended' : 'active';
       state.aiSessions.set(body.external_id, session);
-      return session;
+      return shown(session);
     }],
 
     ['GET', '/api/v1/goals', () => page(state.goals)],
@@ -652,6 +664,19 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
 
     ...['metrics', 'logs'].map((signal) => ['POST', `/api/v1/otlp/v1/${signal}`, ({ body, raw, contentType }) => {
       state.otlp.push({ signal, body: contentType.includes('json') ? body : null, bytes: raw.length });
+      // Claude Code sends what is new since its last export, for each session.
+      for (const usage of signal === 'metrics' ? core.readClaudeUsage(body) : []) {
+        const id = usage.session, end = Date.parse(usage.ended_at);
+        const old = state.aiSessions.get(id) ?? { id: randomUUID(), external_id: id, tool: 'claude_code', model: null, project: null, branch: null, status: 'active', started_at: usage.started_at, ended_at: null, tokens: {}, cost_usd: 0, lines_changed: 0 };
+        const work = claudeWork.get(id) ?? { parts: [], last: 0 };
+        if (usage.agent_seconds) work.parts.push([end / 1000 - usage.agent_seconds, end / 1000]);
+        claudeWork.set(id, { parts: work.parts, last: Math.max(work.last, end) });
+        state.aiSessions.set(id, {
+          ...old, model: usage.model ?? old.model, started_at: old.started_at < usage.started_at ? old.started_at : usage.started_at,
+          cost_usd: old.cost_usd + usage.cost_usd, lines_changed: old.lines_changed + usage.lines_changed,
+          tokens: Object.fromEntries(Object.entries(usage.tokens).map(([kind, count]) => [kind, count + (old.tokens[kind] ?? 0)])),
+        });
+      }
       // Codex doesn't name its sessions: each export that contains work becomes one.
       for (const { agent_seconds, ...usage } of signal === 'metrics' ? core.readCodexUsage(body) : []) {
         const id = randomUUID();

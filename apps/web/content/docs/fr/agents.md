@@ -6,7 +6,7 @@ Un agent relié envoie ses propres nombres à ton serveur : sessions, tokens, mo
 
 | Agent | Comment | Ce que tu obtiens |
 | --- | --- | --- |
-| Claude Code | « Relier un agent » | Sessions, tokens, modèles, coût |
+| Claude Code | « Relier un agent » | Sessions, projets, tokens, modèles, durées, lignes, coût |
 | Codex | « Relier un agent » | Tokens, modèles, durées |
 | GitHub Copilot CLI | Démarré par l'extension | Tokens, modèles, durées, lignes |
 | Gemini CLI | Pas relié | Il met l'email de ton compte sur chaque mesure |
@@ -20,9 +20,11 @@ Un agent relié envoie ses propres nombres à ton serveur : sessions, tokens, mo
 2. Lis ce qui sera ajouté à son fichier de réglages, puis accepte.
 3. Relance l'agent.
 
-L'extension écrit ta clé Tickwise dans ce fichier, lisible par toi seul. Elle te prévient d'abord si un export existant va être remplacé, ou si un réglage enverrait tes prompts ou ton code. Tes autres réglages ne changent pas.
+L'extension écrit ta clé Tickwise dans ce fichier, lisible par toi seul. Elle te prévient d'abord si un export existant va être remplacé. Seuls des nombres sont reliés, jamais les journaux, où peuvent se trouver des prompts et des commandes. Tes autres réglages ne changent pas.
 
 Pour annuler, relance la même commande.
+
+Tu as relié Claude Code avec la version 0.1.0-preview.1 ? Relie-le à nouveau : cette version reliait aussi ses journaux.
 
 ## GitHub Copilot CLI
 
@@ -32,7 +34,9 @@ Un Copilot démarré ailleurs n'est pas mesuré.
 
 ## Du temps sans projet
 
-Codex et Copilot CLI ne disent pas sur quel projet ils travaillent. Leur temps s'affiche sans projet.
+Aucun agent ne dit sur quel projet il travaille. Pour Claude Code, l'extension le trouve : le nom du fichier de la session suffit, et ce fichier n'est jamais ouvert. Démarre Claude Code dans le dossier ouvert dans ton éditeur. Le nom du projet suit tes choix de masquage.
+
+Le temps de Codex et de Copilot CLI s'affiche sans projet.
 
 ## Temps d'agent et temps de calendrier
 

@@ -1,7 +1,8 @@
-import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { startedIn } from '../src/claude-sessions.ts';
 import { inspect, link, readSettings, settingsPath, unlink } from '../src/claude-settings.ts';
 import { addExport, codexPath, inspectCodex, linkCodex, removeExport, unlinkCodex } from '../src/codex-settings.ts';
 import { approvalUrl, isInsecure, normalizeServer } from '@tickwise/core';
@@ -30,8 +31,9 @@ describe('Claude Code settings', () => {
     mkdirSync(join(path, '..')); writeFileSync(path, JSON.stringify(before));
     await link(path, 'https://x.fr', 'tw_cle');
     const after = JSON.parse(readFileSync(path, 'utf8'));
-    expect(after).toMatchObject({ model: 'x', hooks: { Stop: [] }, env: { MON_OPTION: '1', OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: 'https://x.fr/api/v1/otlp/v1/metrics', OTEL_EXPORTER_OTLP_HEADERS: 'X-API-Key=tw_cle' } });
-    expect(Object.keys(after.env).some((name) => name.startsWith('OTEL_LOG_'))).toBe(false);
+    expect(after).toMatchObject({ model: 'x', hooks: { Stop: [] }, env: { MON_OPTION: '1', OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: 'https://x.fr/api/v1/otlp/v1/metrics', OTEL_EXPORTER_OTLP_METRICS_HEADERS: 'X-API-Key=tw_cle' } });
+    // No logs, and the key only goes with the measurements.
+    expect(Object.keys(after.env).filter((name) => /_LOG/.test(name) || name === 'OTEL_EXPORTER_OTLP_HEADERS')).toEqual([]);
     expect(statSync(path).mode & 0o777).toBe(0o600);
     expect(inspect(await readSettings(path), 'https://x.fr').linked).toBe(true);
     await unlink(path);
@@ -45,8 +47,30 @@ describe('Claude Code settings', () => {
     await expect(link(path, 'https://x.fr', 'k')).rejects.toThrow();
     expect(readFileSync(path, 'utf8')).toBe('{ cassé');
   });
-  it('reports another export and the sending of content', () => {
-    expect(inspect({ env: { OTEL_EXPORTER_OTLP_ENDPOINT: 'https://autre', OTEL_LOG_USER_PROMPTS: '1' } }, 'https://x.fr')).toEqual({ linked: false, otherEndpoint: 'https://autre', sendsContent: ['OTEL_LOG_USER_PROMPTS'] });
+  it('reports another export', () => {
+    expect(inspect({ env: { OTEL_EXPORTER_OTLP_ENDPOINT: 'https://autre' } }, 'https://x.fr')).toEqual({ linked: false, otherEndpoint: 'https://autre' });
+  });
+  it('removes the logs linked by the first version, but not the person’s own', async () => {
+    const path = file(), old = { OTEL_LOGS_EXPORTER: 'otlp', OTEL_EXPORTER_OTLP_PROTOCOL: 'http/json', OTEL_EXPORTER_OTLP_HEADERS: 'X-API-Key=tw_old' };
+    mkdirSync(join(path, '..'));
+    writeFileSync(path, JSON.stringify({ env: { ...old, OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'https://x.fr/api/v1/otlp/v1/logs' } }));
+    await link(path, 'https://x.fr', 'tw_new');
+    expect(readFileSync(path, 'utf8')).not.toMatch(/tw_old|LOGS/);
+    const own = { env: { ...old, OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'https://mine.example/v1/logs' } };
+    writeFileSync(path, JSON.stringify(own));
+    await link(path, 'https://x.fr', 'tw_new'); await unlink(path);
+    expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(own);
+  });
+  it('finds the folder of a session by the name of its file, without opening it', () => {
+    const base = mkdtempSync(join(tmpdir(), 'tickwise-sessions-')), id = '62308061-b350-4b5f-9140-0017b30379f7';
+    const project = join(base, 'my_app.v2 été'), env = { CLAUDE_CONFIG_DIR: join(base, 'config') };
+    const names = join(base, 'config', 'projects', realpathSync(base).replaceAll(/[^a-zA-Z0-9]/g, '-') + '-my-app-v2--t-');
+    mkdirSync(project); mkdirSync(names, { recursive: true });
+    writeFileSync(join(names, `${id}.jsonl`), 'SECRET', { mode: 0o000 });
+    expect(startedIn(project, id, env)).toBe(true);
+    expect(startedIn(base, id, env)).toBe(false);
+    expect(startedIn(project, id.replace('6', '7'), env)).toBe(false);
+    expect(startedIn(project, `../${names.split(/[\\/]/).pop()}/${id}`, env)).toBe(false);
   });
   it('suit CLAUDE_CONFIG_DIR', () => expect(settingsPath({ CLAUDE_CONFIG_DIR: '/c' })).toBe(join('/c', 'settings.json')));
 });
