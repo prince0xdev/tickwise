@@ -27,7 +27,7 @@ Answer in French, with short sentences. The user writes fast, with typos: unders
 - `apps/browser`: browser extension (Manifest V3, HeroUI v3). No access to a site without the person's consent, no script in pages, never the full address.
 - `apps/jetbrains`: Kotlin plugin (Gradle, Java 21). `core` doesn't depend on the IDE and follows the same rules as `packages/core` and `apps/vscode`: change both together. Its widget page comes from `apps/vscode`.
 - `apps/neovim`: Lua plugin, with a small Node program (`src/`) that reuses the rules of `apps/vscode/src` and `packages/core`. The Lua replaces each character with an "x" before passing on a change.
-- `apps/api`: Laravel, started: every table, model and route of the contract is there, but the routes answer 501 until they are written. Outside the pnpm workspace: `composer install`, then `php artisan test`. Laravel holds the business rules and authentication. Supabase provides Postgres and storage.
+- `apps/api`: Laravel, started: every table, model and route of the contract is there, and the 46 routes of v0.1 are written. The others answer 501 until they are. Outside the pnpm workspace: `composer install`, then `php artisan test`. Laravel holds the business rules and authentication. Supabase provides Postgres and storage.
 - `demo` is the branch of sample data (`data/`). A workflow merges `main` into it on each push; it never goes back into `main`. See `docs/donnees-de-base.md`.
 - The browser never calls the API directly. It goes through `/api/proxy`, which adds the token from an HttpOnly cookie.
 

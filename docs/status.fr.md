@@ -6,9 +6,9 @@ Mis à jour le 30 décembre 2026.
 
 ## Fait
 
-- **`apps/api`** : projet Laravel avec les tables, les modèles et les 174 routes du contrat. Essayé sur SQLite, MySQL 8.4 et PostgreSQL 19. Les routes répondent 501 et ne vérifient encore aucun accès : chacune reçoit ses règles quand elle est écrite. `heartbeats` n'est pas encore découpée par mois : à trancher avec le test de charge.
+- **`apps/api`** : projet Laravel avec les tables, les modèles et les 174 routes du contrat. Essayé sur SQLite, MySQL 8.4 et PostgreSQL 19. Les 46 routes de la v0.1 sont écrites, et les autres répondent 501. Chaque route vérifie la session ou la permission que demande le contrat. `pnpm check:server` passe ses 48 contrôles sur les trois bases. Les chiffres des agents et les objectifs restent vides jusqu'à la v0.2. `heartbeats` n'est pas encore découpée par mois : à trancher avec le test de charge.
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
-- **Contrat API** : `openapi.yaml`, 174 routes. Elles sont définies côté serveur, aucune n'est encore codée.
+- **Contrat API** : `openapi.yaml`, 174 routes. Les 46 de la v0.1 sont codées côté serveur.
 - **`apps/web`** : tous les écrans de `interface.fr.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents, la création d'un objectif et la préparation d'une facture, sur ordinateur et téléphone.
 - **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
 - **Documentation** à l'adresse `/docs` : pages Markdown dans `apps/web/content/docs`, une recherche, les routes du contrat (`pnpm docs:api`), et la feuille de route et le journal des changements lus dans leurs propres fichiers. Chaque instance montre celle de sa version.
@@ -50,7 +50,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut quand une fonction avance.
 
-1. Coder les routes de l'API Laravel v0.1, soit 46, dans l'ordre de `ROADMAP.fr.md`. Les tables et les modèles sont prêts. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
+1. Finir le serveur de la v0.1 : `API-10`, son image Docker avec Postgres et Redis, et le test de charge. Puis essayer avec lui le site, les extensions, wakatime-cli, une app GitHub et de vrais emails.
 2. Relier Claude Code avec un vrai compte, et comparer son coût à la facture.
 3. Essayer l'extension dans VS Code de bureau et le plugin JetBrains sous Windows et macOS.
 4. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.

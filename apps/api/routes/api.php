@@ -28,7 +28,7 @@ Route::prefix('v1')->group(function () {
     require __DIR__.'/api/developers.php';
 });
 
-Route::post('mcp', [McpController::class, 'handle'])->name('postMcp');
+Route::post('mcp', [McpController::class, 'handle'])->name('postMcp')->middleware('access:stats:read');
 
 Route::prefix('wakatime/v1/users/current')->group(function () {
     require __DIR__.'/api/wakatime.php';

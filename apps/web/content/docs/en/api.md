@@ -2,7 +2,7 @@
 
 Everything Tickwise shows is available through its API. You can send activity from another tool, or read your statistics.
 
-> The real server isn't written yet. The examples below work with the test server, which `pnpm dev:api` starts on port 8000. It doesn't answer every route.
+> The real server, in `apps/api`, only has the routes of v0.1 so far. The examples below also work with the test server, which `pnpm dev:api` starts on port 8000. It doesn't answer every route.
 
 ## Get a key
 
