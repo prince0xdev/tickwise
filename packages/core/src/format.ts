@@ -4,8 +4,8 @@ import type { Category } from './types.ts';
 const NBSP = '\u00a0';
 
 export const CATEGORY_NAMES: Record<Category, string> = words({
-  coding: 'Code', ai_coding: 'Code des agents', debugging: 'Débogage', building: 'Compilation', running_tests: 'Tests lancés', writing_tests: 'Écriture de tests',
-  code_reviewing: 'Relecture', writing_docs: 'Documentation', browsing: 'Navigation', meeting: 'Réunion', other: 'Autre',
+  coding: 'Code', ai_coding: 'Agent code', debugging: 'Debugging', building: 'Building', running_tests: 'Running tests', writing_tests: 'Writing tests',
+  code_reviewing: 'Code review', writing_docs: 'Documentation', browsing: 'Browsing', meeting: 'Meeting', other: 'Other',
 });
 
 /** 16,320 s becomes "4h 32m", 2,280 s becomes "38m". */
@@ -21,7 +21,7 @@ export function speakDuration(seconds: number): string {
   const minutes = Math.round(Math.max(0, seconds) / 60);
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  const parts = [hours && t('{0} heure{1}', hours, hours > 1 ? 's' : ''), (rest || !hours) && t('{0} minute{1}', rest, rest === 1 || (rest === 0 && locale() === 'fr') ? '' : 's')];
+  const parts = [hours && t('{0} hour{1}', hours, hours > 1 ? 's' : ''), (rest || !hours) && t('{0} minute{1}', rest, rest === 1 || (rest === 0 && locale() === 'fr') ? '' : 's')];
   return parts.filter(Boolean).join(' ');
 }
 

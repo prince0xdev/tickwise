@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="io.github.prince0xdev.tickwise.core.TaskTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-29T21:48:01.503Z" hostname="vm" time="0.002">
+<testsuite name="io.github.prince0xdev.tickwise.core.TaskTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:32:18.228Z" hostname="vm" time="0.003">
   <properties/>
-  <testcase name="stops counting a task that never ends" classname="io.github.prince0xdev.tickwise.core.TaskTest" time="0.002"/>
-  <testcase name="sends at the start, every two minutes, then hands the time back" classname="io.github.prince0xdev.tickwise.core.TaskTest" time="0.0"/>
+  <testcase name="stops counting a task that never ends" classname="io.github.prince0xdev.tickwise.core.TaskTest" time="0.001"/>
+  <testcase name="sends at the start, every two minutes, then hands the time back" classname="io.github.prince0xdev.tickwise.core.TaskTest" time="0.001"/>
   <testcase name="follows a build with its tests" classname="io.github.prince0xdev.tickwise.core.TaskTest" time="0.0"/>
   <testcase name="counts nothing while the window is in the background" classname="io.github.prince0xdev.tickwise.core.TaskTest" time="0.0"/>
   <testcase name="lets typing win over a running task" classname="io.github.prince0xdev.tickwise.core.TaskTest" time="0.0"/>

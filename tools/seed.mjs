@@ -39,13 +39,13 @@ export function loadSeed(directory, now = Date.now()) {
   const today = core.dayKey(seconds, settings.timezone);
   const startOf = (row, where) => {
     if (Number.isFinite(row.minutes_ago)) return seconds - row.minutes_ago * 60;
-    if (!Number.isInteger(row.days_ago) || !/^\d{2}:\d{2}$/.test(row.start ?? '')) throw new Error(`${where} : il faut « minutes_ago », ou « days_ago » et « start » (HH:MM).`);
+    if (!Number.isInteger(row.days_ago) || !/^\d{2}:\d{2}$/.test(row.start ?? '')) throw new Error(`${where}: give "minutes_ago", or "days_ago" and "start" (HH:MM).`);
     return localTime(core.addDays(today, -row.days_ago), row.start, settings.timezone);
   };
 
   const heartbeats = read('activity.json', []).flatMap((block, index) => {
-    const where = `activity.json, ligne ${index + 1}`;
-    if (!block.project || !block.file || !(block.minutes > 0)) throw new Error(`${where} : « project », « file » et « minutes » sont obligatoires.`);
+    const where = `activity.json, line ${index + 1}`;
+    if (!block.project || !block.file || !(block.minutes > 0)) throw new Error(`${where}: "project", "file" and "minutes" are required.`);
     const start = startOf(block, where);
     const end = Math.min(start + block.minutes * 60, seconds);
     const times = [];
@@ -60,8 +60,8 @@ export function loadSeed(directory, now = Date.now()) {
   });
 
   const sessions = read('ai-sessions.json', []).flatMap((row, index) => {
-    const where = `ai-sessions.json, ligne ${index + 1}`;
-    if (!row.tool || !row.project) throw new Error(`${where} : « tool » et « project » sont obligatoires.`);
+    const where = `ai-sessions.json, line ${index + 1}`;
+    if (!row.tool || !row.project) throw new Error(`${where}: "tool" and "project" are required.`);
     const start = startOf(row, where);
     if (start > seconds) return [];
     const end = row.minutes ? Math.min(start + row.minutes * 60, seconds) : null;

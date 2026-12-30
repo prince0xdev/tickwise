@@ -63,7 +63,7 @@ Les tests des écrans demandent un navigateur, une seule fois : `pnpm --filter @
 - Ne jamais envoyer ni garder le code, les prompts ou les frappes. Le masquage se fait sur le poste, avant l'envoi.
 - Une ligne dont l'auteur n'est pas sûr est « inconnue », jamais donnée à l'IA par défaut.
 - Une route de l'API change d'abord dans `packages/contract/openapi.yaml`, puis dans le code.
-- Chaque texte visible existe en français et en anglais. Écris le français dans `t('…')`, ou `words({…})` pour une constante, puis ajoute l'anglais dans le `english.ts` le plus proche. Un test liste les oublis.
+- Chaque texte visible existe en anglais et en français. Écris l'anglais dans `t('…')`, ou `words({…})` pour une constante, puis ajoute le français dans le `french.ts` le plus proche. Un test liste les oublis. Tu ne parles pas français ? Dis-le dans ta pull request : on traduira.
 - L'interface est originale. Ne copie pas les écrans, les textes ou le logo d'un autre produit.
 - Les auteurs des commits sont des personnes. N'ajoute pas un outil d'IA comme auteur ou coauteur.
 - Ne commite jamais un mot de passe, une clé ou un fichier `.env`.

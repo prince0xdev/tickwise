@@ -29,7 +29,7 @@ private fun home(variable: String, folder: String): Path = System.getenv(variabl
 
 class ClaudeCode(override val path: Path = home("CLAUDE_CONFIG_DIR", ".claude").resolve("settings.json")) : Agent {
     override val name = "Claude Code"
-    override fun sends(server: String) = t("Claude Code enverra ses sessions, ses tokens et ses coûts à {0}. Ni prompt, ni réponse, ni code.", server)
+    override fun sends(server: String) = t("Claude Code will send its sessions, tokens and costs to {0}. No prompts, no answers, no code.", server)
 
     private fun wanted(server: String, key: String) = linkedMapOf(
         "CLAUDE_CODE_ENABLE_TELEMETRY" to "1", "OTEL_METRICS_EXPORTER" to "otlp", "OTEL_LOGS_EXPORTER" to "otlp", "OTEL_EXPORTER_OTLP_PROTOCOL" to "http/json",
@@ -44,9 +44,9 @@ class ClaudeCode(override val path: Path = home("CLAUDE_CONFIG_DIR", ".claude").
         if (text.isBlank()) return JsonObject()
         // Gson's reader accepts too much: strict JSON is required so that rewriting loses nothing.
         val value = JsonReader(StringReader(text)).use { reader ->
-            GSON.getAdapter(JsonElement::class.java).read(reader).also { if (reader.peek() != JsonToken.END_DOCUMENT) throw IllegalArgumentException(t("Le fichier de réglages n’est pas un objet JSON.")) }
+            GSON.getAdapter(JsonElement::class.java).read(reader).also { if (reader.peek() != JsonToken.END_DOCUMENT) throw IllegalArgumentException(t("The settings file isn’t a JSON object.")) }
         }
-        return value.obj() ?: throw IllegalArgumentException(t("Le fichier de réglages n’est pas un objet JSON."))
+        return value.obj() ?: throw IllegalArgumentException(t("The settings file isn’t a JSON object."))
     }
 
     override fun look(server: String): LinkState {
@@ -55,8 +55,8 @@ class ClaudeCode(override val path: Path = home("CLAUDE_CONFIG_DIR", ".claude").
         val linked = current == wanted(server, "")["OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"]
         val open = content.filter { env[it].text() !in listOf(null, "", "0", "false") }
         return LinkState(linked, listOfNotNull(
-            current?.takeIf { !linked }?.let { t("Attention : cet export part aujourd’hui vers {0}. Il sera remplacé.", it) },
-            open.takeIf { it.isNotEmpty() }?.let { t("Attention : {0} est actif dans ce fichier. Du contenu partirait aussi. Retire-le avant de continuer.", it.joinToString(", ")) },
+            current?.takeIf { !linked }?.let { t("Warning: this export currently goes to {0}. It will be replaced.", it) },
+            open.takeIf { it.isNotEmpty() }?.let { t("Warning: {0} is enabled in this file. Content would be sent too. Remove it before you continue.", it.joinToString(", ")) },
         ))
     }
 
@@ -84,8 +84,8 @@ class ClaudeCode(override val path: Path = home("CLAUDE_CONFIG_DIR", ".claude").
  */
 class Codex(override val path: Path = home("CODEX_HOME", ".codex").resolve("config.toml")) : Agent {
     override val name = "Codex"
-    override fun sends(server: String) = t("Codex enverra ses tokens, ses modèles et ses durées à {0}, avec quelques mesures techniques. Ni prompt, ni commande, ni code.", server) + " " +
-        t("Codex ne dit pas sur quel projet il travaille : son temps apparaîtra sans projet.")
+    override fun sends(server: String) = t("Codex will send its tokens, models and durations to {0}, along with a few technical measurements. No prompts, no commands, no code.", server) + " " +
+        t("Codex doesn’t say which project it’s working on, so its time will show up without a project.")
 
     override fun look(server: String): LinkState {
         val text = readText(path)
@@ -94,9 +94,9 @@ class Codex(override val path: Path = home("CODEX_HOME", ".codex").resolve("conf
         val ours = strip(text) != text
         val linked = ours && current == metrics(server)
         return LinkState(linked, listOfNotNull(
-            t("L’ancienne adresse de Tickwise sera remplacée.").takeIf { ours && !linked },
-            current?.takeIf { !ours }?.let { t("Attention : « metrics_exporter » est déjà réglé vers {0}. Retire cette ligne du fichier avant de continuer.", it) },
-            t("Attention : les journaux de Codex partent aussi vers Tickwise, avec tes commandes et leur résultat. Retire « exporter » du fichier.").takeIf { endpoint(otel["exporter"])?.startsWith("$server/") == true },
+            t("The old Tickwise address will be replaced.").takeIf { ours && !linked },
+            current?.takeIf { !ours }?.let { t("Warning: “metrics_exporter” is already set to {0}. Remove that line from the file before you continue.", it) },
+            t("Warning: Codex logs also go to Tickwise, with your commands and their output. Remove “exporter” from the file.").takeIf { endpoint(otel["exporter"])?.startsWith("$server/") == true },
         ))
     }
 
@@ -140,8 +140,8 @@ class Codex(override val path: Path = home("CODEX_HOME", ".codex").resolve("conf
         /** Adds the export without touching comments. The result is read back: if anything else moved, nothing is written. */
         fun addExport(text: String, server: String, key: String): String {
             val base = strip(text)
-            if (load(base).table("otel")["metrics_exporter"] != null) throw IllegalArgumentException(t("« metrics_exporter » est déjà réglé dans ce fichier. Retire cette ligne, puis recommence."))
-            val start = "$START : ${t("écrit par l’extension, « Délier » le retire")}"
+            if (load(base).table("otel")["metrics_exporter"] != null) throw IllegalArgumentException(t("“metrics_exporter” is already set in this file. Remove that line, then try again."))
+            val start = "$START : ${t("written by the extension, “Unlink” removes it")}"
             val header = HEADER.find(base)
             val after = if (header != null) {
                 val at = header.range.last + 1
@@ -155,7 +155,7 @@ class Codex(override val path: Path = home("CODEX_HOME", ".codex").resolve("conf
 
         private fun checked(before: String, after: String): String {
             if (runCatching { rest(before) == rest(after) }.getOrDefault(false)) return after
-            throw IllegalArgumentException(t("Ce fichier ne peut pas être modifié sans risque. Rien n’a été changé."))
+            throw IllegalArgumentException(t("This file can’t be changed safely. Nothing was changed."))
         }
     }
 }

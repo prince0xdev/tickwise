@@ -7,7 +7,7 @@ import { isWebUrl, zonedTime } from '../lib/view';
 
 const TODAY = '2026-12-29';
 
-describe('dates libres', () => {
+describe('free dates', () => {
   it('keeps a valid period and puts the dates in order', () => {
     expect(readDates('2026-12-01', '2026-12-10', TODAY)).toEqual({ from: '2026-12-01', to: '2026-12-10' });
     expect(readDates('2026-12-10', '2026-12-01', TODAY)).toEqual({ from: '2026-12-01', to: '2026-12-10' });
@@ -27,7 +27,7 @@ describe('dates libres', () => {
   });
 });
 
-describe('heure locale', () => {
+describe('local time', () => {
   it('follows the time zone and the clock change', () => {
     expect(zonedTime('2026-12-29', '10:00', 'Africa/Porto-Novo')).toBe('2026-12-29T09:00:00.000Z');
     expect(zonedTime('2026-07-01', '10:00', 'Europe/Paris')).toBe('2026-07-01T08:00:00.000Z');
@@ -87,10 +87,10 @@ describe('sample data', () => {
   });
   it('a team dashboard follows its projects and can hide names', async () => {
     const source = new DemoSource(), period = { from: '2026-12-23', to: TODAY }, base = (await source.team(period))!;
-    const board = await source.request<{ id: string }>('POST', `/teams/${base.team.id}/dashboards`, { body: { name: 'Un seul', project_names: ['tickwise'], member_ids: [], anonymous: true } });
+    const board = await source.request<{ id: string }>('POST', `/teams/${base.team.id}/dashboards`, { body: { name: 'Only one', project_names: ['tickwise'], member_ids: [], anonymous: true } });
     const view = (await source.team(period, base.team.id, board.id))!;
     expect(view.stats!.projects.map((item) => item.label)).toEqual(['tickwise']);
-    expect(view.stats!.members.every((item) => /^Membre \d$/.test(item.label))).toBe(true);
+    expect(view.stats!.members.every((item) => /^Member \d$/.test(item.label))).toBe(true);
     expect(view.stats!.totals.human_seconds).toBeLessThan(base.stats!.totals.human_seconds);
   });
 });

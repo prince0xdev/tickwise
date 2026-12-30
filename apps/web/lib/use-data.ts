@@ -21,7 +21,7 @@ export function useData<T>(key: string, load: (source: Source) => Promise<T>) {
       (cause: unknown) => {
         if (!current) return;
         if (cause instanceof ApiError && cause.status === 401) window.location.assign(`/connexion?retour=${encodeURIComponent(window.location.pathname + window.location.search)}`);
-        setState({ key: token, error: cause instanceof Error ? cause : new Error(t('Erreur inconnue.')) });
+        setState({ key: token, error: cause instanceof Error ? cause : new Error(t('Unknown error.')) });
       },
     );
     return () => { current = false; };

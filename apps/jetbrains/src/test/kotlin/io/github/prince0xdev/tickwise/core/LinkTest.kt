@@ -88,13 +88,13 @@ class LinkTest {
         assertEquals(listOf("goals") + (WIDGETS - "goals"), cleanLayout(JsonParser.parseString("{\"order\":[\"goals\",\"goals\",\"pirate\"],\"hidden\":\"x\"}"))["order"].list().map { it.asString })
     }
 
-    @Test fun `every sentence has its English, with the same holes`() {
+    @Test fun `every sentence has its French, with the same holes`() {
         val used = Files.walk(Path.of(System.getProperty("tickwise.sources", "src/main/kotlin"))).filter { it.toString().endsWith(".kt") }.toList()
             .flatMap { file -> Regex("""\bt\("((?:[^"\\]|\\.)*)"""").findAll(Files.readString(file)).map { it.groupValues[1].replace("\\n", "\n").replace("\\\"", "\"") } }.toSet()
         assertTrue(used.size > 10)
-        assertEquals(emptySet<String>() to emptySet<String>(), used - ENGLISH.keys to ENGLISH.keys - used)
+        assertEquals(emptySet<String>() to emptySet<String>(), used - FRENCH.keys to FRENCH.keys - used)
         fun holes(text: String) = Regex("""\{\d}""").findAll(text).map { it.value }.toSortedSet()
-        ENGLISH.forEach { (french, english) -> assertEquals(french, holes(french), holes(english)) }
+        FRENCH.forEach { (english, french) -> assertEquals(english, holes(english), holes(french)) }
         Texts.english = true
         assertEquals("1h\u00a005m", formatDuration(3900.0)); assertEquals("$3.50", formatUsd(3.5))
         Texts.english = false

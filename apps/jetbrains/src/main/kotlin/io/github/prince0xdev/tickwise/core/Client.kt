@@ -30,16 +30,16 @@ class Client(private val server: String, private val key: String?, private val t
         if (response.statusCode() !in 200..299) {
             val problem = content.obj()
             throw ApiError(
-                response.statusCode(), problem?.get("detail").text() ?: problem?.get("title").text() ?: t("L’API a répondu {0}.", response.statusCode()),
+                response.statusCode(), problem?.get("detail").text() ?: problem?.get("title").text() ?: t("The API answered {0}.", response.statusCode()),
                 response.headers().firstValue("Retry-After").orElse(null)?.toLongOrNull()?.takeIf { it > 0 },
             )
         }
         if (response.statusCode() == 204) return JsonNull.INSTANCE
-        return content ?: throw ApiError(response.statusCode(), t("Cette adresse ne répond pas comme un serveur Tickwise."))
+        return content ?: throw ApiError(response.statusCode(), t("This address doesn’t answer like a Tickwise server."))
     }
 
     fun read(path: String, query: Map<String, Any?> = emptyMap()): JsonObject =
-        request("GET", path, query).obj() ?: throw ApiError(200, t("Cette adresse ne répond pas comme un serveur Tickwise."))
+        request("GET", path, query).obj() ?: throw ApiError(200, t("This address doesn’t answer like a Tickwise server."))
     fun today() = read("/stats/today")
     fun sendBeats(beats: List<Beat>) = request("POST", "/heartbeats/batch", body = mapOf("heartbeats" to beats)).obj() ?: JsonObject()
 }
@@ -62,7 +62,7 @@ fun isInsecure(server: String): Boolean = URI(server).let { it.scheme == "http" 
 /** Approval page, with the code already filled in. Refuses anything that isn't a web page. */
 fun approvalUrl(verificationUri: String, code: String): String {
     val url = runCatching { URI(verificationUri) }.getOrNull()
-    if (url == null || url.scheme !in listOf("http", "https") || url.host == null) throw IllegalArgumentException(t("L’adresse d’approbation du serveur est invalide."))
+    if (url == null || url.scheme !in listOf("http", "https") || url.host == null) throw IllegalArgumentException(t("The server’s approval address isn’t valid."))
     val query = listOfNotNull(url.rawQuery, "code=${URLEncoder.encode(code, Charsets.UTF_8)}").joinToString("&")
     return "${url.scheme}://${url.rawAuthority}${url.rawPath.orEmpty().ifEmpty { "/" }}?$query"
 }

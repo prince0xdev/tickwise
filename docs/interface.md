@@ -57,7 +57,7 @@ Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vide
 
 ## Langues
 
-- Français et anglais. Le français est écrit dans le code, l'anglais dans `english.ts`.
+- Français et anglais. L'anglais est écrit dans le code, le français dans `french.ts`.
 - La langue se change sur l'accueil public, la connexion, le menu du compte et la page Compte. Son nom est toujours écrit dans sa propre langue.
 - Les captures de l'accueil existent dans les deux langues : `apercu*` et `vscode*` en français, `overview*` et `vscode*-en` en anglais.
 - Formats : `4 h 32`, `16 h 31`, `45 %` en français ; `4h 32m`, `16:31`, `45%` en anglais. Toujours par les fonctions de `packages/core/src/format.ts`.

@@ -13,7 +13,7 @@ describe('ruler', () => {
   it('handles an empty day', () => expect(tickHeights([{ start: '', end: '', human_seconds: 0, agent_seconds: 0 }])).toEqual([{ human: 0, agent: 0 }]));
   it('writes every other hour', () => {
     const labels = points.map((point, index) => bandLabel(point, index, points.length, '15m', 'Africa/Porto-Novo')).filter(Boolean);
-    expect(labels).toEqual(['8\u00a0h', '10\u00a0h', '12\u00a0h', '14\u00a0h', '16\u00a0h', '18\u00a0h']);
+    expect(labels).toEqual(['8:00', '10:00', '12:00', '14:00', '16:00', '18:00']);
   });
 });
 
@@ -24,14 +24,14 @@ describe('sessions', () => {
   });
 });
 
-describe('objectifs', () => {
+describe('goals', () => {
   it('says what is left or what goes over', () => {
     const [daily] = demoGoals;
     const progress = demoGoalProgress(daily!);
-    expect(goalStatus(daily!, progress)).toBe('Objectif atteint');
-    expect(goalStatus(daily!, { ...progress, value: 3600, target: 7200 })).toBe('Encore 1\u00a0h\u00a000');
-    expect(goalStatus({ metric: 'human_time', direction: 'at_most' }, { ...progress, value: 7200, target: 3600 })).toBe('Dépassé de 1\u00a0h\u00a000');
-    expect(goalStatus(daily!, null)).toContain('Pas encore');
+    expect(goalStatus(daily!, progress)).toBe('Goal reached');
+    expect(goalStatus(daily!, { ...progress, value: 3600, target: 7200 })).toBe('1h\u00a000m to go');
+    expect(goalStatus({ metric: 'human_time', direction: 'at_most' }, { ...progress, value: 7200, target: 3600 })).toBe('Over by 1h\u00a000m');
+    expect(goalStatus(daily!, null)).toContain('Nothing measured');
   });
 });
 
@@ -62,10 +62,10 @@ describe('activity by hour', () => {
 
 describe('return after signing in', () => {
   it('keeps a path of the website', () => expect(safeReturn('/appareil?code=AB-12')).toBe('/appareil?code=AB-12'));
-  it.each(['//evil.test', '/\\evil.test', 'https://evil.test', 'javascript:alert(1)', '', null, '/\t/evil.test'])('refuse %s', (value) => expect(safeReturn(value)).toBe('/app'));
+  it.each(['//evil.test', '/\\evil.test', 'https://evil.test', 'javascript:alert(1)', '', null, '/\t/evil.test'])('refuses %s', (value) => expect(safeReturn(value)).toBe('/app'));
 });
 
-describe('flux de l’assistant', () => {
+describe('the assistant’s stream', () => {
   it('puts a cut event back together', async () => {
     const encoder = new TextEncoder();
     const body = new ReadableStream<Uint8Array>({ start(controller) {
@@ -78,7 +78,7 @@ describe('flux de l’assistant', () => {
   });
 });
 
-describe('tableau de bord', () => {
+describe('dashboard', () => {
   const point = (human_seconds: number, agent_seconds = 0) => ({ start: '2026-12-29T08:00:00+01:00', end: '2026-12-29T08:15:00+01:00', human_seconds, agent_seconds });
 
   it('chooses a round axis above the largest value', () => {
@@ -90,8 +90,8 @@ describe('tableau de bord', () => {
     expect(hourOfDay('2026-12-29T08:30:00Z', 'Africa/Porto-Novo')).toBe(9.5);
   });
   it('compares with the previous period, without dividing by zero', () => {
-    expect(change(150, 100)?.text).toBe('+50\u00a0%');
-    expect(change(50, 100)?.text).toBe('−50\u00a0%');
+    expect(change(150, 100)?.text).toBe('+50%');
+    expect(change(50, 100)?.text).toBe('−50%');
     expect(change(100, 100)?.text).toBe('stable');
     expect(change(10, 0)).toBeNull();
   });

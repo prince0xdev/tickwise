@@ -41,9 +41,9 @@ function rest(text: string): Config {
 /** Adds the export without touching the comments. The result is read again: if anything else moved, nothing is written. */
 export function addExport(text: string, server: string, key: string): string {
   const base = strip(text);
-  if (load(base).otel?.metrics_exporter !== undefined) throw new Error(t('« metrics_exporter » est déjà réglé dans ce fichier. Retire cette ligne, puis recommence.'));
+  if (load(base).otel?.metrics_exporter !== undefined) throw new Error(t('“metrics_exporter” is already set in this file. Remove that line, then try again.'));
   const header = /^[ \t]*\[[ \t]*otel[ \t]*\][^\n]*(?:\n|$)/m.exec(base);
-  const start = `${START} : ${t('écrit par l’extension, « Délier » le retire')}`;
+  const start = `${START} : ${t('written by the extension, “Unlink” removes it')}`;
   let after: string;
   if (header) {
     const at = header.index + header[0].length, before = base.slice(0, at);
@@ -57,7 +57,7 @@ export const removeExport = (text: string) => checked(text, strip(text));
 function checked(before: string, after: string): string {
   let same = false;
   try { same = isDeepStrictEqual(rest(before), rest(after)); } catch { /* The result is no longer valid TOML. */ }
-  if (!same) throw new Error(t('Ce fichier ne peut pas être modifié sans risque. Rien n’a été changé.'));
+  if (!same) throw new Error(t('This file can’t be changed safely. Nothing was changed.'));
   return after;
 }
 

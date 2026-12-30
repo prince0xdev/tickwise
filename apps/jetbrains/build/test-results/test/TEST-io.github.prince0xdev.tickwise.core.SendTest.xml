@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="io.github.prince0xdev.tickwise.core.SendTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-29T21:48:00.861Z" hostname="vm" time="0.641">
+<testsuite name="io.github.prince0xdev.tickwise.core.SendTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:32:17.531Z" hostname="vm" time="0.695">
   <properties/>
-  <testcase name="la file garde les plus recents" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.004"/>
-  <testcase name="isole l element refuse sans perdre les autres" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.009"/>
-  <testcase name="le client envoie la cle, lit les erreurs et ne suit pas de redirection" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.589"/>
-  <testcase name="envoie par lots, retire les exclus et confirme" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.022"/>
-  <testcase name="nettoie l adresse du serveur" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.003"/>
-  <testcase name="la file survit a un redemarrage et a une ligne coupee" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.01"/>
-  <testcase name="rien ne part sans les reglages de masquage" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.002"/>
-  <testcase name="attend de plus en plus longtemps et respecte Retry-After" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.002"/>
+  <testcase name="the queue survives a restart and a cut line" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.017"/>
+  <testcase name="sends in batches, drops the excluded and confirms" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.031"/>
+  <testcase name="nothing leaves without the masking settings" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.002"/>
+  <testcase name="isolates the refused entry without losing the others" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.003"/>
+  <testcase name="the client sends the key, reads errors and follows no redirect" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.633"/>
+  <testcase name="the queue keeps the most recent entries" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.002"/>
+  <testcase name="cleans up the server address" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.002"/>
+  <testcase name="waits longer and longer and respects Retry-After" classname="io.github.prince0xdev.tickwise.core.SendTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

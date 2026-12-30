@@ -79,7 +79,7 @@ export class DemoSource implements Source {
     const search = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)]));
     const file = form?.get('file');
     const reply = this.#account.handle(method, path, { query: search, body, raw: file instanceof Blob ? new Uint8Array(await file.arrayBuffer()) : undefined });
-    if (!reply) throw new ApiError(501, 'not_implemented', t('Cette action n’existe pas en démonstration.'));
+    if (!reply) throw new ApiError(501, 'not_implemented', t('This action doesn’t exist in the demo.'));
     return reply.value as T;
   }
   async list<T>(path: string, query?: RequestOptions['query']) { return (await this.request<Page<T>>('GET', path, { query })).data; }
@@ -103,7 +103,7 @@ export class DemoSource implements Source {
   async projects(archived = false) { return this.#account.dress(demoProjects()).filter((project) => project.archived === archived); }
   async project(id: string) {
     const project = this.#account.dress(demoProjects()).find((candidate) => candidate.id === id);
-    if (!project) throw new Error(t('Ce projet n’existe pas.'));
+    if (!project) throw new Error(t('This project doesn’t exist.'));
     return { project, branches: demoBranches(id), files: demoFiles(id) };
   }
   renameProject(id: string, name: string) { return this.request<Project>('PATCH', `/projects/${id}`, { body: { name } }); }
@@ -128,7 +128,7 @@ export class DemoSource implements Source {
     const sample = team.id === demoTeam.id;
     const [dashboards, members] = await Promise.all([this.list<TeamDashboard>(`/teams/${team.id}/dashboards`), this.list<Member>(`/teams/${team.id}/members`)]);
     const dashboard = dashboards.find((item) => item.id === dashboardId) ?? dashboards[0] ?? null;
-    const names = members.filter((member) => dashboard?.member_ids.includes(member.user_id)).map((member) => (member.user_id === DEMO_USER.id ? t('Toi') : member.username));
+    const names = members.filter((member) => dashboard?.member_ids.includes(member.user_id)).map((member) => (member.user_id === DEMO_USER.id ? t('You') : member.username));
     return { teams, team, dashboards, dashboard, stats: sample && dashboard ? demoDashboardStats(from, to, dashboard, names) : null, consent: { ...this.#consent, team_id: team.id }, budget: budget && { ...budget, spent_usd: sample ? demoBudget.spent_usd : 0, ratio: sample ? demoBudget.spent_usd / budget.monthly_limit_usd : 0 } };
   }
   async updateConsent(_teamId: string, consent: Consent) { return (this.#consent = consent); }
@@ -146,19 +146,19 @@ export class DemoSource implements Source {
     const from = addDays(to, -6);
     const text = question.toLowerCase();
     let answer: string;
-    if (/co[uû]t|cher|budget|d[ée]pens|\$/.test(text)) {
+    if (/cost|expensive|spen[dt]|budget|co[uû]t|cher|d[ée]pens|\$/.test(text)) {
       const costs = demoAiCosts(from, to, 'project');
       const first = costs.items[0];
-      answer = t('Sur 7 jours, tes agents ont coûté environ {0}. Le projet le plus cher est {1}, avec {2}. C’est une estimation à partir des tokens.', formatUsd(costs.total_usd), first?.label, formatUsd(first?.cost_usd ?? 0));
+      answer = t('Over 7 days, your agents cost about {0}. The most expensive project is {1}, at {2}. This is an estimate based on tokens.', formatUsd(costs.total_usd), first?.label, formatUsd(first?.cost_usd ?? 0));
       onEvidence({ tool: 'get_ai_costs', from, to, filters: { by: 'project' }, result: Object.fromEntries(costs.items.map((item) => [item.label, formatUsd(item.cost_usd)])) });
-    } else if (/standup|r[ée]sum|aujourd|jour/.test(text)) {
+    } else if (/standup|today|summar|r[ée]sum|aujourd|jour/.test(text)) {
       const today = demoToday();
-      answer = t('Aujourd’hui : {0} de code, surtout sur {1} ({2}). Tes agents ont travaillé {3}, dont une session encore active.', formatDuration(today.totals.human_seconds), today.projects[0]?.label, today.current_project?.branch, formatDuration(today.totals.agent_seconds));
+      answer = t('Today: {0} of coding, mostly on {1} ({2}). Your agents worked {3}, including one session still running.', formatDuration(today.totals.human_seconds), today.projects[0]?.label, today.current_project?.branch, formatDuration(today.totals.agent_seconds));
       onEvidence({ tool: 'get_today', from: to, to, filters: {}, result: Object.fromEntries(today.projects.map((item) => [item.label, formatDuration(item.human_seconds)])) });
     } else {
       const summary = demoSummary(from, to);
       const projects = demoBreakdown(from, to, 'project').items;
-      answer = t('Sur 7 jours, tu as codé {0}. {1} a pris {2}, puis {3} {4}.', formatDuration(summary.totals.human_seconds), projects[0]?.label, formatDuration(projects[0]?.human_seconds ?? 0), projects[1]?.label, formatDuration(projects[1]?.human_seconds ?? 0));
+      answer = t('Over 7 days, you coded {0}. {1} took {2}, then {3} {4}.', formatDuration(summary.totals.human_seconds), projects[0]?.label, formatDuration(projects[0]?.human_seconds ?? 0), projects[1]?.label, formatDuration(projects[1]?.human_seconds ?? 0));
       onEvidence({ tool: 'get_summary', from, to, filters: { by: 'project' }, result: Object.fromEntries(projects.map((item) => [item.label, formatDuration(item.human_seconds)])) });
     }
     this.#conversation ??= (await this.request<{ id: string }>('POST', '/assistant/conversations', { body: {} })).id;
@@ -245,7 +245,7 @@ export class ApiSource implements Source {
     for await (const { event, data } of readEvents(response.body)) {
       if (event === 'delta') handlers.onDelta((JSON.parse(data) as { text: string }).text);
       else if (event === 'evidence') handlers.onEvidence(JSON.parse(data) as Evidence);
-      else if (event === 'error') throw new Error((JSON.parse(data) as { detail?: string }).detail ?? t('L’assistant n’a pas pu répondre.'));
+      else if (event === 'error') throw new Error((JSON.parse(data) as { detail?: string }).detail ?? t('The assistant couldn’t answer.'));
       else if (event === 'done') return;
     }
   }

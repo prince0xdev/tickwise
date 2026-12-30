@@ -137,11 +137,11 @@ test('the server answers in the request’s language', async () => {
   } finally { await localApi.close(); }
 });
 
-test('every error message of the server exists in English', () => {
+test('every error message of the server exists in French', () => {
   const source = readFileSync(new URL('./mock-api.mjs', import.meta.url), 'utf8');
   const messages = [...source.matchAll(/(?:invalid\(|HttpError\([^;\n]*?, )'([^'\n]* [^'\n]*)'/g)].map((match) => match[1]);
   assert.ok(messages.length > 20);
-  assert.deepEqual(messages.filter((message) => translate('en', message) === message), []);
+  assert.deepEqual(messages.filter((message) => translate('fr', message) === message), []);
 });
 
 test('sample goals follow the language, not the person’s own goals', async () => {

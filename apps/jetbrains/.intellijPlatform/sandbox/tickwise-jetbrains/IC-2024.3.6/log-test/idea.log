@@ -1633,3 +1633,433 @@ FILTER_IS_NOT_UP_TO_DATE: Persistent indexable files filter is NOT up-to-date be
 2026-12-29 21:48:12,737 [  11153]   INFO - #c.i.c.p.f.FollowMeManager - Unregister user (name: 'Host', clientId: Host)
 2026-12-29 21:48:12,738 [  11154]   INFO - #c.i.p.p.ProjectEntitiesStorage - Project ProjectId(id=1au204q9fpe0grb1svfq) is disposed, removing entity
 2026-12-29 21:48:12,745 [  11161]   WARN - #c.i.o.v.i.LineStatusTrackerManager - Tracker is being held on dispose by EditorImpl[file:///tmp/unitTest_UneReecritureExterneEstInconnue_3OAKNbBcXxVVGYf5iTKyDWyWFlK/src/agent.py]; file: /tmp/unitTest_UneReecritureExterneEstInconnue_3OAKNbBcXxVVGYf5iTKyDWyWFlK/src/agent.py
+2026-12-30 08:32:19,513 [    906]   INFO - #c.i.i.p.PluginManager - Plugin PluginDescriptor(name=Groovy, id=org.intellij.groovy, descriptorPath=plugin.xml, path=~/.gradle/caches/9.2.1/transforms/b3af049885d15fc530ae3c6dd835743a/transformed/extracted/plugins/Groovy/lib/Groovy.jar, version=243.26574.91, package=org.jetbrains.plugins.groovy, isBundled=true) misses optional descriptor duplicates-groovy.xml
+2026-12-30 08:32:19,514 [    907]   INFO - #c.i.i.p.PluginManager - Plugin PluginDescriptor(name=Groovy, id=org.intellij.groovy, descriptorPath=plugin.xml, path=~/.gradle/caches/9.2.1/transforms/b3af049885d15fc530ae3c6dd835743a/transformed/extracted/plugins/Groovy/lib/Groovy.jar, version=243.26574.91, package=org.jetbrains.plugins.groovy, isBundled=true) misses optional descriptor duplicates-detection-groovy.xml
+2026-12-30 08:32:20,100 [   1493]   INFO - #c.i.i.p.PluginManager - Using broken plugins file from IDE distribution
+2026-12-30 08:32:20,880 [   2273]   INFO - #c.i.i.p.PluginManager - PluginDescriptor(name=Tickwise, id=io.github.prince0xdev.tickwise, descriptorPath=plugin.xml, path=/home/user/tickwise/apps/jetbrains/.intellijPlatform/sandbox/tickwise-jetbrains/IC-2024.3.6/plugins-test/tickwise-jetbrains, version=0.1.0, package=null, isBundled=false) overrides PluginDescriptor(name=Tickwise, id=io.github.prince0xdev.tickwise, descriptorPath=plugin.xml, path=/home/user/tickwise/apps/jetbrains/.intellijPlatform/sandbox/tickwise-jetbrains/IC-2024.3.6/plugins-test/tickwise-jetbrains/lib/tickwise-jetbrains-0.1.0.jar, version=0.1.0, package=null, isBundled=true)
+2026-12-30 08:32:21,020 [   2413]   INFO - #c.i.i.p.PluginManager - Module intellij.sh.python is not enabled because dependency com.intellij.modules.python is not available
+Module intellij.ml.inline.completion.rider is not enabled because dependency com.intellij.modules.rider.cpp.core is not available
+Module intellij.fullLine.rider is not enabled because dependency intellij.ml.inline.completion.rider is not available
+Module intellij.fullLine.rider.csharp is not enabled because dependency intellij.fullLine.rider is not available
+Module intellij.ml.inline.completion.rider.csharp is not enabled because dependency intellij.ml.inline.completion.rider is not available
+Module intellij.ml.inline.completion.rider.cpp is not enabled because dependency intellij.ml.inline.completion.rider is not available
+Module intellij.fullLine.rider.cpp is not enabled because dependency intellij.fullLine.rider is not available
+Module intellij.ml.inline.completion.web is not enabled because dependency JavaScript is not available
+Module intellij.ml.inline.completion.html is not enabled because dependency intellij.ml.inline.completion.web is not available
+Module intellij.fullLine.html is not enabled because dependency intellij.ml.inline.completion.html is not available
+Module intellij.ml.inline.completion.terraform is not enabled because dependency org.intellij.plugins.hcl is not available
+Module intellij.fullLine.terraform is not enabled because dependency intellij.ml.inline.completion.terraform is not available
+Module intellij.ml.inline.completion.ruby is not enabled because dependency org.jetbrains.plugins.ruby is not available
+Module intellij.fullLine.ruby is not enabled because dependency intellij.ml.inline.completion.ruby is not available
+Module intellij.ml.inline.completion.python is not enabled because dependency com.intellij.modules.python is not available
+Module intellij.fullLine.python is not enabled because dependency intellij.ml.inline.completion.python is not available
+Module intellij.ml.inline.completion.python.jupyter is not enabled because dependency intellij.notebooks.core is not available
+Module intellij.fullLine.python.jupyter is not enabled because dependency intellij.notebooks.core is not available
+Module intellij.ml.inline.completion.php is not enabled because dependency com.jetbrains.php is not available
+Module intellij.fullLine.php is not enabled because dependency intellij.ml.inline.completion.php is not available
+Module intellij.ml.inline.completion.js is not enabled because dependency intellij.ml.inline.completion.web is not available
+Module intellij.fullLine.js is not enabled because dependency intellij.ml.inline.completion.js is not available
+Module intellij.ml.inline.completion.js.vue is not enabled because dependency intellij.ml.inline.completion.js is not available
+Module intellij.fullLine.js.vue is not enabled because dependency intellij.fullLine.js is not available
+Module intellij.ml.inline.completion.js.svelte is not enabled because dependency intellij.ml.inline.completion.js is not available
+Module intellij.fullLine.js.svelte is not enabled because dependency intellij.fullLine.js is not available
+Module intellij.ml.inline.completion.js.astro is not enabled because dependency intellij.ml.inline.completion.js is not available
+Module intellij.fullLine.js.astro is not enabled because dependency intellij.fullLine.js is not available
+Module intellij.ml.inline.completion.go is not enabled because dependency org.jetbrains.plugins.go is not available
+Module intellij.fullLine.go is not enabled because dependency intellij.ml.inline.completion.go is not available
+Module intellij.ml.inline.completion.css is not enabled because dependency com.intellij.css is not available
+Module intellij.fullLine.css is not enabled because dependency intellij.ml.inline.completion.css is not available
+Module intellij.ml.inline.completion.css.sass is not enabled because dependency intellij.ml.inline.completion.css is not available
+Module intellij.fullLine.css.sass is not enabled because dependency intellij.fullLine.css is not available
+Module intellij.ml.inline.completion.css.postcss is not enabled because dependency intellij.ml.inline.completion.css is not available
+Module intellij.fullLine.css.postcss is not enabled because dependency intellij.fullLine.css is not available
+Module intellij.ml.inline.completion.css.less is not enabled because dependency intellij.ml.inline.completion.css is not available
+Module intellij.fullLine.css.less is not enabled because dependency intellij.fullLine.css is not available
+Module intellij.ml.inline.completion.cpp is not enabled because dependency com.intellij.modules.clion is not available
+Module intellij.fullLine.cpp is not enabled because dependency intellij.ml.inline.completion.cpp is not available
+Module intellij.groovy/ant is not enabled because dependency AntSupport is not available
+Module intellij.llmInstaller.pycharm.community is not enabled because dependency intellij.pycharm.community.ide.impl.promotion is not available
+Module intellij.qodana.jvm.swagger is not enabled because dependency com.intellij.swagger is not available
+Module intellij.qodana.inspectionKts.js is not enabled because dependency JavaScript is not available
+Module intellij.qodana.python is not enabled because dependency intellij.python is not available
+Module intellij.qodana.php is not enabled because dependency com.jetbrains.php is not available
+Module intellij.qodana.js is not enabled because dependency JavaScript is not available
+Module intellij.qodana.go is not enabled because dependency intellij.go.coverage is not available
+Module intellij.execution.process.elevation.backend.split is not enabled because dependency intellij.execution.process.elevation is not available
+Module intellij.notebooks.backend.split is not enabled because dependency Pythonid is not available
+Module intellij.packageChecker.php is not enabled because dependency com.jetbrains.php is not available
+Module intellij.packageChecker.python is not enabled because dependency com.intellij.modules.python is not available
+Module intellij.packageChecker.javascript is not enabled because dependency JavaScript is not available
+Module intellij.packageChecker.go is not enabled because dependency org.jetbrains.plugins.go is not available
+Module intellij.packageChecker.amper is not enabled because dependency org.jetbrains.amper is not available
+2026-12-30 08:32:21,026 [   2419]   INFO - #c.i.i.p.PluginManager - Loaded bundled plugins: IDEA CORE (243.26574.91), TextMate Bundles (243.26574.91), Images (243.26574.91), JSON (243.26574.91), Emoji Picker (243.26574.91), EditorConfig (243.26574.91), IDE Services / Provisioner API (243.26574.91), Machine Learning in Search Everywhere (243.26574.91), YAML (243.26574.91), JetBrains maven model api classes (243.26574.91), Maven server api classes (243.26574.91), Markdown (243.26574.91), Terminal (243.26574.91), Properties (243.26574.91), Gradle (243.26574.91), NetBeans Keymap (243.26574.91), Machine Learning in Marketplace (243.26574.91), JetBrains Marketplace Licensing (243.26574.91), com.intellij.dev (243.26574.91), Gradle Declarative Support (243.26574.91), Remote Execution Agent (243.26574.91), Shell Script (243.26574.91), Station (243.26574.91), HTML Tools (243.26574.91), Visual Studio Keymap (243.26574.91), Copyright (243.26574.91), Machine Learning Code Completion (243.26574.91), Mercurial (243.26574.91), Java (243.26574.91), JavaFX (243.26574.91), Gradle DSL API (243.26574.91), Turbo Complete (243.26574.91), Kotlin (243.26574.91-IJ), AI Promo (243.26574.91), ML Inline Completion - Core Pipeline (243.26574.91), JetBrains Repository Search (243.26574.91), IDE Features Trainer (243.26574.91), Toml (243.26574.91), WebP Support (243.26574.91), Performance Testing (243.26574.91), com.intellij.tracing.ide (243.26574.91), Java Bytecode Decompiler (243.26574.91), Java Stream Debugger (243.26574.91), Task Management (243.26574.91), JUnit (243.26574.91), Eclipse Interoperability (243.26574.91), IntelliLang (243.26574.91), Groovy (243.26574.91), Java Internationalization (243.26574.91), Bytecode Viewer (243.26574.91), TestNG (243.26574.91), Code Coverage for Java (243.26574.91), Grazie Lite (243.26574.91), Java IDE Customization (243.26574.91), Eclipse Keymap (243.26574.91), Configuration Script (243.26574.91), Shared Indexes (243.26574.91), Perforce Helix Core (243.26574.91), GitHub (243.26574.91-community), Maven (243.26574.91), Gradle-Java (243.26574.91), Gradle-Java-Analysis (243.26574.91), Gradle-Maven (243.26574.91), GitLab (243.26574.91), Backup and Sync (243.26574.91), Git (243.26574.91), Qodana (243.26574.91), Code With Me (243.26574.91), Package Checker (243.26574.91), Subversion (243.26574.91), Gradle Dependency Updater Implementation (243.26574.91), Async Profiler for IDE Performance Testing (243.26574.91)
+2026-12-30 08:32:21,027 [   2420]   INFO - #c.i.i.p.PluginManager - Loaded custom plugins: Tickwise (0.1.0)
+2026-12-30 08:32:21,340 [   2733]   WARN - c.i.o.u.r.overrides - Conflicting registry key definition for key kotlin.mpp.tests.force.gradle: it was defined by plugin org.jetbrains.kotlin but redefined by plugin org.jetbrains.kotlin. Consider adding overrides="true" for one of the plugins, see the documentation for com.intellij.openapi.util.registry.RegistryKeyBean.overrides for more details.
+2026-12-30 08:32:21,388 [   2781]   INFO - #c.i.a.o.PathMacrosImpl - Loaded path macros: {MAVEN_REPOSITORY=/root/.m2/repository}
+2026-12-30 08:32:21,452 [   2845]   INFO - #c.i.u.i.PageCacheUtils - File page caching params:
+2026-12-30 08:32:21,458 [   2851]   INFO - #c.i.u.i.PageCacheUtils - 	DEFAULT_PAGE_SIZE: 10485760
+2026-12-30 08:32:21,458 [   2851]   INFO - #c.i.u.i.PageCacheUtils - 	Direct memory to use, max: 2126512128
+2026-12-30 08:32:21,459 [   2852]   INFO - #c.i.u.i.PageCacheUtils - 	FilePageCache: regular + lock-free (LOCK_FREE_PAGE_CACHE_ENABLED:true)
+2026-12-30 08:32:21,459 [   2852]   INFO - #c.i.u.i.PageCacheUtils - 	NEW_PAGE_CACHE_MEMORY_FRACTION: 0.20000000298023224
+2026-12-30 08:32:21,459 [   2852]   INFO - #c.i.u.i.PageCacheUtils - 	Regular FilePageCache: 503316478 bytes
+2026-12-30 08:32:21,459 [   2852]   INFO - #c.i.u.i.PageCacheUtils - 	New     FilePageCache: 125829122 bytes (+ up to 10.0% overflow)
+2026-12-30 08:32:21,460 [   2853]   INFO - #c.i.u.i.PageCacheUtils - 	DirectByteBuffers pool: 104857600 bytes
+2026-12-30 08:32:21,469 [   2862]   INFO - #c.i.j.JnaLoader - JNA library (64-bit) loaded in 24 ms
+2026-12-30 08:32:21,507 [   2900]   INFO - #c.i.o.v.n.p.PersistentFSLoader - VFS uses streamlined attributes storage (over mmapped file)
+2026-12-30 08:32:21,508 [   2901]   INFO - #c.i.o.v.n.p.PersistentFSLoader - VFS uses names enumerator over mmapped file
+2026-12-30 08:32:21,509 [   2902]   INFO - #c.i.o.v.n.p.PersistentFSLoader - VFS uses OverMMappedFile(pageSize=67108864, acquireStorageOwnership=true) storage for main file records table
+2026-12-30 08:32:21,511 [   2904]   INFO - #c.i.o.v.n.p.PersistentFSLoader - VFS uses content storage over memory-mapped file, with compression algo: LZ4[ > 8000b ]
+2026-12-30 08:32:21,528 [   2921]   INFO - #c.i.p.d.t.TelemetryManager - Loaded telemetry tracer service com.intellij.platform.diagnostic.telemetry.impl.TelemetryManagerImpl
+2026-12-30 08:32:21,567 [   2960]   INFO - #c.i.o.v.n.p.PersistentFSLoader - VFS: impl (expected) version=846400, 427 file records, 10 content blobs
+2026-12-30 08:32:21,570 [   2963]   INFO - #c.i.i.p.ExpiredPluginsState - Plugins to skip: []
+2026-12-30 08:32:21,581 [   2974]   INFO - #c.i.o.v.n.p.FSRecordsImpl - VFS initialized: 75 ms, 0 failed attempts, 0 error(s) were recovered
+2026-12-30 08:32:21,586 [   2979]   INFO - #c.i.o.v.n.p.FSRecordsImpl - VFS scanned: file-by-name index was populated
+2026-12-30 08:32:21,598 [   2991]   INFO - #c.i.o.v.n.p.PersistentFSImpl - VFS.MAX_FILE_LENGTH_TO_CACHE: 1048576
+2026-12-30 08:32:21,702 [   3095]   INFO - #c.i.o.a.ConfigImportHelper - [i18n] Localization property from registry is null
+2026-12-30 08:32:22,114 [   3507]   INFO - #c.i.u.n.s.CertificateManager - Default SSL context initialized
+2026-12-30 08:32:22,178 [   3571]   INFO - #c.i.i.s.p.i.SharedIndexMainZipStorage - Shared Indexes Storage is opened and empty
+2026-12-30 08:32:22,179 [   3572]   INFO - #c.i.i.OsDataLogger - Ubuntu 24.04.5 LTS; glibc: 2.39
+2026-12-30 08:32:22,183 [   3576]   INFO - #c.i.u.i.PersistentDirtyFilesQueue - Dirty file ids read. Size: 12. Index: 12 Path: /home/user/tickwise/apps/jetbrains/.intellijPlatform/sandbox/tickwise-jetbrains/IC-2024.3.6/system-test/index/dirty-file-ids. Ids: [394, 391, 397, 400, 406, 403, 412, 409, 415, 427, 418, 421]
+2026-12-30 08:32:22,472 [   3865]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'FrameworkDetectionIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,473 [   3866]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'Stubs' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,473 [   3866]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'TodoIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,484 [   3877]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'FilenameIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,488 [   3881]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'IdIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,498 [   3891]   INFO - #c.i.u.i.i.SlruIndexStorageCacheProvider - SLRU cache will be used for indexes
+2026-12-30 08:32:22,500 [   3893]   INFO - #c.i.u.i.i.MapIndexStorageCacheProvider$Companion - Default index storage cache provider [com.intellij.util.indexing.impl.SlruIndexStorageCacheProvider@7def86ca] is used
+2026-12-30 08:32:22,498 [   3891]   INFO - #c.i.o.v.i.l.NativeFileWatcherImpl - Native file watcher is disabled
+2026-12-30 08:32:22,527 [   3920]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'filetypes' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,529 [   3922]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'fileIncludes' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,530 [   3923]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'Trigram.Index' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,543 [   3936]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'DomFileIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,545 [   3938]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'RelaxSymbolIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,551 [   3944]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'XmlTagNames' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,555 [   3948]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'XmlNamespaces' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,559 [   3952]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'html5.custom.attributes.index' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,572 [   3965]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'SchemaTypeInheritance' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,574 [   3967]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'editorconfig.index.name' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,575 [   3968]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'json.file.root.values' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,590 [   3983]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'xmlProperties' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,593 [   3986]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'HtmlTagIdIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,624 [   4017]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'java.auto.module.name' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,625 [   4018]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'java.source.module.name' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,635 [   4028]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'java.null.method.argument' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,638 [   4031]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'java.fun.expression' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,643 [   4036]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'java.binary.plus.expression' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:22,698 [   4091]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'bytecodeAnalysis' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,242 [   4635]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'javafx.id.name' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,243 [   4636]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'javafx.custom.component' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,245 [   4638]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'JavaFxControllerClassIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,295 [   4688]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.versions.KotlinJvmMetadataVersionIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,301 [   4694]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KotlinPartialPackageNamesIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,302 [   4695]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.versions.KotlinJsMetadataVersionIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,312 [   4705]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KotlinClassFileIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,320 [   4713]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KotlinJavaScriptMetaFileIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,323 [   4716]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KotlinMetadataFileIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,325 [   4718]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KotlinMetadataFilePackageIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,327 [   4720]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KotlinModuleMappingIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,356 [   4749]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'KotlinPackageSourcesMemberNamesIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,361 [   4754]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KotlinJvmModuleAnnotationsIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,367 [   4760]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KotlinBuiltInsMetadataIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,368 [   4761]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KlibMetaFileIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,369 [   4762]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'org.jetbrains.kotlin.idea.vfilefinder.KotlinStdlibIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,375 [   4768]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'KotlinTopLevelCallableByPackageShortNameIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,375 [   4768]   INFO - #c.i.p.p.ProjectEntitiesStorage - Creating entity for project ProjectId(id=1inrffmbqi2fvrodg78a)
+2026-12-30 08:32:23,384 [   4777]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'KotlinBinaryRootToPackageIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,384 [   4777]   INFO - #c.i.u.i.i.s.IndexStorageLayoutLocator - Layout 'default' will be used to for 'KotlinTopLevelClassLikeDeclarationByPackageShortNameIndex' index (applicable providers: [default, fake-storage]) 
+2026-12-30 08:32:23,390 [   4783]   INFO - #c.i.p.p.ProjectEntitiesStorage - Entity for project ProjectId(id=1inrffmbqi2fvrodg78a) created successfully
+2026-12-30 08:32:23,398 [   4791]   INFO - #c.i.u.i.FileBasedIndexImpl - Indices to be built:FilenameIndex(v = 258)
+2026-12-30 08:32:23,402 [   4795]   INFO - #c.i.u.i.c.d.IndexWriter - Use com.intellij.util.indexing.contentQueue.dev.MultiThreadedWithSuspendIndexWriter@7faf3c41 as (parallel) index writer implementation
+2026-12-30 08:32:23,404 [   4797]   INFO - #c.i.u.i.FileBasedIndexImpl - Using nice flusher for indexes
+2026-12-30 08:32:23,412 [   4805]   INFO - #c.i.u.i.IndexDataInitializer - Index data initialization done: 1289 ms. Initialized indexes: [FilenameIndex, IdIndex, TodoIndex, FrameworkDetectionIndex, fileIncludes, Trigram.Index, DomFileIndex, RelaxSymbolIndex, XmlTagNames, filetypes, XmlNamespaces, html5.custom.attributes.index, SchemaTypeInheritance, editorconfig.index.name, json.file.root.values, xmlProperties, HtmlTagIdIndex, java.auto.module.name, java.source.module.name, java.null.method.argument, java.binary.plus.expression, java.fun.expression, bytecodeAnalysis, javafx.id.name, javafx.custom.component, JavaFxControllerClassIndex, org.jetbrains.kotlin.idea.versions.KotlinJvmMetadataVersionIndex, org.jetbrains.kotlin.idea.versions.KotlinJsMetadataVersionIndex, org.jetbrains.kotlin.idea.vfilefinder.KotlinClassFileIndex, org.jetbrains.kotlin.idea.vfilefinder.KotlinPartialPackageNamesIndex, Stubs, org.jetbrains.kotlin.idea.vfilefinder.KotlinMetadataFileIndex, org.jetbrains.kotlin.idea.vfilefinder.KotlinJavaScriptMetaFileIndex, org.jetbrains.kotlin.idea.vfilefinder.KotlinMetadataFilePackageIndex, org.jetbrains.kotlin.idea.vfilefinder.KotlinModuleMappingIndex, org.jetbrains.kotlin.idea.vfilefinder.KotlinJvmModuleAnnotationsIndex, KotlinPackageSourcesMemberNamesIndex, org.jetbrains.kotlin.idea.vfilefinder.KlibMetaFileIndex, org.jetbrains.kotlin.idea.vfilefinder.KotlinBuiltInsMetadataIndex, org.jetbrains.kotlin.idea.vfilefinder.KotlinStdlibIndex, KotlinTopLevelCallableByPackageShortNameIndex, KotlinTopLevelClassLikeDeclarationByPackageShortNameIndex, KotlinBinaryRootToPackageIndex].
+2026-12-30 08:32:23,441 [   4834]   INFO - #c.i.w.i.i.l.m.ModuleBridgeLoaderService - Workspace model loaded without cache. Loading real project state into workspace model. Thread[#89,DefaultDispatcher-worker-53 @ProjectManager.openAsync#350,6,main]
+2026-12-30 08:32:23,494 [   4887]   INFO - #c.i.w.i.i.GlobalWorkspaceModel - Sync global entities with mutable entity storage
+2026-12-30 08:32:23,601 [   4994]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Apply JPS storage (iml files)
+2026-12-30 08:32:23,727 [   5120]   INFO - #c.i.u.i.IndexDataInitializer - Index data initialization done: 314 ms. Initialized stub indexes: {KotlinTopLevelExtensionsByReceiverTypeIndex, KotlinOverridableInternalMembersShortNameIndex, org.jetbrains.kotlin.idea.stubindex.KotlinTopLevelPropertyFqnNameIndex, KotlinTopLevelFunctionByPackageIndex, java.module.name, org.jetbrains.kotlin.idea.stubindex.KotlinJvmNameAnnotationIndex, org.jetbrains.kotlin.idea.stubindex.KotlinPropertyShortNameIndex, KotlinTopLevelTypeAliasByPackageIndex, KotlinProbablyNothingPropertyShortNameIndex, org.jetbrains.kotlin.idea.stubindex.KotlinFilePartClassIndex, KotlinTypeAliasByExpansionShortNameIndex, java.class.extlist, org.jetbrains.kotlin.idea.stubindex.KotlinFunctionShortNameIndex, org.jetbrains.kotlin.idea.stubindex.KotlinSuperClassIndex, jvm.static.member.type, dom.elementClass, org.jetbrains.kotlin.idea.stubindex.KotlinTopLevelFunctionFqnNameIndex, org.jetbrains.kotlin.idea.stubindex.KotlinTypeAliasShortNameIndex, java.class.fqn, gr.field.name, KotlinExtensionsInObjectsByReceiverTypeIndex, org.jetbrains.kotlin.idea.stubindex.KotlinScriptFqnIndex, org.jetbrains.kotlin.idea.stubindex.KotlinFullClassNameIndex, org.jetbrains.kotlin.idea.stubindex.KotlinFileFacadeShortNameIndex, org.jetbrains.kotlin.idea.stubindex.KotlinSubclassObjectNameIndex, org.jetbrains.kotlin.idea.stubindex.KotlinTopLevelClassByPackageIndex, KotlinTopLevelExpectPropertyFqNameIndex, org.jetbrains.kotlin.idea.stubindex.KotlinMultifileClassPartIndex, jvm.static.member.name, java.method.parameter.types, java.anonymous.baseref, markdown.header.anchor, java.method.name, gr.script.fqn.s, java.annotations, KotlinTopLevelPropertyByPackageIndex, org.jetbrains.kotlin.idea.stubindex.KotlinFileFacadeFqNameIndex, org.jetbrains.kotlin.idea.stubindex.KotlinExactPackagesIndex, java.field.name, org.jetbrains.kotlin.idea.stubindex.KotlinAnnotationsIndex, KotlinFileFacadeClassByPackageIndex, org.jetbrains.kotlin.idea.stubindex.KotlinTopLevelTypeAliasFqNameIndex, markdown.header, KotlinTopLevelExpectFunctionFqNameIndex, dom.namespaceKey, org.jetbrains.kotlin.idea.stubindex.KotlinInnerTypeAliasClassIdIndex, gr.method.name, java.unnamed.class, properties.index, java.class.shortname, gr.annot.method.name, gr.class.super, KotlinProbablyContractedFunctionShortNameIndex, kotlin.primeIndexKey, gr.anonymous.class, gr.annot.members, gr.script.class, gr.class.fqn.s, org.jetbrains.kotlin.idea.stubindex.KotlinClassShortNameIndex, KotlinProbablyNothingFunctionShortNameIndex}.
+2026-12-30 08:32:23,915 [   5308]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:23,927 [   5320]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Changes were successfully applied
+2026-12-30 08:32:23,956 [   5349]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.project.MavenProjectsManagerEx, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:23,957 [   5350]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.navigator.MavenProjectsNavigator, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:23,957 [   5350]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.tasks.MavenShortcutsManager, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:23,957 [   5350]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.users.BackendUserManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:23,957 [   5350]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.ports.CwmPortForwardingToolWindowManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:23,957 [   5350]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.FollowMeManagerService, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:24,043 [   5436]   INFO - #c.i.p.c.ProjectCodeStyleSettingsManager - Initialized from default code style settings.
+2026-12-30 08:32:24,051 [   5444]   INFO - #c.i.u.s.JBUIScale - System scale factor: 1.0 (IDE-managed HiDPI)
+2026-12-30 08:32:24,053 [   5446]   INFO - #c.i.u.s.JBUIScale - Computed user scale factor: 1.0 (IDE-managed HiDPI)
+2026-12-30 08:32:24,086 [   5479]   INFO - #c.i.r.OsRegistryConfigProvider - Looking for 'enabled' value in [/etc/xdg/JetBrains/portForwarding/enabled, /etc/xdg/JetBrains/portForwarding/config.json, /root/.config/JetBrains/portForwarding/enabled, /root/.config/JetBrains/portForwarding/config.json]
+2026-12-30 08:32:24,087 [   5480]   INFO - #c.i.r.OsRegistryConfigProvider - OS provided value for 'enabled' is not found
+2026-12-30 08:32:24,191 [   5584]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Running task: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@2730bae7
+2026-12-30 08:32:24,194 [   5587]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Initializing DumbServiceMergingTaskQueue...
+2026-12-30 08:32:24,195 [   5588]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Running initialization condition: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:24,198 [   5591]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Finished: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:24,202 [   5595]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:24,204 [   5597]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:24,204 [   5597]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:24,211 [   5604]   INFO - #c.i.u.i.p.IncrementalProjectIndexableFilesFilterHolder - PersistentProjectIndexableFilesFilterFactory is chosen as indexable files filter factory for project: testEnPauseRienNEstCompte
+2026-12-30 08:32:24,264 [   5657]   INFO - c.i.p.i.IdeFingerprint - Calculated dependencies fingerprint in 15 ms (hash=1tnzhqhlmkxwd, buildTime=1748342580, appVersion=IC-243.26574.91)
+2026-12-30 08:32:24,279 [   5672]   INFO - #c.i.u.i.UnindexedFilesScanner - Full scanning on startup will NOT be skipped for project testEnPauseRienNEstCompte because of following unsatisfied conditions:
+FILTER_IS_NOT_UP_TO_DATE: Persistent indexable files filter is NOT up-to-date because of following unsatisfied conditions: [IS_FILTER_LOADED_FROM_DISK, INDEXING_REQUEST_ID_DID_NOT_CHANGE_AFTER_LAST_SCANNING]
+2026-12-30 08:32:24,298 [   5691]   INFO - #c.i.o.e.s.p.m.ExternalProjectsDataStorage - Load external projects data in 6 millis (read time: 1)
+2026-12-30 08:32:24,768 [   6161]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:24,771 [   6164]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:24,773 [   6166]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:24,777 [   6170]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:24,780 [   6173]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:24,781 [   6174]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:24,783 [   6176]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:24,786 [   6179]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Task finished: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@2730bae7
+2026-12-30 08:32:24,825 [   6218]   INFO - #c.i.o.p.DumbServiceImpl - exit dumb mode [testEnPauseRienNEstCompte]
+2026-12-30 08:32:24,865 [   6258]   INFO - #o.j.k.i.PluginStartupActivity - Kotlin plugin mode: K1
+2026-12-30 08:32:25,288 [   6681]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:25,331 [   6724]   INFO - #c.i.w.i.i.WorkspaceModelImpl - Project model updated to version 2 in 51 ms: Module model commit
+2026-12-30 08:32:25,453 [   6846]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d] Running task: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@71ee8727
+2026-12-30 08:32:25,465 [   6858]   INFO - #c.i.u.i.UnindexedFilesScanner - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d], scanning stage: DelayedPushProperties
+2026-12-30 08:32:25,476 [   6869]   INFO - #c.i.u.i.UnindexedFilesScanner - Started scanning for indexing of testEnPauseRienNEstCompte. Reason: changes in: "Module 'testEnPauseRienNEstCompte' (all roots)"
+2026-12-30 08:32:25,476 [   6869]   INFO - #c.i.u.i.UnindexedFilesScanner - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d], scanning stage: CreatingIterators
+2026-12-30 08:32:25,477 [   6870]   INFO - #c.i.u.i.UnindexedFilesScanner - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d], scanning stage: CollectingIndexableFiles
+2026-12-30 08:32:25,479 [   6872]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning of testEnPauseRienNEstCompte uses 4 scanning threads
+2026-12-30 08:32:25,492 [   6885]   INFO - #c.i.o.a.i.NonBlockingReadActionImpl - OTel monitoring for NonBlockingReadAction is enabled
+2026-12-30 08:32:25,508 [   6901]   INFO - #c.i.c.p.f.FollowMeManager - Register new user (name: 'Host', client id: Host)
+2026-12-30 08:32:25,535 [   6928]   INFO - #c.i.u.i.PerProjectIndexingQueue - Finished for testEnPauseRienNEstCompte. No files to index with loading content.
+2026-12-30 08:32:25,536 [   6929]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d] Task finished: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@71ee8727
+2026-12-30 08:32:25,538 [   6931]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d] Running task: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@17b41883
+2026-12-30 08:32:25,540 [   6933]   INFO - #c.i.u.i.UnindexedFilesScanner - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d], scanning stage: DelayedPushProperties
+2026-12-30 08:32:25,546 [   6939]   INFO - #c.i.u.i.UnindexedFilesScanner - Started scanning for indexing of testEnPauseRienNEstCompte. Reason: On project open
+2026-12-30 08:32:25,549 [   6942]   INFO - #c.i.u.i.UnindexedFilesScanner - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d], scanning stage: CreatingIterators
+2026-12-30 08:32:25,559 [   6952]   INFO - #c.i.u.i.UnindexedFilesScanner - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d], scanning stage: CollectingIndexableFiles
+2026-12-30 08:32:25,559 [   6952]   INFO - #c.i.u.i.d.ProjectIndexingDependenciesService - Heavy scanning on startup because of incomplete scanning from previous IDE session
+2026-12-30 08:32:25,559 [   6952]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning of testEnPauseRienNEstCompte uses 4 scanning threads
+2026-12-30 08:32:25,596 [   6989]   INFO - #c.i.p.u.i.s.e.DurableEnumeratorFactory - [enumerator.mmapped]: .valueHashToId (in memory) was filled (8 records)
+2026-12-30 08:32:26,502 [   7895]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning completed for testEnPauseRienNEstCompte. Number of scanned files: 222; number of files for indexing: 0
+2026-12-30 08:32:26,508 [   7901]   INFO - #c.i.u.i.PerProjectIndexingQueue - Finished for testEnPauseRienNEstCompte. No files to index with loading content.
+2026-12-30 08:32:26,508 [   7901]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d] Task finished: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@17b41883
+2026-12-30 08:32:26,945 [   8338]   INFO - #c.i.o.p.DumbServiceImpl - enter dumb mode [testEnPauseRienNEstCompte]
+2026-12-30 08:32:27,010 [   8403]   INFO - #c.i.o.a.i.ApplicationImpl - LONG VFS PROCESSING. Topic=BulkFileListener, offender=class com.intellij.psi.impl.file.impl.PsiVFSListenerKt$installGlobalListener$1, message=after, time=68ms
+2026-12-30 08:32:28,017 [   9410]   INFO - #c.i.i.b.BookmarksManager - no state loaded for new bookmarks
+2026-12-30 08:32:28,020 [   9413]   INFO - #c.i.i.b.BookmarkManager - no state loaded for old bookmarks
+2026-12-30 08:32:28,055 [   9448]   INFO - #c.i.i.f.FavoritesManager - no state loaded for old favorites
+2026-12-30 08:32:28,628 [  10021]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Running task: (dumb mode task) com.intellij.openapi.roots.impl.PushedFilePropertiesUpdaterImpl$MyDumbModeTask@1cb99c1f (reason: Push on VFS changes)
+2026-12-30 08:32:28,629 [  10022]   INFO - #c.i.o.a.i.ActionUpdater - 823 ms to grab EDT for EditorMarkupModelImpl$NavigationGroup#presentation@EditorInspectionsToolbar (com.intellij.openapi.editor.impl.EditorMarkupModelImpl$NavigationGroup)
+2026-12-30 08:32:28,640 [  10033]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Task finished: (dumb mode task) com.intellij.openapi.roots.impl.PushedFilePropertiesUpdaterImpl$MyDumbModeTask@1cb99c1f (reason: Push on VFS changes)
+2026-12-30 08:32:28,712 [  10105]   INFO - #c.i.u.i.PersistentDirtyFilesQueue - Dirty file ids stored. Size: 0. Index: 12 Path: /home/user/tickwise/apps/jetbrains/.intellijPlatform/sandbox/tickwise-jetbrains/IC-2024.3.6/system-test/index/dirty-file-queues/testEnPauseRienNEstCompte_3OBailcR2JzTSfDvagVVHXh7OTtef8d6a0d. Ids & filenames: {}
+2026-12-30 08:32:28,757 [  10150]   INFO - #c.i.c.p.f.FollowMeManager - Unregister user (name: 'Host', clientId: Host)
+2026-12-30 08:32:28,759 [  10152]   INFO - #c.i.p.p.ProjectEntitiesStorage - Project ProjectId(id=1inrffmbqi2fvrodg78a) is disposed, removing entity
+2026-12-30 08:32:28,787 [  10180]   WARN - #c.i.o.v.i.LineStatusTrackerManager - Tracker is being held on dispose by EditorImpl[file:///tmp/unitTest_EnPauseRienNEstCompte_3OBaiJu4nGrn1QqjhrMPC8x9SQk/src/pause.md]; file: /tmp/unitTest_EnPauseRienNEstCompte_3OBaiJu4nGrn1QqjhrMPC8x9SQk/src/pause.md
+2026-12-30 08:32:28,884 [  10277]   INFO - #c.i.p.p.ProjectEntitiesStorage - Creating entity for project ProjectId(id=qhg7u0brgjtplbht1ig4)
+2026-12-30 08:32:28,887 [  10280]   INFO - #c.i.p.p.ProjectEntitiesStorage - Entity for project ProjectId(id=qhg7u0brgjtplbht1ig4) created successfully
+2026-12-30 08:32:28,894 [  10287]   INFO - #c.i.w.i.i.l.m.ModuleBridgeLoaderService - Workspace model loaded without cache. Loading real project state into workspace model. Thread[#50,DefaultDispatcher-worker-15 @ProjectManager.openAsync#1546,6,main]
+2026-12-30 08:32:28,898 [  10291]   INFO - #c.i.w.i.i.GlobalWorkspaceModel - Sync global entities with mutable entity storage
+2026-12-30 08:32:28,901 [  10294]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Apply JPS storage (iml files)
+2026-12-30 08:32:28,906 [  10299]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:28,909 [  10302]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Changes were successfully applied
+2026-12-30 08:32:28,916 [  10309]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.project.MavenProjectsManagerEx, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:28,918 [  10311]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.navigator.MavenProjectsNavigator, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:28,919 [  10312]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.tasks.MavenShortcutsManager, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:28,919 [  10312]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.users.BackendUserManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:28,919 [  10312]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.ports.CwmPortForwardingToolWindowManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:28,919 [  10312]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.FollowMeManagerService, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:28,922 [  10315]   INFO - #c.i.p.c.ProjectCodeStyleSettingsManager - Initialized from default code style settings.
+2026-12-30 08:32:28,932 [  10325]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Running task: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@5353e7da
+2026-12-30 08:32:28,936 [  10329]   INFO - #c.i.o.e.s.p.m.ExternalProjectsDataStorage - Load external projects data in 0 millis (read time: 0)
+2026-12-30 08:32:28,939 [  10332]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Initializing DumbServiceMergingTaskQueue...
+2026-12-30 08:32:28,939 [  10332]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Running initialization condition: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:28,939 [  10332]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Finished: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:28,939 [  10332]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:28,939 [  10332]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:28,939 [  10332]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:28,939 [  10332]   INFO - #c.i.u.i.p.IncrementalProjectIndexableFilesFilterHolder - PersistentProjectIndexableFilesFilterFactory is chosen as indexable files filter factory for project: testCompteLesFrappesPuisLeCollage
+2026-12-30 08:32:28,941 [  10334]   INFO - #o.j.k.i.PluginStartupActivity - Kotlin plugin mode: K1
+2026-12-30 08:32:28,946 [  10339]   INFO - #c.i.u.i.UnindexedFilesScanner - Full scanning on startup will NOT be skipped for project testCompteLesFrappesPuisLeCollage because of following unsatisfied conditions:
+FILTER_IS_NOT_UP_TO_DATE: Persistent indexable files filter is NOT up-to-date because of following unsatisfied conditions: [IS_FILTER_LOADED_FROM_DISK, INDEXING_REQUEST_ID_DID_NOT_CHANGE_AFTER_LAST_SCANNING]
+2026-12-30 08:32:28,951 [  10344]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:28,953 [  10346]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:28,954 [  10347]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:28,955 [  10348]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:28,956 [  10349]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:28,957 [  10350]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:28,958 [  10351]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:28,958 [  10351]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Task finished: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@5353e7da
+2026-12-30 08:32:28,959 [  10352]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:28,960 [  10353]   INFO - #c.i.w.i.i.WorkspaceModelImpl - Project model updated to version 2 in 4 ms: Module model commit
+2026-12-30 08:32:28,966 [  10359]   INFO - #c.i.c.p.f.FollowMeManager - Register new user (name: 'Host', client id: Host)
+2026-12-30 08:32:28,968 [  10361]   INFO - #c.i.o.p.DumbServiceImpl - exit dumb mode [testCompteLesFrappesPuisLeCollage]
+2026-12-30 08:32:28,969 [  10362]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testCompteLesFrappesPuisLeCollage_3OBajUPCnA6zZu5xKGawvRuzLFca1313ccd] Running task: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@4d9d3da0
+2026-12-30 08:32:28,969 [  10362]   INFO - #c.i.u.i.UnindexedFilesScanner - [testCompteLesFrappesPuisLeCollage_3OBajUPCnA6zZu5xKGawvRuzLFca1313ccd], scanning stage: DelayedPushProperties
+2026-12-30 08:32:28,972 [  10365]   INFO - #c.i.u.i.UnindexedFilesScanner - Started scanning for indexing of testCompteLesFrappesPuisLeCollage. Reason: On project open
+2026-12-30 08:32:28,973 [  10366]   INFO - #c.i.u.i.UnindexedFilesScanner - [testCompteLesFrappesPuisLeCollage_3OBajUPCnA6zZu5xKGawvRuzLFca1313ccd], scanning stage: CreatingIterators
+2026-12-30 08:32:28,974 [  10367]   INFO - #c.i.u.i.UnindexedFilesScanner - [testCompteLesFrappesPuisLeCollage_3OBajUPCnA6zZu5xKGawvRuzLFca1313ccd], scanning stage: CollectingIndexableFiles
+2026-12-30 08:32:28,975 [  10368]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning of testCompteLesFrappesPuisLeCollage uses 4 scanning threads
+2026-12-30 08:32:28,999 [  10392]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning completed for testCompteLesFrappesPuisLeCollage. Number of scanned files: 222; number of files for indexing: 0
+2026-12-30 08:32:29,002 [  10395]   INFO - #c.i.u.i.PerProjectIndexingQueue - Finished for testCompteLesFrappesPuisLeCollage. No files to index with loading content.
+2026-12-30 08:32:29,002 [  10395]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testCompteLesFrappesPuisLeCollage_3OBajUPCnA6zZu5xKGawvRuzLFca1313ccd] Task finished: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@4d9d3da0
+2026-12-30 08:32:29,037 [  10430]   INFO - #c.i.o.p.DumbServiceImpl - enter dumb mode [testCompteLesFrappesPuisLeCollage]
+2026-12-30 08:32:29,065 [  10458]   INFO - #c.i.i.b.BookmarksManager - no state loaded for new bookmarks
+2026-12-30 08:32:29,065 [  10458]   INFO - #c.i.i.b.BookmarkManager - no state loaded for old bookmarks
+2026-12-30 08:32:29,066 [  10459]   INFO - #c.i.i.f.FavoritesManager - no state loaded for old favorites
+2026-12-30 08:32:29,432 [  10825]   INFO - #c.i.u.i.PersistentDirtyFilesQueue - Dirty file ids stored. Size: 0. Index: 12 Path: /home/user/tickwise/apps/jetbrains/.intellijPlatform/sandbox/tickwise-jetbrains/IC-2024.3.6/system-test/index/dirty-file-queues/testCompteLesFrappesPuisLeCollage_3OBajUPCnA6zZu5xKGawvRuzLFca1313ccd. Ids & filenames: {}
+2026-12-30 08:32:29,443 [  10836]   INFO - #c.i.c.p.f.FollowMeManager - Unregister user (name: 'Host', clientId: Host)
+2026-12-30 08:32:29,443 [  10836]   INFO - #c.i.p.p.ProjectEntitiesStorage - Project ProjectId(id=qhg7u0brgjtplbht1ig4) is disposed, removing entity
+2026-12-30 08:32:29,454 [  10847]   WARN - #c.i.o.v.i.LineStatusTrackerManager - Tracker is being held on dispose by EditorImpl[file:///tmp/unitTest_CompteLesFrappesPuisLeCollage_3OBajSwfRdDaqJEwLcLTusSweSA/src/Panier.php]; file: /tmp/unitTest_CompteLesFrappesPuisLeCollage_3OBajSwfRdDaqJEwLcLTusSweSA/src/Panier.php
+2026-12-30 08:32:29,468 [  10861]   INFO - #c.i.p.p.ProjectEntitiesStorage - Creating entity for project ProjectId(id=3o7em9bv3h0c6k8dsf48)
+2026-12-30 08:32:29,470 [  10863]   INFO - #c.i.p.p.ProjectEntitiesStorage - Entity for project ProjectId(id=3o7em9bv3h0c6k8dsf48) created successfully
+2026-12-30 08:32:29,477 [  10870]   INFO - #c.i.w.i.i.l.m.ModuleBridgeLoaderService - Workspace model loaded without cache. Loading real project state into workspace model. Thread[#111,DefaultDispatcher-worker-56 @ProjectManager.openAsync#2297,6,main]
+2026-12-30 08:32:29,480 [  10873]   INFO - #c.i.w.i.i.GlobalWorkspaceModel - Sync global entities with mutable entity storage
+2026-12-30 08:32:29,483 [  10876]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Apply JPS storage (iml files)
+2026-12-30 08:32:29,486 [  10879]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:29,487 [  10880]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Changes were successfully applied
+2026-12-30 08:32:29,490 [  10883]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.project.MavenProjectsManagerEx, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:29,490 [  10883]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.navigator.MavenProjectsNavigator, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:29,491 [  10884]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.tasks.MavenShortcutsManager, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:29,491 [  10884]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.users.BackendUserManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:29,491 [  10884]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.ports.CwmPortForwardingToolWindowManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:29,491 [  10884]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.FollowMeManagerService, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:29,492 [  10885]   INFO - #c.i.p.c.ProjectCodeStyleSettingsManager - Initialized from default code style settings.
+2026-12-30 08:32:29,500 [  10893]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Running task: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@69da1ae4
+2026-12-30 08:32:29,504 [  10897]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Initializing DumbServiceMergingTaskQueue...
+2026-12-30 08:32:29,504 [  10897]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Running initialization condition: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:29,504 [  10897]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Finished: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:29,504 [  10897]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:29,504 [  10897]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:29,504 [  10897]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:29,505 [  10898]   INFO - #c.i.u.i.p.IncrementalProjectIndexableFilesFilterHolder - PersistentProjectIndexableFilesFilterFactory is chosen as indexable files filter factory for project: testBuildsAndTestsCount
+2026-12-30 08:32:29,507 [  10900]   INFO - #c.i.o.e.s.p.m.ExternalProjectsDataStorage - Load external projects data in 2 millis (read time: 1)
+2026-12-30 08:32:29,510 [  10903]   INFO - #o.j.k.i.PluginStartupActivity - Kotlin plugin mode: K1
+2026-12-30 08:32:29,512 [  10905]   INFO - #c.i.u.i.UnindexedFilesScanner - Full scanning on startup will NOT be skipped for project testBuildsAndTestsCount because of following unsatisfied conditions:
+FILTER_IS_NOT_UP_TO_DATE: Persistent indexable files filter is NOT up-to-date because of following unsatisfied conditions: [IS_FILTER_LOADED_FROM_DISK, INDEXING_REQUEST_ID_DID_NOT_CHANGE_AFTER_LAST_SCANNING]
+2026-12-30 08:32:29,513 [  10906]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:29,514 [  10907]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:29,518 [  10911]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:29,519 [  10912]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:29,520 [  10913]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:29,521 [  10914]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:29,521 [  10914]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:29,522 [  10915]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:29,522 [  10915]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Task finished: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@69da1ae4
+2026-12-30 08:32:29,522 [  10915]   INFO - #c.i.w.i.i.WorkspaceModelImpl - Project model updated to version 2 in 3 ms: Module model commit
+2026-12-30 08:32:29,528 [  10921]   INFO - #c.i.c.p.f.FollowMeManager - Register new user (name: 'Host', client id: Host)
+2026-12-30 08:32:29,531 [  10924]   INFO - #c.i.o.p.DumbServiceImpl - exit dumb mode [testBuildsAndTestsCount]
+2026-12-30 08:32:29,531 [  10924]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testBuildsAndTestsCount_3OBajah5IT7vQL21lghmX2lhiFnf76d1724] Running task: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@54729982
+2026-12-30 08:32:29,531 [  10924]   INFO - #c.i.u.i.UnindexedFilesScanner - [testBuildsAndTestsCount_3OBajah5IT7vQL21lghmX2lhiFnf76d1724], scanning stage: DelayedPushProperties
+2026-12-30 08:32:29,533 [  10926]   INFO - #c.i.u.i.UnindexedFilesScanner - Started scanning for indexing of testBuildsAndTestsCount. Reason: On project open
+2026-12-30 08:32:29,534 [  10927]   INFO - #c.i.u.i.UnindexedFilesScanner - [testBuildsAndTestsCount_3OBajah5IT7vQL21lghmX2lhiFnf76d1724], scanning stage: CreatingIterators
+2026-12-30 08:32:29,535 [  10928]   INFO - #c.i.u.i.UnindexedFilesScanner - [testBuildsAndTestsCount_3OBajah5IT7vQL21lghmX2lhiFnf76d1724], scanning stage: CollectingIndexableFiles
+2026-12-30 08:32:29,535 [  10928]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning of testBuildsAndTestsCount uses 4 scanning threads
+2026-12-30 08:32:29,541 [  10934]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning completed for testBuildsAndTestsCount. Number of scanned files: 222; number of files for indexing: 0
+2026-12-30 08:32:29,543 [  10936]   INFO - #c.i.u.i.PerProjectIndexingQueue - Finished for testBuildsAndTestsCount. No files to index with loading content.
+2026-12-30 08:32:29,543 [  10936]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testBuildsAndTestsCount_3OBajah5IT7vQL21lghmX2lhiFnf76d1724] Task finished: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@54729982
+2026-12-30 08:32:29,577 [  10970]   INFO - #c.i.o.p.DumbServiceImpl - enter dumb mode [testBuildsAndTestsCount]
+2026-12-30 08:32:29,637 [  11030]   INFO - #c.i.i.b.BookmarksManager - no state loaded for new bookmarks
+2026-12-30 08:32:29,639 [  11032]   INFO - #c.i.i.b.BookmarkManager - no state loaded for old bookmarks
+2026-12-30 08:32:29,641 [  11034]   INFO - #c.i.i.f.FavoritesManager - no state loaded for old favorites
+2026-12-30 08:32:29,685 [  11078]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Running task: (dumb mode task) com.intellij.openapi.roots.impl.PushedFilePropertiesUpdaterImpl$MyDumbModeTask@51c20710 (reason: Push on VFS changes)
+2026-12-30 08:32:29,688 [  11081]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Task finished: (dumb mode task) com.intellij.openapi.roots.impl.PushedFilePropertiesUpdaterImpl$MyDumbModeTask@51c20710 (reason: Push on VFS changes)
+2026-12-30 08:32:29,711 [  11104]   INFO - #c.i.u.i.PersistentDirtyFilesQueue - Dirty file ids stored. Size: 0. Index: 12 Path: /home/user/tickwise/apps/jetbrains/.intellijPlatform/sandbox/tickwise-jetbrains/IC-2024.3.6/system-test/index/dirty-file-queues/testBuildsAndTestsCount_3OBajah5IT7vQL21lghmX2lhiFnf76d1724. Ids & filenames: {}
+2026-12-30 08:32:29,718 [  11111]   INFO - #c.i.c.p.f.FollowMeManager - Unregister user (name: 'Host', clientId: Host)
+2026-12-30 08:32:29,718 [  11111]   INFO - #c.i.p.p.ProjectEntitiesStorage - Project ProjectId(id=3o7em9bv3h0c6k8dsf48) is disposed, removing entity
+2026-12-30 08:32:29,724 [  11117]   WARN - #c.i.o.v.i.LineStatusTrackerManager - Tracker is being held on dispose by EditorImpl[file:///tmp/unitTest_BuildsAndTestsCount_3OBajVuW10oOQctPiwzx3GT89bs/src/Build.kt]; file: /tmp/unitTest_BuildsAndTestsCount_3OBajVuW10oOQctPiwzx3GT89bs/src/Build.kt
+2026-12-30 08:32:29,736 [  11129]   INFO - #c.i.p.p.ProjectEntitiesStorage - Creating entity for project ProjectId(id=28uca850964j5ufq8oks)
+2026-12-30 08:32:29,738 [  11131]   INFO - #c.i.p.p.ProjectEntitiesStorage - Entity for project ProjectId(id=28uca850964j5ufq8oks) created successfully
+2026-12-30 08:32:29,743 [  11136]   INFO - #c.i.w.i.i.l.m.ModuleBridgeLoaderService - Workspace model loaded without cache. Loading real project state into workspace model. Thread[#54,DefaultDispatcher-worker-19 @ProjectManager.openAsync#3012,6,main]
+2026-12-30 08:32:29,747 [  11140]   INFO - #c.i.w.i.i.GlobalWorkspaceModel - Sync global entities with mutable entity storage
+2026-12-30 08:32:29,749 [  11142]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Apply JPS storage (iml files)
+2026-12-30 08:32:29,752 [  11145]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:29,754 [  11147]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Changes were successfully applied
+2026-12-30 08:32:29,757 [  11150]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.project.MavenProjectsManagerEx, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:29,757 [  11150]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.navigator.MavenProjectsNavigator, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:29,757 [  11150]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.tasks.MavenShortcutsManager, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:29,757 [  11150]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.users.BackendUserManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:29,758 [  11151]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.ports.CwmPortForwardingToolWindowManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:29,758 [  11151]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.FollowMeManagerService, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:29,760 [  11153]   INFO - #c.i.p.c.ProjectCodeStyleSettingsManager - Initialized from default code style settings.
+2026-12-30 08:32:29,767 [  11160]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Running task: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@49dbaf92
+2026-12-30 08:32:29,768 [  11161]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Initializing DumbServiceMergingTaskQueue...
+2026-12-30 08:32:29,768 [  11161]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Running initialization condition: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:29,768 [  11161]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Finished: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:29,768 [  11161]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:29,768 [  11161]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:29,768 [  11161]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:29,772 [  11165]   INFO - #c.i.u.i.p.IncrementalProjectIndexableFilesFilterHolder - PersistentProjectIndexableFilesFilterFactory is chosen as indexable files filter factory for project: testLaFenetreDonneLEtat
+2026-12-30 08:32:29,775 [  11168]   INFO - #c.i.o.e.s.p.m.ExternalProjectsDataStorage - Load external projects data in 1 millis (read time: 0)
+2026-12-30 08:32:29,776 [  11169]   INFO - #o.j.k.i.PluginStartupActivity - Kotlin plugin mode: K1
+2026-12-30 08:32:29,777 [  11170]   INFO - #c.i.u.i.UnindexedFilesScanner - Full scanning on startup will NOT be skipped for project testLaFenetreDonneLEtat because of following unsatisfied conditions:
+FILTER_IS_NOT_UP_TO_DATE: Persistent indexable files filter is NOT up-to-date because of following unsatisfied conditions: [IS_FILTER_LOADED_FROM_DISK, INDEXING_REQUEST_ID_DID_NOT_CHANGE_AFTER_LAST_SCANNING]
+2026-12-30 08:32:29,779 [  11172]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:29,779 [  11172]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:29,781 [  11174]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:29,782 [  11175]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:29,783 [  11176]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:29,783 [  11176]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:29,783 [  11176]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:29,784 [  11177]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Task finished: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@49dbaf92
+2026-12-30 08:32:29,792 [  11185]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:29,792 [  11185]   INFO - #c.i.w.i.i.WorkspaceModelImpl - Project model updated to version 2 in 3 ms: Module model commit
+2026-12-30 08:32:29,797 [  11190]   INFO - #c.i.c.p.f.FollowMeManager - Register new user (name: 'Host', client id: Host)
+2026-12-30 08:32:29,800 [  11193]   INFO - #c.i.o.p.DumbServiceImpl - exit dumb mode [testLaFenetreDonneLEtat]
+2026-12-30 08:32:29,801 [  11194]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testLaFenetreDonneLEtat_3OBajZYu4esIP0uPf9W84q0439s5ff27184] Running task: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@4c751e92
+2026-12-30 08:32:29,802 [  11195]   INFO - #c.i.u.i.UnindexedFilesScanner - [testLaFenetreDonneLEtat_3OBajZYu4esIP0uPf9W84q0439s5ff27184], scanning stage: DelayedPushProperties
+2026-12-30 08:32:29,804 [  11197]   INFO - #c.i.u.i.UnindexedFilesScanner - Started scanning for indexing of testLaFenetreDonneLEtat. Reason: On project open
+2026-12-30 08:32:29,804 [  11197]   INFO - #c.i.u.i.UnindexedFilesScanner - [testLaFenetreDonneLEtat_3OBajZYu4esIP0uPf9W84q0439s5ff27184], scanning stage: CreatingIterators
+2026-12-30 08:32:29,806 [  11199]   INFO - #c.i.u.i.UnindexedFilesScanner - [testLaFenetreDonneLEtat_3OBajZYu4esIP0uPf9W84q0439s5ff27184], scanning stage: CollectingIndexableFiles
+2026-12-30 08:32:29,806 [  11199]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning of testLaFenetreDonneLEtat uses 4 scanning threads
+2026-12-30 08:32:29,814 [  11207]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning completed for testLaFenetreDonneLEtat. Number of scanned files: 222; number of files for indexing: 0
+2026-12-30 08:32:29,816 [  11209]   INFO - #c.i.u.i.PerProjectIndexingQueue - Finished for testLaFenetreDonneLEtat. No files to index with loading content.
+2026-12-30 08:32:29,817 [  11210]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testLaFenetreDonneLEtat_3OBajZYu4esIP0uPf9W84q0439s5ff27184] Task finished: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@4c751e92
+2026-12-30 08:32:29,853 [  11246]   INFO - #c.i.u.i.PersistentDirtyFilesQueue - Dirty file ids stored. Size: 0. Index: 12 Path: /home/user/tickwise/apps/jetbrains/.intellijPlatform/sandbox/tickwise-jetbrains/IC-2024.3.6/system-test/index/dirty-file-queues/testLaFenetreDonneLEtat_3OBajZYu4esIP0uPf9W84q0439s5ff27184. Ids & filenames: {}
+2026-12-30 08:32:29,859 [  11252]   INFO - #c.i.c.p.f.FollowMeManager - Unregister user (name: 'Host', clientId: Host)
+2026-12-30 08:32:29,860 [  11253]   INFO - #c.i.p.p.ProjectEntitiesStorage - Project ProjectId(id=28uca850964j5ufq8oks) is disposed, removing entity
+2026-12-30 08:32:29,875 [  11268]   INFO - #c.i.p.p.ProjectEntitiesStorage - Creating entity for project ProjectId(id=1hhiuerdmcvto7b334ve)
+2026-12-30 08:32:29,877 [  11270]   INFO - #c.i.p.p.ProjectEntitiesStorage - Entity for project ProjectId(id=1hhiuerdmcvto7b334ve) created successfully
+2026-12-30 08:32:29,885 [  11278]   INFO - #c.i.w.i.i.l.m.ModuleBridgeLoaderService - Workspace model loaded without cache. Loading real project state into workspace model. Thread[#84,DefaultDispatcher-worker-48 @ProjectManager.openAsync#3605,6,main]
+2026-12-30 08:32:29,888 [  11281]   INFO - #c.i.w.i.i.GlobalWorkspaceModel - Sync global entities with mutable entity storage
+2026-12-30 08:32:29,891 [  11284]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Apply JPS storage (iml files)
+2026-12-30 08:32:29,893 [  11286]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:29,894 [  11287]   INFO - #c.i.w.i.i.j.s.JpsProjectModelSynchronizer - Attempt 1: Changes were successfully applied
+2026-12-30 08:32:29,897 [  11290]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.project.MavenProjectsManagerEx, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:29,897 [  11290]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.navigator.MavenProjectsNavigator, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:29,897 [  11290]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.tasks.MavenShortcutsManager, plugin=org.jetbrains.idea.maven)
+2026-12-30 08:32:29,897 [  11290]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.users.BackendUserManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:29,898 [  11291]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.ports.CwmPortForwardingToolWindowManager, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:29,898 [  11291]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.FollowMeManagerService, plugin=com.jetbrains.codeWithMe)
+2026-12-30 08:32:29,902 [  11295]   INFO - #c.i.p.c.ProjectCodeStyleSettingsManager - Initialized from default code style settings.
+2026-12-30 08:32:29,908 [  11301]   INFO - #c.i.o.e.s.p.m.ExternalProjectsDataStorage - Load external projects data in 1 millis (read time: 0)
+2026-12-30 08:32:29,912 [  11305]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Running task: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@53ced813
+2026-12-30 08:32:29,912 [  11305]   INFO - #o.j.k.i.PluginStartupActivity - Kotlin plugin mode: K1
+2026-12-30 08:32:29,913 [  11306]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Initializing DumbServiceMergingTaskQueue...
+2026-12-30 08:32:29,913 [  11306]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Running initialization condition: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:29,913 [  11306]   INFO - #c.i.o.p.DumbServiceMergingTaskQueue - Finished: com.intellij.indexing.shared.download.SharedIndexDownloadedCondition@17f88f57
+2026-12-30 08:32:29,913 [  11306]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:29,913 [  11306]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.indexing.shared.platform.impl.OnDiskSharedIndexChunkLocator@7b9cb122
+2026-12-30 08:32:29,913 [  11306]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:29,913 [  11306]   INFO - #c.i.u.i.p.IncrementalProjectIndexableFilesFilterHolder - PersistentProjectIndexableFilesFilterFactory is chosen as indexable files filter factory for project: testUneReecritureExterneEstInconnue
+2026-12-30 08:32:29,919 [  11312]   INFO - #c.i.u.i.UnindexedFilesScanner - Full scanning on startup will NOT be skipped for project testUneReecritureExterneEstInconnue because of following unsatisfied conditions:
+FILTER_IS_NOT_UP_TO_DATE: Persistent indexable files filter is NOT up-to-date because of following unsatisfied conditions: [IS_FILTER_LOADED_FROM_DISK, INDEXING_REQUEST_ID_DID_NOT_CHANGE_AFTER_LAST_SCANNING]
+2026-12-30 08:32:29,920 [  11313]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.ProjectFileBasedIndexStartupActivity@622514e9
+2026-12-30 08:32:29,921 [  11314]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:29,922 [  11315]   INFO - #c.i.w.i.i.EntitiesOrphanageImpl - Update orphanage. 0 modules added
+2026-12-30 08:32:29,922 [  11315]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.FileBasedIndexInfrastructureExtensionStartup@30c562f2
+2026-12-30 08:32:29,923 [  11316]   INFO - #c.i.w.i.i.WorkspaceModelImpl - Project model updated to version 2 in 2 ms: Module model commit
+2026-12-30 08:32:29,924 [  11317]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:29,924 [  11317]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.util.indexing.DumbModeWhileScanningSubscriber@78d9dc3b
+2026-12-30 08:32:29,925 [  11318]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Running task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:29,925 [  11318]   INFO - #c.i.o.p.InitialDumbTaskRequiredForSmartMode - Finished task required for smart mode: com.intellij.ide.projectWizard.generators.SdkPreIndexingRequiredForSmartModeActivity@60855957
+2026-12-30 08:32:29,926 [  11319]   INFO - #c.i.o.p.MergingQueueGuiExecutor - Task finished: (dumb mode task) com.intellij.openapi.project.InitialDumbTaskRequiredForSmartMode@53ced813
+2026-12-30 08:32:29,928 [  11321]   INFO - #c.i.c.p.f.FollowMeManager - Register new user (name: 'Host', client id: Host)
+2026-12-30 08:32:29,931 [  11324]   INFO - #c.i.o.p.DumbServiceImpl - exit dumb mode [testUneReecritureExterneEstInconnue]
+2026-12-30 08:32:29,932 [  11325]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testUneReecritureExterneEstInconnue_3OBajaJxiNn1RYg3tlkaG0LAlEp44bfcfde] Running task: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@2c26dd25
+2026-12-30 08:32:29,932 [  11325]   INFO - #c.i.u.i.UnindexedFilesScanner - [testUneReecritureExterneEstInconnue_3OBajaJxiNn1RYg3tlkaG0LAlEp44bfcfde], scanning stage: DelayedPushProperties
+2026-12-30 08:32:29,937 [  11330]   INFO - #c.i.u.i.UnindexedFilesScanner - Started scanning for indexing of testUneReecritureExterneEstInconnue. Reason: On project open
+2026-12-30 08:32:29,937 [  11330]   INFO - #c.i.u.i.UnindexedFilesScanner - [testUneReecritureExterneEstInconnue_3OBajaJxiNn1RYg3tlkaG0LAlEp44bfcfde], scanning stage: CreatingIterators
+2026-12-30 08:32:29,938 [  11331]   INFO - #c.i.u.i.UnindexedFilesScanner - [testUneReecritureExterneEstInconnue_3OBajaJxiNn1RYg3tlkaG0LAlEp44bfcfde], scanning stage: CollectingIndexableFiles
+2026-12-30 08:32:29,938 [  11331]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning of testUneReecritureExterneEstInconnue uses 4 scanning threads
+2026-12-30 08:32:29,944 [  11337]   INFO - #c.i.u.i.UnindexedFilesScanner - Scanning completed for testUneReecritureExterneEstInconnue. Number of scanned files: 222; number of files for indexing: 0
+2026-12-30 08:32:29,946 [  11339]   INFO - #c.i.u.i.PerProjectIndexingQueue - Finished for testUneReecritureExterneEstInconnue. No files to index with loading content.
+2026-12-30 08:32:29,946 [  11339]   INFO - #c.i.o.p.UnindexedFilesScannerExecutor - [testUneReecritureExterneEstInconnue_3OBajaJxiNn1RYg3tlkaG0LAlEp44bfcfde] Task finished: com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl$ScheduledScanningTask@2c26dd25
+2026-12-30 08:32:29,977 [  11370]   INFO - #c.i.o.p.DumbServiceImpl - enter dumb mode [testUneReecritureExterneEstInconnue]
+2026-12-30 08:32:30,000 [  11393]   INFO - #c.i.i.b.BookmarksManager - no state loaded for new bookmarks
+2026-12-30 08:32:30,001 [  11394]   INFO - #c.i.i.b.BookmarkManager - no state loaded for old bookmarks
+2026-12-30 08:32:30,002 [  11395]   INFO - #c.i.i.f.FavoritesManager - no state loaded for old favorites
+2026-12-30 08:32:30,080 [  11473]   INFO - #c.i.u.i.PersistentDirtyFilesQueue - Dirty file ids stored. Size: 0. Index: 12 Path: /home/user/tickwise/apps/jetbrains/.intellijPlatform/sandbox/tickwise-jetbrains/IC-2024.3.6/system-test/index/dirty-file-queues/testUneReecritureExterneEstInconnue_3OBajaJxiNn1RYg3tlkaG0LAlEp44bfcfde. Ids & filenames: {}
+2026-12-30 08:32:30,086 [  11479]   INFO - #c.i.c.p.f.FollowMeManager - Unregister user (name: 'Host', clientId: Host)
+2026-12-30 08:32:30,087 [  11480]   INFO - #c.i.p.p.ProjectEntitiesStorage - Project ProjectId(id=1hhiuerdmcvto7b334ve) is disposed, removing entity
+2026-12-30 08:32:30,092 [  11485]   WARN - #c.i.o.v.i.LineStatusTrackerManager - Tracker is being held on dispose by EditorImpl[file:///tmp/unitTest_UneReecritureExterneEstInconnue_3OBajWIkqW7DUmNqShy4Akpn4Uo/src/agent.py]; file: /tmp/unitTest_UneReecritureExterneEstInconnue_3OBajWIkqW7DUmNqShy4Akpn4Uo/src/agent.py

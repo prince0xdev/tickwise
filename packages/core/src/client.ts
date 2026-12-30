@@ -88,7 +88,7 @@ export async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(
     response.status,
     problem.code ?? `http_${response.status}`,
-    problem.detail ?? problem.title ?? t('L’API a répondu {0}.', response.status),
+    problem.detail ?? problem.title ?? t('The API answered {0}.', response.status),
     Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
   );
 }

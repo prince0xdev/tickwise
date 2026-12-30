@@ -38,7 +38,7 @@ export function Crown({ points, timeZone, now, close = false, children, fallback
       {fallback ? <div aria-hidden={ready} className={fade}>{fallback}</div> : <img src="/images/couronne.webp" alt="" className={`absolute inset-0 size-full object-contain ${fade}`} />}
       {/* The text sits under the scene: the blocks pass in front when the crown turns. */}
       {children && ready && <div className="arrive absolute inset-0 grid content-center justify-items-center" style={{ '--i': 4 } as CSSProperties}>{children}</div>}
-      <div ref={host} role="img" aria-label={t('Une journée en 3D : une couronne orange graduée sur 24 heures, avec un plot orange par quart d’heure de code et un bloc bleu par quart d’heure d’agent.')} className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing" />
+      <div ref={host} role="img" aria-label={t('A day in 3D: an orange crown marked over 24 hours, with an orange block per quarter hour of coding and a blue block per quarter hour of agent work.')} className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing" />
     </div>
   );
 }

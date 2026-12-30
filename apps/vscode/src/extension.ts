@@ -3,10 +3,10 @@ import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
 import * as vscode from 'vscode';
 import {
-  addDays, addEnglish, ApiError, approvalUrl, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, type GoalInput, isInsecure, localeTag, maskEntry, normalizeServer, pickLocale, type Privacy, readLocaleFrom, Sender, type SentBatch, type Settings, t, TickwiseClient, totalSeconds, words,
+  addDays, addFrench, ApiError, approvalUrl, computeDurations, dayKey, DEFAULT_PRIVACY, formatDuration, formatUsd, type GoalInput, isInsecure, localeTag, maskEntry, normalizeServer, pickLocale, type Privacy, readLocaleFrom, Sender, type SentBatch, type Settings, t, TickwiseClient, totalSeconds, words,
 } from '@tickwise/core';
 import { AGENTS } from './agents.ts';
-import { ENGLISH } from './english.ts';
+import { FRENCH } from './french.ts';
 import { findGit, relativeEntity, type GitInfo } from './git.ts';
 import { languageName } from './languages.ts';
 import { LineCounter } from './lines.ts';
@@ -21,7 +21,7 @@ const DEMO = { server: 'http://127.0.0.1:8000', key: 'tw_test_demo' };
 const TICK = 30_000, REFRESH = 60_000, PRIVACY_AGE = 5 * 60_000, KEPT_BATCHES = 30;
 
 export function activate(context: vscode.ExtensionContext): void {
-  addEnglish(ENGLISH);
+  addFrench(FRENCH);
   readLocaleFrom(() => pickLocale(vscode.env.language));
   const app = new App(context);
   context.subscriptions.push(app);
@@ -60,7 +60,7 @@ class App implements vscode.Disposable {
     });
 
     this.#bar = vscode.window.createStatusBarItem('tickwise.today', vscode.StatusBarAlignment.Left, 0);
-    this.#bar.name = t('Tickwise : temps du jour');
+    this.#bar.name = t('Tickwise: today’s time');
     this.#snapshot = context.globalState.get<Snapshot>(`snapshot:${this.#server}`) ?? null;
     this.#ready = this.#loadKey();
     this.#render();
@@ -86,7 +86,7 @@ class App implements vscode.Disposable {
 
   #client(): TickwiseClient {
     const server = this.#server, key = this.#key;
-    if (!server || !key) throw new ApiError(401, 'not_connected', t('Connecte d’abord Tickwise à ton serveur.'));
+    if (!server || !key) throw new ApiError(401, 'not_connected', t('Connect Tickwise to your server first.'));
     return new TickwiseClient({ baseUrl: server, apiKey: () => key });
   }
 
@@ -290,7 +290,7 @@ class App implements vscode.Disposable {
     const state = this.#state(), { status, snapshot } = state;
     const time = formatDuration((snapshot?.today.totals.human_seconds ?? 0) + state.extraSeconds);
     const icon = { setup: 'plug', loading: 'watch', ok: 'watch', offline: 'cloud-offline', error: 'warning', auth: 'key', paused: 'debug-pause' }[status];
-    const text = { setup: t('Connecter Tickwise'), loading: 'Tickwise', ok: time, offline: time, error: time, auth: t('Reconnecter Tickwise'), paused: t('{0} en pause', time) }[status];
+    const text = { setup: t('Connect Tickwise'), loading: 'Tickwise', ok: time, offline: time, error: time, auth: t('Reconnect Tickwise'), paused: t('{0} paused', time) }[status];
     this.#bar.text = `$(${icon}) ${text}`;
     this.#bar.command = status === 'setup' || status === 'auth' ? 'tickwise.connect' : 'tickwise.widgets.focus';
     this.#bar.backgroundColor = status === 'auth' ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
@@ -303,13 +303,13 @@ class App implements vscode.Disposable {
 
   #tooltip({ status, message, pending, snapshot }: ViewState, time: string): vscode.MarkdownString {
     const text = new vscode.MarkdownString();
-    if (status !== 'setup') text.appendMarkdown(t('**{0} de code aujourd’hui**\n\n', time));
+    if (status !== 'setup') text.appendMarkdown(t('**{0} of coding today**\n\n', time));
     if (snapshot) {
-      for (const project of snapshot.today.projects.slice(0, 4)) text.appendText(t('{0} : {1}', project.label, formatDuration(project.human_seconds))).appendMarkdown('\n\n');
-      text.appendText(t('Agents : {0}, {1} estimés', formatDuration(snapshot.today.totals.agent_seconds), formatUsd(snapshot.today.totals.ai_cost_usd))).appendMarkdown('\n\n');
+      for (const project of snapshot.today.projects.slice(0, 4)) text.appendText(t('{0}: {1}', project.label, formatDuration(project.human_seconds))).appendMarkdown('\n\n');
+      text.appendText(t('Agents: {0}, {1} estimated', formatDuration(snapshot.today.totals.agent_seconds), formatUsd(snapshot.today.totals.ai_cost_usd))).appendMarkdown('\n\n');
     }
     text.appendText(LABELS[status] + (message && status !== 'ok' && status !== 'paused' ? `. ${message}` : ''));
-    if (pending) text.appendMarkdown('\n\n').appendText(t('{0} envoi{1} en attente sur ce poste', pending, pending > 1 ? 's' : ''));
+    if (pending) text.appendMarkdown('\n\n').appendText(t('{0} upload{1} waiting on this computer', pending, pending > 1 ? 's' : ''));
     return text;
   }
 
@@ -334,7 +334,7 @@ class App implements vscode.Disposable {
 
   #register(): void {
     const command = (name: string, action: () => unknown) => vscode.commands.registerCommand(`tickwise.${name}`, async () => {
-      try { await action(); } catch (error) { void vscode.window.showErrorMessage(t('Tickwise : {0}', messageOf(error))); }
+      try { await action(); } catch (error) { void vscode.window.showErrorMessage(t('Tickwise: {0}', messageOf(error))); }
     });
     this.#disposables.push(
       vscode.workspace.registerTextDocumentContentProvider('tickwise', reportProvider),
@@ -352,19 +352,19 @@ class App implements vscode.Disposable {
 
   async #connect(): Promise<void> {
     const typed = await vscode.window.showInputBox({
-      title: t('Connecter Tickwise'), prompt: t('Adresse de ton serveur Tickwise'), placeHolder: 'https://tickwise.example.com', value: this.#server, ignoreFocusOut: true,
-      validateInput: (value) => (normalizeServer(value) ? null : t('Écris une adresse web, par exemple https://tickwise.example.com.')),
+      title: t('Connect Tickwise'), prompt: t('Address of your Tickwise server'), placeHolder: 'https://tickwise.example.com', value: this.#server, ignoreFocusOut: true,
+      validateInput: (value) => (normalizeServer(value) ? null : t('Enter a web address, for example https://tickwise.example.com.')),
     });
     const server = typed && normalizeServer(typed);
     if (!server) return;
-    if (isInsecure(server) && await vscode.window.showWarningMessage(t('Cette adresse n’est pas chiffrée.'), { modal: true, detail: t('Ta clé et tes statistiques passeront en clair sur le réseau. Préfère une adresse en https.') }, t('Continuer quand même')) !== t('Continuer quand même')) return;
+    if (isInsecure(server) && await vscode.window.showWarningMessage(t('This address isn’t encrypted.'), { modal: true, detail: t('Your key and statistics will travel unencrypted. An https address is safer.') }, t('Continue anyway')) !== t('Continue anyway')) return;
     const way = await vscode.window.showQuickPick([
-      { label: t('$(globe) Approuver sur le site'), detail: t('Le navigateur s’ouvre, tu vérifies un code.'), id: 'device' },
-      { label: t('$(key) Coller une clé API'), detail: t('La clé est gardée dans le coffre de VS Code.'), id: 'key' },
-    ], { title: t('Comment te connecter ?'), ignoreFocusOut: true });
+      { label: t('$(globe) Approve on the website'), detail: t('Your browser opens and you check a code.'), id: 'device' },
+      { label: t('$(key) Paste an API key'), detail: t('The key is kept in VS Code’s secret storage.'), id: 'key' },
+    ], { title: t('How do you want to sign in?'), ignoreFocusOut: true });
     if (!way) return;
     const key = way.id === 'key'
-      ? (await vscode.window.showInputBox({ title: t('Clé API'), prompt: t('Elle commence par tw_'), password: true, ignoreFocusOut: true }))?.trim()
+      ? (await vscode.window.showInputBox({ title: t('API key'), prompt: t('It starts with tw_'), password: true, ignoreFocusOut: true }))?.trim()
       : await this.#approve(server);
     if (!key) return;
     await this.#use(server, key);
@@ -373,7 +373,7 @@ class App implements vscode.Disposable {
   /** Links the extension to the test server that `pnpm demo` starts on this computer. */
   async #connectDemo(): Promise<void> {
     const device = await new TickwiseClient({ baseUrl: DEMO.server }).startDevice('VS Code', hostname()).catch(() => null);
-    if (!device) throw new Error(t('le serveur de démonstration ne répond pas. Lance « pnpm demo » dans le dossier du projet, puis réessaie.'));
+    if (!device) throw new Error(t('the demo server isn’t answering. Run “pnpm demo” in the project folder, then try again.'));
     await this.#context.globalState.update(`site:${DEMO.server}`, new URL(device.verification_uri).origin);
     await this.#use(DEMO.server, DEMO.key);
   }
@@ -383,7 +383,7 @@ class App implements vscode.Disposable {
     await this.#config.update('serverUrl', server, vscode.ConfigurationTarget.Global);
     await this.#context.secrets.store(`apiKey:${server}`, key);
     await this.#reconnect();
-    void vscode.window.setStatusBarMessage(t('$(check) Tickwise est connecté'), 5_000);
+    void vscode.window.setStatusBarMessage(t('$(check) Tickwise is connected'), 5_000);
   }
 
   #approve(server: string): Thenable<string | undefined> {
@@ -392,7 +392,7 @@ class App implements vscode.Disposable {
       const device = await client.startDevice('VS Code', this.#config.get<string>('machineName')?.trim() || hostname());
       const url = approvalUrl(device.verification_uri, device.user_code);
       await this.#context.globalState.update(`site:${server}`, new URL(url).origin);
-      progress.report({ message: t('vérifie le code {0} dans ton navigateur', device.user_code) });
+      progress.report({ message: t('check the code {0} in your browser', device.user_code) });
       await vscode.env.openExternal(vscode.Uri.parse(url, true));
       const end = Date.now() + device.expires_in * 1000;
       let wait = Math.max(1, device.interval) * 1000;
@@ -405,13 +405,13 @@ class App implements vscode.Disposable {
           else if (error.status !== 428) throw error;
         }
       }
-      if (!cancel.isCancellationRequested) throw new Error(t('Le code a expiré. Relance la connexion.'));
+      if (!cancel.isCancellationRequested) throw new Error(t('The code has expired. Start signing in again.'));
       return undefined;
     });
   }
 
   async #disconnect(): Promise<void> {
-    if (await vscode.window.showWarningMessage(t('Déconnecter Tickwise ?'), { modal: true, detail: t('La clé est effacée de ce poste. Tu peux aussi la révoquer sur le site.') }, t('Déconnecter')) !== t('Déconnecter')) return;
+    if (await vscode.window.showWarningMessage(t('Disconnect Tickwise?'), { modal: true, detail: t('The key is erased from this computer. You can also revoke it on the website.') }, t('Disconnect')) !== t('Disconnect')) return;
     await this.#context.globalState.update(`snapshot:${this.#server}`, undefined);
     await this.#context.secrets.delete(this.#secret);
     await this.#reconnect();
@@ -439,21 +439,21 @@ class App implements vscode.Disposable {
   async #createGoal(): Promise<void> {
     const client = this.#client();
     const metric = await vscode.window.showQuickPick([
-      { label: t('Mon temps de code'), id: 'human_time', direction: 'at_least' }, { label: t('Le temps de mes agents'), id: 'agent_time', direction: 'at_most' }, { label: t('Le coût de mes agents'), id: 'ai_cost', direction: 'at_most' },
-    ] as const, { title: t('Nouvel objectif : que veux-tu mesurer ?') });
+      { label: t('My coding time'), id: 'human_time', direction: 'at_least' }, { label: t('My agents’ time'), id: 'agent_time', direction: 'at_most' }, { label: t('My agents’ cost'), id: 'ai_cost', direction: 'at_most' },
+    ] as const, { title: t('New goal: what do you want to measure?') });
     if (!metric) return;
-    const period = await vscode.window.showQuickPick([{ label: t('Par jour'), id: 'day' }, { label: t('Par semaine'), id: 'week' }, { label: t('Par mois'), id: 'month' }] as const, { title: t('Sur quelle période ?') });
+    const period = await vscode.window.showQuickPick([{ label: t('Per day'), id: 'day' }, { label: t('Per week'), id: 'week' }, { label: t('Per month'), id: 'month' }] as const, { title: t('Over which period?') });
     if (!period) return;
     const cost = metric.id === 'ai_cost';
     const read = (value: string) => Number(value.trim().replace(',', '.'));
     const typed = await vscode.window.showInputBox({
-      title: metric.direction === 'at_least' ? t('Combien au moins ?') : t('Combien au plus ?'), prompt: cost ? t('Montant en dollars') : t('Durée en heures'), value: cost ? '20' : '10',
-      validateInput: (value) => (read(value) > 0 ? null : t('Écris un nombre plus grand que zéro.')),
+      title: metric.direction === 'at_least' ? t('At least how much?') : t('At most how much?'), prompt: cost ? t('Amount in dollars') : t('Duration in hours'), value: cost ? '20' : '10',
+      validateInput: (value) => (read(value) > 0 ? null : t('Enter a number greater than zero.')),
     });
     if (typed === undefined) return;
     const amount = read(typed);
     const goal: GoalInput = {
-      title: `${t('{0} : {1}', metric.label, metric.direction === 'at_least' ? t('au moins') : t('au plus'))} ${amount.toLocaleString(localeTag())} ${cost ? '$' : 'h'} ${period.label.toLowerCase()}`,
+      title: `${t('{0}: {1}', metric.label, metric.direction === 'at_least' ? t('at least') : t('at most'))} ${amount.toLocaleString(localeTag())} ${cost ? '$' : 'h'} ${period.label.toLowerCase()}`,
       metric: metric.id, direction: metric.direction, period: period.id, target: cost ? amount : Math.round(amount * 3600), project_ids: [],
     };
     await client.request('POST', '/goals', { body: goal });
@@ -463,56 +463,56 @@ class App implements vscode.Disposable {
   async #showLog(): Promise<void> {
     const batches = this.#context.globalState.get<SentBatch[]>('sent') ?? [];
     const waiting = this.#privacy ? this.#queue.first(20).flatMap((entry) => maskEntry(entry, this.#privacy!.value) ?? []) : [];
-    await showDocument(t('Derniers envois.jsonc'), [
-      t('// Tout ce que Tickwise a envoyé récemment depuis ce poste, mot pour mot.'),
-      t('// Ni code, ni prompt, ni frappe. Les noms masqués le sont déjà ici.'), '',
+    await showDocument(t('Recent uploads.jsonc'), [
+      t('// Everything Tickwise recently sent from this computer, word for word.'),
+      t('// No code, no prompts, no keystrokes. Hidden names are already hidden here.'), '',
       JSON.stringify({ en_attente: { nombre: this.#queue.size, apercu: waiting }, envois: batches }, null, 2),
     ].join('\n'));
   }
 
   async #diagnose(): Promise<void> {
     const state = this.#state();
-    const check = async (action: () => Promise<unknown>) => { const start = Date.now(); try { await action(); return t('oui, en {0} ms', Date.now() - start); } catch (error) { return t('non : {0}', messageOf(error)); } };
+    const check = async (action: () => Promise<unknown>) => { const start = Date.now(); try { await action(); return t('yes, in {0} ms', Date.now() - start); } catch (error) { return t('no: {0}', messageOf(error)); } };
     const server = this.#server;
     const [reachable, accepted] = server
-      ? await Promise.all([check(() => new TickwiseClient({ baseUrl: server }).request('GET', '/health')), this.#key ? check(() => this.#client().today()) : Promise.resolve(t('non : aucune clé'))])
-      : [t('non : aucune adresse'), t('non')];
+      ? await Promise.all([check(() => new TickwiseClient({ baseUrl: server }).request('GET', '/health')), this.#key ? check(() => this.#client().today()) : Promise.resolve(t('no: no key'))])
+      : [t('no: no address'), t('no')];
     await showDocument('Diagnostic.md', [
-      t('# Diagnostic Tickwise'), '',
-      t('- Extension : {0}', this.#context.extension.packageJSON.version), t('- VS Code : {0}', vscode.version), t('- État : {0}', LABELS[state.status]),
-      t('- Serveur : {0}', server || t('aucun')), t('- Serveur joignable : {0}', reachable), t('- Clé acceptée : {0}', accepted),
-      t('- Envois en attente : {0}', state.pending), t('- Dernière erreur : {0}', state.message || t('aucune')),
-      t('- Prochain essai : {0}', this.#sender.retryAt > Date.now() ? t('dans {0} s', Math.ceil((this.#sender.retryAt - Date.now()) / 1000)) : t('dès que possible')),
-      t('- Dernière lecture : {0}', this.#snapshot ? new Date(this.#snapshot.at).toLocaleString(localeTag()) : t('jamais')), '',
-      t('Ce rapport ne contient pas ta clé. Relis-le avant de le partager : il contient l’adresse de ton serveur.'),
+      t('# Tickwise diagnostics'), '',
+      t('- Extension: {0}', this.#context.extension.packageJSON.version), t('- VS Code: {0}', vscode.version), t('- State: {0}', LABELS[state.status]),
+      t('- Server: {0}', server || t('none')), t('- Server reachable: {0}', reachable), t('- Key accepted: {0}', accepted),
+      t('- Waiting uploads: {0}', state.pending), t('- Last error: {0}', state.message || t('no error')),
+      t('- Next attempt: {0}', this.#sender.retryAt > Date.now() ? t('in {0} s', Math.ceil((this.#sender.retryAt - Date.now()) / 1000)) : t('as soon as possible')),
+      t('- Last read: {0}', this.#snapshot ? new Date(this.#snapshot.at).toLocaleString(localeTag()) : t('never')), '',
+      t('This report doesn’t contain your key. Read it before sharing: it includes your server’s address.'),
     ].join('\n'));
   }
 
   async #linkAgent(): Promise<void> {
     const server = this.#server, key = this.#key;
     if (!server || !key) { await this.#connect(); return; }
-    const choice = await vscode.window.showQuickPick(AGENTS.map((agent) => ({ label: agent.name, detail: agent.path(), agent })), { title: t('Relier un agent'), placeHolder: t('Quel agent veux-tu mesurer ?') });
+    const choice = await vscode.window.showQuickPick(AGENTS.map((agent) => ({ label: agent.name, detail: agent.path(), agent })), { title: t('Link an agent'), placeHolder: t('Which agent do you want to measure?') });
     if (!choice) return;
     const { name, path: find, look, link, unlink, sends } = choice.agent, path = find();
-    const state = await look(path, server).catch((error) => { throw new Error(t('{0} est illisible, rien n’a été changé. {1}', path, messageOf(error))); });
+    const state = await look(path, server).catch((error) => { throw new Error(t('{0} can’t be read, so nothing was changed. {1}', path, messageOf(error))); });
     if (state.linked) {
-      const next = await vscode.window.showInformationMessage(t('{0} est déjà relié à Tickwise.', name), { modal: true, detail: t('Réglages : {0}', path) }, t('Mettre à jour la clé'), t('Délier'));
-      if (next === t('Délier')) { await unlink(path); void vscode.window.showInformationMessage(t('{0} n’envoie plus rien à Tickwise. Relance tes sessions ouvertes.', name)); }
-      if (next !== t('Mettre à jour la clé')) return;
+      const next = await vscode.window.showInformationMessage(t('{0} is already linked to Tickwise.', name), { modal: true, detail: t('Settings: {0}', path) }, t('Update the key'), t('Unlink'));
+      if (next === t('Unlink')) { await unlink(path); void vscode.window.showInformationMessage(t('{0} no longer sends anything to Tickwise. Restart your open sessions.', name)); }
+      if (next !== t('Update the key')) return;
     } else {
-      const detail = [t('Tickwise va ajouter l’export OpenTelemetry dans {0}.', path), sends(server), t('Ta clé Tickwise sera écrite dans ce fichier, lisible par toi seul.'), ...state.warnings].join('\n\n');
-      if (await vscode.window.showInformationMessage(t('Relier {0} à Tickwise ?', name), { modal: true, detail }, t('Relier')) !== t('Relier')) return;
+      const detail = [t('Tickwise will add the OpenTelemetry export to {0}.', path), sends(server), t('Your Tickwise key will be written to this file, readable only by you.'), ...state.warnings].join('\n\n');
+      if (await vscode.window.showInformationMessage(t('Link {0} to Tickwise?', name), { modal: true, detail }, t('Link')) !== t('Link')) return;
     }
     await link(path, server, key);
-    void vscode.window.showInformationMessage(t('{0} est relié. Relance tes sessions ouvertes pour les mesurer.', name));
+    void vscode.window.showInformationMessage(t('{0} is linked. Restart your open sessions to measure them.', name));
   }
 }
 
 const LABELS: Record<Status, string> = words({
-  setup: 'pas encore connecté', loading: 'première lecture en cours', ok: 'à jour', offline: 'hors ligne, rien n’est perdu',
-  error: 'le serveur a répondu une erreur', auth: 'la clé est refusée', paused: 'en pause',
+  setup: 'not connected yet', loading: 'first read in progress', ok: 'up to date', offline: 'offline, nothing is lost',
+  error: 'the server returned an error', auth: 'the key was refused', paused: 'paused',
 });
-const messageOf = (error: unknown) => (error instanceof Error ? (error.message === 'fetch failed' || error.name === 'TimeoutError' ? t('Le serveur est injoignable.') : error.message) : String(error));
+const messageOf = (error: unknown) => (error instanceof Error ? (error.message === 'fetch failed' || error.name === 'TimeoutError' ? t('The server can’t be reached.') : error.message) : String(error));
 const trackable = (document: vscode.TextDocument) => ['file', 'vscode-remote'].includes(document.uri.scheme);
 
 /** Read-only documents: closing them never asks to save. */

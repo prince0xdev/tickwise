@@ -23,11 +23,11 @@ describe('rules', () => {
     expect(previewRule(rule, [{ ...sample, project: 'x' }, { ...sample, project: 'boutique' }, { ...sample, entity: 'src/b.ts', project: 'x' }])).toEqual({ matched_heartbeats: 2, seconds_affected: 60, samples: [{ entity: 'app/a.php', before: 'x', after: 'boutique' }] });
   });
   it('an invalid expression is refused with an explanation', () => {
-    expect(() => open().handle('POST', '/rules', { body: { ...rule, operator: 'regex', value: '(' } })).toThrow('expression régulière');
+    expect(() => open().handle('POST', '/rules', { body: { ...rule, operator: 'regex', value: '(' } })).toThrow('regular expression');
   });
 });
 
-describe('factures', () => {
+describe('invoices', () => {
   it('counts in cents, without rounding errors', () => {
     expect(toCents('45.5')).toBe(4550);
     expect(fromCents(5)).toBe('0.05');
@@ -42,13 +42,13 @@ describe('factures', () => {
     expect(draft.lines[0]!.hours).toBeCloseTo(demoSummary(addDays(DEMO_TODAY, -6), DEMO_TODAY, project.id).totals.human_seconds / 3600, 2);
     const issued = call<Invoice>(account, 'POST', `/invoices/${draft.id}/issue`);
     expect(issued.number).toMatch(/^2026-\d{3}$/);
-    expect(() => account.handle('PATCH', `/invoices/${draft.id}`, { body: { client_name: 'X' } })).toThrow('ne se modifie plus');
-    expect(() => account.handle('DELETE', `/invoices/${draft.id}`)).toThrow('Annule-la');
+    expect(() => account.handle('PATCH', `/invoices/${draft.id}`, { body: { client_name: 'X' } })).toThrow('can no longer be changed');
+    expect(() => account.handle('DELETE', `/invoices/${draft.id}`)).toThrow('Cancel it');
     expect(call<Invoice>(account, 'PATCH', `/invoices/${draft.id}`, { status: 'paid' }).status).toBe('paid');
   });
   it('writes a PDF whose position table is right', () => {
     const account = open(), invoice = call<Page<Invoice>>(account, 'GET', '/invoices').data[0]!;
-    const file = new TextDecoder('latin1').decode(invoicePdf({ ...invoice, client_name: 'Café (Nord)', lines: Array.from({ length: 30 }, () => invoice.lines[0]!) }, { name: 'Démo', email: 'a@b.test' }));
+    const file = new TextDecoder('latin1').decode(invoicePdf({ ...invoice, client_name: 'Café (Nord)', lines: Array.from({ length: 30 }, () => invoice.lines[0]!) }, { name: 'Demo', email: 'a@b.test' }));
     expect(file.startsWith('%PDF-1.4')).toBe(true);
     const offsets = [...file.slice(file.lastIndexOf('xref\n0')).matchAll(/^(\d{10}) 00000 n/gm)].map((match) => Number(match[1]));
     offsets.forEach((offset, index) => expect(file.slice(offset, offset + 8)).toContain(`${index + 1} 0 obj`.slice(0, 7)));
@@ -57,7 +57,7 @@ describe('factures', () => {
   });
 });
 
-describe('partage', () => {
+describe('sharing', () => {
   it('nothing is public at first, then each item is turned on separately', () => {
     const account = open();
     expect(() => account.publicProfile('demo')).toThrow();
@@ -80,7 +80,7 @@ describe('partage', () => {
   });
 });
 
-describe('compte', () => {
+describe('account', () => {
   it('merging two projects keeps the total', () => {
     const account = open(), [first, second] = demoProjects() as [Project, Project];
     account.handle('POST', `/projects/${first.id}/merge`, { body: { source_project_id: second.id } });
@@ -97,7 +97,7 @@ describe('compte', () => {
   it('a member can’t change roles', () => {
     const account = open();
     account.seedTeam({ id: 't', name: 'A', slug: 'a', role: 'member', members: 2, created_at: DEMO_NOW }, ['Noah'], [], { monthly_limit_usd: 10, alert_thresholds: [80] });
-    expect(() => account.handle('PATCH', `/teams/t/members/${account.teams[0]!.members[1]!.user_id}`, { body: { role: 'admin' } })).toThrow('rôle');
+    expect(() => account.handle('PATCH', `/teams/t/members/${account.teams[0]!.members[1]!.user_id}`, { body: { role: 'admin' } })).toThrow('role');
   });
   it('meetings stay apart from coding time', () => {
     const account = open(), before = demoSummary(DEMO_TODAY, DEMO_TODAY).totals.human_seconds;

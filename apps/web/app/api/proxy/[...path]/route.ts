@@ -11,11 +11,11 @@ const problem = async (status: number, code: string, french: string) => {
 /** Relays /api/proxy/api/v1/… to the API, adding the token from the cookie. */
 async function relay(request: Request, context: { params: Promise<{ path: string[] }> }) {
   const base = apiUrl();
-  if (!base) return problem(503, 'demo_mode', 'Aucune API n’est configurée.');
-  if (request.method !== 'GET' && !isSameOrigin(request)) return problem(403, 'cross_origin', 'Requête refusée.');
+  if (!base) return problem(503, 'demo_mode', 'No API is configured.');
+  if (request.method !== 'GET' && !isSameOrigin(request)) return problem(403, 'cross_origin', 'Request refused.');
 
   const { path } = await context.params;
-  if (path[0] !== 'api' || path[1] !== 'v1' || path.some((part) => part === '..' || part === '.')) return problem(404, 'not_found', 'Route inconnue.');
+  if (path[0] !== 'api' || path[1] !== 'v1' || path.some((part) => part === '..' || part === '.')) return problem(404, 'not_found', 'Unknown route.');
 
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const headers = new Headers({ Accept: request.headers.get('accept') ?? 'application/json', 'Accept-Language': await requestLocale() });
@@ -28,7 +28,7 @@ async function relay(request: Request, context: { params: Promise<{ path: string
     method: request.method, headers, cache: 'no-store', redirect: 'manual', signal: request.signal,
     body: request.method === 'GET' || request.method === 'DELETE' ? undefined : await request.arrayBuffer(),
   }).catch(() => null);
-  if (!response) return problem(502, 'api_unreachable', 'L’API est injoignable.');
+  if (!response) return problem(502, 'api_unreachable', 'The API can’t be reached.');
 
   // Nothing that comes from the API may run as a page of the website.
   const out = new Headers({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" });

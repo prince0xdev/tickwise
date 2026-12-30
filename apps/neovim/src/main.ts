@@ -1,12 +1,12 @@
 import { createInterface } from 'node:readline';
-import { addEnglish, pickLocale, readLocaleFrom } from '@tickwise/core';
-import { ENGLISH } from './english.ts';
+import { addFrench, pickLocale, readLocaleFrom } from '@tickwise/core';
+import { FRENCH } from './french.ts';
 import { type FromEditor, Helper } from './helper.ts';
 
 /** The first line. It travels like the others, because other people on the computer can see a program's arguments. */
 interface Start { type: 'start'; folder: string; machine: string; exclude: string[] | Record<string, never>; locale: string }
 
-addEnglish(ENGLISH);
+addFrench(FRENCH);
 process.stdout.on('error', () => process.exit(0)); // Neovim is gone.
 
 let helper: Helper | undefined;

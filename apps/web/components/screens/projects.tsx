@@ -7,7 +7,7 @@ import { useData } from '@/lib/use-data';
 import { TimeTable } from '../charts';
 import { Empty, LinkButton, Loaded, PageHeader, Panel } from '../ui';
 
-const SORTS = words({ temps: 'Mon temps', agents: 'Temps des agents', recent: 'Dernière activité', nom: 'Nom' } as const);
+const SORTS = words({ temps: 'My time', agents: 'Agent time', recent: 'Last activity', nom: 'Name' } as const);
 type Sort = keyof typeof SORTS;
 
 export function Projects() {
@@ -30,23 +30,23 @@ export function Projects() {
 
   return (
     <>
-      <PageHeader title={t('Projets')} action={
+      <PageHeader title={t('Projects')} action={
         <div className="flex w-full flex-wrap gap-3 sm:w-auto">
-          <SearchField aria-label={t('Chercher un projet')} value={search} onChange={setSearch} className="flex-1 sm:w-64 sm:flex-none">
-            <SearchField.Group className="min-h-11"><SearchField.SearchIcon /><SearchField.Input placeholder={t('Chercher un projet')} className="text-base" /><SearchField.ClearButton /></SearchField.Group>
+          <SearchField aria-label={t('Search projects')} value={search} onChange={setSearch} className="flex-1 sm:w-64 sm:flex-none">
+            <SearchField.Group className="min-h-11"><SearchField.SearchIcon /><SearchField.Input placeholder={t('Search projects')} className="text-base" /><SearchField.ClearButton /></SearchField.Group>
           </SearchField>
-          <Select aria-label={t('Trier par')} selectedKey={sort} onSelectionChange={(key) => key && setSort(key as Sort)} className="w-full sm:w-52">
+          <Select aria-label={t('Sort by')} selectedKey={sort} onSelectionChange={(key) => key && setSort(key as Sort)} className="w-full sm:w-52">
             <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
             <Select.Popover><ListBox>{Object.entries(SORTS).map(([id, label]) => <ListBox.Item key={id} id={id} textValue={label}>{label}<ListBox.ItemIndicator /></ListBox.Item>)}</ListBox></Select.Popover>
           </Select>
-        </div>}>{t('Temps des 30 derniers jours')}</PageHeader>
+        </div>}>{t('Time over the last 30 days')}</PageHeader>
       <Loaded state={state}>
         {(projects) => (
-          <Panel title={archived ? t('Projets archivés') : t('Projets en cours')} action={<ToggleButtonGroup aria-label={t('Projets à montrer')} size="sm" selectionMode="single" disallowEmptySelection selectedKeys={[archived ? 'archives' : 'cours']} onSelectionChange={(keys) => setArchived([...keys][0] === 'archives')}><ToggleButton id="cours">{t('En cours')}</ToggleButton><ToggleButton id="archives">{t('Archivés')}</ToggleButton></ToggleButtonGroup>}>
+          <Panel title={archived ? t('Archived projects') : t('Active projects')} action={<ToggleButtonGroup aria-label={t('Projects to show')} size="sm" selectionMode="single" disallowEmptySelection selectedKeys={[archived ? 'archives' : 'cours']} onSelectionChange={(keys) => setArchived([...keys][0] === 'archives')}><ToggleButton id="cours">{t('Active')}</ToggleButton><ToggleButton id="archives">{t('Archived')}</ToggleButton></ToggleButtonGroup>}>
             {projects.length === 0
-              ? archived ? <p className="py-6 text-center text-muted">{t('Aucun projet archivé. Tu peux en ranger un depuis sa page.')}</p> : <Empty title={t('Aucun projet pour l’instant.')} action={<LinkButton href="/appareil">{t('Connecter VS Code')}</LinkButton>}>{t('Un projet est créé tout seul quand tu ouvres un dossier dans VS Code.')}</Empty>
-              : rows.length === 0 ? <p role="status" className="py-6 text-center">{t('Aucun projet ne contient « {0} ».', search)}</p>
-              : <TimeTable first={t('Projet')} note={t('Dernière activité')} rows={rows} href={(id) => `/app/projets/${id}`} />}
+              ? archived ? <p className="py-6 text-center text-muted">{t('No archived projects. You can archive one from its page.')}</p> : <Empty title={t('No projects yet.')} action={<LinkButton href="/appareil">{t('Connect VS Code')}</LinkButton>}>{t('A project is created on its own when you open a folder in VS Code.')}</Empty>
+              : rows.length === 0 ? <p role="status" className="py-6 text-center">{t('No project contains “{0}”.', search)}</p>
+              : <TimeTable first={t('Project')} note={t('Last activity')} rows={rows} href={(id) => `/app/projets/${id}`} />}
           </Panel>
         )}
       </Loaded>

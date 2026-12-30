@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { addDays, type Interval, type Period, words } from '@tickwise/core';
 import { useToday } from '@/components/providers';
 
-export const PERIODS = words({ jour: { label: 'Aujourd’hui', days: 1 }, semaine: { label: '7 jours', days: 7 }, mois: { label: '30 jours', days: 30 } } as const);
+export const PERIODS = words({ jour: { label: 'Today', days: 1 }, semaine: { label: '7 days', days: 7 }, mois: { label: '30 days', days: 30 } } as const);
 export type PeriodKey = keyof typeof PERIODS;
 
 export type PeriodChoice = PeriodKey | 'dates';
