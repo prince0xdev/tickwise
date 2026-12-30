@@ -1,85 +1,87 @@
-# Direction de l'interface
+# Interface direction
 
-Demande de l'utilisateur : un vrai tableau de bord, et une page d'accueil très professionnelle avec de la 3D légère, des animations et des images. Clair, original, jamais copié. Les règles complètes sont dans la skill `design`.
+English | [Français](interface.fr.md)
 
-## Le tableau de bord
+What the owner asked for: a real dashboard, and a very professional home page with light 3D, animations and images. Light, original, never copied. The full rules are in the `design` skill.
 
-- **Cadre** : barre latérale beige avec icônes et noms, barre du haut fixe, feuille claire arrondie, cartes blanches. 
-- **Mobile** : la barre du haut et le titre forment un aplat beige arrondi. Le premier chiffre s'affiche en très grand, les autres en lignes aérées. L'accueil s'ouvre sur la couronne 3D de ta vraie journée, qui tourne au doigt. Barre flottante en bas : quatre écrans et le menu.
-- **La règle graduée** reste la signature : axe du graphique d'activité, cadran de 24 heures, jauges, page active dans le menu.
-- **Orange = toi, bleu = agents**, partout. Les langages ont leur propre palette.
-- **Graphiques** : survol, flèches du clavier, légende et valeurs lisibles sans survol.
-- **À éviter** : dégradé violet, verre dépoli, néon, cartes à bord coloré, emoji, slogans.
+## The dashboard
 
-Composants : `PageHeader`, `Panel`, `Stat`, `Loaded` dans `components/ui.tsx`, et `components/charts.tsx`. Couleurs dans `app/globals.css`. Polices : Schibsted Grotesk, et Commit Mono pour les chemins et les branches.
+- **Frame**: beige sidebar with icons and names, fixed top bar, light rounded sheet, white cards.
+- **Mobile**: the top bar and the title form a flat rounded beige area. The first figure is shown very large, the others as spaced lines. The dashboard opens on the 3D crown of your real day, which turns under your finger. Floating bar at the bottom: four screens and the menu.
+- **The graduated ruler** stays the signature: axis of the activity chart, 24-hour dial, gauges, current page in the menu.
+- **Orange = you, blue = agents**, everywhere. Languages have their own palette.
+- **Charts**: hover, keyboard arrows, legend, and values you can read without hovering.
+- **Avoid**: purple gradients, frosted glass, neon, cards with a coloured border, emoji, slogans.
 
-## La page d'accueil
+Components: `PageHeader`, `Panel`, `Stat`, `Loaded` in `components/ui.tsx`, and `components/charts.tsx`. Colours in `app/globals.css`. Fonts: Schibsted Grotesk, and Commit Mono for paths and branches.
 
-- **La couronne** : la journée d'exemple devient une règle circulaire en 3D. Un tour fait 24 heures, chaque plot est un quart d'heure. Une image fixe la remplace pendant le chargement, sans WebGL ou en mouvement réduit.
-- **Animations** au défilement avec gsap. Tout reste visible sans elles.
-- **Images** : rendus 3D de la marque et vraies captures du produit, dans `public/images`.
+## The home page
 
-## Écrans
+- **The crown**: the sample day becomes a circular ruler in 3D. One turn is 24 hours, each peg is a quarter of an hour. A still image replaces it while loading, without WebGL or with reduced motion.
+- **Animations** on scroll with gsap. Everything stays visible without them.
+- **Images**: 3D renders of the brand and real screenshots of the product, in `public/images`.
 
-| Route | Contenu |
+## Screens
+
+| Route | Content |
 | --- | --- |
-| `/` | Présentation du produit |
-| `/sign-in` | Email et mot de passe ; entrée directe en démonstration |
-| `/device` | Approuver le code affiché par VS Code |
-| `/sign-up`, `/password`, `/verify-email`, `/unsubscribe` | Compte : création, mot de passe oublié, liens reçus par email |
-| `/u/[username]` | Profil public, seulement si la personne l'a activé |
-| `/app` | Accueil : chiffres clés, activité, cadran ou calendrier, projets, langages, objectifs, agents |
-| `/app/journal` | Une journée : déroulé, blocs de travail, réunions, résumé à relire |
-| `/app/analysis` | Une période libre, par projet, branche, fichier, langage, catégorie ou machine |
-| `/app/projects` et `/app/projects/[id]` | Recherche, tri, détail, branches, fichiers, modification, dépôt relié, archivage, fusion |
-| `/app/agents` | Coûts par modèle, projet ou outil ; attribution ; sessions du jour sur une ligne de temps |
-| `/app/goals` | Progression, création, suppression |
-| `/app/assistant` | Questions, réponse en flux, chiffres utilisés affichés |
-| `/app/leaderboards` | Classement public et classements privés, sur inscription volontaire |
-| `/app/team` | Temps d'équipe, budget IA, ce que je partage, membres et rôles, tableaux |
-| `/app/invoices` et `/app/invoices/[id]` | Brouillon depuis le temps mesuré, lignes modifiables, émission, PDF |
-| `/app/settings/[section]` | Compte, clés et machines, import et export, corrections, rapports, profil et badges, intégrations, assistant et MCP, développeurs |
-| `/app/settings` | Masquage avec aperçu réel de ce qui part ; délai d'inactivité avec exemple recalculé |
+| `/` | Presentation of the product |
+| `/sign-in` | Email and password; direct entry in demo mode |
+| `/device` | Approve the code shown by VS Code |
+| `/sign-up`, `/password`, `/verify-email`, `/unsubscribe` | Account: creation, forgotten password, links received by email |
+| `/u/[username]` | Public profile, only if the person turned it on |
+| `/app` | Home: key figures, activity, dial or calendar, projects, languages, goals, agents |
+| `/app/journal` | One day: timeline, work blocks, meetings, summary to review |
+| `/app/analysis` | Any period, by project, branch, file, language, category or machine |
+| `/app/projects` and `/app/projects/[id]` | Search, sort, details, branches, files, editing, linked repository, archiving, merging |
+| `/app/agents` | Costs by model, project or tool; attribution; the day's sessions on a timeline |
+| `/app/goals` | Progress, creation, deletion |
+| `/app/assistant` | Questions, streamed answer, figures used shown |
+| `/app/leaderboards` | Public leaderboard and private leaderboards, only for those who join |
+| `/app/team` | Team time, AI budget, what I share, members and roles, dashboards |
+| `/app/invoices` and `/app/invoices/[id]` | Draft from the measured time, editable lines, issuing, PDF |
+| `/app/settings/[section]` | Account, keys and machines, import and export, corrections, reports, profile and badges, integrations, assistant and MCP, developers |
+| `/app/settings` | Masking with a real preview of what leaves; idle delay with a recalculated example |
 
-Une palette `Ctrl+K` / `Cmd+K` mène à chaque écran et projet. Les états vides donnent l'étape suivante. Les données de démonstration sont signalées.
+A `Ctrl+K` / `Cmd+K` palette leads to every screen and project. Empty states give the next step. Sample data is labelled as such.
 
-## Extension de navigateur
+## Browser extension
 
-- Fenêtre de 360 px : le temps du jour, la journée sur une règle, puis un interrupteur pour le site affiché.
-- Réglages : serveur, sites mesurés, ce qui part, derniers envois mot pour mot.
-- Mêmes couleurs que le site, composants HeroUI v3. Un point orange sur l'icône quand le site est mesuré.
+- 360 px popup: today's time, the day on a ruler, then a switch for the site being shown.
+- Settings: server, measured sites, what leaves, recent uploads word for word.
+- Same colours as the site, HeroUI v3 components. An orange dot on the icon when the site is measured.
 
-## Application installable
+## Installable app
 
-- Le site s'installe sur téléphone et ordinateur. Raccourcis : Journal, Agents IA, Objectifs.
-- Réglages, Applications : la marche à suivre dépend de l'appareil. Aucune fenêtre ne s'ouvre toute seule.
-- Sans serveur, une page claire le dit et recharge dès le retour du réseau.
+- The site installs on phones and computers. Shortcuts: Journal, AI agents, Goals.
+- Settings, Apps: the steps depend on the device. No window opens by itself.
+- Without the server, a clear page says so and reloads as soon as the network is back.
 
-## Langues
+## Languages
 
-- Français et anglais. L'anglais est écrit dans le code, le français dans `french.ts`.
-- La langue se change sur l'accueil public, la connexion, le menu du compte et la page Compte. Son nom est toujours écrit dans sa propre langue.
-- Les captures de l'accueil existent dans les deux langues : `apercu*` et `vscode*` en français, `overview*` et `vscode*-en` en anglais.
-- Formats : `4 h 32`, `16 h 31`, `45 %` en français ; `4h 32m`, `16:31`, `45%` en anglais. Toujours par les fonctions de `packages/core/src/format.ts`.
+- English and French. English is written in the code, French in `french.ts`. The addresses of the site are in English only.
+- The language is changed on the public home page, the sign-in page, the account menu and the Account page. Its name is always written in its own language.
+- The home page's screenshots exist in both languages: `overview*` and `vscode*-en` in English, `apercu*` and `vscode*` in French.
+- Formats: `4h 32m`, `16:31`, `45%` in English; `4 h 32`, `16 h 31`, `45 %` in French. Always through the functions of `packages/core/src/format.ts`.
 
 ## HeroUI v3 (3.2.9)
 
-- Aucun composant natif : boutons, champs, dates, listes, tableaux et formulaires viennent de HeroUI. `apps/web/test/heroui.test.ts` le vérifie. Seul le choix d'un fichier passe par React Aria, la base de HeroUI, qui n'a pas ce composant.
-- Pas de fournisseur global. Les composants sont composés : `Tabs.List`, `Meter.Track`, `Modal.Backdrop`, `Select.Popover`.
-- Variantes de `Button` : `primary`, `secondary`, `tertiary`, `outline`, `ghost`, `danger`, `danger-soft`.
-- Pour un lien en forme de bouton : `buttonVariants()` sur `next/link`.
-- En cas de doute, lis les types dans `apps/web/node_modules/@heroui/react/dist/components/<nom>/`.
+- No native component: buttons, fields, dates, lists, tables and forms come from HeroUI. `apps/web/test/heroui.test.ts` checks it. Only choosing a file goes through React Aria, the base of HeroUI, which has no such component.
+- No global provider. Components are composed: `Tabs.List`, `Meter.Track`, `Modal.Backdrop`, `Select.Popover`.
+- `Button` variants: `primary`, `secondary`, `tertiary`, `outline`, `ghost`, `danger`, `danger-soft`.
+- For a link shaped like a button: `buttonVariants()` on `next/link`.
+- When in doubt, read the types in `apps/web/node_modules/@heroui/react/dist/components/<name>/`.
 
-## Extension VS Code
+## VS Code extension
 
-- **Collecte** : heartbeat au changement de fichier, à l'enregistrement, ou toutes les 2 minutes d'activité dans le même fichier.
-- **Hors ligne** : file durable sur disque, envoi par lots de 100, délai croissant, UUID contre les doublons.
-- **Attribution** : une insertion de plusieurs lignes d'un coup est « inconnue ».
-- **Connexion** : code à approuver sur le web, ou clé collée. Clé dans `SecretStorage`.
-- **Barre d'état** : temps du jour, détail au survol, état à jour, hors ligne ou erreur.
-- **La couronne** : le widget « Aujourd'hui » dessine la journée en relief, en SVG et aux couleurs du thème. Aucune bibliothèque 3D dans l'extension.
-- **Aéré** : dans le panneau, les widgets sont séparés par un trait, sans boîte. Leurs commandes sortent au survol ou au clavier. Dans l'onglet complet, ce sont des cartes.
-- **Six widgets** à réordonner (souris et clavier) et masquer : aujourd'hui, projet en cours avec ses branches du jour, agents IA, objectifs, rythme, langages et fichiers.
-- **Commandes** : connexion, pause, ouvrir l'onglet complet, objectif, diagnostic, voir les derniers envois, relier un agent (Claude Code ou Codex).
-- Couleurs du thème VS Code actif, webview avec CSP stricte et nonce, aucune notification par défaut, activation sous 100 ms.
-- Claude Code exporte ses sessions, tokens et coûts en OpenTelemetry. Vérifie les variables dans sa documentation avant de les écrire.
+- **Collection**: a heartbeat when the file changes, when it is saved, or every 2 minutes of activity in the same file.
+- **Offline**: durable queue on disk, uploads in batches of 100, growing delay, UUIDs against duplicates.
+- **Attribution**: several lines inserted at once are "unknown".
+- **Sign-in**: a code to approve on the website, or a pasted key. The key goes in `SecretStorage`.
+- **Status bar**: today's time, details on hover, up to date, offline or error state.
+- **The crown**: the "Today" widget draws the day in relief, in SVG and in the theme's colours. No 3D library in the extension.
+- **Space**: in the panel, widgets are separated by a line, with no box. Their controls appear on hover or with the keyboard. In the full tab, they are cards.
+- **Six widgets** to reorder (mouse and keyboard) and hide: today, current project with its branches of the day, AI agents, goals, rhythm, languages and files.
+- **Commands**: sign in, pause, open the full tab, goal, diagnostics, show recent uploads, link an agent (Claude Code or Codex).
+- Colours of the active VS Code theme, webview with a strict CSP and a nonce, no notification by default, activation under 100 ms.
+- Claude Code exports its sessions, tokens and costs through OpenTelemetry. Check the variables in its documentation before writing them.

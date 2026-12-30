@@ -1,0 +1,83 @@
+# Project status
+
+English | [Français](status.fr.md)
+
+Updated on 30 December 2026.
+
+## Done
+
+- **`packages/core`**: time calculation, masking, API client, sample data. Tested.
+- **API contract**: `openapi.yaml`, 171 routes. None is written on the server side yet.
+- **`apps/web`**: every screen of `interface.md`, from v0.1 to v1.0, plus the 3D home page. Checked in Chromium on desktop, tablet and phone, in demo mode and against the test server. `pnpm test:e2e` replays signing in, the dashboard, a project, the agents, creating a goal and preparing an invoice, on desktop and phone.
+- **Simulated account** (`packages/core/src/account.ts`): it answers the same routes for the site's demo and for the test server.
+- **`tools/mock-api.mjs`**: a test server that follows the contract, with simulated failures. `pnpm dev:api` starts it.
+- **`apps/vscode`**: complete extension. Collection, durable queue, uploads, masking, sign-in by code or by key, status bar, six widgets, full tab, linking Claude Code and Codex.
+- **`apps/browser`**: browser extension. Sites chosen one by one, GitHub and GitLab projects, queue kept while offline, masking, sign-in by code, popup and settings in HeroUI. Tried in Chromium against the test server. Not yet tried in Firefox, nor with the browser's real permission prompt.
+- **`apps/jetbrains`**: plugin for JetBrains IDEs (2024.3 and later). Same rules, same masking, same widgets and same agents as the VS Code extension, rewritten in Kotlin. The widget page is the one from `apps/vscode`. Tried in IntelliJ IDEA 2024.3 on Linux against the test server: sign-in by key, demo, typing, uploads, widgets, full view, log and diagnostics. Not yet tried on Windows or macOS, nor published on the JetBrains Marketplace.
+- **`apps/neovim`**: plugin for Neovim 0.9 and later, with Node.js 20 or newer. Activity, lines, durable queue, masking, sign-in by code or by key, a window for the day, a log of uploads and time for the status line. Tried on Linux with Neovim 0.9.5 and 0.11.5 against the test server. Not yet tried on Windows or macOS. It doesn't link agents and doesn't measure builds.
+- **Docker**: `Dockerfile` and `compose.yaml` start the site and the test server. The site's image also works alone, with `TICKWISE_API_URL`. Tried, and checked by CI. Once the Laravel API exists, it replaces the `api` service, with Postgres and Redis.
+- **Installable app**: manifest, icons and an offline page (`public/sw.js`) that keeps no account data. Settings, Apps section. Not yet tried on a real phone; outside `localhost`, it needs https.
+- **English and French**: site, extensions, invoices, reports and test server. English is written in the code and French is its translation. The terminal tools and the addresses of the site are in English only. The site follows the browser, then the person's choice (`tickwise_language` cookie and the account's `locale` setting). The extension follows the language of VS Code.
+- **Open source repository**: AGPL-3.0 and MIT licenses, guides in English and French, issue and pull request templates, automatic checks.
+- **`demo` branch**: `main` plus the `data/` folder, sample data you can edit. See `donnees-de-base.md` (French).
+- **Mobile and extension design**: the day reads on a crown, with more space between blocks.
+
+The extension was installed from its package in code-server 4.151 (VS Code 1.151) and tested against the test server. It installs in desktop VS Code on Windows, but its features haven't been checked there. It has **not** been tried on macOS, nor with real Claude Code data.
+
+## Try it
+
+```bash
+pnpm install
+pnpm dev                 # the site with sample data
+pnpm demo                # the site connected to the test server
+docker compose up --build # the same thing in Docker
+pnpm demo:vscode         # builds and installs the extension
+pnpm demo:browser        # builds the browser extension
+pnpm demo:jetbrains      # builds the JetBrains plugin (Java 21)
+pnpm demo:neovim         # builds the Neovim plugin
+pnpm dev:api             # the test server alone, port 8000
+pnpm package:vscode      # creates apps/vscode/dist/tickwise.vsix
+```
+
+To connect the site to the test server: `TICKWISE_API_URL=http://127.0.0.1:8000 pnpm dev`. The account and the key are shown when `pnpm dev:api` starts.
+
+## To do next, in order
+
+Every feature, version by version: `ROADMAP.md`. Change its status when a feature moves forward.
+
+1. Write the Laravel API v0.1, which is 45 routes. Another developer is in charge of it. Nothing stores real data yet.
+2. Receive and check the real OpenTelemetry export of Claude Code. The metric names come from its documentation.
+3. Try the extension in desktop VS Code and the JetBrains plugin on Windows and macOS.
+4. Connect the screens to real services: emails, GitHub, GitLab, Slack, calendars, the assistant's model and MCP. They have only been tried with the test server.
+5. Turn on private vulnerability reporting and the protection of `main` on GitHub.
+
+## Good to know
+
+- Licenses: AGPL-3.0 for the site, the API and the rest of the repository; MIT for `apps/vscode`, `apps/browser`, `apps/jetbrains`, `apps/neovim` and `packages/*`.
+- The time calculation, the masking and the sorting of lines exist twice: in TypeScript (`packages/core`, `apps/vscode`) and in Kotlin (`apps/jetbrains`, `core` folder). A rule that changes must change on both sides, with its test. Neovim uses the TypeScript files of `apps/vscode/src` directly: they must not import `vscode`.
+- The extension waits for the account's masking settings before any upload. A pasted key therefore needs the `account:read` scope.
+- Build and test tasks (`apps/vscode/src/tasks.ts` and `Tasks.kt`): 15 minutes at most, with the window in front. Typing comes first. VS Code recognizes them by their group, JetBrains by its own announcements.
+- It never credits a line to AI. A paste, a rewrite by an agent or a reformat counts as "unknown".
+- Codex: only link `metrics_exporter`. Its logs (`exporter`) contain the commands, their output and the account's email, even with `log_user_prompt = false`. Checked with Codex 0.180 and a fake model, on the command line and in the mode its VS Code extension starts. Not yet tried with a real account.
+- Other agents: `docs/agent-exports.md` says what each one sends. Copilot CLI is the next candidate, with its metrics only. Gemini CLI must not be linked: it puts the account's email on each metric.
+- Linking an agent writes the Tickwise key in plain text in that agent's settings file, readable only by the user. The extension says so first.
+
+## To settle with the server developer
+
+- PDF invoices: Latin, Greek and Cyrillic names must display and copy correctly. The site announces the other characters from `unprintable` (`packages/core/src/pdf-font.ts`): keep the same list. The Arimo fonts (OFL license) are in `packages/core/fonts`.
+- Codex: `readCodexUsage` (`packages/core/src/codex.ts`) shows how to read its metrics, with a real export in `packages/core/test/fixtures`. It sends each metric twice (`codex.turn.token_usage` and its `v2` version): read only one. It gives neither session nor project. The cost still has to be worked out from the dated prices.
+- OpenTelemetry: both agents send to `/api/v1/otlp/v1/…`, as in the contract. On `/logs`, never keep the text of a prompt, a command or an output, even if a client sends some.
+- Docker: provide the API's image, then replace the `api` service in `compose.yaml`.
+- The browser extension sends `type: domain` heartbeats, with no language or branch. Don't show them as an unknown language. The approval page receives `for=browser` or `for=neovim`.
+- Links sent by email: `/password?token=`, `/verify-email?token=` and `/unsubscribe?token=`. The address to approve a device is `/device`.
+- Language: the site and the extension send `Accept-Language` (`fr` or `en`). The server's error messages, invoices and emails must follow it. For an email, use the account's `locale` setting.
+- Masked names (`masqué.ts`, `Projet masqué`) stay in French in both languages: they go to the server and must stay identical.
+- Signing in with GitHub: the contract doesn't say how the site gets the session on the way back. The button is therefore not offered.
+- OAuth apps: the contract has no route for a person to accept an app. The consent screen is missing.
+- The assistant and the day's summary need a website session: the extension therefore opens the site.
+
+## Open decisions
+
+- Final name, publisher name on the Marketplace, public instance or not, hosting for the site (Heroku or Vercel).
+- Heroku has been in maintenance, with no new features, since February 2026. Keep standard Docker images.
+- Logo: the `docs/brand/*.svg` files are the reference. The images in `docs/brand/images` show a variant whose blue block is too wide.
