@@ -47,6 +47,8 @@ export const createMockApi = (options = {}) => spoken.run('en', () => build(opti
 
 function build({ data = null, empty = data !== null, siteUrl = 'http://localhost:3000', now = Date.now }) {
   const seed = data === null ? null : loadSeed(data, now());
+  /** The last totals of each Copilot process. */
+  const copilotTotals = new Map();
   const state = {
     sessions: new Set(), devices: new Map(), logins: new Map([[ACCOUNT.email, ACCOUNT.password]]), resets: new Map(),
     heartbeats: new Map(), otlp: [], requests: [],
@@ -569,6 +571,14 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
         const id = randomUUID();
         state.aiSessions.set(id, { id, external_id: id, tool: 'codex', project: null, branch: null, status: 'ended', cost_usd: 0, lines_changed: 0, ...usage });
       }
+      // Copilot repeats its totals in each export: only what is new since the last one counts.
+      for (const totals of signal === 'metrics' ? core.readCopilotTotals(body) : []) {
+        for (const { agent_seconds, ...usage } of core.copilotSince(totals, copilotTotals.get(totals.process))) {
+          const id = randomUUID();
+          state.aiSessions.set(id, { id, external_id: id, tool: 'copilot', project: null, branch: null, status: 'ended', cost_usd: 0, ...usage });
+        }
+        copilotTotals.set(totals.process, totals);
+      }
       return {};
     }]),
   ].map(([method, path, handler, access = 'any']) => ({
@@ -646,7 +656,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
   };
 }
 
-const TOOL_NAMES = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor' };
+const TOOL_NAMES = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor', copilot: 'Copilot' };
 /** The examples are kept in English, then translated when sent. A text written by the person isn't in the list: it doesn't change. */
 const inLanguage = (key, value) => (typeof value === 'string' && ['title', 'name', 'description', 'client_name', 'client_details'].includes(key) ? core.t(value) : value);
 const STREAMED = Symbol('streamed');

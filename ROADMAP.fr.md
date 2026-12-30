@@ -62,7 +62,7 @@ Claude Code d'abord, puis un adaptateur par outil, selon ce que chacun expose. L
 | --- | --- |
 | Claude Code | 🟡 Se relie depuis VS Code et JetBrains |
 | Codex | 🟡 Se relie depuis VS Code et JetBrains ; ne donne ni session ni projet |
-| Copilot | ⚪ Copilot CLI est le prochain candidat |
+| Copilot | 🟡 Copilot CLI se démarre et se mesure depuis VS Code ; ne donne pas le projet |
 | Cursor | ⚪ Aucun export OpenTelemetry trouvé ; il faut un programme à part |
 
 ## v0.3 : partage et intégrations

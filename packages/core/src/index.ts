@@ -13,3 +13,4 @@ export { type InvoiceFonts, unprintable } from './pdf-font.ts';
 export * from './share.ts';
 export * from './account.ts';
 export * from './codex.ts';
+export * from './copilot.ts';
