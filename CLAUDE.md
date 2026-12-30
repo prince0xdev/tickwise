@@ -42,7 +42,8 @@ Answer in French, with short sentences. The user writes fast, with typos: unders
 - Every visible text goes through `t('…')` or `words({…})`, in English in the code, with its French in `french.ts` (`packages/core/src`, `apps/web/lib`, `apps/vscode/src`, `apps/browser/src`, `apps/neovim/src`, `tools/french.mjs`, `French.kt` in `apps/jetbrains`, `text.lua` in `apps/neovim`). `apps/web/test/french.test.ts` refuses anything forgotten.
 - An AI cost is an estimate, and the interface says so.
 - Original interface: don't copy any screen, text or logo from WakaTime. Mention the brand only to say "compatible".
-- Every behaviour change has a test. A route that changes is changed in the contract first.
+- Every behaviour change has a test. A route that changes is changed in the contract first, then `pnpm docs:api` updates the documentation.
+- The documentation is part of the site: `apps/web/content/docs/en`, with its French in `fr` (same blocks, same order, a test checks it). It shows `ROADMAP.md`, `ROADMAP.fr.md` and `CHANGELOG.md` as they are. With each change people will notice: a line under the day's date in the CHANGELOG, the status in both roadmaps, and the page concerned.
 - "Tickwise" is a working name: an iPhone time-tracking app already uses it.
 - The only authors are the repository owner and the human contributors. No AI tool is an author, a co-author or mentioned in a commit, a PR or a deployment. See the `authorship` skill.
 

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Accordion } from '@heroui/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Banknote, Code2, FolderKanban, Gauge as GaugeIcon, Languages, Target, Timer } from 'lucide-react';
@@ -63,6 +64,7 @@ export function Landing() {
           <Logo className="h-5 sm:h-6" />
           <nav aria-label={t('Sections')} className="hidden gap-1 text-[0.9375rem] font-medium md:flex">
             {[['#agents', t('AI agents')], ['#mesures', t('Dashboard')], ['#editeur', 'VS Code'], ['#prive', t('Privacy')]].map(([href, label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 hover:bg-default">{label}</a>)}
+            <Link href="/docs" className="rounded-lg px-3 py-2 hover:bg-default">{t('Documentation')}</Link>
           </nav>
           <div className="flex items-center gap-1"><LanguageButton className="max-sm:hidden" /><LinkButton href={enter.href}>{demo ? t('Demo') : t('Sign in')}</LinkButton></div>
         </div>
@@ -167,7 +169,7 @@ export function Landing() {
           </div>
         </section>
       </main>
-      <footer className="page flex flex-wrap items-center justify-between gap-4 py-8"><Logo className="h-5" /><p className="text-[0.9375rem] text-muted">{t('The numbers on this page are examples.')}</p><LanguageButton className="-ml-3 sm:hidden" /></footer>
+      <footer className="page flex flex-wrap items-center justify-between gap-4 py-8"><Logo className="h-5" /><p className="text-[0.9375rem] text-muted">{t('The numbers on this page are examples.')}</p><Link href="/docs" className="font-semibold underline decoration-border decoration-2 underline-offset-4 hover:decoration-human">{t('Documentation')}</Link><LanguageButton className="-ml-3 sm:hidden" /></footer>
     </div>
   );
 }

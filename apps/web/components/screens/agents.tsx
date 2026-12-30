@@ -57,7 +57,7 @@ export function Agents() {
             </div>
             {period.from !== period.to && <Panel index={6} title={t('Cost per day')} hint={t('Estimated from the tokens and each day’s prices.')}><DailyCost period={period} /></Panel>}
             <Panel index={6} title={t('Today’s sessions')}>
-              {sessions.error ? <LoadError error={sessions.error} retry={sessions.reload} /> : !sessions.data ? <Skeleton className="h-40 rounded-xl" /> : sessions.data.length ? <Sessions list={sessions.data} /> : <Empty title={t('No sessions today.')} action={<LinkButton href="/device">{t('Connect VS Code')}</LinkButton>}>{t('In VS Code, run the command “Tickwise: Link Claude Code”. Your next sessions will show here.')}</Empty>}
+              {sessions.error ? <LoadError error={sessions.error} retry={sessions.reload} /> : !sessions.data ? <Skeleton className="h-40 rounded-xl" /> : sessions.data.length ? <Sessions list={sessions.data} /> : <Empty title={t('No sessions today.')} action={<LinkButton href="/device">{t('Connect VS Code')}</LinkButton>}>{t('In VS Code, run the command “Tickwise: Link an agent”. Your next sessions will show here.')}</Empty>}
             </Panel>
             <Prices />
           </div>

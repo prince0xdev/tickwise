@@ -278,7 +278,6 @@ apps/
   api/                Laravel : API, workers, serveur MCP
   web/                Next.js : site et tableaux de bord
   vscode/             Extension VS Code
-  docs/               Site de documentation
 packages/
   ui/                 Composants et graphiques partagés
   api-client/         Client TypeScript généré depuis OpenAPI
@@ -298,7 +297,7 @@ docs/adr/             Décisions d'architecture
 - [ ] `.env.example` commenté, sans secret
 - [ ] Modèles d’issues et de PR, étiquette `good first issue`
 
-Le site de documentation couvre l’installation, l’auto-hébergement, l’API, la vie privée et la création d’un adaptateur IA. Une PR qui change un comportement met à jour sa page.
+La documentation fait partie du site, à l’adresse `/docs` : chaque instance montre celle de sa version. Elle couvre l’installation, l’auto-hébergement, l’API, la vie privée et la création d’un adaptateur IA. Une PR qui change un comportement met à jour sa page.
 
 ## Sécurité, confidentialité et qualité
 
