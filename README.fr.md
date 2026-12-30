@@ -55,10 +55,11 @@ Pour l'extension de navigateur, lance `pnpm demo:browser` et suis les étapes af
 Avec Docker, rien d'autre à installer :
 
 ```bash
-docker compose up --build
+docker compose -f compose.demo.yaml up --build   # pour essayer : données d'exemple, oubliées à l'arrêt
+docker compose up --build                        # pour l'utiliser : ton compte et tes données, gardés dans des volumes Docker
 ```
 
-Ouvre ensuite <http://localhost:3000> et connecte-toi avec le compte affiché. Le serveur de test oublie tout à l'arrêt : il sert à essayer Tickwise, pas à garder de vraies données. Pour lancer le site seul devant ta propre API, crée l'image avec `docker build -t tickwise-web .` et donne `TICKWISE_API_URL`.
+Ouvre ensuite <http://localhost:3000>. La seconde a pour l'instant les fonctions de la v0.1 : voir [L'héberger toi-même](apps/web/content/docs/fr/self-hosting.md). Pour lancer le site seul devant ta propre API, crée l'image avec `docker build -t tickwise-web .` et donne `TICKWISE_API_URL`.
 
 Sur téléphone ou ordinateur, Tickwise s'installe aussi comme une application : Réglages, puis Applications.
 
@@ -71,7 +72,7 @@ Sur téléphone ou ordinateur, Tickwise s'installe aussi comme une application :
 | `apps/browser` | Extension de navigateur, HeroUI | Faite pour Chrome et ses cousins, Firefox pas encore essayé |
 | `apps/jetbrains` | Plugin pour IntelliJ IDEA, PhpStorm, WebStorm, PyCharm… | Fait, testé contre le serveur de test |
 | `apps/neovim` | Plugin Neovim, Lua et Node.js | Fait, testé avec le serveur de test |
-| `apps/api` | API Laravel | Pas encore codée |
+| `apps/api` | API Laravel | v0.1 écrite, la suite à venir |
 | `packages/core` | Calcul du temps, masquage, client API | Testé |
 | `packages/contract` | Contrat OpenAPI 3.1 | Fait foi pour tout le reste |
 | `tools` | Serveur de test qui suit le contrat | Testé |

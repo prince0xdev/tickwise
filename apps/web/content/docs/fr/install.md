@@ -26,12 +26,12 @@ Il n'y a rien d'autre à installer :
 ```bash
 git clone -b demo https://github.com/prince0xdev/tickwise.git
 cd tickwise
-docker compose up --build
+docker compose -f compose.demo.yaml up --build
 ```
 
 Ouvre ensuite `http://localhost:3000` et connecte-toi avec le compte affiché.
 
-> Cela démarre un serveur de test qui oublie tout quand il s'arrête. Il sert à essayer Tickwise, jamais à garder de vraies données.
+> Cela démarre un serveur de test qui oublie tout quand il s'arrête. Il sert à essayer Tickwise, jamais à garder de vraies données. Pour garder les tiennes, [héberge-le toi-même](/docs/self-hosting).
 
 ## Ajouter une extension
 
