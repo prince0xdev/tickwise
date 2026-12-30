@@ -8,7 +8,7 @@ const guide = (apiUrl) => demoGuide({ siteUrl: 'http://localhost:3000', apiUrl, 
 
 test('the guide gives the account, the key and the steps for every extension', () => {
   const text = guide('http://127.0.0.1:8000');
-  for (const part of ['http://localhost:3000/sign-in', ACCOUNT.email, ACCOUNT.password, DEFAULT_KEY, 'pnpm demo:vscode', 'pnpm demo:browser', 'pnpm demo:jetbrains', 'pnpm demo:neovim', 'Try the demo']) assert.ok(text.includes(part), part);
+  for (const part of ['http://localhost:3000/sign-in', 'http://localhost:3000/docs', 'http://localhost:3000/docs/roadmap', ACCOUNT.email, ACCOUNT.password, DEFAULT_KEY, 'pnpm demo:vscode', 'pnpm demo:browser', 'pnpm demo:jetbrains', 'pnpm demo:neovim', 'Try the demo']) assert.ok(text.includes(part), part);
 });
 
 test('on another port, the guide gives the address to type', () => {
