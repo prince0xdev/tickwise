@@ -9,6 +9,7 @@ Answer in French, with short sentences. The user writes fast, with typos: unders
 - `docs/status.md`: what is done and what is left. **Start there and keep it up to date**, with its translation `docs/status.fr.md`.
 - `docs/interface.md`: direction of the site and the extension. Translation in `docs/interface.fr.md`, detailed rules in the `design` skill.
 - `docs/specification.md`: features by version, with their "done when". Translation in `docs/specification.fr.md`.
+- `ROADMAP.md`: the order of the work, with a code for each feature and each batch of the server. Translation in `ROADMAP.fr.md`.
 - `packages/contract/openapi.yaml`: API contract. It is the reference. Search in it, don't read it whole.
 
 ## Commands
@@ -26,7 +27,7 @@ Answer in French, with short sentences. The user writes fast, with typos: unders
 - `apps/browser`: browser extension (Manifest V3, HeroUI v3). No access to a site without the person's consent, no script in pages, never the full address.
 - `apps/jetbrains`: Kotlin plugin (Gradle, Java 21). `core` doesn't depend on the IDE and follows the same rules as `packages/core` and `apps/vscode`: change both together. Its widget page comes from `apps/vscode`.
 - `apps/neovim`: Lua plugin, with a small Node program (`src/`) that reuses the rules of `apps/vscode/src` and `packages/core`. The Lua replaces each character with an "x" before passing on a change.
-- `apps/api`: Laravel, not started. Laravel holds the business rules and authentication. Supabase provides Postgres and storage.
+- `apps/api`: Laravel, started: the tables of v0.1 are there, no route yet. Outside the pnpm workspace: `composer install`, then `php artisan test`. Laravel holds the business rules and authentication. Supabase provides Postgres and storage.
 - `demo` is the branch of sample data (`data/`). A workflow merges `main` into it on each push; it never goes back into `main`. See `docs/donnees-de-base.md`.
 - The browser never calls the API directly. It goes through `/api/proxy`, which adds the token from an HttpOnly cookie.
 
