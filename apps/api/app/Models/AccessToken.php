@@ -5,8 +5,10 @@ namespace App\Models;
 use Database\Factories\AccessTokenFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AccessToken extends Model
 {
     /** @use HasFactory<AccessTokenFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, MassPrunable;
 
     /**
      * Get the attributes that should be cast.
@@ -27,6 +29,16 @@ class AccessToken extends Model
         return [
             'expires_at' => 'datetime',
         ];
+    }
+
+    /**
+     * What has expired is deleted every day.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->where('expires_at', '<', now()->subDay());
     }
 
     /**
