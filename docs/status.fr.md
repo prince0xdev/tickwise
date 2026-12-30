@@ -6,7 +6,7 @@ Mis à jour le 30 décembre 2026.
 
 ## Fait
 
-- **`apps/api`** : projet Laravel avec les tables de la v0.1. Essayé sur SQLite et PostgreSQL. Aucune route pour l'instant. `heartbeats` n'est pas encore découpée par mois : à trancher avec le test de charge.
+- **`apps/api`** : projet Laravel avec les tables de la v0.1. Essayé sur SQLite, MySQL 8.4 et PostgreSQL 19. Aucune route pour l'instant. `heartbeats` n'est pas encore découpée par mois : à trancher avec le test de charge.
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
 - **Contrat API** : `openapi.yaml`, 174 routes. Aucune n'est codée côté serveur.
 - **`apps/web`** : tous les écrans de `interface.fr.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents, la création d'un objectif et la préparation d'une facture, sur ordinateur et téléphone.
