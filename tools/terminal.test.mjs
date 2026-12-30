@@ -42,3 +42,8 @@ test('the terminal tools speak English, even on a French computer', () => {
   assert.equal(status, 1);
   assert.match(stderr, /--data needs an existing folder/);
 });
+
+test('the API contract is written in English', () => {
+  const contract = readFileSync(new URL('../packages/contract/openapi.yaml', import.meta.url), 'utf8');
+  assert.deepEqual(contract.split('\n').filter((line) => /[àâçéèêëîïôùûœ«»]/i.test(line)), []);
+});

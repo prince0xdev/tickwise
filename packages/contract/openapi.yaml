@@ -6,56 +6,56 @@ info:
     name: AGPL-3.0-only
     identifier: AGPL-3.0-only
   description: |-
-    Contrat de l'API Tickwise, de la v0.1 à la v1.0. Le champ `x-tickwise-version` indique la version qui livre chaque route.
+    Tickwise API contract, from v0.1 to v1.0. The `x-tickwise-version` field gives the version that delivers each route.
 
-    ## Règles communes
+    ## Common rules
 
-    - **Authentification** : session web, clé API ou jeton OAuth 2.0. `x-required-scope` donne le droit nécessaire.
-    - **Dates** : ISO 8601 en UTC. Les paramètres `from` et `to` sont des jours inclus, dans le fuseau de l'utilisateur.
-    - **Durées** : secondes entières.
-    - **Pagination** : `cursor` et `limit`. `next_cursor` vaut `null` à la fin.
-    - **Erreurs** : format Problem Details (RFC 9457), avec un `code` stable.
-    - **Doublons** : les heartbeats et événements IA portent un UUID créé par le client. Les autres créations acceptent `Idempotency-Key`, gardée 24 heures.
-    - **Limites** : une réponse 429 indique le délai dans `Retry-After`.
-    - **Confidentialité** : l'API refuse le contenu de code, les prompts et les réponses des modèles. Seul l'assistant reçoit les questions que l'utilisateur lui pose.
-    - **Équipes** : une statistique d'équipe ne contient que les données partagées avec accord.
-    - **Évolution** : un changement incompatible crée `/api/v2`.
+    - **Authentication**: web session, API key or OAuth 2.0 token. `x-required-scope` gives the scope needed.
+    - **Dates**: ISO 8601 in UTC. The `from` and `to` parameters are inclusive days, in the user's time zone.
+    - **Durations**: whole seconds.
+    - **Pagination**: `cursor` and `limit`. `next_cursor` is `null` at the end.
+    - **Errors**: Problem Details format (RFC 9457), with a stable `code`.
+    - **Duplicates**: heartbeats and AI events carry a UUID created by the client. Other creations accept `Idempotency-Key`, kept for 24 hours.
+    - **Limits**: a 429 response gives the delay in `Retry-After`.
+    - **Privacy**: the API refuses code content, prompts and model responses. Only the assistant receives the questions the user asks it.
+    - **Teams**: a team statistic only contains data shared with consent.
+    - **Changes**: an incompatible change creates `/api/v2`.
 servers:
 - url: http://localhost:8000
-  description: Développement
+  description: Development
 - url: https://{host}
-  description: Instance auto-hébergée
+  description: Self-hosted instance
   variables:
     host:
       default: tickwise.example.com
 tags:
-- name: Authentification
-- name: Compte
+- name: Authentication
+- name: Account
 - name: Heartbeats
-- name: Statistiques
-- name: Projets
-- name: IA
-- name: Objectifs
-- name: Imports et exports
+- name: Statistics
+- name: Projects
+- name: AI
+- name: Goals
+- name: Imports and exports
 - name: Assistant
-- name: Intégrations
-- name: Règles et durées externes
-- name: Rapports
-- name: Partage public
-- name: Classements
-- name: Équipes
-- name: Factures
+- name: Integrations
+- name: Rules and external durations
+- name: Reports
+- name: Public sharing
+- name: Leaderboards
+- name: Teams
+- name: Invoices
 - name: Webhooks
 - name: OAuth 2.0
-- name: Système
+- name: System
 - name: MCP
-- name: Compatibilité WakaTime
+- name: WakaTime compatibility
 paths:
   /api/v1/auth/register:
     post:
       tags:
-      - Authentification
-      summary: Créer un compte
+      - Authentication
+      summary: Create an account
       operationId: postAuthRegister
       x-tickwise-version: v0.1
       requestBody:
@@ -66,7 +66,7 @@ paths:
               $ref: '#/components/schemas/Register'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -81,8 +81,8 @@ paths:
   /api/v1/auth/login:
     post:
       tags:
-      - Authentification
-      summary: Se connecter
+      - Authentication
+      summary: Sign in
       operationId: postAuthLogin
       x-tickwise-version: v0.1
       requestBody:
@@ -93,7 +93,7 @@ paths:
               $ref: '#/components/schemas/Login'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -106,13 +106,13 @@ paths:
   /api/v1/auth/logout:
     post:
       tags:
-      - Authentification
-      summary: Fermer la session
+      - Authentication
+      summary: Close the session
       operationId: postAuthLogout
       x-tickwise-version: v0.1
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
@@ -122,8 +122,8 @@ paths:
   /api/v1/auth/password/forgot:
     post:
       tags:
-      - Authentification
-      summary: Demander un lien de réinitialisation
+      - Authentication
+      summary: Request a reset link
       operationId: postAuthPasswordForgot
       x-tickwise-version: v0.1
       requestBody:
@@ -134,7 +134,7 @@ paths:
               $ref: '#/components/schemas/EmailOnly'
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '422':
           $ref: '#/components/responses/Invalid'
         '429':
@@ -143,8 +143,8 @@ paths:
   /api/v1/auth/password/reset:
     post:
       tags:
-      - Authentification
-      summary: Changer le mot de passe avec un lien
+      - Authentication
+      summary: Change the password with a link
       operationId: postAuthPasswordReset
       x-tickwise-version: v0.1
       requestBody:
@@ -155,7 +155,7 @@ paths:
               $ref: '#/components/schemas/PasswordReset'
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '422':
           $ref: '#/components/responses/Invalid'
         '429':
@@ -164,8 +164,8 @@ paths:
   /api/v1/auth/email/verify:
     post:
       tags:
-      - Authentification
-      summary: Vérifier l'adresse email
+      - Authentication
+      summary: Verify the email address
       operationId: postAuthEmailVerify
       x-tickwise-version: v0.1
       requestBody:
@@ -176,7 +176,7 @@ paths:
               $ref: '#/components/schemas/TokenOnly'
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '422':
           $ref: '#/components/responses/Invalid'
         '429':
@@ -185,13 +185,13 @@ paths:
   /api/v1/auth/github/redirect:
     get:
       tags:
-      - Authentification
-      summary: Commencer la connexion GitHub
+      - Authentication
+      summary: Start GitHub sign-in
       operationId: getAuthGithubRedirect
       x-tickwise-version: v0.1
       responses:
         '302':
-          description: Redirection.
+          description: Redirect.
           headers:
             Location:
               schema:
@@ -203,8 +203,8 @@ paths:
   /api/v1/auth/github/callback:
     get:
       tags:
-      - Authentification
-      summary: Terminer la connexion GitHub
+      - Authentication
+      summary: Finish GitHub sign-in
       operationId: getAuthGithubCallback
       x-tickwise-version: v0.1
       parameters:
@@ -220,7 +220,7 @@ paths:
           type: string
       responses:
         '302':
-          description: Redirection.
+          description: Redirect.
           headers:
             Location:
               schema:
@@ -234,8 +234,8 @@ paths:
   /api/v1/auth/device:
     post:
       tags:
-      - Authentification
-      summary: Commencer la connexion depuis VS Code
+      - Authentication
+      summary: Start signing in from VS Code
       operationId: postAuthDevice
       x-tickwise-version: v0.1
       requestBody:
@@ -246,7 +246,7 @@ paths:
               $ref: '#/components/schemas/DeviceStart'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -259,8 +259,8 @@ paths:
   /api/v1/auth/device/approve:
     post:
       tags:
-      - Authentification
-      summary: Approuver un appareil depuis le web
+      - Authentication
+      summary: Approve a device from the website
       operationId: postAuthDeviceApprove
       x-tickwise-version: v0.1
       requestBody:
@@ -271,7 +271,7 @@ paths:
               $ref: '#/components/schemas/DeviceApprove'
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '422':
@@ -283,8 +283,8 @@ paths:
   /api/v1/auth/device/token:
     post:
       tags:
-      - Authentification
-      summary: Récupérer la clé après approbation
+      - Authentication
+      summary: Get the key after approval
       operationId: postAuthDeviceToken
       x-tickwise-version: v0.1
       requestBody:
@@ -295,7 +295,7 @@ paths:
               $ref: '#/components/schemas/DevicePoll'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -312,13 +312,13 @@ paths:
   /api/v1/me:
     get:
       tags:
-      - Compte
-      summary: Lire son compte
+      - Account
+      summary: Read your account
       operationId: getMe
       x-tickwise-version: v0.1
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -337,8 +337,8 @@ paths:
       x-required-scope: account:read
     patch:
       tags:
-      - Compte
-      summary: Modifier son compte
+      - Account
+      summary: Update your account
       operationId: patchMe
       x-tickwise-version: v0.1
       requestBody:
@@ -349,7 +349,7 @@ paths:
               $ref: '#/components/schemas/UserUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -370,13 +370,13 @@ paths:
       x-required-scope: account:write
     delete:
       tags:
-      - Compte
-      summary: Supprimer son compte et ses données
+      - Account
+      summary: Delete your account and its data
       operationId: deleteMe
       x-tickwise-version: v0.1
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -390,13 +390,13 @@ paths:
   /api/v1/me/settings:
     get:
       tags:
-      - Compte
-      summary: Lire ses réglages
+      - Account
+      summary: Read your settings
       operationId: getMeSettings
       x-tickwise-version: v0.1
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -415,8 +415,8 @@ paths:
       x-required-scope: account:read
     patch:
       tags:
-      - Compte
-      summary: Modifier ses réglages
+      - Account
+      summary: Update your settings
       operationId: patchMeSettings
       x-tickwise-version: v0.1
       requestBody:
@@ -427,7 +427,7 @@ paths:
               $ref: '#/components/schemas/SettingsUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -449,13 +449,13 @@ paths:
   /api/v1/me/privacy:
     get:
       tags:
-      - Compte
-      summary: Lire ses règles de masquage
+      - Account
+      summary: Read your privacy rules
       operationId: getMePrivacy
       x-tickwise-version: v0.1
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -474,8 +474,8 @@ paths:
       x-required-scope: account:read
     patch:
       tags:
-      - Compte
-      summary: Modifier ses règles de masquage
+      - Account
+      summary: Update your privacy rules
       operationId: patchMePrivacy
       x-tickwise-version: v0.1
       requestBody:
@@ -486,7 +486,7 @@ paths:
               $ref: '#/components/schemas/PrivacyUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -508,8 +508,8 @@ paths:
   /api/v1/api-keys:
     get:
       tags:
-      - Compte
-      summary: Lister ses clés API
+      - Account
+      summary: List your API keys
       operationId: getApiKeys
       x-tickwise-version: v0.1
       parameters:
@@ -517,7 +517,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -542,8 +542,8 @@ paths:
       - session: []
     post:
       tags:
-      - Compte
-      summary: Créer une clé API, montrée une seule fois
+      - Account
+      summary: Create an API key, shown only once
       operationId: postApiKeys
       x-tickwise-version: v0.1
       parameters:
@@ -556,7 +556,7 @@ paths:
               $ref: '#/components/schemas/ApiKeyCreate'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -572,8 +572,8 @@ paths:
   /api/v1/api-keys/{api_key_id}:
     delete:
       tags:
-      - Compte
-      summary: Révoquer une clé API
+      - Account
+      summary: Revoke an API key
       operationId: deleteApiKeysByApiKeyId
       x-tickwise-version: v0.1
       parameters:
@@ -585,7 +585,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -597,8 +597,8 @@ paths:
   /api/v1/machines:
     get:
       tags:
-      - Compte
-      summary: Lister ses machines
+      - Account
+      summary: List your machines
       operationId: getMachines
       x-tickwise-version: v0.1
       parameters:
@@ -606,7 +606,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -638,8 +638,8 @@ paths:
   /api/v1/machines/{machine_id}:
     patch:
       tags:
-      - Compte
-      summary: Renommer une machine
+      - Account
+      summary: Rename a machine
       operationId: patchMachinesByMachineId
       x-tickwise-version: v0.1
       parameters:
@@ -657,7 +657,7 @@ paths:
               $ref: '#/components/schemas/NameUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -680,8 +680,8 @@ paths:
       x-required-scope: account:write
     delete:
       tags:
-      - Compte
-      summary: Oublier une machine
+      - Account
+      summary: Forget a machine
       operationId: deleteMachinesByMachineId
       x-tickwise-version: v0.1
       parameters:
@@ -693,7 +693,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -712,7 +712,7 @@ paths:
     post:
       tags:
       - Heartbeats
-      summary: Envoyer un heartbeat
+      summary: Send a heartbeat
       operationId: postHeartbeats
       x-tickwise-version: v0.1
       requestBody:
@@ -723,7 +723,7 @@ paths:
               $ref: '#/components/schemas/Heartbeat'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -745,7 +745,7 @@ paths:
     get:
       tags:
       - Heartbeats
-      summary: Lister ses heartbeats
+      summary: List your heartbeats
       operationId: getHeartbeats
       x-tickwise-version: v0.1
       parameters:
@@ -771,7 +771,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -805,7 +805,7 @@ paths:
     delete:
       tags:
       - Heartbeats
-      summary: Supprimer les heartbeats d'une période
+      summary: Delete the heartbeats of a period
       operationId: deleteHeartbeats
       x-tickwise-version: v0.1
       parameters:
@@ -829,7 +829,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -846,7 +846,7 @@ paths:
     post:
       tags:
       - Heartbeats
-      summary: Envoyer jusqu'à 100 heartbeats
+      summary: Send up to 100 heartbeats
       operationId: postHeartbeatsBatch
       x-tickwise-version: v0.1
       requestBody:
@@ -868,7 +868,7 @@ paths:
                 is_write: true
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -890,13 +890,13 @@ paths:
   /api/v1/stats/today:
     get:
       tags:
-      - Statistiques
-      summary: Tout le nécessaire pour les widgets du jour
+      - Statistics
+      summary: Everything today's widgets need
       operationId: getStatsToday
       x-tickwise-version: v0.1
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -916,8 +916,8 @@ paths:
   /api/v1/stats/summary:
     get:
       tags:
-      - Statistiques
-      summary: Totaux d'une période et comparaison
+      - Statistics
+      summary: Totals for a period, with a comparison
       operationId: getStatsSummary
       x-tickwise-version: v0.1
       parameters:
@@ -946,7 +946,7 @@ paths:
           type: boolean
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -968,8 +968,8 @@ paths:
   /api/v1/stats/timeline:
     get:
       tags:
-      - Statistiques
-      summary: Activité dans le temps
+      - Statistics
+      summary: Activity over time
       operationId: getStatsTimeline
       x-tickwise-version: v0.1
       parameters:
@@ -1004,7 +1004,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1026,8 +1026,8 @@ paths:
   /api/v1/stats/breakdown:
     get:
       tags:
-      - Statistiques
-      summary: Répartition par dimension
+      - Statistics
+      summary: Breakdown by dimension
       operationId: getStatsBreakdown
       x-tickwise-version: v0.1
       parameters:
@@ -1069,7 +1069,7 @@ paths:
           type: integer
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1091,8 +1091,8 @@ paths:
   /api/v1/stats/durations:
     get:
       tags:
-      - Statistiques
-      summary: Durées calculées
+      - Statistics
+      summary: Computed durations
       operationId: getStatsDurations
       x-tickwise-version: v0.1
       parameters:
@@ -1118,7 +1118,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -1152,8 +1152,8 @@ paths:
   /api/v1/projects:
     get:
       tags:
-      - Projets
-      summary: Lister ses projets
+      - Projects
+      summary: List your projects
       operationId: getProjects
       x-tickwise-version: v0.1
       parameters:
@@ -1171,7 +1171,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -1205,8 +1205,8 @@ paths:
   /api/v1/projects/{project_id}:
     get:
       tags:
-      - Projets
-      summary: Lire un projet
+      - Projects
+      summary: Read a project
       operationId: getProjectsByProjectId
       x-tickwise-version: v0.1
       parameters:
@@ -1218,7 +1218,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1239,8 +1239,8 @@ paths:
       x-required-scope: projects:read
     patch:
       tags:
-      - Projets
-      summary: Modifier un projet
+      - Projects
+      summary: Update a project
       operationId: patchProjectsByProjectId
       x-tickwise-version: v0.1
       parameters:
@@ -1258,7 +1258,7 @@ paths:
               $ref: '#/components/schemas/ProjectUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1282,8 +1282,8 @@ paths:
   /api/v1/projects/{project_id}/merge:
     post:
       tags:
-      - Projets
-      summary: Fusionner un autre projet dans celui-ci
+      - Projects
+      summary: Merge another project into this one
       operationId: postProjectsByProjectIdMerge
       x-tickwise-version: v0.1
       parameters:
@@ -1302,7 +1302,7 @@ paths:
               $ref: '#/components/schemas/ProjectMerge'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -1326,8 +1326,8 @@ paths:
   /api/v1/projects/{project_id}/branches:
     get:
       tags:
-      - Projets
-      summary: Temps par branche
+      - Projects
+      summary: Time per branch
       operationId: getProjectsByProjectIdBranches
       x-tickwise-version: v0.1
       parameters:
@@ -1353,7 +1353,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -1389,8 +1389,8 @@ paths:
   /api/v1/projects/{project_id}/files:
     get:
       tags:
-      - Projets
-      summary: Fichiers les plus travaillés
+      - Projects
+      summary: Most worked-on files
       operationId: getProjectsByProjectIdFiles
       x-tickwise-version: v0.1
       parameters:
@@ -1416,7 +1416,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -1452,8 +1452,8 @@ paths:
   /api/v1/ai/sessions:
     put:
       tags:
-      - IA
-      summary: Créer ou mettre à jour une session d'agent
+      - AI
+      summary: Create or update an agent session
       operationId: putAiSessions
       x-tickwise-version: v0.2
       requestBody:
@@ -1464,7 +1464,7 @@ paths:
               $ref: '#/components/schemas/AiSessionUpsert'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1485,8 +1485,8 @@ paths:
       x-required-scope: ai:write
     get:
       tags:
-      - IA
-      summary: Lister les sessions d'agents
+      - AI
+      summary: List agent sessions
       operationId: getAiSessions
       x-tickwise-version: v0.2
       parameters:
@@ -1525,7 +1525,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -1559,8 +1559,8 @@ paths:
   /api/v1/ai/sessions/{session_id}:
     get:
       tags:
-      - IA
-      summary: Lire une session
+      - AI
+      summary: Read a session
       operationId: getAiSessionsBySessionId
       x-tickwise-version: v0.2
       parameters:
@@ -1572,7 +1572,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1594,8 +1594,8 @@ paths:
   /api/v1/ai/usage/batch:
     post:
       tags:
-      - IA
-      summary: Envoyer jusqu'à 100 événements de tokens
+      - AI
+      summary: Send up to 100 token events
       operationId: postAiUsageBatch
       x-tickwise-version: v0.2
       requestBody:
@@ -1606,7 +1606,7 @@ paths:
               $ref: '#/components/schemas/AiUsageBatch'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -1628,8 +1628,8 @@ paths:
   /api/v1/ai/summary:
     get:
       tags:
-      - IA
-      summary: Synthèse de l'activité IA
+      - AI
+      summary: Summary of AI activity
       operationId: getAiSummary
       x-tickwise-version: v0.2
       parameters:
@@ -1653,7 +1653,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1675,8 +1675,8 @@ paths:
   /api/v1/ai/costs:
     get:
       tags:
-      - IA
-      summary: Coûts estimés et tarifs utilisés
+      - AI
+      summary: Estimated costs and prices used
       operationId: getAiCosts
       x-tickwise-version: v0.2
       parameters:
@@ -1710,7 +1710,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1732,8 +1732,8 @@ paths:
   /api/v1/ai/attribution:
     get:
       tags:
-      - IA
-      summary: Lignes humaines, IA et inconnues
+      - AI
+      summary: Human, AI and unknown lines
       operationId: getAiAttribution
       x-tickwise-version: v0.2
       parameters:
@@ -1757,7 +1757,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1779,8 +1779,8 @@ paths:
   /api/v1/ai/model-prices:
     get:
       tags:
-      - IA
-      summary: Tarifs datés des modèles
+      - AI
+      summary: Dated model prices
       operationId: getAiModelPrices
       x-tickwise-version: v0.2
       parameters:
@@ -1799,7 +1799,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -1833,8 +1833,8 @@ paths:
   /api/v1/otlp/v1/metrics:
     post:
       tags:
-      - IA
-      summary: Recevoir des métriques OpenTelemetry
+      - AI
+      summary: Receive OpenTelemetry metrics
       operationId: postOtlpV1Metrics
       x-tickwise-version: v0.2
       requestBody:
@@ -1849,7 +1849,7 @@ paths:
               type: object
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1871,8 +1871,8 @@ paths:
   /api/v1/otlp/v1/logs:
     post:
       tags:
-      - IA
-      summary: Recevoir des événements OpenTelemetry
+      - AI
+      summary: Receive OpenTelemetry events
       operationId: postOtlpV1Logs
       x-tickwise-version: v0.2
       requestBody:
@@ -1887,7 +1887,7 @@ paths:
               type: object
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -1909,8 +1909,8 @@ paths:
   /api/v1/goals:
     get:
       tags:
-      - Objectifs
-      summary: Lister ses objectifs
+      - Goals
+      summary: List your goals
       operationId: getGoals
       x-tickwise-version: v0.2
       parameters:
@@ -1923,7 +1923,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -1956,8 +1956,8 @@ paths:
       x-required-scope: goals:read
     post:
       tags:
-      - Objectifs
-      summary: Créer un objectif
+      - Goals
+      summary: Create a goal
       operationId: postGoals
       x-tickwise-version: v0.2
       parameters:
@@ -1970,7 +1970,7 @@ paths:
               $ref: '#/components/schemas/GoalInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -1992,8 +1992,8 @@ paths:
   /api/v1/goals/{goal_id}:
     get:
       tags:
-      - Objectifs
-      summary: Lire un objectif
+      - Goals
+      summary: Read a goal
       operationId: getGoalsByGoalId
       x-tickwise-version: v0.2
       parameters:
@@ -2005,7 +2005,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2026,8 +2026,8 @@ paths:
       x-required-scope: goals:read
     patch:
       tags:
-      - Objectifs
-      summary: Modifier un objectif
+      - Goals
+      summary: Update a goal
       operationId: patchGoalsByGoalId
       x-tickwise-version: v0.2
       parameters:
@@ -2045,7 +2045,7 @@ paths:
               $ref: '#/components/schemas/GoalUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2068,8 +2068,8 @@ paths:
       x-required-scope: goals:write
     delete:
       tags:
-      - Objectifs
-      summary: Supprimer un objectif
+      - Goals
+      summary: Delete a goal
       operationId: deleteGoalsByGoalId
       x-tickwise-version: v0.2
       parameters:
@@ -2081,7 +2081,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2099,8 +2099,8 @@ paths:
   /api/v1/goals/{goal_id}/progress:
     get:
       tags:
-      - Objectifs
-      summary: Progression par période
+      - Goals
+      summary: Progress per period
       operationId: getGoalsByGoalIdProgress
       x-tickwise-version: v0.2
       parameters:
@@ -2126,7 +2126,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -2162,8 +2162,8 @@ paths:
   /api/v1/imports/wakatime:
     post:
       tags:
-      - Imports et exports
-      summary: Importer un export WakaTime
+      - Imports and exports
+      summary: Import a WakaTime export
       operationId: postImportsWakatime
       x-tickwise-version: v0.2
       parameters:
@@ -2182,7 +2182,7 @@ paths:
                   format: binary
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -2204,8 +2204,8 @@ paths:
   /api/v1/exports:
     get:
       tags:
-      - Imports et exports
-      summary: Lister ses exports
+      - Imports and exports
+      summary: List your exports
       operationId: getExports
       x-tickwise-version: v0.2
       parameters:
@@ -2213,7 +2213,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -2244,8 +2244,8 @@ paths:
       x-required-scope: exports:write
     post:
       tags:
-      - Imports et exports
-      summary: Demander un export
+      - Imports and exports
+      summary: Request an export
       operationId: postExports
       x-tickwise-version: v0.2
       parameters:
@@ -2258,7 +2258,7 @@ paths:
               $ref: '#/components/schemas/ExportInput'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -2280,8 +2280,8 @@ paths:
   /api/v1/exports/{export_id}:
     get:
       tags:
-      - Imports et exports
-      summary: Suivre un export et obtenir son lien
+      - Imports and exports
+      summary: Follow an export and get its link
       operationId: getExportsByExportId
       x-tickwise-version: v0.2
       parameters:
@@ -2293,7 +2293,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2315,8 +2315,8 @@ paths:
   /api/v1/jobs/{job_id}:
     get:
       tags:
-      - Imports et exports
-      summary: Suivre un traitement
+      - Imports and exports
+      summary: Follow a job
       operationId: getJobsByJobId
       x-tickwise-version: v0.2
       parameters:
@@ -2328,7 +2328,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2350,8 +2350,8 @@ paths:
   /api/v1/jobs/{job_id}/cancel:
     post:
       tags:
-      - Imports et exports
-      summary: Annuler un traitement
+      - Imports and exports
+      summary: Cancel a job
       operationId: postJobsByJobIdCancel
       x-tickwise-version: v0.2
       parameters:
@@ -2363,7 +2363,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2386,12 +2386,12 @@ paths:
     get:
       tags:
       - Assistant
-      summary: Lire le fournisseur de modèle
+      summary: Read the model provider
       operationId: getAssistantProvider
       x-tickwise-version: v0.3
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2407,7 +2407,7 @@ paths:
     put:
       tags:
       - Assistant
-      summary: Choisir le fournisseur de modèle
+      summary: Choose the model provider
       operationId: putAssistantProvider
       x-tickwise-version: v0.3
       requestBody:
@@ -2418,7 +2418,7 @@ paths:
               $ref: '#/components/schemas/AssistantProviderInput'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2434,12 +2434,12 @@ paths:
     delete:
       tags:
       - Assistant
-      summary: Retirer le fournisseur et sa clé
+      summary: Remove the provider and its key
       operationId: deleteAssistantProvider
       x-tickwise-version: v0.3
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
@@ -2450,7 +2450,7 @@ paths:
     get:
       tags:
       - Assistant
-      summary: Lister ses conversations
+      summary: List your conversations
       operationId: getAssistantConversations
       x-tickwise-version: v0.3
       parameters:
@@ -2458,7 +2458,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -2484,7 +2484,7 @@ paths:
     post:
       tags:
       - Assistant
-      summary: Ouvrir une conversation
+      summary: Start a conversation
       operationId: postAssistantConversations
       x-tickwise-version: v0.3
       parameters:
@@ -2497,7 +2497,7 @@ paths:
               $ref: '#/components/schemas/ConversationInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -2514,7 +2514,7 @@ paths:
     get:
       tags:
       - Assistant
-      summary: Lire une conversation
+      summary: Read a conversation
       operationId: getAssistantConversationsByConversationId
       x-tickwise-version: v0.3
       parameters:
@@ -2526,7 +2526,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2542,7 +2542,7 @@ paths:
     delete:
       tags:
       - Assistant
-      summary: Supprimer une conversation
+      summary: Delete a conversation
       operationId: deleteAssistantConversationsByConversationId
       x-tickwise-version: v0.3
       parameters:
@@ -2554,7 +2554,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -2567,7 +2567,7 @@ paths:
     post:
       tags:
       - Assistant
-      summary: Poser une question, réponse en flux
+      summary: Ask a question, with a streamed answer
       operationId: postAssistantConversationsByConversationIdMessages
       x-tickwise-version: v0.3
       parameters:
@@ -2585,7 +2585,7 @@ paths:
               $ref: '#/components/schemas/MessageInput'
       responses:
         '200':
-          description: 'Flux : événements `delta`, `evidence`, `done` et `error`.'
+          description: "Stream: `delta`, `evidence`, `done` and `error` events."
           content:
             text/event-stream:
               schema:
@@ -2604,7 +2604,7 @@ paths:
     post:
       tags:
       - Assistant
-      summary: Rédiger le résumé d'une journée
+      summary: Write the summary of a day
       operationId: postAssistantDailySummary
       x-tickwise-version: v0.3
       requestBody:
@@ -2615,7 +2615,7 @@ paths:
               $ref: '#/components/schemas/DailySummaryInput'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2631,8 +2631,8 @@ paths:
   /api/v1/integrations:
     get:
       tags:
-      - Intégrations
-      summary: Lister ses intégrations
+      - Integrations
+      summary: List your integrations
       operationId: getIntegrations
       x-tickwise-version: v0.3
       parameters:
@@ -2640,7 +2640,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -2666,8 +2666,8 @@ paths:
   /api/v1/integrations/{provider}/connect:
     post:
       tags:
-      - Intégrations
-      summary: Obtenir le lien de connexion
+      - Integrations
+      summary: Get the sign-in link
       operationId: postIntegrationsByProviderConnect
       x-tickwise-version: v0.3
       parameters:
@@ -2684,7 +2684,7 @@ paths:
           - microsoft_calendar
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2700,8 +2700,8 @@ paths:
   /api/v1/integrations/{provider}/callback:
     get:
       tags:
-      - Intégrations
-      summary: Terminer la connexion
+      - Integrations
+      summary: Finish signing in
       operationId: getIntegrationsByProviderCallback
       x-tickwise-version: v0.3
       parameters:
@@ -2728,7 +2728,7 @@ paths:
           type: string
       responses:
         '302':
-          description: Redirection.
+          description: Redirect.
           headers:
             Location:
               schema:
@@ -2744,8 +2744,8 @@ paths:
   /api/v1/integrations/{integration_id}:
     patch:
       tags:
-      - Intégrations
-      summary: Régler une intégration
+      - Integrations
+      summary: Configure an integration
       operationId: patchIntegrationsByIntegrationId
       x-tickwise-version: v0.3
       parameters:
@@ -2763,7 +2763,7 @@ paths:
               $ref: '#/components/schemas/IntegrationUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2786,8 +2786,8 @@ paths:
       x-required-scope: integrations:write
     delete:
       tags:
-      - Intégrations
-      summary: Déconnecter une intégration
+      - Integrations
+      summary: Disconnect an integration
       operationId: deleteIntegrationsByIntegrationId
       x-tickwise-version: v0.3
       parameters:
@@ -2799,7 +2799,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2817,8 +2817,8 @@ paths:
   /api/v1/integrations/{integration_id}/repositories:
     get:
       tags:
-      - Intégrations
-      summary: Lister les dépôts accessibles
+      - Integrations
+      summary: List the repositories you can access
       operationId: getIntegrationsByIntegrationIdRepositories
       x-tickwise-version: v0.3
       parameters:
@@ -2837,7 +2837,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -2873,8 +2873,8 @@ paths:
   /api/v1/projects/{project_id}/repository:
     put:
       tags:
-      - Intégrations
-      summary: Lier un dépôt au projet
+      - Integrations
+      summary: Link a repository to the project
       operationId: putProjectsByProjectIdRepository
       x-tickwise-version: v0.3
       parameters:
@@ -2892,7 +2892,7 @@ paths:
               $ref: '#/components/schemas/RepositoryLink'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -2915,8 +2915,8 @@ paths:
       x-required-scope: projects:write
     delete:
       tags:
-      - Intégrations
-      summary: Délier le dépôt
+      - Integrations
+      summary: Unlink the repository
       operationId: deleteProjectsByProjectIdRepository
       x-tickwise-version: v0.3
       parameters:
@@ -2928,7 +2928,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2946,8 +2946,8 @@ paths:
   /api/v1/projects/{project_id}/commits:
     get:
       tags:
-      - Intégrations
-      summary: Commits et temps de code
+      - Integrations
+      summary: Commits and coding time
       operationId: getProjectsByProjectIdCommits
       x-tickwise-version: v0.3
       parameters:
@@ -2978,7 +2978,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -3014,8 +3014,8 @@ paths:
   /api/v1/projects/{project_id}/pull-requests:
     get:
       tags:
-      - Intégrations
-      summary: PR et temps de code
+      - Integrations
+      summary: Pull requests and coding time
       operationId: getProjectsByProjectIdPullRequests
       x-tickwise-version: v0.3
       parameters:
@@ -3038,7 +3038,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -3074,8 +3074,8 @@ paths:
   /api/v1/hooks/github:
     post:
       tags:
-      - Intégrations
-      summary: Recevoir les événements GitHub signés
+      - Integrations
+      summary: Receive signed GitHub events
       operationId: postHooksGithub
       x-tickwise-version: v0.3
       parameters:
@@ -3092,7 +3092,7 @@ paths:
               type: object
       responses:
         '202':
-          description: Reçu.
+          description: Received.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '422':
@@ -3100,12 +3100,12 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       security: []
-      description: La signature du fournisseur est vérifiée avant toute lecture du contenu.
+      description: The provider's signature is checked before any of the content is read.
   /api/v1/hooks/gitlab:
     post:
       tags:
-      - Intégrations
-      summary: Recevoir les événements GitLab signés
+      - Integrations
+      summary: Receive signed GitLab events
       operationId: postHooksGitlab
       x-tickwise-version: v0.3
       parameters:
@@ -3122,7 +3122,7 @@ paths:
               type: object
       responses:
         '202':
-          description: Reçu.
+          description: Received.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '422':
@@ -3130,12 +3130,12 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       security: []
-      description: La signature du fournisseur est vérifiée avant toute lecture du contenu.
+      description: The provider's signature is checked before any of the content is read.
   /api/v1/rules:
     get:
       tags:
-      - Règles et durées externes
-      summary: Lister ses règles
+      - Rules and external durations
+      summary: List your rules
       operationId: getRules
       x-tickwise-version: v0.3
       parameters:
@@ -3143,7 +3143,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -3174,8 +3174,8 @@ paths:
       x-required-scope: rules:write
     post:
       tags:
-      - Règles et durées externes
-      summary: Créer une règle
+      - Rules and external durations
+      summary: Create a rule
       operationId: postRules
       x-tickwise-version: v0.3
       parameters:
@@ -3188,7 +3188,7 @@ paths:
               $ref: '#/components/schemas/RuleInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -3210,8 +3210,8 @@ paths:
   /api/v1/rules/{rule_id}:
     patch:
       tags:
-      - Règles et durées externes
-      summary: Modifier une règle
+      - Rules and external durations
+      summary: Update a rule
       operationId: patchRulesByRuleId
       x-tickwise-version: v0.3
       parameters:
@@ -3229,7 +3229,7 @@ paths:
               $ref: '#/components/schemas/RuleUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3252,8 +3252,8 @@ paths:
       x-required-scope: rules:write
     delete:
       tags:
-      - Règles et durées externes
-      summary: Supprimer une règle
+      - Rules and external durations
+      summary: Delete a rule
       operationId: deleteRulesByRuleId
       x-tickwise-version: v0.3
       parameters:
@@ -3265,7 +3265,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3283,8 +3283,8 @@ paths:
   /api/v1/rules/preview:
     post:
       tags:
-      - Règles et durées externes
-      summary: Voir l'effet d'une règle sans rien modifier
+      - Rules and external durations
+      summary: Preview a rule's effect without changing anything
       operationId: postRulesPreview
       x-tickwise-version: v0.3
       requestBody:
@@ -3295,7 +3295,7 @@ paths:
               $ref: '#/components/schemas/RuleInput'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3317,8 +3317,8 @@ paths:
   /api/v1/rules/apply:
     post:
       tags:
-      - Règles et durées externes
-      summary: Appliquer les règles à l'historique
+      - Rules and external durations
+      summary: Apply the rules to past activity
       operationId: postRulesApply
       x-tickwise-version: v0.3
       parameters:
@@ -3331,7 +3331,7 @@ paths:
               $ref: '#/components/schemas/RuleApply'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -3353,8 +3353,8 @@ paths:
   /api/v1/external-durations:
     get:
       tags:
-      - Règles et durées externes
-      summary: Lister les durées externes
+      - Rules and external durations
+      summary: List external durations
       operationId: getExternalDurations
       x-tickwise-version: v0.3
       parameters:
@@ -3379,7 +3379,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -3413,8 +3413,8 @@ paths:
   /api/v1/external-durations/batch:
     post:
       tags:
-      - Règles et durées externes
-      summary: Ajouter jusqu'à 1 000 durées
+      - Rules and external durations
+      summary: Add up to 1,000 durations
       operationId: postExternalDurationsBatch
       x-tickwise-version: v0.3
       requestBody:
@@ -3425,7 +3425,7 @@ paths:
               $ref: '#/components/schemas/ExternalDurationBatch'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -3447,8 +3447,8 @@ paths:
   /api/v1/external-durations/{duration_id}:
     delete:
       tags:
-      - Règles et durées externes
-      summary: Supprimer une durée externe
+      - Rules and external durations
+      summary: Delete an external duration
       operationId: deleteExternalDurationsByDurationId
       x-tickwise-version: v0.3
       parameters:
@@ -3460,7 +3460,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3478,13 +3478,13 @@ paths:
   /api/v1/reports/settings:
     get:
       tags:
-      - Rapports
-      summary: Lire la fréquence des emails
+      - Reports
+      summary: Read how often emails are sent
       operationId: getReportsSettings
       x-tickwise-version: v0.3
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3503,8 +3503,8 @@ paths:
       x-required-scope: account:read
     patch:
       tags:
-      - Rapports
-      summary: Changer la fréquence des emails
+      - Reports
+      summary: Change how often emails are sent
       operationId: patchReportsSettings
       x-tickwise-version: v0.3
       requestBody:
@@ -3515,7 +3515,7 @@ paths:
               $ref: '#/components/schemas/ReportSettingsUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3537,8 +3537,8 @@ paths:
   /api/v1/reports/preview:
     post:
       tags:
-      - Rapports
-      summary: Prévisualiser un rapport
+      - Reports
+      summary: Preview a report
       operationId: postReportsPreview
       x-tickwise-version: v0.3
       requestBody:
@@ -3549,7 +3549,7 @@ paths:
               $ref: '#/components/schemas/ReportPreviewInput'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3571,8 +3571,8 @@ paths:
   /api/v1/reports/unsubscribe:
     post:
       tags:
-      - Rapports
-      summary: Se désabonner en un clic
+      - Reports
+      summary: Unsubscribe in one click
       operationId: postReportsUnsubscribe
       x-tickwise-version: v0.3
       requestBody:
@@ -3583,7 +3583,7 @@ paths:
               $ref: '#/components/schemas/TokenOnly'
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '422':
           $ref: '#/components/responses/Invalid'
         '429':
@@ -3592,13 +3592,13 @@ paths:
   /api/v1/me/public-profile:
     get:
       tags:
-      - Partage public
-      summary: Lire les réglages du profil public
+      - Public sharing
+      summary: Read the public profile settings
       operationId: getMePublicProfile
       x-tickwise-version: v0.3
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3617,8 +3617,8 @@ paths:
       x-required-scope: account:read
     patch:
       tags:
-      - Partage public
-      summary: Choisir ce qui est public
+      - Public sharing
+      summary: Choose what is public
       operationId: patchMePublicProfile
       x-tickwise-version: v0.3
       requestBody:
@@ -3629,7 +3629,7 @@ paths:
               $ref: '#/components/schemas/ProfileSettingsUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3651,8 +3651,8 @@ paths:
   /api/v1/embeds:
     get:
       tags:
-      - Partage public
-      summary: Lister ses badges et graphiques
+      - Public sharing
+      summary: List your badges and charts
       operationId: getEmbeds
       x-tickwise-version: v0.3
       parameters:
@@ -3660,7 +3660,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -3691,8 +3691,8 @@ paths:
       x-required-scope: sharing:write
     post:
       tags:
-      - Partage public
-      summary: Créer un badge ou un graphique
+      - Public sharing
+      summary: Create a badge or a chart
       operationId: postEmbeds
       x-tickwise-version: v0.3
       parameters:
@@ -3705,7 +3705,7 @@ paths:
               $ref: '#/components/schemas/EmbedInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -3727,8 +3727,8 @@ paths:
   /api/v1/embeds/{embed_id}:
     delete:
       tags:
-      - Partage public
-      summary: Désactiver un badge ou un graphique
+      - Public sharing
+      summary: Turn off a badge or a chart
       operationId: deleteEmbedsByEmbedId
       x-tickwise-version: v0.3
       parameters:
@@ -3740,7 +3740,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3758,8 +3758,8 @@ paths:
   /api/v1/public/users/{username}:
     get:
       tags:
-      - Partage public
-      summary: Voir un profil public
+      - Public sharing
+      summary: See a public profile
       operationId: getPublicUsersByUsername
       x-tickwise-version: v0.3
       parameters:
@@ -3770,7 +3770,7 @@ paths:
           type: string
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3783,8 +3783,8 @@ paths:
   /api/v1/public/embeds/{token}.svg:
     get:
       tags:
-      - Partage public
-      summary: Afficher un badge ou un graphique
+      - Public sharing
+      summary: Show a badge or a chart
       operationId: getPublicEmbedsTokenSvg
       x-tickwise-version: v0.3
       parameters:
@@ -3803,7 +3803,7 @@ paths:
           - dark
       responses:
         '200':
-          description: Fichier.
+          description: File.
           content:
             image/svg+xml:
               schema:
@@ -3818,8 +3818,8 @@ paths:
   /api/v1/leaderboards/public:
     get:
       tags:
-      - Classements
-      summary: Voir le classement public
+      - Leaderboards
+      summary: See the public leaderboard
       operationId: getLeaderboardsPublic
       x-tickwise-version: v0.3
       parameters:
@@ -3832,7 +3832,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -3857,13 +3857,13 @@ paths:
   /api/v1/leaderboards/public/participation:
     get:
       tags:
-      - Classements
-      summary: Savoir si je participe au classement public
+      - Leaderboards
+      summary: Check whether you take part in the public leaderboard
       operationId: getLeaderboardsPublicParticipation
       x-tickwise-version: v0.3
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3874,8 +3874,8 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
     put:
       tags:
-      - Classements
-      summary: Participer ou se retirer
+      - Leaderboards
+      summary: Join or leave
       operationId: putLeaderboardsPublicParticipation
       x-tickwise-version: v0.3
       requestBody:
@@ -3886,7 +3886,7 @@ paths:
               $ref: '#/components/schemas/Participation'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -3908,8 +3908,8 @@ paths:
   /api/v1/leaderboards:
     get:
       tags:
-      - Classements
-      summary: Lister ses classements privés
+      - Leaderboards
+      summary: List your private leaderboards
       operationId: getLeaderboards
       x-tickwise-version: v0.3
       parameters:
@@ -3917,7 +3917,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -3948,8 +3948,8 @@ paths:
       x-required-scope: account:read
     post:
       tags:
-      - Classements
-      summary: Créer un classement privé
+      - Leaderboards
+      summary: Create a private leaderboard
       operationId: postLeaderboards
       x-tickwise-version: v0.3
       parameters:
@@ -3962,7 +3962,7 @@ paths:
               $ref: '#/components/schemas/LeaderboardInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -3984,8 +3984,8 @@ paths:
   /api/v1/leaderboards/{leaderboard_id}:
     delete:
       tags:
-      - Classements
-      summary: Supprimer un classement
+      - Leaderboards
+      summary: Delete a leaderboard
       operationId: deleteLeaderboardsByLeaderboardId
       x-tickwise-version: v0.3
       parameters:
@@ -3997,7 +3997,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4015,8 +4015,8 @@ paths:
   /api/v1/leaderboards/{leaderboard_id}/ranking:
     get:
       tags:
-      - Classements
-      summary: Voir un classement privé
+      - Leaderboards
+      summary: See a private leaderboard
       operationId: getLeaderboardsByLeaderboardIdRanking
       x-tickwise-version: v0.3
       parameters:
@@ -4035,7 +4035,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -4071,8 +4071,8 @@ paths:
   /api/v1/leaderboards/{leaderboard_id}/invitations:
     post:
       tags:
-      - Classements
-      summary: Inviter par email
+      - Leaderboards
+      summary: Invite by email
       operationId: postLeaderboardsByLeaderboardIdInvitations
       x-tickwise-version: v0.3
       parameters:
@@ -4090,7 +4090,7 @@ paths:
               $ref: '#/components/schemas/EmailInvite'
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4110,8 +4110,8 @@ paths:
   /api/v1/leaderboards/join:
     post:
       tags:
-      - Classements
-      summary: Rejoindre avec une invitation
+      - Leaderboards
+      summary: Join with an invitation
       operationId: postLeaderboardsJoin
       x-tickwise-version: v0.3
       requestBody:
@@ -4122,7 +4122,7 @@ paths:
               $ref: '#/components/schemas/TokenOnly'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -4144,8 +4144,8 @@ paths:
   /api/v1/leaderboards/{leaderboard_id}/members/me:
     delete:
       tags:
-      - Classements
-      summary: Quitter un classement
+      - Leaderboards
+      summary: Leave a leaderboard
       operationId: deleteLeaderboardsByLeaderboardIdMembersMe
       x-tickwise-version: v0.3
       parameters:
@@ -4157,7 +4157,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4175,8 +4175,8 @@ paths:
   /api/v1/teams:
     get:
       tags:
-      - Équipes
-      summary: Lister ses équipes
+      - Teams
+      summary: List your teams
       operationId: getTeams
       x-tickwise-version: v1.0
       parameters:
@@ -4184,7 +4184,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -4215,8 +4215,8 @@ paths:
       x-required-scope: teams:read
     post:
       tags:
-      - Équipes
-      summary: Créer une équipe
+      - Teams
+      summary: Create a team
       operationId: postTeams
       x-tickwise-version: v1.0
       parameters:
@@ -4229,7 +4229,7 @@ paths:
               $ref: '#/components/schemas/TeamInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -4251,8 +4251,8 @@ paths:
   /api/v1/teams/{team_id}:
     get:
       tags:
-      - Équipes
-      summary: Lire une équipe
+      - Teams
+      summary: Read a team
       operationId: getTeamsByTeamId
       x-tickwise-version: v1.0
       parameters:
@@ -4264,7 +4264,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -4285,8 +4285,8 @@ paths:
       x-required-scope: teams:read
     patch:
       tags:
-      - Équipes
-      summary: Renommer une équipe
+      - Teams
+      summary: Rename a team
       operationId: patchTeamsByTeamId
       x-tickwise-version: v1.0
       parameters:
@@ -4304,7 +4304,7 @@ paths:
               $ref: '#/components/schemas/TeamInput'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -4327,8 +4327,8 @@ paths:
       x-required-scope: teams:write
     delete:
       tags:
-      - Équipes
-      summary: Supprimer une équipe (propriétaire)
+      - Teams
+      summary: Delete a team (owner)
       operationId: deleteTeamsByTeamId
       x-tickwise-version: v1.0
       parameters:
@@ -4340,7 +4340,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4358,8 +4358,8 @@ paths:
   /api/v1/teams/{team_id}/members:
     get:
       tags:
-      - Équipes
-      summary: Lister les membres
+      - Teams
+      summary: List the members
       operationId: getTeamsByTeamIdMembers
       x-tickwise-version: v1.0
       parameters:
@@ -4373,7 +4373,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -4407,8 +4407,8 @@ paths:
   /api/v1/teams/{team_id}/members/{user_id}:
     patch:
       tags:
-      - Équipes
-      summary: Changer un rôle
+      - Teams
+      summary: Change a role
       operationId: patchTeamsByTeamIdMembersByUserId
       x-tickwise-version: v1.0
       parameters:
@@ -4432,7 +4432,7 @@ paths:
               $ref: '#/components/schemas/RoleUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -4455,8 +4455,8 @@ paths:
       x-required-scope: teams:write
     delete:
       tags:
-      - Équipes
-      summary: Retirer un membre
+      - Teams
+      summary: Remove a member
       operationId: deleteTeamsByTeamIdMembersByUserId
       x-tickwise-version: v1.0
       parameters:
@@ -4474,7 +4474,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4492,8 +4492,8 @@ paths:
   /api/v1/teams/{team_id}/invitations:
     get:
       tags:
-      - Équipes
-      summary: Lister les invitations
+      - Teams
+      summary: List the invitations
       operationId: getTeamsByTeamIdInvitations
       x-tickwise-version: v1.0
       parameters:
@@ -4507,7 +4507,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -4540,8 +4540,8 @@ paths:
       x-required-scope: teams:write
     post:
       tags:
-      - Équipes
-      summary: Inviter une personne
+      - Teams
+      summary: Invite someone
       operationId: postTeamsByTeamIdInvitations
       x-tickwise-version: v1.0
       parameters:
@@ -4560,7 +4560,7 @@ paths:
               $ref: '#/components/schemas/TeamInviteInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -4584,8 +4584,8 @@ paths:
   /api/v1/teams/{team_id}/invitations/{invitation_id}:
     delete:
       tags:
-      - Équipes
-      summary: Annuler une invitation
+      - Teams
+      summary: Cancel an invitation
       operationId: deleteTeamsByTeamIdInvitationsByInvitationId
       x-tickwise-version: v1.0
       parameters:
@@ -4603,7 +4603,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4621,8 +4621,8 @@ paths:
   /api/v1/teams/join:
     post:
       tags:
-      - Équipes
-      summary: Accepter une invitation
+      - Teams
+      summary: Accept an invitation
       operationId: postTeamsJoin
       x-tickwise-version: v1.0
       requestBody:
@@ -4633,7 +4633,7 @@ paths:
               $ref: '#/components/schemas/TokenOnly'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -4649,8 +4649,8 @@ paths:
   /api/v1/teams/{team_id}/consent:
     get:
       tags:
-      - Équipes
-      summary: Voir ce que je partage
+      - Teams
+      summary: See what you share
       operationId: getTeamsByTeamIdConsent
       x-tickwise-version: v1.0
       parameters:
@@ -4662,7 +4662,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -4677,8 +4677,8 @@ paths:
       - session: []
     put:
       tags:
-      - Équipes
-      summary: Choisir ce que je partage
+      - Teams
+      summary: Choose what you share
       operationId: putTeamsByTeamIdConsent
       x-tickwise-version: v1.0
       parameters:
@@ -4696,7 +4696,7 @@ paths:
               $ref: '#/components/schemas/ConsentInput'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -4713,8 +4713,8 @@ paths:
       - session: []
     delete:
       tags:
-      - Équipes
-      summary: Arrêter tout partage
+      - Teams
+      summary: Stop all sharing
       operationId: deleteTeamsByTeamIdConsent
       x-tickwise-version: v1.0
       parameters:
@@ -4726,7 +4726,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -4738,8 +4738,8 @@ paths:
   /api/v1/teams/{team_id}/dashboards:
     get:
       tags:
-      - Équipes
-      summary: Lister les tableaux de bord
+      - Teams
+      summary: List the dashboards
       operationId: getTeamsByTeamIdDashboards
       x-tickwise-version: v1.0
       parameters:
@@ -4753,7 +4753,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -4786,8 +4786,8 @@ paths:
       x-required-scope: teams:read
     post:
       tags:
-      - Équipes
-      summary: Créer un tableau de bord
+      - Teams
+      summary: Create a dashboard
       operationId: postTeamsByTeamIdDashboards
       x-tickwise-version: v1.0
       parameters:
@@ -4806,7 +4806,7 @@ paths:
               $ref: '#/components/schemas/TeamDashboardInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -4830,8 +4830,8 @@ paths:
   /api/v1/teams/{team_id}/dashboards/{dashboard_id}:
     put:
       tags:
-      - Équipes
-      summary: Modifier un tableau de bord
+      - Teams
+      summary: Update a dashboard
       operationId: putTeamsByTeamIdDashboardsByDashboardId
       x-tickwise-version: v1.0
       parameters:
@@ -4855,7 +4855,7 @@ paths:
               $ref: '#/components/schemas/TeamDashboardInput'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -4878,8 +4878,8 @@ paths:
       x-required-scope: teams:write
     delete:
       tags:
-      - Équipes
-      summary: Supprimer un tableau de bord
+      - Teams
+      summary: Delete a dashboard
       operationId: deleteTeamsByTeamIdDashboardsByDashboardId
       x-tickwise-version: v1.0
       parameters:
@@ -4897,7 +4897,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4915,8 +4915,8 @@ paths:
   /api/v1/teams/{team_id}/dashboards/{dashboard_id}/stats:
     get:
       tags:
-      - Équipes
-      summary: Statistiques partagées avec accord
+      - Teams
+      summary: Statistics shared with consent
       operationId: getTeamsByTeamIdDashboardsByDashboardIdStats
       x-tickwise-version: v1.0
       parameters:
@@ -4946,7 +4946,7 @@ paths:
           format: date
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -4970,8 +4970,8 @@ paths:
   /api/v1/teams/{team_id}/ai/costs:
     get:
       tags:
-      - Équipes
-      summary: Coûts IA de l'équipe
+      - Teams
+      summary: The team's AI costs
       operationId: getTeamsByTeamIdAiCosts
       x-tickwise-version: v1.0
       parameters:
@@ -5005,7 +5005,7 @@ paths:
           - day
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5029,8 +5029,8 @@ paths:
   /api/v1/teams/{team_id}/ai/budget:
     get:
       tags:
-      - Équipes
-      summary: Lire le budget IA
+      - Teams
+      summary: Read the AI budget
       operationId: getTeamsByTeamIdAiBudget
       x-tickwise-version: v1.0
       parameters:
@@ -5042,7 +5042,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5063,8 +5063,8 @@ paths:
       x-required-scope: teams:read
     put:
       tags:
-      - Équipes
-      summary: Fixer le budget et les alertes
+      - Teams
+      summary: Set the budget and its alerts
       operationId: putTeamsByTeamIdAiBudget
       x-tickwise-version: v1.0
       parameters:
@@ -5082,7 +5082,7 @@ paths:
               $ref: '#/components/schemas/AiBudgetInput'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5106,8 +5106,8 @@ paths:
   /api/v1/teams/{team_id}/exports:
     post:
       tags:
-      - Équipes
-      summary: Exporter les données partagées
+      - Teams
+      summary: Export the shared data
       operationId: postTeamsByTeamIdExports
       x-tickwise-version: v1.0
       parameters:
@@ -5126,7 +5126,7 @@ paths:
               $ref: '#/components/schemas/ExportInput'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -5150,8 +5150,8 @@ paths:
   /api/v1/invoices:
     get:
       tags:
-      - Factures
-      summary: Lister ses factures
+      - Invoices
+      summary: List your invoices
       operationId: getInvoices
       x-tickwise-version: v1.0
       parameters:
@@ -5169,7 +5169,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -5202,8 +5202,8 @@ paths:
       x-required-scope: invoices:read
     post:
       tags:
-      - Factures
-      summary: Créer un brouillon depuis le temps de code
+      - Invoices
+      summary: Create a draft from coding time
       operationId: postInvoices
       x-tickwise-version: v1.0
       parameters:
@@ -5216,7 +5216,7 @@ paths:
               $ref: '#/components/schemas/InvoiceInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -5238,8 +5238,8 @@ paths:
   /api/v1/invoices/{invoice_id}:
     get:
       tags:
-      - Factures
-      summary: Lire une facture
+      - Invoices
+      summary: Read an invoice
       operationId: getInvoicesByInvoiceId
       x-tickwise-version: v1.0
       parameters:
@@ -5251,7 +5251,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5272,8 +5272,8 @@ paths:
       x-required-scope: invoices:read
     patch:
       tags:
-      - Factures
-      summary: Modifier un brouillon ou son statut
+      - Invoices
+      summary: Update a draft or its status
       operationId: patchInvoicesByInvoiceId
       x-tickwise-version: v1.0
       parameters:
@@ -5291,7 +5291,7 @@ paths:
               $ref: '#/components/schemas/InvoiceUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5316,8 +5316,8 @@ paths:
       x-required-scope: invoices:write
     delete:
       tags:
-      - Factures
-      summary: Supprimer un brouillon
+      - Invoices
+      summary: Delete a draft
       operationId: deleteInvoicesByInvoiceId
       x-tickwise-version: v1.0
       parameters:
@@ -5329,7 +5329,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5347,8 +5347,8 @@ paths:
   /api/v1/invoices/{invoice_id}/issue:
     post:
       tags:
-      - Factures
-      summary: Émettre et numéroter la facture
+      - Invoices
+      summary: Issue and number the invoice
       operationId: postInvoicesByInvoiceIdIssue
       x-tickwise-version: v1.0
       parameters:
@@ -5360,7 +5360,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5384,9 +5384,9 @@ paths:
   /api/v1/invoices/{invoice_id}/pdf:
     get:
       tags:
-      - Factures
-      summary: Télécharger le PDF
-      description: Les noms latins, grecs et cyrilliques s'affichent et se copient. Les autres caractères deviennent « ? ».
+      - Invoices
+      summary: Download the PDF
+      description: Latin, Greek and Cyrillic names are displayed and can be copied. Other characters become "?".
       operationId: getInvoicesByInvoiceIdPdf
       x-tickwise-version: v1.0
       parameters:
@@ -5398,7 +5398,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Fichier.
+          description: File.
           content:
             application/pdf:
               schema:
@@ -5422,7 +5422,7 @@ paths:
     get:
       tags:
       - Webhooks
-      summary: Lister ses webhooks
+      summary: List your webhooks
       operationId: getWebhooks
       x-tickwise-version: v1.0
       parameters:
@@ -5430,7 +5430,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -5462,7 +5462,7 @@ paths:
     post:
       tags:
       - Webhooks
-      summary: Créer un webhook, secret montré une fois
+      summary: Create a webhook, with its secret shown once
       operationId: postWebhooks
       x-tickwise-version: v1.0
       parameters:
@@ -5475,7 +5475,7 @@ paths:
               $ref: '#/components/schemas/WebhookInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -5498,7 +5498,7 @@ paths:
     patch:
       tags:
       - Webhooks
-      summary: Modifier un webhook
+      summary: Update a webhook
       operationId: patchWebhooksByWebhookId
       x-tickwise-version: v1.0
       parameters:
@@ -5516,7 +5516,7 @@ paths:
               $ref: '#/components/schemas/WebhookUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5540,7 +5540,7 @@ paths:
     delete:
       tags:
       - Webhooks
-      summary: Supprimer un webhook
+      summary: Delete a webhook
       operationId: deleteWebhooksByWebhookId
       x-tickwise-version: v1.0
       parameters:
@@ -5552,7 +5552,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5571,7 +5571,7 @@ paths:
     post:
       tags:
       - Webhooks
-      summary: Envoyer un événement de test
+      summary: Send a test event
       operationId: postWebhooksByWebhookIdTest
       x-tickwise-version: v1.0
       parameters:
@@ -5584,7 +5584,7 @@ paths:
       - $ref: '#/components/parameters/IdempotencyKey'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -5607,7 +5607,7 @@ paths:
     get:
       tags:
       - Webhooks
-      summary: Voir les envois
+      summary: See the deliveries
       operationId: getWebhooksByWebhookIdDeliveries
       x-tickwise-version: v1.0
       parameters:
@@ -5621,7 +5621,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -5656,7 +5656,7 @@ paths:
     post:
       tags:
       - Webhooks
-      summary: Relancer un envoi
+      summary: Retry a delivery
       operationId: postWebhooksByWebhookIdDeliveriesByDeliveryIdRetry
       x-tickwise-version: v1.0
       parameters:
@@ -5675,7 +5675,7 @@ paths:
       - $ref: '#/components/parameters/IdempotencyKey'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -5698,7 +5698,7 @@ paths:
     get:
       tags:
       - OAuth 2.0
-      summary: Lister ses applications
+      summary: List your apps
       operationId: getOauthApps
       x-tickwise-version: v1.0
       parameters:
@@ -5706,7 +5706,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -5732,7 +5732,7 @@ paths:
     post:
       tags:
       - OAuth 2.0
-      summary: Créer une application
+      summary: Create an app
       operationId: postOauthApps
       x-tickwise-version: v1.0
       parameters:
@@ -5745,7 +5745,7 @@ paths:
               $ref: '#/components/schemas/OauthAppInput'
       responses:
         '201':
-          description: Créé.
+          description: Created.
           content:
             application/json:
               schema:
@@ -5762,7 +5762,7 @@ paths:
     patch:
       tags:
       - OAuth 2.0
-      summary: Modifier une application
+      summary: Update an app
       operationId: patchOauthAppsByAppId
       x-tickwise-version: v1.0
       parameters:
@@ -5780,7 +5780,7 @@ paths:
               $ref: '#/components/schemas/OauthAppUpdate'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5798,7 +5798,7 @@ paths:
     delete:
       tags:
       - OAuth 2.0
-      summary: Supprimer une application
+      summary: Delete an app
       operationId: deleteOauthAppsByAppId
       x-tickwise-version: v1.0
       parameters:
@@ -5810,7 +5810,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5823,7 +5823,7 @@ paths:
     post:
       tags:
       - OAuth 2.0
-      summary: Remplacer le secret
+      summary: Replace the secret
       operationId: postOauthAppsByAppIdSecret
       x-tickwise-version: v1.0
       parameters:
@@ -5835,7 +5835,7 @@ paths:
           format: uuid
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5852,7 +5852,7 @@ paths:
     get:
       tags:
       - OAuth 2.0
-      summary: Lister les accès accordés
+      summary: List the access you granted
       operationId: getOauthGrants
       x-tickwise-version: v1.0
       parameters:
@@ -5860,7 +5860,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -5887,7 +5887,7 @@ paths:
     delete:
       tags:
       - OAuth 2.0
-      summary: Retirer un accès
+      summary: Revoke an access
       operationId: deleteOauthGrantsByGrantId
       x-tickwise-version: v1.0
       parameters:
@@ -5899,7 +5899,7 @@ paths:
           format: uuid
       responses:
         '204':
-          description: Fait, sans contenu.
+          description: Done, no content.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5912,7 +5912,7 @@ paths:
     get:
       tags:
       - OAuth 2.0
-      summary: Demander l'accord de l'utilisateur
+      summary: Ask for the user's consent
       operationId: getOauthAuthorize
       x-tickwise-version: v1.0
       parameters:
@@ -5956,7 +5956,7 @@ paths:
           const: S256
       responses:
         '302':
-          description: Redirection.
+          description: Redirect.
           headers:
             Location:
               schema:
@@ -5971,7 +5971,7 @@ paths:
     post:
       tags:
       - OAuth 2.0
-      summary: Obtenir ou renouveler un jeton
+      summary: Get or refresh a token
       operationId: postOauthToken
       x-tickwise-version: v1.0
       requestBody:
@@ -5982,7 +5982,7 @@ paths:
               $ref: '#/components/schemas/OauthTokenInput'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -5996,7 +5996,7 @@ paths:
     post:
       tags:
       - OAuth 2.0
-      summary: Révoquer un jeton
+      summary: Revoke a token
       operationId: postOauthRevoke
       x-tickwise-version: v1.0
       requestBody:
@@ -6007,7 +6007,7 @@ paths:
               $ref: '#/components/schemas/OauthRevoke'
       responses:
         '200':
-          description: Reçu.
+          description: Received.
         '422':
           $ref: '#/components/responses/Invalid'
         '429':
@@ -6016,13 +6016,13 @@ paths:
   /api/v1/health:
     get:
       tags:
-      - Système
-      summary: État de l'instance
+      - System
+      summary: Instance status
       operationId: getHealth
       x-tickwise-version: v0.1
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -6031,13 +6031,13 @@ paths:
   /api/v1/meta:
     get:
       tags:
-      - Système
-      summary: Version et options de l'instance
+      - System
+      summary: Instance version and options
       operationId: getMeta
       x-tickwise-version: v0.1
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -6048,8 +6048,8 @@ paths:
   /api/v1/languages:
     get:
       tags:
-      - Système
-      summary: Langages reconnus
+      - System
+      summary: Recognized languages
       operationId: getLanguages
       x-tickwise-version: v0.1
       parameters:
@@ -6057,7 +6057,7 @@ paths:
       - $ref: '#/components/parameters/Limit'
       responses:
         '200':
-          description: Une page de résultats.
+          description: One page of results.
           content:
             application/json:
               schema:
@@ -6081,7 +6081,7 @@ paths:
     post:
       tags:
       - MCP
-      summary: Serveur MCP en lecture seule (JSON-RPC)
+      summary: Read-only MCP server (JSON-RPC)
       operationId: postMcp
       x-tickwise-version: v0.3
       requestBody:
@@ -6092,7 +6092,7 @@ paths:
               $ref: '#/components/schemas/JsonRpc'
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -6115,8 +6115,8 @@ paths:
   /api/wakatime/v1/users/current/heartbeats:
     post:
       tags:
-      - Compatibilité WakaTime
-      summary: Envoyer un heartbeat
+      - WakaTime compatibility
+      summary: Send a heartbeat
       operationId: postWakatimeUsersCurrentHeartbeats
       x-tickwise-version: v0.1
       requestBody:
@@ -6127,7 +6127,7 @@ paths:
               $ref: '#/components/schemas/WkHeartbeat'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -6143,8 +6143,8 @@ paths:
   /api/wakatime/v1/users/current/heartbeats.bulk:
     post:
       tags:
-      - Compatibilité WakaTime
-      summary: Envoyer plusieurs heartbeats
+      - WakaTime compatibility
+      summary: Send several heartbeats
       operationId: postWakatimeUsersCurrentHeartbeatsBulk
       x-tickwise-version: v0.1
       requestBody:
@@ -6157,7 +6157,7 @@ paths:
                 $ref: '#/components/schemas/WkHeartbeat'
       responses:
         '202':
-          description: Accepté, traitement en cours.
+          description: Accepted, processing.
           content:
             application/json:
               schema:
@@ -6173,13 +6173,13 @@ paths:
   /api/wakatime/v1/users/current/status_bar/today:
     get:
       tags:
-      - Compatibilité WakaTime
-      summary: Temps du jour pour la barre d'état
+      - WakaTime compatibility
+      summary: Today's time for the status bar
       operationId: getWakatimeUsersCurrentStatusBarToday
       x-tickwise-version: v0.1
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -6193,8 +6193,8 @@ paths:
   /api/wakatime/v1/users/current/summaries:
     get:
       tags:
-      - Compatibilité WakaTime
-      summary: Activité par jour
+      - WakaTime compatibility
+      summary: Activity per day
       operationId: getWakatimeUsersCurrentSummaries
       x-tickwise-version: v0.2
       parameters:
@@ -6217,7 +6217,7 @@ paths:
           type: string
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -6233,8 +6233,8 @@ paths:
   /api/wakatime/v1/users/current/stats/{range}:
     get:
       tags:
-      - Compatibilité WakaTime
-      summary: Statistiques d'une période
+      - WakaTime compatibility
+      summary: Statistics for a period
       operationId: getWakatimeUsersCurrentStatsByRange
       x-tickwise-version: v0.2
       parameters:
@@ -6251,7 +6251,7 @@ paths:
           - all_time
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -6267,13 +6267,13 @@ paths:
   /api/wakatime/v1/users/current/projects:
     get:
       tags:
-      - Compatibilité WakaTime
-      summary: Lister les projets
+      - WakaTime compatibility
+      summary: List the projects
       operationId: getWakatimeUsersCurrentProjects
       x-tickwise-version: v0.2
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -6287,13 +6287,13 @@ paths:
   /api/wakatime/v1/users/current/all_time_since_today:
     get:
       tags:
-      - Compatibilité WakaTime
-      summary: Temps total
+      - WakaTime compatibility
+      summary: Total time
       operationId: getWakatimeUsersCurrentAllTimeSinceToday
       x-tickwise-version: v0.2
       responses:
         '200':
-          description: Réussi.
+          description: Success.
           content:
             application/json:
               schema:
@@ -6308,9 +6308,8 @@ webhooks:
   event:
     post:
       operationId: receiveEvent
-      summary: Événement envoyé à une URL choisie
-      description: '`Tickwise-Signature: t=<horodatage>,v1=<HMAC-SHA256>` signe `<horodatage>.<corps>`. Refuse un
-        horodatage de plus de 5 minutes.'
+      summary: Event sent to a URL you choose
+      description: "`Tickwise-Signature: t=<timestamp>,v1=<HMAC-SHA256>` signs `<timestamp>.<body>`. Refuse a timestamp more than 5 minutes old."
       security: []
       parameters:
       - name: Tickwise-Signature
@@ -6326,15 +6325,15 @@ webhooks:
               $ref: '#/components/schemas/EventPayload'
       responses:
         2XX:
-          description: Reçu. Sinon, nouvel essai avec délai croissant.
+          description: Received. Otherwise, retried with a growing delay.
         4XX:
-          description: Refusé.
+          description: Refused.
 components:
   securitySchemes:
     session:
       type: http
       scheme: bearer
-      description: Jeton de session web. Next.js le garde dans un cookie HttpOnly.
+      description: Website session token. Next.js keeps it in an HttpOnly cookie.
     apiKey:
       type: apiKey
       in: header
@@ -6342,7 +6341,7 @@ components:
     wakatimeBasic:
       type: http
       scheme: basic
-      description: Clé API au format attendu par les clients WakaTime.
+      description: API key in the format WakaTime clients expect.
     oauth2:
       type: oauth2
       flows:
@@ -6351,26 +6350,26 @@ components:
           tokenUrl: /api/v1/oauth/token
           refreshUrl: /api/v1/oauth/token
           scopes:
-            heartbeats:write: 'Écrire : heartbeats'
-            heartbeats:read: 'Lire : heartbeats'
-            stats:read: 'Lire : stats'
-            projects:read: 'Lire : projects'
-            projects:write: 'Écrire : projects'
-            ai:read: 'Lire : ai'
-            ai:write: 'Écrire : ai'
-            goals:read: 'Lire : goals'
-            goals:write: 'Écrire : goals'
-            rules:write: 'Écrire : rules'
-            sharing:write: 'Écrire : sharing'
-            teams:read: 'Lire : teams'
-            teams:write: 'Écrire : teams'
-            invoices:read: 'Lire : invoices'
-            invoices:write: 'Écrire : invoices'
-            integrations:write: 'Écrire : integrations'
-            exports:write: 'Écrire : exports'
-            webhooks:write: 'Écrire : webhooks'
-            account:read: 'Lire : account'
-            account:write: 'Écrire : account'
+            heartbeats:write: 'Write: heartbeats'
+            heartbeats:read: 'Read: heartbeats'
+            stats:read: 'Read: stats'
+            projects:read: 'Read: projects'
+            projects:write: 'Write: projects'
+            ai:read: 'Read: ai'
+            ai:write: 'Write: ai'
+            goals:read: 'Read: goals'
+            goals:write: 'Write: goals'
+            rules:write: 'Write: rules'
+            sharing:write: 'Write: sharing'
+            teams:read: 'Read: teams'
+            teams:write: 'Write: teams'
+            invoices:read: 'Read: invoices'
+            invoices:write: 'Write: invoices'
+            integrations:write: 'Write: integrations'
+            exports:write: 'Write: exports'
+            webhooks:write: 'Write: webhooks'
+            account:read: 'Read: account'
+            account:write: 'Write: account'
   parameters:
     Cursor:
       name: cursor
@@ -6393,50 +6392,50 @@ components:
         maxLength: 255
   responses:
     Unauthorized:
-      description: Connexion requise ou jeton invalide.
+      description: Not signed in, or invalid token.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     Forbidden:
-      description: Droit insuffisant.
+      description: Missing permission.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     NotFound:
-      description: Introuvable, ou non accessible.
+      description: Not found, or not accessible.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     Conflict:
-      description: L'état actuel ne permet pas cette action.
+      description: The current state doesn't allow this action.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     AuthorizationPending:
-      description: L'utilisateur n'a pas encore approuvé.
+      description: The user hasn't approved yet.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     Invalid:
-      description: Données invalides, détaillées dans `errors`.
+      description: Invalid data, detailed in `errors`.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     TooManyRequests:
-      description: Trop de requêtes.
+      description: Too many requests.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
       headers:
         Retry-After:
-          description: Délai en secondes.
+          description: Delay in seconds.
           schema:
             type: integer
   schemas:
@@ -6894,10 +6893,10 @@ components:
         id:
           type: string
           format: uuid
-          description: UUID généré par le client. Sert à ignorer les doublons.
+          description: UUID generated by the client. Used to ignore duplicates.
         entity:
           type: string
-          description: Chemin du fichier, déjà masqué par le client si besoin. Jamais le contenu.
+          description: File path, already masked by the client if needed. Never the content.
           maxLength: 2048
         type:
           type: string
@@ -6907,7 +6906,7 @@ components:
           - domain
         time:
           type: number
-          description: Secondes Unix, avec décimales.
+          description: Unix seconds, with decimals.
         category:
           type: string
           enum:
@@ -7040,13 +7039,13 @@ components:
           type: integer
         agent_seconds:
           type: integer
-          description: 'Somme des sessions d''agents : trois agents pendant une heure font trois heures.'
+          description: "Sum of agent sessions: three agents for one hour make three hours."
         agent_wall_seconds:
           type: integer
-          description: Temps au calendrier où au moins un agent travaillait.
+          description: Calendar time during which at least one agent was working.
         ai_cost_usd:
           type: number
-          description: Estimation, pas une facture.
+          description: An estimate, not a bill.
       required:
       - human_seconds
       - agent_seconds
@@ -7717,7 +7716,7 @@ components:
           - at_most
         target:
           type: number
-          description: Secondes pour un temps, dollars pour ai_cost.
+          description: Seconds for a time, dollars for ai_cost.
           exclusiveMinimum: 0
         period:
           type: string
@@ -7833,7 +7832,7 @@ components:
           - string
           - 'null'
           writeOnly: true
-          description: Chiffrée en base, jamais relue.
+          description: Encrypted in the database, never read back.
       required:
       - provider
       - model
@@ -9010,15 +9009,15 @@ components:
         subtotal:
           type: string
           pattern: ^\d+(\.\d{1,2})?$
-          description: Montant décimal en texte.
+          description: Decimal amount as text.
         tax:
           type: string
           pattern: ^\d+(\.\d{1,2})?$
-          description: Montant décimal en texte.
+          description: Decimal amount as text.
         total:
           type: string
           pattern: ^\d+(\.\d{1,2})?$
-          description: Montant décimal en texte.
+          description: Decimal amount as text.
         issued_at:
           type:
           - string
@@ -9060,11 +9059,11 @@ components:
         rate:
           type: string
           pattern: ^\d+(\.\d{1,2})?$
-          description: Montant décimal en texte.
+          description: Decimal amount as text.
         amount:
           type: string
           pattern: ^\d+(\.\d{1,2})?$
-          description: Montant décimal en texte.
+          description: Decimal amount as text.
       required:
       - description
       - project_id
@@ -9092,7 +9091,7 @@ components:
         hourly_rate:
           type: string
           pattern: ^\d+(\.\d{1,2})?$
-          description: Montant décimal en texte.
+          description: Decimal amount as text.
         client_address:
           type:
           - string
