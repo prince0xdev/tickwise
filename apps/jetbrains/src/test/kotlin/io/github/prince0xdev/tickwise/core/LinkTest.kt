@@ -81,6 +81,26 @@ class LinkTest {
         assertTrue(Codex(path).look(server).warnings.single().contains("journaux"))
     }
 
+    @Test fun `only sends Copilot's metrics, and drops what it would inherit`() {
+        val env = Copilot.environment(server, "tw_cle", mapOf("HOME" to "/home/ada", "COPILOT_MODEL" to "x", "OTEL_EXPORTER_OTLP_ENDPOINT" to "https://autre", "OTEL_TRACES_EXPORTER" to "otlp", "otel_exporter_otlp_traces_endpoint" to "https://autre", "COPILOT_OTEL_CAPTURE_CONTENT" to "true"))
+        assertEquals(listOf("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"), env.filterValues { "://" in it }.keys.toList())
+        assertEquals("https://x.fr/api/v1/otlp/v1/metrics", env["OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"])
+        assertEquals(listOf("OTEL_EXPORTER_OTLP_HEADERS"), env.filterValues { "tw_cle" in it }.keys.toList())
+        assertEquals("false", env["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"])
+        assertTrue(env["HOME"] == "/home/ada" && env["COPILOT_MODEL"] == "x" && "OTEL_TRACES_EXPORTER" !in env && "COPILOT_OTEL_CAPTURE_CONTENT" !in env)
+    }
+
+    @Test fun `finds Copilot in the PATH, never in a relative folder`() {
+        val good = folder.newFolder("bin").toPath().resolve("copilot.cmd"); Files.writeString(good, "x"); good.toFile().setExecutable(true)
+        val relative = Path.of("").toAbsolutePath().relativize(good.parent)
+        fun find(vararg folders: Any) = Copilot.find(mapOf("PATH" to folders.joinToString(java.io.File.pathSeparator)), windows = true)
+        assertEquals(good, find("", folder.root.toPath().resolve("absent"), good.parent))
+        assertNull(find("", ".", relative))
+        assertNull(Copilot.find(emptyMap()))
+        assertEquals(listOf("cmd.exe", "/d", "/c", good.toString()), Copilot.command(good, emptyMap()))
+        assertEquals(listOf("/usr/bin/copilot"), Copilot.command(Path.of("/usr/bin/copilot"), emptyMap()))
+    }
+
     @Test fun `the page is not trusted`() {
         assertNull(parseMessage("{\"type\":\"command\",\"command\":\"quit\"}"))
         assertNull(parseMessage("n'importe quoi"))

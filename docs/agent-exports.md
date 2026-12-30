@@ -5,7 +5,7 @@ Before Tickwise links an agent, we check what the agent sends, and above all wha
 | Agent | Can it send only numbers? | Verdict |
 | --- | --- | --- |
 | Claude Code, Codex | Yes | Linked by the VS Code extension and the JetBrains plugin |
-| GitHub Copilot CLI | Yes, with the variables below | Started and measured by the VS Code extension |
+| GitHub Copilot CLI | Yes, with the variables below | Started and measured by the VS Code extension and the JetBrains plugin |
 | Copilot in VS Code | Not confirmed | Wait: its traces name the repository and the branch |
 | Gemini CLI | No | Don't link it: the account's email is on every measurement |
 | Cursor | It has no OpenTelemetry export that we could find | Needs its own small program, not tried |
