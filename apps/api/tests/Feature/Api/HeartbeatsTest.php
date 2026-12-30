@@ -5,6 +5,7 @@ use App\Models\Heartbeat;
 use App\Models\Machine;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
@@ -72,3 +73,31 @@ it('deletes the days asked, with their time, for the project asked', function ()
     $this->deleteJson("/api/v1/heartbeats?from=2026-12-02&to=2026-12-02&project_id={$shop}", [], $this->session)->assertOk()->assertExactJson(['deleted' => 2]);
     expect($time())->toBe(900);
 });
+
+it('makes the names of a batch before its transaction, always in the same order', function () {
+    $user = User::factory()->create();
+    $made = [];
+    $outside = DB::transactionLevel();
+    DB::listen(function ($query) use (&$made, $outside) {
+        if (preg_match('/^insert .*into .(projects|machines)/', $query->sql)) {
+            $made[] = [collect($query->bindings)->first(fn ($value) => in_array($value, ['alpha', 'beta', 'desk', 'laptop'], true)), DB::transactionLevel() - $outside];
+        }
+    });
+
+    $this->postJson('/api/v1/heartbeats/batch', ['heartbeats' => [beat('2026-12-02 10:00', ['project' => 'beta', 'machine' => 'laptop']), beat('2026-12-02 10:01', ['project' => 'alpha', 'machine' => 'desk'])]], sessionOf($user))->assertStatus(202);
+
+    expect($made)->toBe([['alpha', 0], ['beta', 0], ['desk', 0], ['laptop', 0]]);
+});
+
+it('lets the calculation refer to the projects a batch holds, on PostgreSQL', function () {
+    $locks = [];
+    DB::listen(function ($query) use (&$locks) {
+        if (preg_match('/from "projects".* (for .*)$/', $query->sql, $found)) {
+            $locks[] = $found[1];
+        }
+    });
+
+    $this->postJson('/api/v1/heartbeats/batch', ['heartbeats' => [beat('2026-12-02 10:00')]], sessionOf(User::factory()->create()))->assertStatus(202);
+
+    expect($locks)->toBe(['for no key update']);
+})->skip(fn () => DB::connection()->getDriverName() !== 'pgsql', 'Only PostgreSQL has this lock.');

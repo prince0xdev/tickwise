@@ -73,7 +73,7 @@ For a 🟡 line, the work left is on the server: don't build the screen again.
 
 ## The next step: the API v0.1, batch by batch
 
-One batch is one pull request, or a few small ones. Take them in order, unless the "Needs" column allows otherwise. The tables, models and routes of every version exist already in `apps/api`. A batch replaces the 501 answers of its routes. **`API-1` to `API-9` are written; `API-10` is left.**
+One batch is one pull request, or a few small ones. Take them in order, unless the "Needs" column allows otherwise. The tables, models and routes of every version exist already in `apps/api`. A batch replaces the 501 answers of its routes. **All ten are written.**
 
 | Batch | Content | Routes | Needs |
 | --- | --- | --- | --- |
@@ -138,7 +138,7 @@ The questions already answered for the server are in [docs/status.md](docs/statu
 | `F6` Breakdowns | Projects, languages, editors, machines, branches, files, categories | `API-6` | 🟡 Server written, to try with every screen |
 | `F7` Project page | Time, and the most worked-on branches and files | `API-7` | 🟡 Server written, to try with every screen |
 | `F8` Privacy | File, folder, branch and project names can be masked before sending | `API-3` | 🟡 Server written, to try with the extension |
-| `F9` Self-hosting | `docker compose up` gives a usable instance | `API-10` | 🟠 Starts the website and the test server, which keeps no data |
+| `F9` Self-hosting | `docker compose up` gives a usable instance | `API-10` | 🟢 v0.1 only |
 | `F10` WakaTime clients: sending | Existing clients send their time and read today's total after changing the API URL and the key | `API-9` | 🟡 Tried with wakatime-cli 1.139 on the test server. Real server written, to try with it |
 | `F11` Documentation | Installation, hosting, API, privacy and adding an agent are explained in both languages | None | 🟢 |
 | `F12` English and French | The website and the extension exist in both languages | None | 🟢 |

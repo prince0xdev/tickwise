@@ -18,7 +18,7 @@ Mis à jour le 30 décembre 2026.
 - **`apps/browser`** : extension de navigateur. Sites choisis un par un, projet GitHub et GitLab, file gardée hors connexion, masquage, connexion par code, fenêtre et réglages en HeroUI. Essayée dans Chromium contre le serveur de test. Pas encore essayée dans Firefox, ni avec la vraie fenêtre d'accord du navigateur.
 - **`apps/jetbrains`** : plugin pour les IDE JetBrains (2024.3 et plus). Mêmes règles, même masquage, mêmes widgets et mêmes agents que l'extension VS Code, réécrits en Kotlin. La page des widgets est celle de `apps/vscode`. Essayé dans IntelliJ IDEA 2024.3 sous Linux contre le serveur de test : connexion par clé, démo, frappe, envoi, widgets, vue complète, journal et diagnostic. Pas encore essayé sous Windows ni macOS, ni publié sur le JetBrains Marketplace.
 - **`apps/neovim`** : plugin pour Neovim 0.9 et plus, avec Node.js 20 ou plus récent. Activité, lignes, file durable, masquage, connexion par code ou par clé, fenêtre de la journée, journal des envois et temps pour la ligne d'état. Essayé sous Linux avec Neovim 0.9.5 et 0.11.5 contre le serveur de test. Pas encore essayé sous Windows ni macOS. Il ne relie pas les agents et ne mesure pas les compilations.
-- **Docker** : `Dockerfile` et `compose.yaml` lancent le site et le serveur de test. L'image du site marche aussi seule, avec `TICKWISE_API_URL`. Essayé, et vérifié par la CI. Quand l'API Laravel existera, elle remplace le service `api`, avec Postgres et Redis.
+- **Docker** : `compose.yaml` lance le site, l'API, son worker, son planificateur, Postgres et Redis, et garde les données. `compose.demo.yaml` lance le site et le serveur de test. L'image du site marche aussi seule, avec `TICKWISE_API_URL`. La CI lance les deux, compare l'API au contrat, et la redémarre pour vérifier que rien n'est perdu.
 - **Application installable** : manifeste, icônes et page hors ligne (`public/sw.js`), qui ne garde aucune donnée du compte. Rubrique Réglages, Applications. Pas encore essayée sur un vrai téléphone ; hors de `localhost`, il faut https.
 - **Anglais et français** : site, extensions, factures, rapports et serveur de test. L'anglais est écrit dans le code, le français en est la traduction. Les outils du terminal et les adresses du site sont en anglais seulement. Le site suit le navigateur, puis le choix de la personne (cookie `tickwise_language` et réglage `locale` du compte). L'extension suit la langue de VS Code.
 - **Dépôt open source** : licences AGPL-3.0 et MIT, guides en anglais et en français, modèles d'issue et de PR, vérifications automatiques.
@@ -34,7 +34,9 @@ L'extension a été installée depuis son paquet dans code-server 4.151 (VS Code
 pnpm install
 pnpm dev                 # le site avec les données de démonstration
 pnpm demo                # le site branché sur le serveur de test
-docker compose up --build # la même chose dans Docker
+docker compose -f compose.demo.yaml up --build # la même chose dans Docker
+docker compose up --build # le site et la vraie API
+pnpm load:server         # le test de charge d'un serveur
 pnpm demo:vscode         # construit et installe l'extension
 pnpm demo:browser        # construit l'extension de navigateur
 pnpm demo:jetbrains      # construit le plugin JetBrains (Java 21)
@@ -50,7 +52,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut quand une fonction avance.
 
-1. Finir le serveur de la v0.1 : `API-10`, son image Docker avec Postgres et Redis, et le test de charge. Puis essayer avec lui le site, les extensions, wakatime-cli, une app GitHub et de vrais emails.
+1. Essayer avec le vrai serveur le site, les extensions, wakatime-cli, une app GitHub et de vrais emails.
 2. Relier Claude Code avec un vrai compte, et comparer son coût à la facture.
 3. Essayer l'extension dans VS Code de bureau et le plugin JetBrains sous Windows et macOS.
 4. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.
@@ -77,7 +79,6 @@ Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut q
 - Codex : `readCodexUsage` (`packages/core/src/codex.ts`) montre comment lire ses mesures, avec un export réel dans `packages/core/test/fixtures`. Il envoie chaque mesure deux fois (`codex.turn.token_usage` et sa version `v2`) : n'en lire qu'une. Il ne donne ni session ni projet. Le coût reste à calculer avec les tarifs datés.
 - Copilot CLI : `readCopilotTotals` et `copilotSince` (`packages/core/src/copilot.ts`) montrent comment lire ses mesures, avec un export réel dans les fixtures. Chaque export répète les totaux du processus (`service.instance.id`) : garder les derniers et ne compter que la différence. Il ne donne ni projet ni coût.
 - OpenTelemetry : les agents envoient à `/api/v1/otlp/v1/…`, comme dans le contrat. Sur `/logs`, ne jamais garder de texte de prompt, de commande ou de résultat, même si un client en envoie.
-- Docker : fournir l'image de l'API, puis remplacer le service `api` de `compose.yaml`.
 - L'extension de navigateur envoie des heartbeats `type: domain`, sans langage ni branche. Ne pas les montrer comme un langage inconnu. La page d'approbation reçoit `for=browser` ou `for=neovim`.
 - Liens envoyés par email : `/password?token=`, `/verify-email?token=` et `/unsubscribe?token=`. L'adresse pour approuver un appareil est `/device`.
 - Langue : le site et l'extension envoient `Accept-Language` (`fr` ou `en`). Les messages d'erreur, factures et emails du serveur doivent suivre. Pour un email, c'est le réglage `locale` du compte.

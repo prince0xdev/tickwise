@@ -1,19 +1,93 @@
-# docker compose up: the website and a test server, to try Tickwise.
-# The test server forgets everything when it stops. The real API is not ready yet.
-# Both ports answer on this computer only.
+# docker compose up --build: a complete Tickwise, which keeps its data in Docker volumes.
+# To try it with sample data, use compose.demo.yaml. The settings go in a .env file, next to this one:
+# apps/web/content/docs/en/self-hosting.md explains them.
+# Both ports answer on this computer only: put https in front before opening them.
+name: tickwise
+
+x-api: &api
+  image: tickwise-api
+  build: { context: ., target: api }
+  environment: &settings
+    APP_NAME: Tickwise
+    APP_KEY: "${APP_KEY:-}"
+    APP_URL: "${API_URL:-http://localhost:${API_PORT:-8000}}"
+    SITE_URL: "${SITE_URL:-http://localhost:${SITE_PORT:-3000}}"
+    REGISTRATION_OPEN: "${REGISTRATION_OPEN:-true}"
+    PUBLIC_INSTANCE: "${PUBLIC_INSTANCE:-false}"
+    GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
+    GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
+    # Without an email server, the messages are written in the log of the worker.
+    MAIL_MAILER: "${MAIL_MAILER:-log}"
+    MAIL_SCHEME: "${MAIL_SCHEME:-}"
+    MAIL_HOST: "${MAIL_HOST:-}"
+    MAIL_PORT: "${MAIL_PORT:-587}"
+    MAIL_USERNAME: "${MAIL_USERNAME:-}"
+    MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
+    MAIL_FROM_ADDRESS: "${MAIL_FROM_ADDRESS:-tickwise@localhost}"
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_DATABASE: tickwise
+    DB_USERNAME: tickwise
+    DB_PASSWORD: "${POSTGRES_PASSWORD:-tickwise}"
+    REDIS_HOST: redis
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+  volumes: ["api-data:/app/storage/app"]
+  restart: unless-stopped
+
+# The API creates the tables when it starts: these two wait for it.
+x-background: &background
+  <<: *api
+  init: true
+  stop_signal: SIGTERM
+  healthcheck: { disable: true }
+  depends_on:
+    api: { condition: service_healthy }
+
 services:
   web:
     build: { context: ., target: web }
     environment:
       TICKWISE_API_URL: http://api:8000
-      TICKWISE_DEMO_ACCOUNT: "demo@tickwise.test:tickwise"
     ports: ["127.0.0.1:${SITE_PORT:-3000}:3000"]
-    depends_on: [api]
+    depends_on:
+      api: { condition: service_healthy }
     restart: unless-stopped
   api:
-    build: { context: ., target: test-api }
-    environment:
-      TICKWISE_SITE_URL: "http://localhost:${SITE_PORT:-3000}"
+    <<: *api
     ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
-    init: true
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  # Calculates the time, sends the emails, merges the projects and erases the accounts.
+  worker:
+    <<: *background
+    command: ["php", "artisan", "queue:work", "--sleep=1", "--max-time=3600"]
+    stop_grace_period: 60s
+  # Deletes expired sessions and links every day.
+  scheduler:
+    <<: *background
+    command: ["php", "artisan", "schedule:work"]
+  # These two have no port outside Docker.
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: tickwise
+      POSTGRES_DB: tickwise
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-tickwise}"
+    volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tickwise"], interval: 2s, timeout: 5s, retries: 30 }
     restart: unless-stopped
+  redis:
+    image: redis:8-alpine
+    # The work waiting in the queue survives a restart.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, timeout: 5s, retries: 30 }
+    restart: unless-stopped
+
+volumes:
+  api-data:
+  postgres:
+  redis:

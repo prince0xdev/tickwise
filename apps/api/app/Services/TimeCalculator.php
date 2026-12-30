@@ -30,6 +30,11 @@ class TimeCalculator
             $zone = $settings->timezone;
             $delay = $settings->idle_timeout_minutes * 60;
 
+            // Elsewhere than on PostgreSQL, writing a time locks its project: always in the order of the receiver.
+            if (DB::connection()->getDriverName() !== 'pgsql') {
+                DB::table('projects')->where('user_id', $user->id)->orderBy('id')->sharedLock()->pluck('id');
+            }
+
             if ($spans === null) {
                 $edges = DB::table('heartbeats')->where('user_id', $user->id)->selectRaw('min(time) as first, max(time) as last')->first();
                 DB::table('durations')->where('user_id', $user->id)->where('source', DurationSource::Human->value)->delete();
