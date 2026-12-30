@@ -6,9 +6,9 @@ Mis à jour le 30 décembre 2026.
 
 ## Fait
 
-- **`apps/api`** : projet Laravel avec les tables de la v0.1. Essayé sur SQLite, MySQL 8.4 et PostgreSQL 19. Aucune route pour l'instant. `heartbeats` n'est pas encore découpée par mois : à trancher avec le test de charge.
+- **`apps/api`** : projet Laravel avec les tables, les modèles et les 174 routes du contrat. Essayé sur SQLite, MySQL 8.4 et PostgreSQL 19. Les routes répondent 501 et ne vérifient encore aucun accès : chacune reçoit ses règles quand elle est écrite. `heartbeats` n'est pas encore découpée par mois : à trancher avec le test de charge.
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
-- **Contrat API** : `openapi.yaml`, 174 routes. Aucune n'est codée côté serveur.
+- **Contrat API** : `openapi.yaml`, 174 routes. Elles sont définies côté serveur, aucune n'est encore codée.
 - **`apps/web`** : tous les écrans de `interface.fr.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents, la création d'un objectif et la préparation d'une facture, sur ordinateur et téléphone.
 - **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
 - **Documentation** à l'adresse `/docs` : pages Markdown dans `apps/web/content/docs`, une recherche, les routes du contrat (`pnpm docs:api`), et la feuille de route et le journal des changements lus dans leurs propres fichiers. Chaque instance montre celle de sa version.
@@ -50,7 +50,7 @@ Pour brancher le site sur le serveur de test : `TICKWISE_API_URL=http://127.0.0.
 
 Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut quand une fonction avance.
 
-1. Coder les routes de l'API Laravel v0.1, soit 46, dans l'ordre de `ROADMAP.fr.md`. Les tables sont prêtes. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
+1. Coder les routes de l'API Laravel v0.1, soit 46, dans l'ordre de `ROADMAP.fr.md`. Les tables et les modèles sont prêts. Un autre développeur s'en charge. Rien n'enregistre encore de vraies données.
 2. Relier Claude Code avec un vrai compte, et comparer son coût à la facture.
 3. Essayer l'extension dans VS Code de bureau et le plugin JetBrains sous Windows et macOS.
 4. Brancher les écrans sur de vrais services : emails, GitHub, GitLab, Slack, agendas, modèle de l'assistant et MCP. Ils n'ont été essayés qu'avec le serveur de test.

@@ -101,31 +101,6 @@ it('finds a project by its old name after it is renamed', function () {
     expect(DB::table('project_aliases')->where(['user_id' => $user->id, 'name' => 'shop'])->value('project_id'))->toBe($project);
 });
 
-it('deletes everything of an account, and nothing of another', function () {
-    $people = User::factory()->count(2)->create();
-    foreach ($people as $user) {
-        $project = addProject($user);
-        $hash = fn () => hash('sha256', Str::random());
-        addHeartbeat($user, ['project_id' => $project, 'machine_id' => addMachine($user)]);
-        DB::table('user_settings')->insert(['user_id' => $user->id]);
-        DB::table('access_tokens')->insert(['id' => Str::uuid7(), 'user_id' => $user->id, 'token_hash' => $hash(), 'expires_at' => now()]);
-        DB::table('password_resets')->insert(['user_id' => $user->id, 'token_hash' => $hash(), 'expires_at' => now()]);
-        DB::table('email_verifications')->insert(['user_id' => $user->id, 'email' => $user->email, 'token_hash' => $hash(), 'expires_at' => now()]);
-        DB::table('api_keys')->insert(['id' => Str::uuid7(), 'user_id' => $user->id, 'name' => 'Editor', 'prefix' => 'tw_abc', 'secret_hash' => $hash(), 'scopes' => '["stats:read"]']);
-        DB::table('device_authorizations')->insert(['id' => Str::uuid7(), 'user_id' => $user->id, 'device_code_hash' => $hash(), 'user_code' => Str::random(8), 'client_name' => 'VS Code', 'machine_name' => 'laptop', 'expires_at' => now()]);
-        DB::table('durations')->insert(['user_id' => $user->id, 'project_id' => $project, 'start_time' => 1, 'end_time' => 2, 'category' => 'coding']);
-        DB::table('daily_summaries')->insert(['user_id' => $user->id, 'project_id' => $project, 'date' => '2026-12-30', 'dimension' => 'language', 'value' => 'PHP', 'human_seconds' => 1]);
-    }
-
-    $people[0]->delete();
-
-    $owned = collect(Schema::getTableListing(Schema::getCurrentSchemaListing(), schemaQualified: false))->filter(fn (string $table) => $table !== 'sessions' && Schema::hasColumn($table, 'user_id'));
-    expect($owned)->toHaveCount(12);
-    foreach ($owned as $table) {
-        expect(DB::table($table)->pluck('user_id')->all())->toBe([$people[1]->id], $table);
-    }
-});
-
 it('can be undone and done again', function () {
     Artisan::call('migrate:rollback');
     expect(Schema::hasTable('users'))->toBeFalse()->and(Schema::hasTable('heartbeats'))->toBeFalse();

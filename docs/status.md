@@ -6,9 +6,9 @@ Updated on 30 December 2026.
 
 ## Done
 
-- **`apps/api`**: Laravel project with the tables of v0.1. Tried on SQLite, MySQL 8.4 and PostgreSQL 19. No route yet. `heartbeats` isn't partitioned by month yet: to settle with the load test.
+- **`apps/api`**: Laravel project with the tables, the models and the 174 routes of the contract. Tried on SQLite, MySQL 8.4 and PostgreSQL 19. The routes answer 501 and check no access yet: each one gets its rules when it is written. `heartbeats` isn't partitioned by month yet: to settle with the load test.
 - **`packages/core`**: time calculation, masking, API client, sample data. Tested.
-- **API contract**: `openapi.yaml`, 174 routes. None is written on the server side yet.
+- **API contract**: `openapi.yaml`, 174 routes. They are defined on the server side, none is written yet.
 - **`apps/web`**: every screen of `interface.md`, from v0.1 to v1.0, plus the 3D home page. Checked in Chromium on desktop, tablet and phone, in demo mode and against the test server. `pnpm test:e2e` replays signing in, the dashboard, a project, the agents, creating a goal and preparing an invoice, on desktop and phone.
 - **Simulated account** (`packages/core/src/account.ts`): it answers the same routes for the site's demo and for the test server.
 - **Documentation** at `/docs`: Markdown pages in `apps/web/content/docs`, a search, the routes of the contract (`pnpm docs:api`), and the roadmap and changelog read from their own files. Each instance shows the one of its version.
@@ -50,7 +50,7 @@ To connect the site to the test server: `TICKWISE_API_URL=http://127.0.0.1:8000 
 
 Every feature, version by version: `ROADMAP.md`. Change its status when a feature moves forward.
 
-1. Write the routes of the Laravel API v0.1, 46 of them, in the order of `ROADMAP.md`. The tables are ready. Another developer is in charge of it. Nothing stores real data yet.
+1. Write the routes of the Laravel API v0.1, 46 of them, in the order of `ROADMAP.md`. The tables and models are ready. Another developer is in charge of it. Nothing stores real data yet.
 2. Link Claude Code with a real account, and compare its cost with the bill.
 3. Try the extension in desktop VS Code and the JetBrains plugin on Windows and macOS.
 4. Connect the screens to real services: emails, GitHub, GitLab, Slack, calendars, the assistant's model and MCP. They have only been tried with the test server.

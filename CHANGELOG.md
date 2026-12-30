@@ -7,7 +7,7 @@ Notable changes, newest first. New lines go under `## Unreleased`, at the top. T
 ### 30 December 2026
 
 - The roadmap now helps you pick your next task: a code for each feature, the server's work cut into ten ordered batches with how to check each one, the quality targets and what is still to decide.
-- For the server: the Laravel project starts in `apps/api`, with the database tables of v0.1. No route answers yet.
+- For the server: the Laravel project starts in `apps/api`, with the database tables, the models and the 174 routes of the contract, up to v1.0. The routes answer 501 until they are written.
 
 ## v0.1.0-preview.2
 
