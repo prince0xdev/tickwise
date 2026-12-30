@@ -26,8 +26,9 @@ Components: `PageHeader`, `Panel`, `Stat`, `Loaded` in `components/ui.tsx`, and 
 | Route | Content |
 | --- | --- |
 | `/` | Presentation of the product |
-| `/sign-in` | Email and password; direct entry in demo mode |
+| `/sign-in` | Email and password, or GitHub when the server offers it; direct entry in demo mode |
 | `/device` | Approve the code shown by VS Code |
+| `/authorize` | What an app may see and change, and where the person goes next, before accepting or refusing |
 | `/sign-up`, `/password`, `/verify-email`, `/unsubscribe` | Account: creation, forgotten password, links received by email |
 | `/u/[username]` | Public profile, only if the person turned it on |
 | `/app` | Home: key figures, activity, dial or calendar, projects, languages, goals, agents |

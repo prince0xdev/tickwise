@@ -11,6 +11,8 @@ Notable changes, newest first. There is no release yet.
 - Fix: an account created on the English site no longer starts in French.
 - Fix: the demo assistant understands questions asked in English.
 - Terminal tools have a new pixel art look and always speak English, whatever the language of the computer. `NO_COLOR` turns the colors off. `pnpm dev:api` takes `--empty` and `--data`; the old French names still work.
+- Sign in with GitHub, when the server has a GitHub app.
+- OAuth apps: a page shows what an app asks for, what it could change and where you go next, before you accept or refuse.
 - The website shows English when the browser doesn't ask for a language. French browsers still get French.
 - Plugin for Neovim 0.9 or later: coding time, lines typed or unknown, masking, offline queue, a window with your day and the time for your status line. It needs Node.js 20. `pnpm demo:neovim` builds it and explains how to load it. Linking agents and measuring builds are not part of it yet.
 - Invoices: Central European, Vietnamese, Greek and Cyrillic names now print correctly in the PDF and can be copied. The website says beforehand which characters it can't print, such as Japanese ones.

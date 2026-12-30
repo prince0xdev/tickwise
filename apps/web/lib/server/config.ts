@@ -1,6 +1,8 @@
 import 'server-only';
 
 export const SESSION_COOKIE = 'tickwise_session';
+/** Lives ten minutes, between leaving for GitHub and coming back. */
+export const GITHUB_COOKIE = 'tickwise_github';
 
 export function apiUrl(): string | null {
   const value = process.env.TICKWISE_API_URL?.trim();

@@ -23,6 +23,40 @@ test.describe('signed out', () => {
   });
 });
 
+test('signs in with GitHub, then opens the page they wanted', async ({ page }) => {
+  await page.goto('/sign-in?next=/app/goals');
+  await page.getByRole('button', { name: 'Continue with GitHub' }).click();
+  await expect(page).toHaveURL(/\/app\/goals$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Goals' })).toBeVisible();
+});
+
+test('refuses a GitHub answer that this browser didn’t ask for', async ({ page, request }) => {
+  // Someone else starts, then sends their own link to this person.
+  const start = await request.post('/api/session/github', { data: { next: '/app' } });
+  const { authorize_url } = (await start.json()) as { authorize_url: string };
+  await page.goto(authorize_url);
+  await expect(page).toHaveURL(/\/sign-in\?error=expired/);
+  await expect(page.getByRole('alert').filter({ hasText: 'This sign-in has expired' })).toBeVisible();
+  expect((await page.context().cookies()).map((cookie) => cookie.name)).not.toContain('tickwise_session');
+});
+
+test('shows what an app asks for, and sends the answer back to it', async ({ page }) => {
+  await signIn(page);
+  const { app } = await (await page.request.post('/api/proxy/api/v1/oauth/apps', { data: { name: 'Desk lamp', redirect_uris: ['https://lamp.test/back'], confidential: false } })).json() as { app: { client_id: string } };
+  await page.route('https://lamp.test/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Lamp</title>' }));
+  const ask = () => page.goto(`http://127.0.0.1:8110/api/v1/oauth/authorize?${new URLSearchParams({ response_type: 'code', client_id: app.client_id, redirect_uri: 'https://lamp.test/back', scope: 'stats:read goals:write', state: 'abc', code_challenge: 'x'.repeat(43), code_challenge_method: 'S256' })}`);
+  await ask();
+  await expect(page.getByRole('heading', { level: 1, name: 'Allow “Desk lamp”?' })).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('It will be able to change');
+  await expect(page.getByRole('main')).toContainText('lamp.test');
+  await expectNoSideScroll(page);
+  await page.getByRole('button', { name: 'Refuse' }).click();
+  await expect(page).toHaveURL('https://lamp.test/back?error=access_denied&state=abc');
+  await ask();
+  await page.getByRole('button', { name: 'Allow', exact: true }).click();
+  await expect(page).toHaveURL(/lamp\.test\/back\?code=\w+&state=abc$/);
+});
+
 test('shows the day on the dashboard', async ({ page }) => {
   await signIn(page);
   for (const name of ['Activity', 'Projects', 'Languages', 'Goals']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();

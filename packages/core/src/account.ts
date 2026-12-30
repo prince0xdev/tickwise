@@ -12,7 +12,7 @@ import { nextPosition, previewRule, ruleProblem, type RuleSample } from './rules
 import { buildDailySummary, buildReport, embedSvg, type EmbedTheme } from './share.ts';
 import type {
   ApiKey, AssistantProvider, Breakdown, BreakdownItem, Commit, Conversation, Delivery, Dimension, Embed, EmbedRange, Evidence, Export, ExternalDuration, Grant, Integration,
-  IntegrationProvider, Interval, Invoice, InvoiceLine, Job, Leaderboard, Machine, Member, Message, ModelPrice, OauthApp, Page, ProfileSettings, Project, ProjectFile, PublicProfile,
+  IntegrationProvider, Interval, Invoice, InvoiceLine, Job, Leaderboard, Machine, Member, Message, ModelPrice, OauthApp, OauthRequest, Page, ProfileSettings, Project, ProjectFile, PublicProfile,
   PullRequest, RankEntry, ReportFrequency, ReportSettings, Role, Rule, RuleInput, Summary, Team, TeamDashboard, TeamInvite, Timeline, TimeSpan, User, Webhook, WebhookEvent,
 } from './types.ts';
 
@@ -68,6 +68,7 @@ const page = <T>(data: T[]): Page<T> => ({ data, next_cursor: null });
 const pick = (body: Body, keys: readonly string[]): Body => Object.fromEntries(keys.filter((key) => body[key] !== undefined).map((key) => [key, body[key]]));
 const token = (length = 24) => [...crypto.getRandomValues(new Uint8Array(length))].map((byte) => 'abcdefghijkmnpqrstuvwxyz23456789'[byte % 32]).join('');
 const isUrl = (value: string, protocols = ['https:', 'http:']) => { try { return protocols.includes(new URL(value).protocol); } catch { return false; } };
+const withParams = (address: string, params: Record<string, string>) => { const url = new URL(address); for (const [key, value] of Object.entries(params)) if (value) url.searchParams.set(key, value); return url.href; };
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const uid = (block: number, index: number) => `0193f0a2-0000-7000-8000-${String(block).padStart(4, '0')}${String(index).padStart(8, '0')}`;
 /** A spreadsheet cell that starts with = + - @ would be read as a formula. */
@@ -103,6 +104,11 @@ export class Account {
   webhooks: { hook: Webhook; deliveries: Delivery[] }[] = [];
   apps: OauthApp[] = [];
   grants: Grant[] = [];
+  readonly appSecrets = new Map<string, string>();
+  readonly #requests = new Map<string, { request: OauthRequest; appId: string | null; state: string; challenge: string }>();
+  /** Codes given to the apps, waiting to be exchanged. Each works once. */
+  readonly codes = new Map<string, { appId: string; grantId: string; redirect_uri: string; challenge: string; expires: number }>();
+  readonly #grantApps = new Map<string, string>();
   readonly #routes: { method: string; path: string; pattern: RegExp; handler: Handler }[];
 
   constructor(host: AccountHost) {
@@ -128,6 +134,31 @@ export class Account {
     const key: ApiKey = { id, name, prefix: secret.slice(0, 7), scopes, last_used_at: null, expires_at: expires, created_at: this.#iso() };
     this.keys.set(id, { key, secret });
     return { key, secret };
+  }
+
+  /** An app sends someone here to ask for access. Gives the address where their browser goes next. */
+  requestAccess(query: URLSearchParams): string {
+    const app = this.apps.find((item) => item.client_id === query.get('client_id')), redirect_uri = query.get('redirect_uri') ?? '', state = query.get('state') ?? '';
+    // Without a known app and one of its addresses, nobody is redirected: the address could be anything.
+    if (!app || !app.redirect_uris.includes(redirect_uri)) throw invalid(t('This app is unknown, or this redirect address isn’t one of its own.'));
+    const scopes = [...new Set((query.get('scope') ?? '').split(' ').filter(Boolean))], challenge = query.get('code_challenge') ?? '';
+    const error = query.get('response_type') !== 'code' ? 'unsupported_response_type' : !state || query.get('code_challenge_method') !== 'S256' || !/^[\w-]{43}$/.test(challenge) ? 'invalid_request'
+      : !scopes.length || scopes.some((scope) => !SCOPES.includes(scope as never)) ? 'invalid_scope' : null;
+    if (error) return withParams(redirect_uri, { error, state });
+    const request: OauthRequest = { id: crypto.randomUUID(), app_name: app.name, owner: this.user.username, redirect_uri, scopes, expires_at: this.#iso(600_000) };
+    this.#requests.set(request.id, { request, appId: app.id, state, challenge });
+    return `${this.#host.siteUrl}/authorize?request=${request.id}`;
+  }
+  #request(id: string) { const entry = need(this.#requests.get(id)); if (Date.parse(entry.request.expires_at) <= this.#host.now()) throw missing(); return entry; }
+  #decide(id: string, approve: unknown): { redirect_url: string } {
+    const { request, appId, state, challenge } = this.#request(id);
+    if (typeof approve !== 'boolean') throw invalid(t('Accept or refuse the request.'));
+    this.#requests.delete(id);
+    if (!approve) return { redirect_url: withParams(request.redirect_uri, { error: 'access_denied', state }) };
+    const grant: Grant = { id: crypto.randomUUID(), app_name: request.app_name, scopes: request.scopes, created_at: this.#iso(), last_used_at: null }, code = token(32);
+    this.grants.push(grant);
+    if (appId) { this.#grantApps.set(grant.id, appId); this.codes.set(code, { appId, grantId: grant.id, redirect_uri: request.redirect_uri, challenge, expires: this.#host.now() + 60_000 }); }
+    return { redirect_url: withParams(request.redirect_uri, { code, state }) };
   }
 
   /** Names, colors, rates and merges chosen by the user, applied to the measured projects. */
@@ -584,11 +615,13 @@ export class Account {
       ['POST', '/oauth/apps', ({ body }) => {
         const app: OauthApp = { id: crypto.randomUUID(), ...this.#app(body), client_id: `twapp_${token(16)}`, confidential: body.confidential === true, created_at: this.#iso() };
         this.apps.push(app);
-        return reply(201, { app, client_secret: app.confidential ? `twsec_${token(32)}` : null });
+        return reply(201, { app, client_secret: app.confidential ? this.#newSecret(app.id) : null });
       }],
       ['PATCH', '/oauth/apps/:id', ({ id, body }) => { const app = need(this.apps.find((item) => item.id === id)); return Object.assign(app, this.#app({ ...app, ...body })); }],
-      ['DELETE', '/oauth/apps/:id', ({ id }) => { const before = this.apps.length; this.apps = this.apps.filter((app) => app.id !== id); if (before === this.apps.length) throw missing(); }],
-      ['POST', '/oauth/apps/:id/secret', ({ id }) => { const app = need(this.apps.find((item) => item.id === id)); if (!app.confidential) throw invalid(t('A public app has no secret.')); return { app, client_secret: `twsec_${token(32)}` }; }],
+      ['DELETE', '/oauth/apps/:id', ({ id }) => { const before = this.apps.length; this.apps = this.apps.filter((app) => app.id !== id); if (before === this.apps.length) throw missing(); this.grants = this.grants.filter((grant) => this.#grantApps.get(grant.id) !== id); }],
+      ['POST', '/oauth/apps/:id/secret', ({ id }) => { const app = need(this.apps.find((item) => item.id === id)); if (!app.confidential) throw invalid(t('A public app has no secret.')); return { app, client_secret: this.#newSecret(app.id) }; }],
+      ['GET', '/oauth/requests/:id', ({ id }) => this.#request(id).request],
+      ['POST', '/oauth/requests/:id', ({ id, body }) => this.#decide(id, body.approve)],
       ['GET', '/oauth/grants', () => page(this.grants)],
       ['DELETE', '/oauth/grants/:id', ({ id }) => { const before = this.grants.length; this.grants = this.grants.filter((grant) => grant.id !== id); if (before === this.grants.length) throw missing(); }],
     ];
@@ -617,6 +650,7 @@ export class Account {
     if (!events.length || events.some((event) => !WEBHOOK_EVENTS.includes(event))) throw invalid(t('Choose at least one event.'));
     return { url: text(body.url), events };
   }
+  #newSecret(id: string): string { const secret = `twsec_${token(32)}`; this.appSecrets.set(id, secret); return secret; }
   #app(body: Body): { name: string; redirect_uris: string[] } {
     const uris = ((body.redirect_uris as string[] | undefined) ?? []).map((uri) => text(uri)).filter(Boolean);
     if (!text(body.name)) throw invalid(t('Give the app a name.'));
@@ -641,6 +675,8 @@ export class Account {
     this.webhooks = [{ hook: { id: uid(15, 1), url: 'https://example.test/tickwise', events: ['goal.met', 'export.ready'], team_id: null, enabled: true, created_at: this.#at(20, '10:00') }, deliveries: [
       { id: uid(16, 1), event: 'goal.met', status: 'delivered', response_code: 200, attempts: 1, created_at: this.#at(1, '18:04') }, { id: uid(16, 2), event: 'export.ready', status: 'failed', response_code: 500, attempts: 3, created_at: this.#at(3, '09:31') }] }];
     this.grants = [{ id: uid(17, 1), app_name: t('Menu bar'), scopes: ['stats:read'], created_at: this.#at(12, '11:00'), last_used_at: this.#at(0, '09:00') }];
+    const request: OauthRequest = { id: uid(19, 1), app_name: t('Team screen'), owner: 'camille', redirect_uri: 'https://example.test/callback', scopes: ['stats:read', 'projects:read', 'goals:write'], expires_at: this.#iso(600_000) };
+    this.#requests.set(request.id, { request, appId: null, state: 'demo', challenge: '' });
     const project = this.#host.projects().find((item) => item.hourly_rate) ?? this.#host.projects()[0];
     if (project) for (const [index, [client, status, back]] of ([[t('Northside Studio'), 'issued', 0], [t('Northside Studio'), 'paid', 1]] as const).entries()) {
       const line = invoiceLine(t('Development, {0}', project.name), (index ? 41.5 : 36.25) * 3600, fromCents(Math.round((project.hourly_rate ?? 45) * 100)), project.id);

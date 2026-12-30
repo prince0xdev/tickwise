@@ -66,6 +66,17 @@ export function safeReturn(value: string | null | undefined): string {
   }
 }
 
+/** Why signing in with GitHub didn't work, given in the address of the sign-in page. */
+export const GITHUB_PROBLEMS = ['denied', 'expired', 'closed', 'email', 'failed'] as const;
+export type GithubProblem = (typeof GITHUB_PROBLEMS)[number];
+
+/** Where an app may receive its answer: https, or this computer. Never an address that would run code in the page. */
+export function appAddress(value: string): URL | null {
+  if (!URL.canParse(value)) return null;
+  const url = new URL(value);
+  return url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)) ? url : null;
+}
+
 /** Top of the axis: a full quarter hour, or a round number of hours above the longest day. */
 export function axisTop(points: readonly TimelinePoint[], interval: Interval): number {
   if (interval === '15m') return 900;

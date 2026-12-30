@@ -13,8 +13,9 @@ const DOMAINS: Record<string, string> = words({
   heartbeats: 'Activity', stats: 'Statistics', projects: 'Projects', ai: 'AI agents', goals: 'Goals', rules: 'Corrections', sharing: 'Public sharing', teams: 'Teams', invoices: 'Invoices',
   integrations: 'Integrations', exports: 'Exports', webhooks: 'Webhooks', account: 'Account',
 });
+export const domainName = (scope: string) => { const domain = scope.split(':')[0]!; return DOMAINS[domain] ?? domain; };
 /** "stats:read" becomes "Statistics, read". */
-export const scopeName = (scope: string) => { const [domain = '', right] = scope.split(':'); return `${DOMAINS[domain] ?? domain}, ${right === 'read' ? 'lire' : t('write')}`; };
+export const scopeName = (scope: string) => `${domainName(scope)}, ${scope.endsWith(':read') ? t('read') : t('write')}`;
 const PROFILES = words({ editeur: 'An editor or a terminal', lecture: 'Read only, for an agent', choix: 'I’ll choose the permissions' } as const);
 type Profile = keyof typeof PROFILES;
 const LIFETIMES = words({ jamais: 'Never', '30': 'In 30 days', '90': 'In 90 days', '365': 'In one year' } as const);

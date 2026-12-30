@@ -7,7 +7,7 @@ Mis à jour le 30 décembre 2026.
 ## Fait
 
 - **`packages/core`** : calcul du temps, masquage, client API, données de démo. Testé.
-- **Contrat API** : `openapi.yaml`, 171 routes. Aucune n'est codée côté serveur.
+- **Contrat API** : `openapi.yaml`, 173 routes. Aucune n'est codée côté serveur.
 - **`apps/web`** : tous les écrans de `interface.fr.md`, de la v0.1 à la v1.0, plus la page d'accueil en 3D. Vérifié dans Chromium sur ordinateur, tablette et mobile, en démonstration et contre le serveur de test. `pnpm test:e2e` rejoue la connexion, l'accueil, un projet, les agents, la création d'un objectif et la préparation d'une facture, sur ordinateur et téléphone.
 - **Compte simulé** (`packages/core/src/account.ts`) : il répond aux mêmes routes pour la démonstration du site et pour le serveur de test.
 - **`tools/mock-api.mjs`** : serveur de test qui suit le contrat, avec pannes simulées. `pnpm dev:api` le lance.
@@ -73,8 +73,8 @@ Toutes les fonctions, version par version : `ROADMAP.fr.md`. Change son statut q
 - Liens envoyés par email : `/password?token=`, `/verify-email?token=` et `/unsubscribe?token=`. L'adresse pour approuver un appareil est `/device`.
 - Langue : le site et l'extension envoient `Accept-Language` (`fr` ou `en`). Les messages d'erreur, factures et emails du serveur doivent suivre. Pour un email, c'est le réglage `locale` du compte.
 - Les noms masqués (`masqué.ts`, `Projet masqué`) restent en français dans les deux langues : ils partent au serveur et doivent rester identiques.
-- Connexion avec GitHub : le contrat ne dit pas comment le site reçoit la session au retour. Le bouton n'est donc pas proposé.
-- Applications OAuth : le contrat n'a pas de route pour que la personne accepte une application. L'écran d'accord manque.
+- Connexion avec GitHub : le site appelle lui-même `/auth/github/redirect` et `/auth/github/callback`, et la seconde répond maintenant avec la session, pas avec une redirection. L'adresse de retour à donner à GitHub est celle du site, `/api/session/github/callback`. `state` sert une fois, pendant 10 minutes. Ne rejoindre un compte existant que si l'adresse email est vérifiée des deux côtés. `github_sign_in` dans `/meta` montre ou cache le bouton. Essayé seulement avec le serveur de test, qui joue le rôle de GitHub.
+- Applications OAuth : `/oauth/authorize` redirige vers le site, `/authorize?request={id}`. La personne y répond, avec les deux nouvelles routes `/oauth/requests/{request_id}`. Une application ou une adresse inconnue reçoit un 422, jamais une redirection. Le serveur de test montre l'échange complet, avec PKCE, des codes à usage unique et des jetons de renouvellement. Il ne vérifie pas les permissions : le vrai serveur doit le faire.
 - L'assistant et le résumé du jour demandent une session du site : l'extension ouvre donc le site.
 
 ## Décisions ouvertes

@@ -114,7 +114,7 @@ export interface Problem { type: string; title: string; status: number; detail?:
 /* Account, keys and machines */
 export interface User { id: string; username: string; email: string; name: string | null; avatar_url: string | null; email_verified: boolean; created_at: string }
 export interface Machine { id: string; name: string; os: string; editor: string | null; last_seen_at: string }
-export interface Meta { version: string; min_extension_version: string; public_instance: boolean; registration_open: boolean }
+export interface Meta { version: string; min_extension_version: string; public_instance: boolean; registration_open: boolean; github_sign_in: boolean }
 export type DurationSource = 'human' | 'agent' | 'external';
 export interface TimeSpan { start: string; end: string; seconds: number; project: string | null; category: Category; source: DurationSource }
 
@@ -193,4 +193,6 @@ export type WebhookEvent = 'goal.met' | 'ai_budget.threshold_reached' | 'report.
 export interface Webhook { id: string; url: string; events: WebhookEvent[]; team_id: string | null; enabled: boolean; created_at: string }
 export interface Delivery { id: string; event: WebhookEvent; status: 'pending' | 'delivered' | 'failed'; response_code: number | null; attempts: number; created_at: string }
 export interface OauthApp { id: string; name: string; client_id: string; redirect_uris: string[]; confidential: boolean; created_at: string }
+/** What an app asks for, before the person answers. */
+export interface OauthRequest { id: string; app_name: string; owner: string; redirect_uri: string; scopes: string[]; expires_at: string }
 export interface Grant { id: string; app_name: string; scopes: string[]; created_at: string; last_used_at: string | null }
