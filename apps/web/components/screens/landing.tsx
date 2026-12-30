@@ -111,7 +111,7 @@ export function Landing() {
               </div>
             </div>
             <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
-              <Feature title={t('Your rhythm over a month')} text={t('Each square is a day. The more orange it is, the more you coded.')}><MonthHeat points={month} /></Feature>
+              <Feature title={t('Your rhythm over a month')} text={t('Each square is a day. The more orange it is, the more you coded.')}><MonthHeat points={month} timeZone={demoSettings.timezone} /></Feature>
               <Feature title={t('Goals that fit you')} text={t('A time to reach, or a cost to stay under.')}><div className="divide-y divide-border">{goals.map((goal) => <GoalLine key={goal.id} goal={goal} />)}</div></Feature>
               <Feature title={t('What your agents cost')} text={t('Estimated from the tokens and that day’s prices. This is not a bill.')}><p className="text-6xl font-extrabold tracking-[-0.05em]">{formatUsd(totals.ai_cost_usd)}</p><p className="mt-3 text-muted">{t('for the sample day, by model, by project and by tool')}</p></Feature>
             </div>

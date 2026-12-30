@@ -71,7 +71,7 @@ export function Home() {
                 </Panel>
                 {crowned ? null : shown.interval === '15m'
                   ? <Panel index={5} title={t('Your day over 24 h')}><DayDial points={timeline.points} timeZone={zone} now={now} value={formatDuration(totals.human_seconds)} /><p className="mt-4 text-center text-sm text-muted">{t('{0}Midnight is at the top.', shown.key === 'day' ? t('The hand points to {0}. ', formatClock(now, zone)) : '')}</p></Panel>
-                  : <Panel index={5} title={t('last 30 days')}><MonthHeat points={days} /></Panel>}
+                  : <Panel index={5} title={t('last 30 days')}><MonthHeat points={days} timeZone={zone} /></Panel>}
               </div>
 
               <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">

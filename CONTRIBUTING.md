@@ -76,6 +76,14 @@ The interface rules are in [docs/interface.md](docs/interface.md).
 
 The Laravel API goes in `apps/api`. The contract is the reference, and `tools/mock-api.mjs` shows the behaviour the site and extension expect. The JSON files on the `demo` branch can feed its seeders: see [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
 
+The API must answer as `packages/contract/openapi.yaml` says. Start your server, then run:
+
+```bash
+pnpm check:server http://localhost:8000
+```
+
+It tries the 46 routes of v0.1 and lists what passes, what to fix and what isn't written yet, so you can use it from the first route. It checks the answers, the permissions, the duplicates, the time calculation and that one person never sees another's data. It creates two accounts of its own, uses only them, then deletes them. For a server that isn't on your computer or your network, add `--remote`.
+
 ## Publish a version
 
 For maintainers. The number is the same everywhere: `package.json` of each app, `packages/core`, and `apps/jetbrains/gradle.properties`.

@@ -1,4 +1,4 @@
-import { addFrench, type AiSession, formatClock, formatCompact, formatDay, formatDuration, formatHour, formatPercent, formatUsd, readLocaleFrom, speakDuration, t, type TimelinePoint, words } from '@tickwise/core';
+import { addFrench, type AiSession, formatClock, formatCompact, formatDay, formatDuration, formatHour, formatPercent, formatUsd, localDay, readLocaleFrom, speakDuration, t, type TimelinePoint, words } from '@tickwise/core';
 import { FRENCH } from '../french.ts';
 import { WIDGETS, type Days, type Layout, type Snapshot, type Status, type ToHost, type ViewState, type WidgetId } from '../view.ts';
 import { BOX, hand, pegs, RING, TICKS } from './crown.ts';
@@ -236,7 +236,7 @@ function report(): HTMLElement {
       h('div', { class: 'switch', role: 'group', 'aria-label': t('Period') }, ...([7, 30] as const).map((days) => h('button', { 'aria-pressed': String(chosen.days === days), click: () => { chosen = { ...chosen, days }; ask(); } }, t('{0} days', days)))))),
     fresh ? h('div', { class: 'report-body' },
       h('dl', { class: 'figures' }, ...([[t('Your time'), formatDuration(fresh.summary.totals.human_seconds)], [t('Agent time'), formatDuration(fresh.summary.totals.agent_seconds)], [t('Estimated AI cost'), formatUsd(fresh.summary.totals.ai_cost_usd)], [t('Per active day'), formatDuration(fresh.summary.daily_average_seconds)]] as const).map(([name, value]) => h('div', {}, h('dt', {}, name), h('dd', {}, value)))),
-      legend(), columns(fresh.timeline.points, (point) => formatDay(point.start), fresh.summary.best_day ? t('Your longest day: {0}', formatDay(fresh.summary.best_day)) : t('No activity in this period'), [fresh.summary.from, fresh.summary.to].map((day) => formatDay(day, { day: 'numeric', month: 'short' })) as [string, string]),
+      legend(), columns(fresh.timeline.points, (point) => formatDay(localDay(point.start, state?.snapshot?.timezone ?? 'UTC')), fresh.summary.best_day ? t('Your longest day: {0}', formatDay(fresh.summary.best_day)) : t('No activity in this period'), [fresh.summary.from, fresh.summary.to].map((day) => formatDay(day, { day: 'numeric', month: 'short' })) as [string, string]),
       h('div', { class: 'split' },
         h('div', {}, h('h3', {}, t('Projects')), h('ul', { class: 'rows' }, ...fresh.projects.items.slice(0, 6).map((item) => row(item.label, formatDuration(item.human_seconds), item.human_seconds / top)))),
         h('div', {}, h('h3', {}, t('Languages')), h('ul', { class: 'rows' }, ...fresh.languages.items.slice(0, 6).map((item) => row(item.label, `${formatDuration(item.human_seconds)}, ${formatPercent(item.share)}`, item.share))))))

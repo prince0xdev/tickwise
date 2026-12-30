@@ -11,7 +11,7 @@
 import { createServer } from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -32,6 +32,11 @@ const HEARTBEAT_FIELDS = new Set([
   'cursor_position', 'human_lines_changed', 'ai_lines_changed', 'unknown_lines_changed', 'ai_session_id',
 ]);
 
+/** The permission a key needs for each route, as the contract says. */
+const SCOPES = JSON.parse(readFileSync(new URL('../apps/web/content/api.json', import.meta.url), 'utf8')).flatMap(({ routes }) => routes).filter(({ access }) => access.includes(':'))
+  .map(({ method, path, access }) => ({ method, scope: access, pattern: new RegExp(`^${path.replaceAll('.', '\\.').replace(/\{\w+\}/g, '[^/]+')}$`), exact: !path.includes('{') }))
+  .sort((a, b) => b.exact - a.exact);
+
 class HttpError extends Error {
   constructor(status, code, detail, headers = {}) { super(detail); Object.assign(this, { status, code, headers }); }
 }
@@ -51,7 +56,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
   /** The last totals of each Copilot process. */
   const copilotTotals = new Map();
   const state = {
-    sessions: new Set(), github: new Map(), oauth: new Map(), devices: new Map(), logins: new Map([[ACCOUNT.email, ACCOUNT.password]]), resets: new Map(),
+    sessions: new Set(), github: new Map(), oauth: new Map(), devices: new Map(), logins: new Map([[ACCOUNT.email, ACCOUNT.password]]), resets: new Map(), verifications: new Set(),
     heartbeats: new Map(), otlp: [], requests: [],
     settings: { ...(seed?.settings ?? core.demoSettings) }, privacy: structuredClone(core.demoPrivacy), consent: structuredClone(core.demoConsent),
     goals: seed?.goals ?? (empty ? [] : structuredClone(core.demoGoals)),
@@ -136,6 +141,11 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       return Array.from({ length: (last - first) / 900 }, (_, index) => point(first + index * 900, first + (index + 1) * 900));
     }
     const points = [];
+    if (interval === 'hour') {
+      const last = localTime(core.addDays(to, 1), '00:00', zone);
+      for (let time = localTime(from, '00:00', zone); time < last && points.length < 9600; time += 3600) points.push(point(time, time + 3600));
+      return points;
+    }
     for (let day = from; day <= to && points.length < 400; day = core.addDays(day, 1)) {
       points.push({ ...point(0, 0), start: `${day}T00:00:00${offsetOf(day)}`, end: `${core.addDays(day, 1)}T00:00:00${offsetOf(core.addDays(day, 1))}` });
     }
@@ -148,8 +158,17 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     return `${minutes < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(minutes) / 60))}:${pad(Math.abs(minutes) % 60)}`;
   }
 
+  /** As the contract asks: the days start at local midnight, written in UTC. */
+  const inUtc = ({ points, ...rest }) => ({ ...rest, points: points.map((point) => ({ ...point, start: new Date(point.start).toISOString(), end: new Date(point.end).toISOString() })) });
+
   function timeline(from, to, interval, project) {
-    const points = empty ? emptyPoints(from, to, interval) : toReal(core.demoTimeline(toDemo(from), toDemo(to), interval === '15m' ? '15m' : 'day', project)).points;
+    const points = empty || interval === 'hour' ? emptyPoints(from, to, interval) : toReal(core.demoTimeline(toDemo(from), toDemo(to), interval === '15m' ? '15m' : 'day', project)).points;
+    if (interval === 'hour' && !empty) for (let day = from; day <= to; day = core.addDays(day, 1)) {
+      for (const quarter of toReal(core.demoTimeline(toDemo(day), toDemo(day), '15m', project)).points) {
+        const point = points.find(({ start, end }) => start <= quarter.start && quarter.start < end);
+        if (point) { point.human_seconds += quarter.human_seconds; point.agent_seconds += quarter.agent_seconds; }
+      }
+    }
     for (const duration of core.computeDurations(received(from, to, project), state.settings.idle_timeout_minutes)) {
       for (const point of points) {
         const overlap = Math.min(duration.end, Date.parse(point.end) / 1000) - Math.max(duration.start, Date.parse(point.start) / 1000);
@@ -163,7 +182,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
         if (overlap > 0) point.agent_seconds += overlap;
       }
     }
-    return { interval: interval === 'hour' ? 'day' : interval, points: core.groupDays(points, interval) };
+    return { interval, points: core.groupDays(points, interval) };
   }
 
   function sessionsBetween(from, to, receivedOnly = false) {
@@ -419,10 +438,10 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
   };
 
   const routes = [
-    ['GET', '/api/v1/health', () => ({ status: 'ok' }), 'public'],
+    ['GET', '/api/v1/health', () => ({ status: 'ok', database: 'ok', queue: 'ok' }), 'public'],
     ['GET', '/api/v1/meta', () => ({ version: '0.1.0-test', min_extension_version: '0.1.0', public_instance: false, registration_open: true, github_sign_in: true }), 'public'],
     ['POST', '/api/v1/auth/login', ({ body }) => {
-      if (state.logins.get(body.email) !== body.password || body.password === undefined) throw new HttpError(401, 'invalid_credentials', 'Wrong address or password.');
+      if (state.logins.get(body.email) !== body.password || body.password === undefined) throw new HttpError(422, 'invalid_credentials', 'Wrong address or password.');
       return openSession();
     }, 'public'],
     // There is a single set of measurements here: a new account changes the name and the address, not the figures.
@@ -430,9 +449,12 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       strong(body.password);
       if (!/^[a-z0-9_-]{3,30}$/i.test(body.username ?? '')) throw invalid('Usernames have 3 to 30 letters, digits or hyphens.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email ?? '')) throw invalid('This address isn’t valid.');
-      if (state.logins.has(body.email)) throw invalid('An account already exists with this address.');
+      if (state.logins.has(body.email)) throw new HttpError(409, 'email_taken', 'An account already exists with this address.');
       state.logins.set(body.email, body.password);
       account.user = { ...account.user, username: body.username, email: body.email, name: null, email_verified: false, created_at: new Date(now()).toISOString() };
+      const proof = randomBytes(16).toString('hex');
+      state.verifications.add(proof);
+      console.log(`Link to confirm the address: ${siteUrl}/verify-email?token=${proof}`);
       return [201, openSession()];
     }, 'public'],
     // There is no GitHub here: the person comes straight back to the site, as if they had just accepted.
@@ -483,7 +505,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       state.logins.set(state.resets.get(body.token), body.password);
       state.resets.delete(body.token);
     }, 'public'],
-    ['POST', '/api/v1/auth/email/verify', ({ body }) => { if (!body.token) throw invalid('This link is incomplete.'); account.user = { ...account.user, email_verified: true }; }, 'public'],
+    ['POST', '/api/v1/auth/email/verify', ({ body }) => { if (!state.verifications.delete(body.token)) throw invalid('This link is unknown or has already been used.'); account.user = { ...account.user, email_verified: true }; }, 'public'],
     ['POST', '/api/v1/auth/logout', ({ token }) => { state.sessions.delete(token); }],
     ['POST', '/api/v1/auth/device', ({ body }) => {
       if (!body.client_name) throw invalid('The client_name field is required.');
@@ -510,6 +532,13 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       return { api_key, key };
     }, 'public'],
 
+    ['GET', '/api/v1/heartbeats', ({ query }) => { const [from, to] = period(query); return page(received(from, to, query.get('project_id') ?? undefined).sort((a, b) => a.time - b.time)); }],
+    ['POST', '/api/v1/heartbeats', ({ body }) => {
+      const result = acceptHeartbeat(body);
+      if (result.status === 'rejected') throw invalid(result.error);
+      return [202, result];
+    }],
+    ['GET', '/api/v1/languages', () => page(LANGUAGES.map((name) => ({ id: name.toLowerCase(), name }))), 'public'],
     ['POST', '/api/v1/heartbeats/batch', ({ body }) => {
       if (!Array.isArray(body.heartbeats) || body.heartbeats.length < 1 || body.heartbeats.length > 100) throw invalid('A batch holds 1 to 100 heartbeats.');
       const results = body.heartbeats.map(acceptHeartbeat);
@@ -527,7 +556,11 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
       };
     }],
     ['GET', '/api/v1/stats/summary', ({ query }) => { const [from, to] = period(query); return summaryOf({ from, to }, query.get('project_id') ?? undefined, query.get('compare') === 'true'); }],
-    ['GET', '/api/v1/stats/timeline', ({ query }) => timeline(...period(query), query.get('interval') ?? 'day', query.get('project_id') ?? undefined)],
+    ['GET', '/api/v1/stats/timeline', ({ query }) => {
+      const interval = query.get('interval');
+      if (!['15m', 'hour', 'day', 'week', 'month'].includes(interval)) throw invalid('The interval parameter is invalid.');
+      return inUtc(timeline(...period(query), interval, query.get('project_id') ?? undefined));
+    }],
     ['GET', '/api/v1/stats/breakdown', ({ query }) => {
       const by = query.get('by');
       if (!(by in keyOf)) throw invalid('The by parameter is invalid.');
@@ -592,7 +625,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     ['GET', '/api/v1/me/privacy', () => state.privacy],
     ['PATCH', '/api/v1/me/privacy', ({ body }) => Object.assign(state.privacy, pick(body, Object.keys(state.privacy)))],
 
-    ['GET', '/api/v1/teams/:id/dashboards/:dashboard/stats', ({ query }) => { const [from, to] = period(query); return seed?.team ? teamStats(from, to) : empty ? { totals: totals(from, to), members: [], projects: breakdown(from, to, 'project'), timeline: timeline(from, to, 'day') } : toReal(core.demoTeamStats(toDemo(from), toDemo(to))); }],
+    ['GET', '/api/v1/teams/:id/dashboards/:dashboard/stats', ({ query }) => { const [from, to] = period(query); const stats = seed?.team ? teamStats(from, to) : empty ? { totals: totals(from, to), members: [], projects: breakdown(from, to, 'project'), timeline: timeline(from, to, 'day') } : toReal(core.demoTeamStats(toDemo(from), toDemo(to))); return { ...stats, timeline: inUtc(stats.timeline) }; }],
     ['GET', '/api/v1/teams/:id/ai/budget', ({ id }) => {
       const budget = account.budgetOf(id) ?? raise(notFound());
       const spent = seed?.team?.budget.spent_usd ?? (empty ? totals(periodStart('month'), today()).ai_cost_usd : core.demoBudget.spent_usd);
@@ -672,10 +705,15 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
     const isSession = state.sessions.has(token);
     const app = state.oauth.get(token), grant = app?.kind === 'access' && app.expires > now() && grantOf(app);
     if (grant) grant.last_used_at = new Date(now()).toISOString();
-    const isKey = Boolean(grant) || account.hasSecret(request.headers['x-api-key'] ?? token);
+    const ownKey = account.keyOf(request.headers['x-api-key'] ?? token), isKey = Boolean(grant || ownKey);
     if (access === 'wakatime' && !account.hasSecret(wakatimeSecret(request.headers.authorization) ?? '')) throw new HttpError(401, 'unauthenticated', 'Missing key or session.');
     if (access === 'session' && !isSession) throw new HttpError(isKey ? 403 : 401, isKey ? 'session_required' : 'unauthenticated', 'Sign in on the website.');
     if (access === 'any' && !isSession && !isKey) throw new HttpError(401, 'unauthenticated', 'Missing key or session.');
+
+    if (access === 'any' && !isSession) {
+      const needed = SCOPES.find(({ method, pattern }) => method === request.method && pattern.test(url.pathname))?.scope;
+      if (needed && !(grant || ownKey).scopes.includes(needed)) throw new HttpError(403, 'missing_scope', core.t('This key doesn’t have the permission {0}.', needed));
+    }
 
     state.requests.push({ method: request.method, path: url.pathname, body });
     if (!route) {
@@ -714,6 +752,7 @@ function build({ data = null, empty = data !== null, siteUrl = 'http://localhost
   };
 }
 
+const LANGUAGES = ['C', 'C#', 'C++', 'CSS', 'Dart', 'Go', 'HTML', 'Java', 'JavaScript', 'JSON', 'Kotlin', 'Lua', 'Markdown', 'PHP', 'Python', 'Ruby', 'Rust', 'SQL', 'Swift', 'TypeScript', 'YAML'];
 const TOOL_NAMES = { claude_code: 'Claude Code', codex: 'Codex', cursor: 'Cursor', copilot: 'Copilot' };
 /** The examples are kept in English, then translated when sent. A text written by the person isn't in the list: it doesn't change. */
 const inLanguage = (key, value) => (typeof value === 'string' && ['title', 'name', 'description', 'client_name', 'client_details'].includes(key) ? core.t(value) : value);

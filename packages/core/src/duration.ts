@@ -49,3 +49,6 @@ export function dayKey(unixSeconds: number, timeZone: string): string {
   if (!format) dayFormats.set(timeZone, format = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }));
   return format.format(unixSeconds * 1000);
 }
+
+/** The day of an instant of the API, where the person is. The API gives UTC: midnight in Paris is still the day before there. */
+export const localDay = (instant: string, timeZone: string): string => dayKey(Date.parse(instant) / 1000, timeZone);
