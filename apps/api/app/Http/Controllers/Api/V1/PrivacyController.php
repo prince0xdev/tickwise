@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdatePrivacyRequest;
 use App\Models\UserSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,12 +25,10 @@ class PrivacyController extends Controller
      *
      * PATCH /api/v1/me/privacy (v0.1)
      */
-    public function update(Request $request): JsonResponse
+    public function update(UpdatePrivacyRequest $request): JsonResponse
     {
-        $flags = array_fill_keys(['hide_file_names', 'hide_folder_names', 'hide_branch_names', 'hide_project_names'], ['sometimes', 'required', 'boolean']);
-        $lists = ['include' => ['sometimes', 'list', 'max:500'], 'include.*' => ['string', 'max:1024'], 'exclude' => ['sometimes', 'list', 'max:500'], 'exclude.*' => ['string', 'max:1024']];
         $settings = $request->user()->settings;
-        $settings->fill($request->validate([...$flags, ...$lists]))->save();
+        $settings->fill($request->validated())->save();
 
         return $this->answer($settings);
     }

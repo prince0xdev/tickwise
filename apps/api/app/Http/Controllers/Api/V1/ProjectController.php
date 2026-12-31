@@ -2,23 +2,17 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\JobKind;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\PeriodRequest;
+use App\Http\Requests\ListProjectsRequest;
+use App\Http\Requests\MergeProjectRequest;
+use App\Http\Requests\PeriodListRequest;
+use App\Http\Requests\UpdateProjectRequest;
 use App\Http\Resources\BackgroundJobResource;
 use App\Http\Resources\ProjectResource;
-use App\Jobs\MergeProjects;
-use App\Models\DailySummary;
-use App\Models\Project;
-use App\Models\User;
-use App\Services\ListPage;
-use App\Services\Period;
+use App\Services\Projects;
 use App\Services\Statistics;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class ProjectController extends Controller
 {
@@ -27,18 +21,13 @@ class ProjectController extends Controller
      *
      * GET /api/v1/projects (v0.1)
      */
-    public function index(Request $request): JsonResponse
+    public function index(ListProjectsRequest $request, Projects $projects): JsonResponse
     {
-        $page = ListPage::fromRequest($request);
-        $search = $request->validate(['search' => ['nullable', 'string', 'max:255'], 'archived' => ['nullable', 'in:true,false,1,0']])['search'] ?? null;
-        $projects = $this->withTime($request->user())
-            ->when($search, fn ($query) => $query->whereLike('name', "%{$search}%"))
-            ->when($request->filled('archived'), fn ($query) => $query->where('archived', $request->boolean('archived')))
-            ->orderByDesc('human_seconds')->orderByDesc('last_seen_at')->orderBy('id')
-            ->offset($page->offset)->limit($page->limit + 1)->get();
-        [$projects, $next] = $page->cut($projects);
+        $page = $request->listPage();
+        $archived = $request->filled('archived') ? $request->boolean('archived') : null;
+        [$found, $next] = $page->cut($projects->list($request->user(), $page, $request->validated('search'), $archived));
 
-        return $this->page(ProjectResource::collection($projects), $next);
+        return $this->page(ProjectResource::collection($found), $next);
     }
 
     /**
@@ -46,9 +35,9 @@ class ProjectController extends Controller
      *
      * GET /api/v1/projects/{project_id} (v0.1)
      */
-    public function show(Request $request, string $project): JsonResponse
+    public function show(Request $request, Projects $projects, string $project): JsonResponse
     {
-        return $this->answer($request->user(), $project);
+        return response()->json(new ProjectResource($projects->withTime($request->user())->findOrFail($project)));
     }
 
     /**
@@ -56,18 +45,12 @@ class ProjectController extends Controller
      *
      * PATCH /api/v1/projects/{project_id} (v0.1)
      */
-    public function update(Request $request, string $project): JsonResponse
+    public function update(UpdateProjectRequest $request, Projects $projects): JsonResponse
     {
-        $user = $request->user();
-        $found = $user->projects()->findOrFail($project);
-        $found->update($request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('projects')->where('user_id', $user->id)->ignore($found->id)],
-            'color' => ['nullable', 'string', 'max:32'],
-            'archived' => ['sometimes', 'required', 'boolean'],
-            'hourly_rate' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
-        ]));
+        $project = $request->project();
+        $project->update($request->validated());
 
-        return $this->answer($user, $found->id);
+        return response()->json(new ProjectResource($projects->withTime($request->user())->findOrFail($project->id)));
     }
 
     /**
@@ -75,19 +58,12 @@ class ProjectController extends Controller
      *
      * POST /api/v1/projects/{project_id}/merge (v0.1)
      */
-    public function merge(Request $request, string $project): JsonResponse
+    public function merge(MergeProjectRequest $request, Projects $projects, string $project): JsonResponse
     {
-        $user = $request->user();
-        $target = $user->projects()->findOrFail($project);
-        $given = $request->validate(['source_project_id' => ['required', 'uuid']])['source_project_id'];
-        $source = $user->projects()->find($given);
-        if ($source === null || $source->is($target)) {
-            throw ValidationException::withMessages(['source_project_id' => __('Choose another of your projects.')]);
-        }
-        $job = $user->backgroundJobs()->create(['kind' => JobKind::Recompute]);
-        MergeProjects::dispatch($job, $source->id, $target->id);
+        $target = $request->user()->projects()->findOrFail($project);
+        $job = $projects->merge($request->user(), $target, $request->validated('source_project_id'));
 
-        return response()->json(new BackgroundJobResource($job->refresh()), 202);
+        return response()->json(new BackgroundJobResource($job), 202);
     }
 
     /**
@@ -95,10 +71,10 @@ class ProjectController extends Controller
      *
      * GET /api/v1/projects/{project_id}/branches (v0.1)
      */
-    public function branches(PeriodRequest $request, Statistics $statistics, string $project): JsonResponse
+    public function branches(PeriodListRequest $request, Statistics $statistics, string $project): JsonResponse
     {
         $found = $request->user()->projects()->findOrFail($project);
-        $page = ListPage::fromRequest($request);
+        $page = $request->listPage();
 
         return $this->page(...$page->cut($statistics->branches($request->user(), $found, $request->period())->slice($page->offset)));
     }
@@ -108,30 +84,11 @@ class ProjectController extends Controller
      *
      * GET /api/v1/projects/{project_id}/files (v0.1)
      */
-    public function files(PeriodRequest $request, Statistics $statistics, string $project): JsonResponse
+    public function files(PeriodListRequest $request, Statistics $statistics, string $project): JsonResponse
     {
         $found = $request->user()->projects()->findOrFail($project);
-        $page = ListPage::fromRequest($request);
+        $page = $request->listPage();
 
         return $this->page(...$page->cut($statistics->files($request->user(), $found, $request->period())->slice($page->offset)));
-    }
-
-    private function answer(User $user, string $id): JsonResponse
-    {
-        return response()->json(new ProjectResource($this->withTime($user)->findOrFail($id)));
-    }
-
-    /**
-     * The person's projects, with their time of the last 30 days.
-     *
-     * @return HasMany<Project, User>
-     */
-    private function withTime(User $user): HasMany
-    {
-        $today = Period::today($user->settings->timezone)->to;
-
-        return $user->projects()->with('repository')->addSelect(['projects.*', 'human_seconds' => DailySummary::query()
-            ->selectRaw('coalesce(sum(human_seconds), 0)')->whereColumn('project_id', 'projects.id')->where('dimension', 'project')
-            ->whereBetween('date', [Period::addDays($today, 1 - Statistics::PROJECT_DAYS), $today])]);
     }
 }

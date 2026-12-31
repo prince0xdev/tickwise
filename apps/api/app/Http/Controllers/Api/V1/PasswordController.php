@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ForgotPasswordRequest;
+use App\Http\Requests\ResetPasswordRequest;
 use App\Services\Accounts;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class PasswordController extends Controller
@@ -14,10 +15,9 @@ class PasswordController extends Controller
      *
      * POST /api/v1/auth/password/forgot (v0.1)
      */
-    public function forgot(Request $request, Accounts $accounts): Response
+    public function forgot(ForgotPasswordRequest $request, Accounts $accounts): Response
     {
-        $given = $request->validate(['email' => ['required', 'string', 'email']]);
-        $user = $accounts->having('email', $given['email'])->first();
+        $user = $accounts->having('email', $request->validated('email'))->first();
         // The same answer for an unknown address: we don't say who has an account.
         if ($user !== null) {
             $accounts->sendPasswordLink($user);
@@ -31,10 +31,9 @@ class PasswordController extends Controller
      *
      * POST /api/v1/auth/password/reset (v0.1)
      */
-    public function reset(Request $request, Accounts $accounts): Response
+    public function reset(ResetPasswordRequest $request, Accounts $accounts): Response
     {
-        $given = $request->validate(['token' => ['required', 'string'], 'password' => ['required', 'string', 'min:12', 'max:255']]);
-        $accounts->resetPassword($given['token'], $given['password']);
+        $accounts->resetPassword($request->validated('token'), $request->validated('password'));
 
         return response()->noContent();
     }

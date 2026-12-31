@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Exceptions\ApiException;
-use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 /**
@@ -13,18 +12,19 @@ readonly class ListPage
 {
     public function __construct(public int $offset, public int $limit) {}
 
-    public static function fromRequest(Request $request): self
+    /**
+     * @param  string|null  $cursor  What the page before gave
+     */
+    public static function at(?string $cursor, int $limit): self
     {
-        $given = $request->validate(['cursor' => ['nullable', 'string'], 'limit' => ['nullable', 'integer', 'between:1,100']]);
-        $offset = 0;
-        if (isset($given['cursor'])) {
-            if (! preg_match('/^offset:(\d{1,9})$/', (string) base64_decode($given['cursor'], true), $match)) {
-                throw ApiException::invalid(__('This cursor is not valid.'));
-            }
-            $offset = (int) $match[1];
+        if ($cursor === null) {
+            return new self(0, $limit);
+        }
+        if (! preg_match('/^offset:(\d{1,9})$/', (string) base64_decode($cursor, true), $match)) {
+            throw ApiException::invalid(__('This cursor is not valid.'));
         }
 
-        return new self($offset, (int) ($given['limit'] ?? 50));
+        return new self((int) $match[1], $limit);
     }
 
     /**

@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Services\ListPage;
+use App\Http\Requests\ListRequest;
 use Closure;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Throwable;
@@ -56,9 +55,9 @@ class SystemController extends Controller
      *
      * GET /api/v1/languages (v0.1)
      */
-    public function languages(Request $request): JsonResponse
+    public function languages(ListRequest $request): JsonResponse
     {
-        $page = ListPage::fromRequest($request);
+        $page = $request->listPage();
         $languages = collect(self::LANGUAGES)->map(fn (string $name) => ['id' => mb_strtolower($name), 'name' => $name]);
 
         return $this->page(...$page->cut($languages->slice($page->offset)));
