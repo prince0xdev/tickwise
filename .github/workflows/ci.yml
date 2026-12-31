@@ -178,6 +178,17 @@ jobs:
           curl -fsS -o /dev/null -H 'Content-Type: application/json' -d '{"email":"ada@example.com","password":"a long password"}' http://localhost:3000/api/session
       # The figures of a shared computer: they are shown, and never block.
       - run: node tools/load-server.mjs http://localhost:8000
+      # Another port, an unknown user, no Redis and no kept file.
+      - name: The API as Heroku runs it
+        run: |
+          heroku() { docker run --network tickwise_default --user 12345:12345 -e PORT=5000 -e DYNO=test.1 -e APACHE_WORKERS=8 -e APP_KEY="base64:$(printf %032d 0 | base64)" -e DB_CONNECTION=pgsql -e DATABASE_URL=postgres://tickwise:tickwise@postgres:5432/tickwise -e QUEUE_CONNECTION=database -e CACHE_STORE=database -e MAIL_MAILER=log -e TRUSTED_PROXIES='*' "$@"; }
+          heroku --rm tickwise-api /bin/sh -c 'php artisan migrate --force'
+          heroku -d --name heroku-web -p 5000:5000 tickwise-api /bin/sh -c apache2-foreground
+          heroku -d --name heroku-worker tickwise-api /bin/sh -c 'sh docker/worker.sh'
+          timeout 60 sh -c 'until curl -fsS -o /dev/null http://localhost:5000/api/v1/health; do sleep 1; done' || { docker logs heroku-web; exit 1; }
+          node tools/check-server.mjs http://localhost:5000 || { docker logs heroku-web; docker logs heroku-worker; exit 1; }
+          docker logs heroku-web 2>&1 | grep -m1 'GET /api/v1/'
+          docker rm -f heroku-web heroku-worker
       - run: docker compose logs
         if: failure()
       - run: docker compose down
