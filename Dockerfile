@@ -21,16 +21,17 @@ COPY apps/api ./
 RUN sed -i 's/\r$//' docker/* && composer dump-autoload --no-dev --optimize --no-scripts && php artisan package:discover && rm /usr/bin/composer
 
 # The API by default. The worker and the scheduler give another command.
+# Some hosts, such as Heroku, choose the port and run it as an unknown user.
 FROM php AS api
-ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr
+ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr PORT=8000 APACHE_WORKERS=40
 COPY --from=api-build /app ./
 COPY LICENSE ./
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && cp docker/php.ini "$PHP_INI_DIR/conf.d/tickwise.ini" \
-  && cp docker/apache.conf /etc/apache2/sites-enabled/000-default.conf && echo 'Listen 8000' > /etc/apache2/ports.conf \
-  && chown -R www-data:www-data storage bootstrap/cache
+  && cp docker/apache.conf /etc/apache2/sites-enabled/000-default.conf && echo 'Listen ${PORT}' > /etc/apache2/ports.conf \
+  && chown -R www-data:www-data storage bootstrap/cache && chmod -R a+rwX storage bootstrap/cache
 USER www-data
 EXPOSE 8000
-HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 CMD ["curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/api/v1/health"]
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 CMD curl -fsS -o /dev/null "http://127.0.0.1:$PORT/api/v1/health"
 ENTRYPOINT ["sh", "/app/docker/start.sh"]
 CMD ["apache2-foreground"]
 
