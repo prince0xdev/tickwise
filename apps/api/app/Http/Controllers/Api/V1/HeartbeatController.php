@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PeriodListRequest;
 use App\Http\Requests\PeriodRequest;
+use App\Http\Requests\StoreHeartbeatsRequest;
 use App\Http\Resources\HeartbeatResource;
 use App\Jobs\RecalculateTime;
 use App\Models\Heartbeat;
@@ -37,11 +39,11 @@ class HeartbeatController extends Controller
      *
      * GET /api/v1/heartbeats (v0.1)
      */
-    public function index(PeriodRequest $request): JsonResponse
+    public function index(PeriodListRequest $request): JsonResponse
     {
-        $limit = (int) ($request->validate(['limit' => ['nullable', 'integer', 'between:1,100']])['limit'] ?? 50);
+        $limit = $request->limit();
         $beats = $this->within($request)->with(['project:id,name', 'machine:id,name'])
-            ->tap(fn (Builder $query) => $this->after($query, $request->query('cursor')))
+            ->tap(fn (Builder $query) => $this->after($query, $request->validated('cursor')))
             ->orderBy('time')->orderBy('id')->limit($limit + 1)->get();
         $last = $beats->count() > $limit ? $beats[$limit - 1] : null;
 
@@ -69,10 +71,9 @@ class HeartbeatController extends Controller
      *
      * POST /api/v1/heartbeats/batch (v0.1)
      */
-    public function storeBatch(Request $request, HeartbeatReceiver $receiver): JsonResponse
+    public function storeBatch(StoreHeartbeatsRequest $request, HeartbeatReceiver $receiver): JsonResponse
     {
-        $given = $request->validate(['heartbeats' => ['required', 'list', 'min:1', 'max:100']]);
-        $results = $receiver->receive($request->user(), $given['heartbeats']);
+        $results = $receiver->receive($request->user(), $request->validated('heartbeats'));
         $counts = array_count_values(array_column($results, 'status'));
 
         return response()->json([
@@ -99,12 +100,12 @@ class HeartbeatController extends Controller
      *
      * @param  Builder<Heartbeat>  $query
      */
-    private function after(Builder $query, mixed $cursor): void
+    private function after(Builder $query, ?string $cursor): void
     {
         if ($cursor === null) {
             return;
         }
-        if (! is_string($cursor) || ! preg_match('/^(\d{1,10}\.\d{6})\|(\d{1,18})$/', (string) base64_decode($cursor, true), $match)) {
+        if (! preg_match('/^(\d{1,10}\.\d{6})\|(\d{1,18})$/', (string) base64_decode($cursor, true), $match)) {
             throw ApiException::invalid(__('This cursor is not valid.'));
         }
         $query->where(fn (Builder $query) => $query->where('time', '>', $match[1])

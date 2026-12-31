@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DurationSource;
 use App\Enums\HeartbeatType;
 use App\Models\Heartbeat;
 use App\Models\Project;
@@ -255,7 +256,7 @@ class Statistics
     {
         $start = $period->start();
         $end = $period->end();
-        $durations = DB::table('durations')->where('user_id', $user->id)->where('source', 'human')
+        $durations = DB::table('durations')->where('user_id', $user->id)->where('source', DurationSource::Human->value)
             ->where('start_time', '>=', $start)->where('start_time', '<', $end)
             ->when($projectId, fn (Builder $query) => $query->where('project_id', $projectId))
             ->orderBy('start_time')->get(['start_time', 'end_time']);

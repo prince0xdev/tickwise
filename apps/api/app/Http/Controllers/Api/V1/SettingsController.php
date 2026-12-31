@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateSettingsRequest;
 use App\Jobs\RecalculateTime;
 use App\Models\UserSetting;
-use App\Services\TimeZones;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -26,20 +26,10 @@ class SettingsController extends Controller
      *
      * PATCH /api/v1/me/settings (v0.1)
      */
-    public function update(Request $request): JsonResponse
+    public function update(UpdateSettingsRequest $request): JsonResponse
     {
-        if ($request->has('timezone')) {
-            $request->merge(['timezone' => TimeZones::current($request->input('timezone'))]);
-        }
-        $given = $request->validate([
-            'timezone' => ['sometimes', 'required', 'string', 'max:64', 'timezone:all_with_bc'],
-            'locale' => ['sometimes', 'required', 'in:fr,en'],
-            'idle_timeout_minutes' => ['sometimes', 'required', 'integer', 'between:1,60'],
-            'week_start' => ['sometimes', 'required', 'in:monday,sunday'],
-            'currency' => ['sometimes', 'required', 'string', 'regex:/^[A-Z]{3}$/'],
-        ]);
         $settings = $request->user()->settings;
-        $settings->fill($given);
+        $settings->fill($request->validated());
         // The days and the pauses depend on these two: the past is counted again from the heartbeats.
         $changesTime = $settings->isDirty(['timezone', 'idle_timeout_minutes']);
         $settings->save();
