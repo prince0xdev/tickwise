@@ -3,6 +3,7 @@
 use App\Enums\ApiScope;
 use App\Models\ApiKey;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\Yaml\Yaml;
 
@@ -64,3 +65,11 @@ it('says how long to wait after too many attempts on a password', function () {
     // Another account isn't blocked, even from the same address: the website calls for everyone.
     $this->postJson('/api/v1/auth/login', ['email' => User::factory()->create()->email, 'password' => 'password'])->assertOk();
 });
+
+it('sees the address of the person only through a trusted proxy', function (?string $proxies, string $expected) {
+    config(['trustedproxy.proxies' => $proxies]);
+    Route::get('/address', fn (Request $request) => $request->ip());
+
+    // The first one is written by the person, the last one by the proxy.
+    $this->get('/address', ['X-Forwarded-For' => '1.1.1.1, 203.0.113.7'])->assertContent($expected);
+})->with([[null, '127.0.0.1'], ['*', '203.0.113.7']]);
