@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ListRequest;
+use App\Http\Requests\UpdateMachineRequest;
 use App\Http\Resources\MachineResource;
-use App\Services\ListPage;
+use App\Services\Machines;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 
 class MachineController extends Controller
 {
@@ -17,9 +18,9 @@ class MachineController extends Controller
      *
      * GET /api/v1/machines (v0.1)
      */
-    public function index(Request $request): JsonResponse
+    public function index(ListRequest $request): JsonResponse
     {
-        $page = ListPage::fromRequest($request);
+        $page = $request->listPage();
         [$machines, $next] = $page->cut($request->user()->machines()->latest('last_seen_at')->orderBy('id')->offset($page->offset)->limit($page->limit + 1)->get());
 
         return $this->page(MachineResource::collection($machines), $next);
@@ -30,10 +31,10 @@ class MachineController extends Controller
      *
      * PATCH /api/v1/machines/{machine_id} (v0.1)
      */
-    public function update(Request $request, string $machine): JsonResponse
+    public function update(UpdateMachineRequest $request, string $machine): JsonResponse
     {
         $found = $request->user()->machines()->findOrFail($machine);
-        $found->update($request->validate(['name' => ['required', 'string', 'max:255']]));
+        $found->update($request->validated());
 
         return response()->json(new MachineResource($found));
     }
@@ -43,14 +44,9 @@ class MachineController extends Controller
      *
      * DELETE /api/v1/machines/{machine_id} (v0.1)
      */
-    public function destroy(Request $request, string $machine): Response
+    public function destroy(Request $request, Machines $machines, string $machine): Response
     {
-        $found = $request->user()->machines()->findOrFail($machine);
-        DB::transaction(function () use ($found): void {
-            // The time stays, without the name of the machine.
-            DB::table('daily_summaries')->where('user_id', $found->user_id)->where('dimension', 'machine')->where('value', $found->id)->update(['value' => null]);
-            $found->delete();
-        });
+        $machines->forget($request->user()->machines()->findOrFail($machine));
 
         return response()->noContent();
     }
