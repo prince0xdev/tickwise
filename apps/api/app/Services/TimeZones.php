@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use DateTimeZone;
+
 /**
  * Browsers still give the former name of some time zones, which PHP doesn't know on every system.
  */
@@ -32,5 +34,15 @@ class TimeZones
     public static function current(mixed $name): mixed
     {
         return is_string($name) ? self::RENAMED[$name] ?? $name : $name;
+    }
+
+    /**
+     * The current name of a time zone, or nothing if it doesn't exist.
+     */
+    public static function known(mixed $name): ?string
+    {
+        $name = self::current($name);
+
+        return in_array($name, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true) ? $name : null;
     }
 }
