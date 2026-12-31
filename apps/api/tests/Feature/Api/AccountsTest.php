@@ -5,6 +5,7 @@ use App\Models\Heartbeat;
 use App\Models\User;
 use App\Notifications\ChangePassword;
 use App\Notifications\ConfirmEmailAddress;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
@@ -131,3 +132,9 @@ it('erases an account and leaves the others', function () {
     $this->getJson('/api/v1/me', $session)->assertUnauthorized();
     expect(User::query()->pluck('id')->all())->toBe([$other->id])->and(Heartbeat::query()->sole()->user_id)->toBe($other->id);
 });
+
+it('tries an email again when the email server is down', function (string $notification) {
+    $job = new SendQueuedNotifications(User::factory()->create(), new $notification('token'), ['mail']);
+
+    expect($job->tries)->toBe(5)->and($job->backoff())->toBe([10, 60, 300, 900]);
+})->with([ChangePassword::class, ConfirmEmailAddress::class]);

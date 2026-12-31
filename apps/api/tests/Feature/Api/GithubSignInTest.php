@@ -76,3 +76,16 @@ it('does not exist without a GitHub app', function () {
 
     $this->get('/api/v1/auth/github/redirect')->assertNotFound();
 });
+
+it('asks GitHub again after a passing failure, but never sends the code twice', function () {
+    Http::fake([
+        'github.com/login/oauth/access_token' => Http::response(['access_token' => 'gho_test']),
+        'api.github.com/user/emails' => Http::response([['email' => 'ada@example.com', 'primary' => true, 'verified' => true]]),
+        'api.github.com/user' => Http::sequence()->pushStatus(502)->push(['id' => 42, 'login' => 'ada']),
+    ]);
+
+    $this->getJson('/api/v1/auth/github/callback?code=abc&state='.githubState())->assertOk();
+
+    Http::assertSentCount(4);
+    expect(Http::recorded(fn ($request) => str_contains($request->url(), 'access_token')))->toHaveCount(1);
+});

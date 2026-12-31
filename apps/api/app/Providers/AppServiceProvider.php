@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         JsonResource::withoutWrapping();
+        // A forgotten with() fails here and in the tests, never for people.
+        Model::preventLazyLoading(! $this->app->isProduction());
 
         // The website calls the API from its own server: many people can share one address.
         RateLimiter::for('api', fn (Request $request) => $request->user()
