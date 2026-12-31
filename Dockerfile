@@ -23,7 +23,7 @@ RUN sed -i 's/\r$//' docker/* && composer dump-autoload --no-dev --optimize --no
 # The API by default. The worker and the scheduler give another command.
 # Some hosts, such as Heroku, choose the port and run it as an unknown user.
 FROM php AS api
-ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr PORT=8000 APACHE_WORKERS=40
+ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr PORT=8000
 COPY --from=api-build /app ./
 COPY LICENSE ./
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && cp docker/php.ini "$PHP_INI_DIR/conf.d/tickwise.ini" \
