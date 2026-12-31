@@ -1,5 +1,7 @@
 # Données de base
 
+[English](sample-data.md) | Français
+
 La branche `demo` contient un dossier `data/`. Ce sont des données inventées, dans des fichiers JSON que tu peux changer. `pnpm demo` les charge dans le serveur de test, qui calcule tous les chiffres à partir d'elles.
 
 Pour charger un autre dossier : `pnpm dev:api --donnees mon-dossier`.

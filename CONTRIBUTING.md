@@ -74,7 +74,7 @@ The interface rules are in [docs/interface.md](docs/interface.md).
 
 ## Working on the API
 
-The Laravel API goes in `apps/api`. The contract is the reference, and `tools/mock-api.mjs` shows the behaviour the site and extension expect. The JSON files on the `demo` branch can feed its seeders: see [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
+The Laravel API goes in `apps/api`. The contract is the reference, and `tools/mock-api.mjs` shows the behaviour the site and extension expect. The JSON files on the `demo` branch can feed its seeders: see [docs/sample-data.md](docs/sample-data.md) ([French](docs/donnees-de-base.md)).
 
 The API must answer as `packages/contract/openapi.yaml` says. Start your server, then run:
 

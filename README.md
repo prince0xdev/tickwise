@@ -38,7 +38,7 @@ pnpm demo
 
 The terminal shows everything you need: the address, the account and the next steps. Open <http://localhost:3000/sign-in> and click "Enter with the demo account". The account is `demo@tickwise.test` with the password `tickwise`; no other account works here.
 
-The `demo` branch is `main` plus a `data/` folder: two months of sample activity in plain JSON files. Change a line, restart, and the charts follow. The format is described in [docs/donnees-de-base.md](docs/donnees-de-base.md) (French).
+The `demo` branch is `main` plus a `data/` folder: two months of sample activity in plain JSON files. Change a line, restart, and the charts follow. The format is described in [docs/sample-data.md](docs/sample-data.md) ([French](docs/donnees-de-base.md)).
 
 On the `main` and `demo` branches, `pnpm demo` first brings the latest version. It never overwrites your files: if one is in the way, it says what to do. `TICKWISE_NO_UPDATE=1` turns this off.
 
