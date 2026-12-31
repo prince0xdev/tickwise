@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Throwable;
 
 class GithubSignIn
 {
@@ -94,7 +95,7 @@ class GithubSignIn
     private function read(string $code): array
     {
         try {
-            $token = Http::asForm()->acceptJson()->timeout(10)->post('https://github.com/login/oauth/access_token', [
+            $token = Http::asForm()->acceptJson()->connectTimeout(3)->timeout(10)->post('https://github.com/login/oauth/access_token', [
                 'client_id' => config('services.github.client_id'),
                 'client_secret' => config('services.github.client_secret'),
                 'code' => $code,
@@ -104,7 +105,8 @@ class GithubSignIn
             if (! is_string($token)) {
                 throw $this->failed();
             }
-            $github = fn () => Http::withToken($token)->accept('application/vnd.github+json')->withUserAgent('Tickwise')->timeout(10);
+            $github = fn () => Http::withToken($token)->accept('application/vnd.github+json')->withUserAgent('Tickwise')->connectTimeout(3)->timeout(10)
+                ->retry([200, 500], when: fn (Throwable $exception) => $exception instanceof ConnectionException || ($exception instanceof RequestException && $exception->response->serverError()));
             $profile = $github()->get('https://api.github.com/user')->throw()->json();
             $emails = $github()->get('https://api.github.com/user/emails')->throw()->json();
         } catch (ConnectionException|RequestException $exception) {
