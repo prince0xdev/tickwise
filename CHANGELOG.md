@@ -7,6 +7,7 @@ Notable changes, newest first. New lines go under `## Unreleased`, at the top. T
 ### 31 December 2026
 
 - You can host Tickwise: `docker compose up --build` now starts the website, the real API, its worker, Postgres and Redis, and keeps your data. The demo moves to `docker compose -f compose.demo.yaml up --build`.
+- The API can also run on Heroku, with its worker and without Redis. The guide "Host it yourself" gives the commands.
 - Searching the documentation now goes straight to the right heading, even far down a long page.
 - For the server: an email that fails is sent again, up to five times in about 20 minutes.
 - For the server: `pnpm load:server` measures a server under load, against the targets of the roadmap.

@@ -39,6 +39,7 @@ Les deux ports ne répondent que sur l'ordinateur lui-même. `docker compose dow
 | `MAIL_MAILER` | `smtp` pour envoyer de vrais emails. Par défaut, ils sont écrits dans le journal : `docker compose logs worker` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | Ton serveur d'emails |
 | `SITE_PORT`, `API_PORT` | Ports sur cet ordinateur. 3000 et 8000 par défaut |
+| `TRUSTED_PROXIES` | `*` quand seul ton reverse proxy peut joindre l'API : elle voit alors la vraie adresse des gens |
 | `APP_KEY` | La clé qui protège les secrets de la base. Par défaut, l'API en crée une et la garde dans le volume `api-data` |
 
 ## Sauvegarder
@@ -71,6 +72,26 @@ Le site ne garde rien lui-même. Tu peux l'arrêter, le mettre à jour et le rel
 | `TICKWISE_DEMO_ACCOUNT` | Affiche un compte de démo sur la page de connexion. N'y mets jamais un vrai compte |
 
 Elles sont lues au démarrage du site : pas besoin de le reconstruire.
+
+## L'API sur Heroku
+
+`heroku.yml` construit l'image de l'API et la lance avec son worker. Postgres garde aussi la file d'attente : tu n'as pas besoin de Redis. Depuis la racine du dépôt, avec tes propres noms :
+
+```bash
+heroku create my-tickwise-api --stack container
+heroku addons:create heroku-postgresql:essential-0 -a my-tickwise-api
+heroku config:set -a my-tickwise-api APP_KEY="base64:$(openssl rand -base64 32)" DB_CONNECTION=pgsql QUEUE_CONNECTION=database CACHE_STORE=database APACHE_WORKERS=8 TRUSTED_PROXIES='*' APP_URL=https://api.example.com SITE_URL=https://tickwise.example.com
+heroku git:remote -a my-tickwise-api
+git push heroku main
+heroku ps:scale web=1:basic worker=1:basic -a my-tickwise-api
+```
+
+Les deux dynos et la base sont payants. Chaque mise à jour crée les tables manquantes avant de démarrer.
+
+- Garde une copie de `APP_KEY` dans un endroit sûr. Sans elle, les secrets de la base ne peuvent plus être lus.
+- Ajoute les réglages `MAIL_` ci-dessus. Sinon les emails, liens compris, sont seulement écrits dans le journal.
+- Donne l'adresse de l'API au site, dans `TICKWISE_API_URL`.
+- Pour vérifier : `pnpm check:server https://api.example.com --remote`.
 
 ## Sur Vercel
 
