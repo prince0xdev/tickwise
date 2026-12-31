@@ -16,6 +16,12 @@ class ChangePassword extends Notification implements ShouldBeEncrypted, ShouldQu
 {
     use Queueable;
 
+    /** An email server that is down for a moment must not lose the link. */
+    public int $tries = 5;
+
+    /** @var list<int> */
+    public array $backoff = [10, 60, 300, 900];
+
     public function __construct(public readonly string $token) {}
 
     /**
