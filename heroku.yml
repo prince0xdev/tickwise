@@ -1,0 +1,16 @@
+# The API on Heroku. The guide "Host it yourself" explains how to start it.
+build:
+  docker:
+    web:
+      dockerfile: Dockerfile
+      target: api
+release:
+  image: web
+  command:
+    - php artisan migrate --force
+run:
+  web: apache2-foreground
+  worker:
+    image: web
+    command:
+      - sh docker/worker.sh
