@@ -75,12 +75,19 @@ They are read when the website starts, so you don't have to build it again.
 
 ## The API on Heroku
 
-`heroku.yml` builds the API's image and starts it with its worker. Postgres also holds the queue, so you don't need Redis. From the root of the repository, with your own names:
+`heroku.yml` builds the API's image and starts it with its worker. Postgres also holds the queue, so you don't need Redis. First make the key, which is 32 random bytes:
+
+```bash
+openssl rand -base64 32
+```
+
+Then, from the root of the repository, with this key and your own names:
 
 ```bash
 heroku create my-tickwise-api --stack container
-heroku addons:create heroku-postgresql:essential-0 -a my-tickwise-api
-heroku config:set -a my-tickwise-api APP_KEY="base64:$(openssl rand -base64 32)" DB_CONNECTION=pgsql QUEUE_CONNECTION=database CACHE_STORE=database APACHE_WORKERS=8 TRUSTED_PROXIES='*' APP_URL=https://api.example.com SITE_URL=https://tickwise.example.com
+heroku addons:create heroku-postgresql:essential-0 -a my-tickwise-api --wait
+heroku config:set APP_KEY=base64:YOUR_KEY -a my-tickwise-api
+heroku config:set APP_URL=https://api.example.com SITE_URL=https://tickwise.example.com -a my-tickwise-api
 heroku git:remote -a my-tickwise-api
 git push heroku main
 heroku ps:scale web=1:basic worker=1:basic -a my-tickwise-api
